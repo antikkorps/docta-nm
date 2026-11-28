@@ -86,3 +86,38 @@ def test_a_one_hop_question_is_judged_after_a_dig_too():
 
     first, after = build_examples([q], lambda world_id: search, "train", {})
     assert (after.excerpts, after.label) == ((S2, S1), False)
+
+
+def test_a_delexicalised_question_is_enough_with_one_passage_of_each_group():
+    pair = {**question("q3", "?", True, []), "required_groups": [["s1", "s9"], ["s2"]]}
+    assert enough(pair, [S1, S2])
+    assert not enough(pair, [S1])  # nothing read for the second subject
+    assert not enough({**pair, "answerable": False}, [S1, S2])
+
+
+def test_delex_files_merge_by_split_and_check_their_schema(tmp_path):
+    import json
+
+    import pytest
+    from docta_train.evaluate_data import delex_questions
+
+    for domain in ("bridges", "mountains"):
+        (tmp_path / domain).mkdir()
+        rec = {"schema": "delex-v0", "type": "question", "world_id": f"delex_{domain}_train",
+               "question_id": "q1", "text": "?", "answerable": False,
+               "required_groups": []}  # fmt: skip
+        (tmp_path / domain / "train.jsonl").write_text(json.dumps(rec) + "\n")
+    merged = delex_questions([tmp_path / "bridges/train.jsonl", tmp_path / "mountains/train.jsonl"])
+    assert list(merged) == ["train"] and len(merged["train"]) == 2
+    (tmp_path / "bad.jsonl").write_text(json.dumps({"schema": "v2"}) + "\n")
+    with pytest.raises(ValueError, match="delex-v0"):
+        delex_questions([tmp_path / "bad.jsonl"])
+
+
+def test_a_delexicalised_comparison_never_digs_whatever_its_names_look_like():
+    # "aiguille du Tour" escapes the wording pattern; the shape says compare.
+    pair = {**question("q4", "Which lies higher, Kraethias or aiguille du Tour?", True, []),
+            "shape": "compare", "required_groups": [["s1"], ["s2"]]}  # fmt: skip
+    near = Hit("s5", "Kraethias", "Kraethias lies near Brask Peak.", 0.7)
+    examples = list(build_examples([pair], lambda wid: lambda q: [near], "train"))
+    assert len(examples) == 1

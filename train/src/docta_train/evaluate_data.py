@@ -38,8 +38,15 @@ class Example:
 
 
 def enough(question: dict, hits: Iterable[Hit]) -> bool:
+    """Every needed source read. A delexicalised question (delex-v0) names
+    groups instead: any passage of each group will do, as several passages
+    may state the same value."""
     read = {h.source_id for h in hits}
-    return question["answerable"] and set(question["required_sources"]) <= read
+    if not question["answerable"]:
+        return False
+    if "required_groups" in question:
+        return all(read & set(group) for group in question["required_groups"])
+    return set(question["required_sources"]) <= read
 
 
 def build_examples(
@@ -69,7 +76,9 @@ def dug_name(question: dict, hits: tuple[Hit, ...], bridges: Mapping[Key, Bridge
     for wherever the core points, the first name a sentence about the
     subject brings in. Comparisons never dig. Evaluate thus sees more read
     than needed on every shape, not only on chains that have an answer."""
-    if compared(question["text"]):
+    # A delexicalised question says its shape: real names ("aiguille du
+    # Tour") escape the wording pattern compared() reads.
+    if question.get("shape") == "compare" or compared(question["text"]):
         return None
     bridge = bridges.get((question["world_id"], question["question_id"]))
     if bridge and bridge[1] in {h.source_id for h in hits}:
@@ -98,12 +107,37 @@ def read_examples(path: Path) -> Iterator[Example]:
             )
 
 
+def delex_questions(paths: Iterable[Path]) -> dict[str, list[dict]]:
+    """Questions of delexicalised domains (schema delex-v0, from
+    `delex.load`), merged by split: each domain writes its own train.jsonl."""
+    merged: dict[str, list[dict]] = {}
+    for path in paths:
+        with path.open(encoding="utf-8") as lines:
+            for n, line in enumerate(lines, 1):
+                r = json.loads(line)
+                if r.get("schema") != "delex-v0":
+                    raise ValueError(f"{path}:{n}: schema {r.get('schema')!r}, expected delex-v0")
+                merged.setdefault(path.stem, []).append(r)
+    return merged
+
+
+def write_delex(conn: psycopg.Connection, paths: list[Path], out: Path) -> None:
+    """One file per split; no chain is ever dug (none in this corpus)."""
+    for split, questions in delex_questions(paths).items():
+        examples = build_examples(questions, lambda wid: lambda q: search(conn, wid, q), split)
+        n = write_examples(examples, out / f"{split}.jsonl")
+        print(f"delex {split}: {n} examples", file=sys.stderr)
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="python -m docta_train.evaluate_data")
     parser.add_argument(
         "splits", type=Path, nargs="+", help="generated splits, e.g. data/train.jsonl"
     )
     parser.add_argument("--out", type=Path, default=Path("data/evaluate"))
+    parser.add_argument(
+        "--delex", action="store_true", help="inputs are delex-v0 files (delex.load), by split"
+    )
     args = parser.parse_args(argv)
     url = os.environ.get("DATABASE_URL")
     if not url:
@@ -111,6 +145,9 @@ def main(argv: list[str]) -> int:
         return 2
     try:
         with psycopg.connect(url, autocommit=True) as conn:
+            if args.delex:
+                write_delex(conn, args.splits, args.out)
+                return 0
             for path in args.splits:
                 bridges = chain_bridges(r for _, r in read_records(path))
                 questions = (r for _, r in read_records(path) if r["type"] == "question")
