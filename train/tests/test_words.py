@@ -81,3 +81,13 @@ def test_an_unseen_opening_word_is_no_name():
     tokens = vocab().tokens("When was Brask founded?", [hit])
     assert tokens[:3] == ["<cls>", "<unk>", "was"]
     assert tokens.count("<name>") == 2  # Varnelle, in the title and the body
+
+
+def test_delexicalised_words_count_by_article_not_by_world():
+    # Three delex worlds hold thousands of articles: a word of real English
+    # is kept when 2 of its articles hold it, as a template word in 2 worlds.
+    hits = [Hit(f"Q{i}:0", "T", "The bridge spans a river.", 0.7) for i in (1, 2)]
+    v = Vocab.build([example("delex_bridges_train", "What does it cross?", *hits)], 2)
+    assert {"bridge", "spans", "river"} <= set(v.words)
+    one = Vocab.build([example("delex_bridges_train", "What?", hits[0])], 2)
+    assert "bridge" not in one.words

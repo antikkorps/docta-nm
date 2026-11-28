@@ -43,6 +43,17 @@ def names(question: str) -> list[str]:
     return [m.group() for m in NAME.finditer(question) if m.start() > 0]
 
 
+def units(e: Example) -> list[tuple[str, str]]:
+    """(unit, text) pairs for counting where a word appears: the world, or
+    for a delexicalised example each excerpt's own article."""
+    texts = [(e.world_id, e.question)]
+    for h in e.excerpts:
+        delex = e.world_id.startswith("delex_")
+        unit = f"{e.world_id}:{h.source_id.split(':')[0]}" if delex else e.world_id
+        texts.append((unit, f"{h.title} {h.body}"))
+    return texts
+
+
 class Vocab:
     def __init__(self, words: Sequence[str]):
         if tuple(words[: len(FIXED)]) != FIXED:
@@ -52,12 +63,14 @@ class Vocab:
 
     @classmethod
     def build(cls, examples: Iterable[Example], min_worlds: int = 20) -> "Vocab":
-        """Lowercased words and signs seen in at least `min_worlds` worlds."""
+        """Lowercased words and signs seen in at least `min_worlds` worlds.
+        In the delexicalised corpus an article counts as a world: its three
+        worlds per split hold thousands of articles, each its own text."""
         worlds: dict[str, set[str]] = defaultdict(set)
         for e in examples:
-            text = " ".join([e.question, *(f"{h.title} {h.body}" for h in e.excerpts)])
-            for w in WORD.findall(text):
-                worlds[w.lower()].add(e.world_id)
+            for unit, text in units(e):
+                for w in WORD.findall(text):
+                    worlds[w.lower()].add(unit)
         kept = sorted(w for w, seen in worlds.items() if len(seen) >= min_worlds)
         return cls(FIXED + tuple(w for w in kept if not w.isdigit() and w != "."))
 
