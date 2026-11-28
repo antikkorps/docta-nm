@@ -95,6 +95,10 @@ def _copy(cur: psycopg.Cursor, table: str, columns: str, rows: list[tuple]) -> N
             copy.write_row(row)
 
 
+# Splits loaded by their own loader, never from data/*.jsonl.
+OWN_LOADERS = ("real", "delex-train", "delex-val", "delex-test")
+
+
 def load_files(conn: psycopg.Connection, paths: list[Path], prune: bool = False) -> int:
     """Loads every world of `paths` in one transaction, so a bad line leaves the
     database exactly as it was; returns the number of worlds loaded.
@@ -117,11 +121,11 @@ def load_files(conn: psycopg.Connection, paths: list[Path], prune: bool = False)
             # or truncated input file is far likelier than a wish to wipe it.
             if not seen:
                 raise ValueError("no world read: refusing to prune the database against nothing")
-            # The real-text probe loads from its own folder (realtext.load):
-            # a reload of the invented worlds must not wipe it.
+            # The real-text probe and the delexicalised corpus load from
+            # their own folders: a reload of the invented worlds keeps them.
             conn.execute(
-                "DELETE FROM worlds WHERE split <> 'real' AND NOT (world_id = ANY(%s))",
-                [list(seen)],
+                "DELETE FROM worlds WHERE NOT (split = ANY(%s)) AND NOT (world_id = ANY(%s))",
+                [list(OWN_LOADERS), list(seen)],
             )
     return len(seen)
 

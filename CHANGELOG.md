@@ -13,6 +13,15 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Delexicalised corpus loaded** (`python -m docta_orchestrator.delex.load
+  data/delex/bridges/rewritten`): articles split 80/10/10 by their own seed,
+  one world per domain and split (`delex_bridges_train`) with the passages
+  of the texts after the cuts; each question also exported as `delex-v0`
+  with the groups of passages that answer it (one of each group read means
+  enough). Three new `split` values in `db/schema.sql` (`delex-train`,
+  `delex-val`, `delex-test`), kept by `just load --prune` like the probe:
+  run `just reset-db` and reload. The passage cutting moved to
+  `realtext/passages.py`, shared with the probe.
 - **Questions on the delexicalised corpus** (`python -m
   docta_orchestrator.delex.prepare data/delex/bridges/rewritten`): each
   domain's facts asked as a year, a quantity or a name, in the worlds'
