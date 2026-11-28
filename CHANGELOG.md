@@ -13,6 +13,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Evaluate data from the delexicalised corpus** (`python -m
+  docta_train.evaluate_data --delex data/delex/*/rewritten/{train,val,test}.jsonl
+  --out data/evaluate-delex`): an example is enough when one passage of each
+  answering group was read; words of real English enter the vocabulary when
+  seen in 20 articles, as template words in 20 worlds. 4,933 train examples
+  (23% enough: search often misses the answering passage).
 - **Delexicalised corpus loaded** (`python -m docta_orchestrator.delex.load
   data/delex/bridges/rewritten`): articles split 80/10/10 by their own seed,
   one world per domain and split (`delex_bridges_train`) with the passages
