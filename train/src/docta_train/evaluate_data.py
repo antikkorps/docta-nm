@@ -76,7 +76,9 @@ def dug_name(question: dict, hits: tuple[Hit, ...], bridges: Mapping[Key, Bridge
     for wherever the core points, the first name a sentence about the
     subject brings in. Comparisons never dig. Evaluate thus sees more read
     than needed on every shape, not only on chains that have an answer."""
-    if compared(question["text"]):
+    # A delexicalised question says its shape: real names ("aiguille du
+    # Tour") escape the wording pattern compared() reads.
+    if question.get("shape") == "compare" or compared(question["text"]):
         return None
     bridge = bridges.get((question["world_id"], question["question_id"]))
     if bridge and bridge[1] in {h.source_id for h in hits}:

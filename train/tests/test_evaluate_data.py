@@ -112,3 +112,12 @@ def test_delex_files_merge_by_split_and_check_their_schema(tmp_path):
     (tmp_path / "bad.jsonl").write_text(json.dumps({"schema": "v2"}) + "\n")
     with pytest.raises(ValueError, match="delex-v0"):
         delex_questions([tmp_path / "bad.jsonl"])
+
+
+def test_a_delexicalised_comparison_never_digs_whatever_its_names_look_like():
+    # "aiguille du Tour" escapes the wording pattern; the shape says compare.
+    pair = {**question("q4", "Which lies higher, Kraethias or aiguille du Tour?", True, []),
+            "shape": "compare", "required_groups": [["s1"], ["s2"]]}  # fmt: skip
+    near = Hit("s5", "Kraethias", "Kraethias lies near Brask Peak.", 0.7)
+    examples = list(build_examples([pair], lambda wid: lambda q: [near], "train"))
+    assert len(examples) == 1
