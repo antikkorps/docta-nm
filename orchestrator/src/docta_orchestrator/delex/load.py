@@ -48,10 +48,22 @@ class Corpus:
     def __init__(self, articles: list[dict]):
         self.index, self.passages = Index(articles), sources(articles)
 
-    def groups(self, question: dict, entities: dict[str, dict]) -> list[list[str]]:
+    def groups(self, question: dict, entities: dict, split: dict[str, str]) -> list[list[str]]:
+        """One group per subject: the passages of the question's own split
+        that state its value. Another split's passage would sit in another
+        world, out of reach, and leak a val answer from train: an answerable
+        question left with an empty group stops the load."""
         if not question["answerable"]:
             return []
-        return [self.stating(entities[s], question["fact"]) for s in question["subjects"]]
+        home = split[question["subjects"][0]]
+        out = []
+        for subject in question["subjects"]:
+            group = [p for p in self.stating(entities[subject], question["fact"])
+                     if split[p.split(":")[0]] == home]  # fmt: skip
+            if not group:
+                raise ValueError(f"{question['question_id']}: no passage of {home} states it")
+            out.append(group)
+        return out
 
     def stating(self, entity: dict, fact: str) -> list[str]:
         """The passages holding a sentence that states the entity's value."""
@@ -60,8 +72,9 @@ class Corpus:
                        if p["source_id"].split(":")[0] == q and s in p["text"]})  # fmt: skip
 
 
-def answering(question: dict, entities: dict[str, dict], articles: list[dict]) -> list[list[str]]:
-    return Corpus(articles).groups(question, entities)
+def answering(question: dict, entities: dict, articles: list[dict]) -> list[list[str]]:
+    """Groups with every article in one split: for checks on a single domain."""
+    return Corpus(articles).groups(question, entities, {a["qid"]: SPLITS[0] for a in articles})
 
 
 def record(question: dict, world_id: str, groups: list[list[str]]) -> dict:
@@ -79,7 +92,9 @@ def exported(question: dict, world_id: str, groups: list[list[str]]) -> dict:
     return {"schema": SCHEMA, "type": "question", "world_id": world_id,
             "question_id": question["question_id"], "text": question["body"],
             "shape": question["shape"], "fact": question["fact"],
-            "answerable": question["answerable"], "answer": question["answer"],
+            "primitive": question["primitive"], "hops": question["hops"],
+            "subjects": question["subjects"], "answerable": question["answerable"],
+            "answer": question["answer"], "unanswerable": question["unanswerable"],
             "required_groups": groups}  # fmt: skip
 
 
@@ -105,7 +120,7 @@ def batches(entities, articles, cuts, questions):
         mine = [e for e in entities if split.get(e["qid"]) == name]
         w = world(domain, name, mine)
         asked = [q for q in questions if within(q, split) and split[q["subjects"][0]] == name]
-        grouped = [(q, corpus.groups(q, ents)) for q in asked]
+        grouped = [(q, corpus.groups(q, ents, split)) for q in asked]
         passages = [p for p in corpus.passages if split[p["source_id"].split(":")[0]] == name]
         batch = WorldBatch(w, passages, [record(q, w["world_id"], g) for q, g in grouped])
         yield batch, [exported(q, w["world_id"], g) for q, g in grouped]

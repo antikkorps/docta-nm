@@ -59,3 +59,24 @@ def test_each_split_loads_as_its_own_world(conn):
     rows = conn.execute("SELECT split, count(*) FROM worlds WHERE world_id LIKE 'delex_%' "
                         "GROUP BY split ORDER BY split").fetchall()  # fmt: skip
     assert [s for s, _ in rows] == ["delex-test", "delex-train", "delex-val"]
+
+
+def test_a_group_only_holds_passages_of_the_questions_split():
+    import pytest
+
+    ents = [uni(1, 1710), uni(2, 1720)]
+    arts = [art(1, 1710), {"qid": "Q2", "title": "x", "sections": [{"path": ["T"], "paragraphs": [
+        "Name2 University dates from 1720; Name1 University was founded in 1710."]}]}]  # fmt: skip
+    split = {"Q1": "delex-val", "Q2": "delex-train"}
+    corpus = load.Corpus(arts)
+    groups = corpus.groups(q("q1", ["Q1"]), {e["qid"]: e for e in ents}, split)
+    assert groups == [["Q1:0"]]
+    lonely = [art(1, 9999), arts[1]]  # Q1's own article no longer states 1710
+    with pytest.raises(ValueError, match="q1"):
+        load.Corpus(lonely).groups(q("q1", ["Q1"]), {e["qid"]: e for e in ents}, split)
+
+
+def test_the_export_keeps_what_diagnosis_needs():
+    out = load.exported(q("q1", ["Q1"], ok=False) | {"unanswerable": "redacted"}, "w", [])
+    assert out["subjects"] == ["Q1"] and out["unanswerable"] == "redacted"
+    assert {"primitive", "hops"} <= set(out)
