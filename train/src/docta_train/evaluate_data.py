@@ -25,6 +25,7 @@ from docta_orchestrator.models.keyword import compared
 from docta_orchestrator.search import Hit, search
 
 from docta_train.chain_truth import Bridge, Key, chain_bridges
+from docta_train.reading import MAX_LEN, readable
 
 
 @dataclass(frozen=True)
@@ -54,20 +55,24 @@ def build_examples(
     search_for: Callable[[str], Search],
     split: str,
     bridges: Mapping[Key, Bridge] | None = None,
+    max_len: int = MAX_LEN,
 ) -> Iterator[Example]:
     """One example per question, searched the way the models plan: a single
     query made of the question itself. A question not yet enough gets a
     second one, as core_bridge sees it in round 2: what it holds once a name
-    it brought in was searched (see dug_name)."""
+    it brought in was searched (see dug_name). Both hold only what the core
+    can read (see readable)."""
     for q in questions:
-        search = search_for(q["world_id"])
-        hits = tuple(search(q["text"]))
-        yield Example(q["world_id"], q["question_id"], split, q["text"], hits, enough(q, hits))
+        search, text = search_for(q["world_id"]), q["text"]
+        hits = readable(text, search(text), max_len)
+        yield Example(q["world_id"], q["question_id"], split, text, hits, enough(q, hits))
         name = None if enough(q, hits) else dug_name(q, hits, bridges or {})
         if name:
             read = {h.source_id for h in hits}
-            dug = hits + tuple(h for h in search(name) if h.source_id not in read)
-            yield Example(q["world_id"], q["question_id"], split, q["text"], dug, enough(q, dug))
+            more = hits + tuple(h for h in search(name) if h.source_id not in read)
+            dug = readable(text, more, max_len)
+            if dug != hits:
+                yield Example(q["world_id"], q["question_id"], split, text, dug, enough(q, dug))
 
 
 def dug_name(question: dict, hits: tuple[Hit, ...], bridges: Mapping[Key, Bridge]) -> str | None:

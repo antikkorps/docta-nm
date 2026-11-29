@@ -13,6 +13,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Evaluate examples hold only what the core can read**: excerpts are kept in
+  search order up to the first that would pass 576 tokens, and the label is
+  judged on those (a passage never read cannot make it enough). Real
+  articles outgrew the input (about 730 delexicalised training examples, up
+  to 1,416 tokens); the worlds' examples are unchanged. Delex now gives
+  4,164 training examples (26% enough), 413 val.
 - **Evaluate data from the delexicalised corpus** (`python -m
   docta_train.evaluate_data --delex data/delex/*/rewritten/{train,val,test}.jsonl
   --out data/evaluate-delex`): an example is enough when one passage of each

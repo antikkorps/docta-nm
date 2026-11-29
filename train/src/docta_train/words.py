@@ -15,13 +15,13 @@ changed nothing on 20,000 worlds (73.1% against 74.2% on balanced val, chains
 unmoved).
 """
 
-import re
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 
 from docta_orchestrator.search import Hit
 
 from docta_train.evaluate_data import Example
+from docta_train.reading import WORD
 from docta_train.shortcut import NAME
 
 SPECIAL = ("<pad>", "<cls>", "<unk>", "<num>", "<name>", "<src>", "<body>", "<stop>")
@@ -31,7 +31,6 @@ FIXED = SPECIAL + RANKS
 PAD = 0
 # Fixed ids: the model numbers sentences from them, whatever the vocabulary.
 SRC, BODY, STOP = (SPECIAL.index(t) for t in ("<src>", "<body>", "<stop>"))
-WORD = re.compile(r"[A-Za-z]+|\d+|[^\sA-Za-z\d]")
 
 
 def names(question: str) -> list[str]:
