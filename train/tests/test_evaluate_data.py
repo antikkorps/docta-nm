@@ -1,7 +1,15 @@
 """The Evaluate dataset: what the core reads, and whether it is enough."""
 
 from docta_orchestrator.search import Hit
-from docta_train.evaluate_data import Example, build_examples, enough, read_examples, write_examples
+from docta_train.evaluate_data import (
+    Example,
+    build_examples,
+    enough,
+    read_examples,
+    write_examples,
+)
+from docta_train.reading import read_length
+from docta_train.words import FIXED, Vocab
 
 S1 = Hit("s1", "Chronicle of Varnelle", "Varnelle was founded in 1432.", 0.9)
 S2 = Hit("s2", "Notes on Orlan Teste", "Orlan Teste lives in Varnelle.", 0.7)
@@ -121,3 +129,33 @@ def test_a_delexicalised_comparison_never_digs_whatever_its_names_look_like():
     near = Hit("s5", "Kraethias", "Kraethias lies near Brask Peak.", 0.7)
     examples = list(build_examples([pair], lambda wid: lambda q: [near], "train"))
     assert len(examples) == 1
+
+
+ASKED = "In what year was Varnelle founded?"
+
+
+def read_after(search_order, max_len):
+    q = question("q1", ASKED, True, ["s1"])
+    # The first round: what the question's own search left readable.
+    example, *_ = build_examples(
+        [q], lambda world_id: lambda _: search_order, "train", max_len=max_len
+    )
+    return example.excerpts, example.label
+
+
+def test_the_length_counted_is_the_one_the_core_reads():
+    assert read_length(ASKED, (S2, S1)) == len(Vocab(FIXED).tokens(ASKED, (S2, S1)))
+
+
+def test_excerpts_past_what_the_core_reads_are_dropped_in_search_order():
+    # 8 tokens of question, 12 for S2, 11 for S1: a real article's passages
+    # outgrow the core's input, and what it never reads cannot make it enough.
+    assert read_after([S2, S1], max_len=31) == ((S2, S1), True)
+    assert read_after([S2, S1], max_len=30) == ((S2,), False)
+
+
+def test_the_cut_never_skips_to_a_shorter_excerpt():
+    # Search order is relevance: a less relevant excerpt never takes the
+    # place of a more relevant one that did not fit.
+    long = Hit("s3", "Notes", " ".join(["word"] * 40), 0.5)
+    assert read_after([long, S1], max_len=30) == ((), False)

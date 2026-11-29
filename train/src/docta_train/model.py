@@ -10,6 +10,7 @@ from dataclasses import dataclass
 import torch
 from torch import nn
 
+from docta_train.reading import MAX_LEN
 from docta_train.words import BODY, PAD, SPECIAL, SRC, STOP
 
 
@@ -19,9 +20,7 @@ class Config:
     layers: int = 4
     heads: int = 4
     ff: int = 256
-    # Longest example on 20,000 worlds of the richer language: 530 tokens
-    # (train), 517 (ood); 320 cut 13% of them. Training refuses a longer one.
-    max_len: int = 576
+    max_len: int = MAX_LEN  # see reading.py
     # Each attention matrix (length x length per head) is kept for backward:
     # the sentence mask, like any dropout, rules out the memory-efficient kernel.
     dropout: float = 0.0
