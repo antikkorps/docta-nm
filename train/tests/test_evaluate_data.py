@@ -136,8 +136,10 @@ ASKED = "In what year was Varnelle founded?"
 
 def read_after(search_order, max_len):
     q = question("q1", ASKED, True, ["s1"])
-    [example] = build_examples([q], lambda world_id: lambda _: search_order, "train",
-                               max_len=max_len)  # fmt: skip
+    # The first round: what the question's own search left readable.
+    example, *_ = build_examples(
+        [q], lambda world_id: lambda _: search_order, "train", max_len=max_len
+    )
     return example.excerpts, example.label
 
 

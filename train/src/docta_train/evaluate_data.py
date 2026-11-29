@@ -71,8 +71,7 @@ def build_examples(
             read = {h.source_id for h in hits}
             more = hits + tuple(h for h in search(name) if h.source_id not in read)
             dug = readable(text, more, max_len)
-            if dug != hits:
-                yield Example(q["world_id"], q["question_id"], split, text, dug, enough(q, dug))
+            yield Example(q["world_id"], q["question_id"], split, text, dug, enough(q, dug))
 
 
 def dug_name(question: dict, hits: tuple[Hit, ...], bridges: Mapping[Key, Bridge]) -> str | None:
