@@ -17,7 +17,7 @@ class Predictor:
             raise ValueError(f"{checkpoint} is not an Evaluate core but a {saved['kind']} one")
         try:
             self.config = Config(**saved["config"])
-            self.vocab = Vocab(saved["vocab"])
+            self.vocab = Vocab(saved["vocab"], self.config.name_runs)
             self.model = CoreEvaluate(self.config, len(self.vocab.words))
             self.model.load_state_dict(saved["state"])
         except (KeyError, TypeError, ValueError, RuntimeError) as e:

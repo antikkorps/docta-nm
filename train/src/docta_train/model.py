@@ -28,6 +28,9 @@ class Config:
     # Flag the excerpt words the question also holds (see `overlap`). Off by
     # default so cores saved before it load unchanged.
     overlap: bool = False
+    # Read a whole name as one rank (words.ranks_by_run): tokens only, no
+    # weight, but the core must be served the way it was trained.
+    name_runs: bool = False
 
     def __post_init__(self):
         # With every head local, <cls> never sees an excerpt: training would run
