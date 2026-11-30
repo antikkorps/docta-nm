@@ -34,10 +34,10 @@ class Warmup:
 
     def next(self) -> float:
         self.done += 1
-        if self.steps and self.done < self.steps:
-            return self.lr * self.done / self.steps
-        if self.decay_until <= self.steps:
-            return self.lr
+        # Off, this is bit for bit the climb run A trained with.
+        climbed = self.lr * min(1.0, self.done / self.steps) if self.steps else self.lr
+        if self.decay_until <= self.steps or self.done <= self.steps:
+            return climbed
         progress = min(1.0, (self.done - self.steps) / (self.decay_until - self.steps))
         return self.lr * (FLOOR + (1 - FLOOR) * 0.5 * (1 + math.cos(math.pi * progress)))
 

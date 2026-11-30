@@ -39,16 +39,16 @@ def test_clipping_bounds_each_step_norm_only_when_asked(monkeypatch):
 
 
 def test_a_fresh_run_decays_over_all_its_epochs_and_saves_its_recipe(tmp_path):
-    run(tmp_path, 2, decay=True, clip=1.0)  # 32 examples by 8: 4 steps an epoch
+    run(tmp_path, 3, decay=True, clip=1.0)  # 32 examples by 8: 4 steps an epoch
     saved = torch.load(tmp_path / "last.pt", weights_only=True)["warmup"]
-    assert saved["decay_until"] == 8 and saved["clip"] == 1.0
+    assert saved["decay_until"] == 12 and saved["clip"] == 1.0
 
 
-def test_a_resume_keeps_its_own_recipe(tmp_path):
-    run(tmp_path, 1, decay=True, clip=1.0)
-    run(tmp_path, 1, resume=True)
+def test_a_resume_keeps_its_own_recipe_whatever_it_is_asked(tmp_path):
+    run(tmp_path, 3, decay=True, clip=1.0)
+    run(tmp_path, 1, resume=True, decay=False, clip=0.5)
     saved = torch.load(tmp_path / "last.pt", weights_only=True)["warmup"]
-    assert saved["decay_until"] == 4 and saved["clip"] == 1.0
+    assert saved["decay_until"] == 12 and saved["clip"] == 1.0
 
 
 def test_the_cli_passes_clip_and_decay(tmp_path, monkeypatch):
@@ -58,3 +58,26 @@ def test_the_cli_passes_clip_and_decay(tmp_path, monkeypatch):
     assert seen["clip"] == 1.0 and seen["decay"] is True
     seen = run_cli(tmp_path, monkeypatch)
     assert seen["clip"] == 0.0 and seen["decay"] is False
+
+
+def test_off_the_warmup_is_bit_for_bit_the_one_run_a_trained_with():
+    w = Warmup(lr=1e-3, steps=4000)
+    assert [w.next() for _ in range(4100)] == [1e-3 * min(1.0, d / 4000) for d in range(1, 4101)]
+
+
+def test_decay_shorter_than_the_warmup_is_refused_not_ignored(tmp_path):
+    import pytest
+
+    with pytest.raises(ValueError, match="--decay"):
+        run(tmp_path, 1, decay=True)  # 4 steps against a warmup of 10
+
+
+def test_a_run_saved_before_the_recipe_resumes_with_it_off(tmp_path):
+    run(tmp_path, 3)
+    saved = torch.load(tmp_path / "last.pt", weights_only=True)
+    for key in ("decay_until", "clip"):
+        del saved["warmup"][key]
+    torch.save(saved, tmp_path / "last.pt")
+    run(tmp_path, 1, resume=True, decay=True, clip=0.5)
+    after = torch.load(tmp_path / "last.pt", weights_only=True)["warmup"]
+    assert after["decay_until"] == 0 and after["clip"] == 0.0

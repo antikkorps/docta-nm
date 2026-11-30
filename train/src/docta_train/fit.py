@@ -12,6 +12,7 @@ import sys
 import time
 from collections.abc import Sequence
 from pathlib import Path
+from typing import TextIO
 
 import torch
 
@@ -67,32 +68,51 @@ def fit(
     out.mkdir(parents=True, exist_ok=True)
     # With the vocabulary, a dataset regenerated at the same size is refused too.
     data = {"seed": seed, "batch": batch, "train": len(train), "val": len(val)}
+    steps = math.ceil(len(train) / batch)  # an epoch's steps, as batches() cuts it
     vocab = vocab or Vocab.build(train)  # from train only: val stays unseen
     vocab = Vocab(vocab.words, config.name_runs)
-    run = checkpoint.resume(out / "last.pt", config, vocab, lr, data) if resume else None
-    decay_until = epochs * math.ceil(len(train) / batch) if decay else 0
-    run = run or checkpoint.fresh(
-        config, vocab, DEFAULT_LR if lr is None else lr, seed, warmup, decay_until, clip
-    )
+    if resume:
+        run = checkpoint.resume(out / "last.pt", config, vocab, lr, data)
+    else:
+        run = fresh_run(config, vocab, lr, seed, warmup, decay, clip, epochs * steps)
     train_data = encoded(train, vocab, config.max_len)
-    val_data = encoded(val, vocab, config.max_len)
-    shapes = [shape(e.question) for e in val]
-    start = time.monotonic()
+    val_data = (encoded(val, vocab, config.max_len), [shape(e.question) for e in val])
     with (out / "log.jsonl").open("a" if resume else "w", encoding="utf-8") as log:
-        for _ in range(epochs):
-            began = time.monotonic()
-            metrics = next_epoch(run, train_data, val_data, shapes, batch)
-            # Best, then last, then the log: a run killed in between resumes from
-            # an epoch whose best is already saved and whose line is not yet logged.
-            if run.best is metrics:
-                checkpoint.save_best(run, metrics, out / "model.pt")
-            checkpoint.save_last(run, out / "last.pt", data)
-            log.write(json.dumps({**metrics, "minutes": (time.monotonic() - start) / 60}) + "\n")
-            log.flush()
-            now = time.monotonic()
-            if over_budget(now - start, now - began, max_minutes):
-                break
+        train_epochs(run, train_data, val_data, batch, epochs, out, data, log, max_minutes)
     return {"best": run.best, "parameters": sum(p.numel() for p in run.model.parameters())}
+
+
+def train_epochs(
+    run: checkpoint.Run, train_data: Data, val_data: tuple[Data, list[str]], batch: int,
+    epochs: int, out: Path, data: dict, log: TextIO, max_minutes: float | None,
+) -> None:  # fmt: skip
+    """Saves and logs each epoch; stops early only on the time budget."""
+    start = time.monotonic()
+    for _ in range(epochs):
+        began = time.monotonic()
+        metrics = next_epoch(run, train_data, *val_data, batch)
+        # Best, then last, then the log: a run killed in between resumes from
+        # an epoch whose best is already saved and whose line is not yet logged.
+        if run.best is metrics:
+            checkpoint.save_best(run, metrics, out / "model.pt")
+        checkpoint.save_last(run, out / "last.pt", data)
+        log.write(json.dumps({**metrics, "minutes": (time.monotonic() - start) / 60}) + "\n")
+        log.flush()
+        now = time.monotonic()
+        if over_budget(now - start, now - began, max_minutes):
+            break
+
+
+def fresh_run(
+    config: Config, vocab: Vocab, lr: float | None, seed: int,
+    warmup: int, decay: bool, clip: float, total: int,
+) -> checkpoint.Run:  # fmt: skip
+    """`decay` ends on the run's last step; a run no longer than its warmup
+    would never decay, so it is refused rather than trained flat unawares."""
+    if decay and total <= warmup:
+        raise ValueError(f"--decay needs more steps than the warmup ({total} <= {warmup})")
+    lr = DEFAULT_LR if lr is None else lr
+    return checkpoint.fresh(config, vocab, lr, seed, warmup, total if decay else 0, clip)
 
 
 def next_epoch(
