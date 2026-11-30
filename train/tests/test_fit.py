@@ -260,3 +260,11 @@ def test_cli_says_how_to_fix_examples_too_long(tmp_path, monkeypatch, capsys):
 
 def raise_too_long(*args, **kwargs):
     raise ValueError("1 of 8 examples are longer than max_len 96")
+
+
+def test_cli_sets_how_many_worlds_a_word_needs(tmp_path, monkeypatch):
+    # Each of the 16 examples is its own world: at the default 20 the
+    # template's words stay out, at 10 they come in.
+    default = run_cli(tmp_path, monkeypatch)["vocab"].words
+    lowered = run_cli(tmp_path, monkeypatch, "--min-worlds", "10")["vocab"].words
+    assert "founded" not in default and "founded" in lowered

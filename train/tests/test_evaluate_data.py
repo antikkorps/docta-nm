@@ -1,5 +1,6 @@
 """The Evaluate dataset: what the core reads, and whether it is enough."""
 
+import pytest
 from docta_orchestrator.search import Hit
 from docta_train.evaluate_data import (
     Example,
@@ -159,3 +160,30 @@ def test_the_cut_never_skips_to_a_shorter_excerpt():
     # place of a more relevant one that did not fit.
     long = Hit("s3", "Notes", " ".join(["word"] * 40), 0.5)
     assert read_after([long, S1], max_len=30) == ((), False)
+
+
+@pytest.mark.parametrize("delex", [True, False])
+def test_the_cli_cuts_examples_to_the_length_asked(tmp_path, monkeypatch, delex):
+    # A shorter read length isolates long prose as a cause, labels recomputed
+    # by the same cut; the core's own window stays as it is.
+    import contextlib
+    import json
+
+    from docta_train import evaluate_data
+
+    rec = {"schema": "delex-v0", "type": "question", "world_id": "delex_bridges_train",
+           "question_id": "q1", "text": "?", "answerable": False,
+           "required_groups": []}  # fmt: skip
+    (tmp_path / "train.jsonl").write_text(json.dumps(rec) + "\n" if delex else "")
+    asked = []
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.setattr(evaluate_data.psycopg, "connect", lambda *a, **k: contextlib.nullcontext())
+    monkeypatch.setattr(
+        evaluate_data, "build_examples", lambda *a, max_len, **k: asked.append(max_len) or []
+    )
+    out = [str(tmp_path / "train.jsonl"), "--out", str(tmp_path / "out")] + ["--delex"] * delex
+    assert evaluate_data.main([*out, "--max-len", "300"]) == 0
+    assert evaluate_data.main(out) == 0
+    assert asked == [300, evaluate_data.MAX_LEN]
+    with pytest.raises(SystemExit):
+        evaluate_data.main([*out, "--max-len", str(evaluate_data.MAX_LEN + 1)])

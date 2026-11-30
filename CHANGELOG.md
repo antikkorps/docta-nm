@@ -13,6 +13,10 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Two knobs to find why delex text lowers the worlds' scores**: `fit
+  --min-worlds` sets how many worlds (or delex articles) a word needs to join
+  the vocabulary (20 by default), and `evaluate_data --max-len` cuts examples
+  shorter than the core's 576-token window, labels judged on what is kept.
 - **Evaluate examples hold only what the core can read**: excerpts are kept in
   search order up to the first that would pass 576 tokens, and the label is
   judged on those (a passage never read cannot make it enough). Real

@@ -124,7 +124,7 @@ def load(args: argparse.Namespace) -> tuple[list[Example], list[Example], dict[s
     require(train, "train")
     require(val, "val")
     shortcut = {"unbalanced": shape_accuracy(train, val)}
-    vocab = Vocab.build(train)
+    vocab = Vocab.build(train, args.min_worlds)
     if not args.no_balance:
         train, val = balance(train, args.seed), balance(val, args.seed)
     return train, val, shortcut | {"trained_on": shape_accuracy(train, val)}, vocab
