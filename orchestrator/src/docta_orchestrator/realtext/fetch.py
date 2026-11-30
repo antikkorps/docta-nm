@@ -15,6 +15,10 @@ from pathlib import Path
 # Wikimedia asks automated clients to name themselves; the public repository
 # is enough, no personal address.
 USER_AGENT = "docta-nm-corpus/0.1 (research; https://github.com/antikkorps/docta-nm)"
+# The query service throttles bursts (429) and briefly fails under load (502,
+# 503): it lets a request through again after a wait (seen 2026-11-30: ~15
+# queries at one a second, then 429; the same query passed two minutes later).
+RETRIES, TRANSIENT, DEFAULT_WAIT = 3, {429, 502, 503, 504}, 60.0
 
 
 class FetchError(RuntimeError):
@@ -33,18 +37,30 @@ class Fetcher:
         path = self.cache / f"{hashlib.sha256(full.encode()).hexdigest()}.json"
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
-        self.wait()
-        request = urllib.request.Request(full, headers={"User-Agent": USER_AGENT})
-        try:
-            with self.opener(request, timeout=120) as response:
-                body = response.read()
-        except (http.client.HTTPException, urllib.error.URLError, TimeoutError) as e:
-            raise FetchError(f"{url}: connection failed ({e!r})") from e
+        body = self.get(full, url)
         answer = checked(body, url)  # before saving: a broken answer is never cached
         partial = path.with_suffix(".partial")
         partial.write_bytes(body)
         os.replace(partial, path)  # an interrupted write leaves no truncated file
         return answer
+
+    def get(self, full: str, url: str) -> bytes:
+        """The body, waiting as the service asks when it refuses for a while."""
+        for attempt in range(RETRIES + 1):
+            self.wait()
+            request = urllib.request.Request(full, headers={"User-Agent": USER_AGENT})
+            try:
+                with self.opener(request, timeout=120) as response:
+                    return response.read()
+            except urllib.error.HTTPError as e:
+                delay = e.headers.get("Retry-After") if e.headers else None
+                if e.code not in TRANSIENT or attempt == RETRIES:
+                    said = f", Retry-After {delay}" if delay else ""
+                    raise FetchError(f"{url}: refused ({e.code}{said})") from e
+                self.sleep(float(delay) if delay and delay.isdigit() else DEFAULT_WAIT)
+            except (http.client.HTTPException, urllib.error.URLError, TimeoutError) as e:
+                raise FetchError(f"{url}: connection failed ({e!r})") from e
+        raise AssertionError("unreachable: the last attempt returns or raises")
 
     def wait(self) -> None:
         now = time.monotonic()

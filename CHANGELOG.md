@@ -13,6 +13,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Collection waits when Wikidata throttles it**: on 429 or 502–504 the
+  fetcher waits as `Retry-After` asks (a minute otherwise) and tries again, up
+  to three times, naming the delay if it still fails.
 - **`fit --clip` and `fit --decay`**: gradient-norm clipping and a cosine decay
   of the rate to a tenth by the last epoch, to test whether a steadier recipe
   stops whole question shapes flipping between epochs. Off by default. Each
