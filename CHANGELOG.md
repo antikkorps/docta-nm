@@ -156,6 +156,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Changed
 
+- **Delex names no longer shift when the collection grows**: each real name
+  starts at a pool position its spelling fixes, instead of taking the next
+  pool name in sorted order. Collecting 3,000 articles instead of 1,000 now
+  keeps 98% of the old names (it kept none); the pool grows to 3 million
+  names (`--names 3000000`, same seed), a size now fixed: positions depend
+  on it. Which words are names still follows the domain's counts.
 - **Delex after the hand check** (50 paragraphs checked by Franck: 45
   clean, 5 with something real): words of scripts without letter case
   (Korean, Chinese) and acronyms in capitals ("SKY") are now names, and
