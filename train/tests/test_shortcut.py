@@ -63,8 +63,8 @@ def test_balance_never_pairs_a_world_label_with_a_delex_one():
 
 def test_adding_delex_examples_leaves_the_worlds_sample_as_it_was():
     worlds = [example(i, CHAIN, i % 3 == 0) for i in range(30)]
-    delex = [Example("delex_bridges_train", f"d{i}", "train", f"Is Kelda Bridge {i}?", (), i % 2)
-             for i in range(10)]  # fmt: skip
+    delex = [Example("delex_bridges_train", f"d{i}", "train", f"Is Kelda Bridge {i}?", (),
+                     bool(i % 2)) for i in range(10)]  # fmt: skip
     alone = balance(worlds, seed=3)
     mixed = [e for e in balance(worlds + delex, seed=3) if not e.world_id.startswith("delex_")]
     assert mixed == alone

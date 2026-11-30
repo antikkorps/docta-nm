@@ -39,3 +39,15 @@ def test_a_resume_cannot_switch_name_runs_on_midway(tmp_path):
                               out=tmp_path)  # fmt: skip
     with pytest.raises(ResumeError, match="without --name-runs"):
         config_of(args)
+
+
+def test_fit_trains_on_the_tokens_it_will_be_served(tmp_path, monkeypatch):
+    from docta_train import fit as fit_module
+
+    seen, real = [], fit_module.encoded
+    monkeypatch.setattr(
+        fit_module, "encoded", lambda ex, v, n: seen.append(v.name_runs) or real(ex, v, n)
+    )
+    fit(examples("train", 16), examples("val", 4), tmp_path, replace(TINY, name_runs=True),
+        epochs=1, batch=8, lr=3e-3, seed=0)  # fmt: skip
+    assert seen == [True, True]

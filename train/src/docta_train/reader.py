@@ -99,7 +99,7 @@ class ReadPredictor:
         if saved.get("kind") != "read":
             raise ValueError(f"{checkpoint} is not a Read core: train one with `just fit-read`")
         self.config = Config(**saved["config"])
-        self.vocab = Vocab(saved["vocab"])
+        self.vocab = Vocab(saved["vocab"], self.config.name_runs)
         self.model = CoreRead(self.config, len(self.vocab.words))
         if "bridge.weight" not in saved["state"]:
             stale = "predates the bridge pointer: rerun `just read-data && just fit-read`"

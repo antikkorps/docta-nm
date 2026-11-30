@@ -118,3 +118,11 @@ def test_without_name_runs_each_word_keeps_its_own_rank():
     assert ranked(vocab(), "Is Orlan Teste taller than Ana Lo?") == [
         "<name_1>", "<name_2>", "<name_3>", "<name_4>",
     ]  # fmt: skip
+
+
+def test_with_name_runs_names_past_the_cap_share_the_last_rank():
+    v = Vocab(vocab().words, name_runs=True)
+    assert ranked(v, "Is Ana Lo, Bo Cel, Dun, Eve Fa or Gil here?") == [
+        "<name_1>", "<name_1>", "<name_2>", "<name_2>", "<name_3>",
+        "<name_4>", "<name_4>", "<name_4>",
+    ]  # fmt: skip
