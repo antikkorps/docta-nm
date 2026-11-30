@@ -72,6 +72,22 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"learning-rate climb in steps (default {DEFAULT_WARMUP}); a resume keeps its own",
     )
     p.add_argument(
+        "--clip",
+        type=within(float, 0, float("inf")),
+        default=0.0,
+        help="bound each step's gradient norm (0: off; a resume keeps the run's own)",
+    )
+    p.add_argument(
+        "--decay",
+        action="store_true",
+        help="after warmup, lower the rate along a cosine to a tenth by the last epoch",
+    )
+    p.add_argument(
+        "--keep-epochs",
+        action="store_true",
+        help="also save OUT/epoch-N.pt each epoch, to score held-out data epoch by epoch",
+    )
+    p.add_argument(
         "--max-train", type=int, help="cap the training examples read (before balancing)"
     )
     p.add_argument(
