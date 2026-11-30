@@ -13,6 +13,10 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **`fit --name-runs`**: a whole name ("Kelda Bridge") takes one rank instead
+  of one per word, for a screen of why delex text lowers the worlds' scores.
+  Balancing now keeps worlds and delex apart, one draw per group, so adding
+  delex no longer changes which worlds examples are trained on.
 - **Two knobs to find why delex text lowers the worlds' scores**: `fit
   --min-worlds` sets how many worlds (or delex articles) a word needs to join
   the vocabulary (20 by default), and `evaluate_data --max-len` cuts examples
