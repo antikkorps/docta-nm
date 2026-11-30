@@ -57,12 +57,14 @@ def fit(
     warmup: int = 0,
     decay: bool = False,
     clip: float = 0.0,
+    keep_epochs: bool = False,
 ) -> dict:
     """Trains from scratch, or `epochs` more on OUT/last.pt with `resume`;
     keeps the epoch with the best validation accuracy in OUT/model.pt. `lr`
     None means the default when fresh, the run's own when resumed. `vocab`
     defaults to the one learned from `train`. `decay` brings a fresh run's
-    rate down by its last epoch; a resume keeps its own recipe."""
+    rate down by its last epoch; a resume keeps its own recipe.
+    `keep_epochs` also saves OUT/epoch-N.pt each epoch."""
     require(train, "train")
     require(val, "val")
     out.mkdir(parents=True, exist_ok=True)
@@ -78,13 +80,15 @@ def fit(
     train_data = encoded(train, vocab, config.max_len)
     val_data = (encoded(val, vocab, config.max_len), [shape(e.question) for e in val])
     with (out / "log.jsonl").open("a" if resume else "w", encoding="utf-8") as log:
-        train_epochs(run, train_data, val_data, batch, epochs, out, data, log, max_minutes)
+        keep = out if keep_epochs else None
+        train_epochs(run, train_data, val_data, batch, epochs, out, data, log, max_minutes, keep)
     return {"best": run.best, "parameters": sum(p.numel() for p in run.model.parameters())}
 
 
 def train_epochs(
     run: checkpoint.Run, train_data: Data, val_data: tuple[Data, list[str]], batch: int,
     epochs: int, out: Path, data: dict, log: TextIO, max_minutes: float | None,
+    keep: Path | None = None,
 ) -> None:  # fmt: skip
     """Saves and logs each epoch; stops early only on the time budget."""
     start = time.monotonic()
@@ -96,6 +100,8 @@ def train_epochs(
         if run.best is metrics:
             checkpoint.save_best(run, metrics, out / "model.pt")
         checkpoint.save_last(run, out / "last.pt", data)
+        if keep is not None:
+            checkpoint.save_best(run, metrics, keep / f"epoch-{run.epoch}.pt")
         log.write(json.dumps({**metrics, "minutes": (time.monotonic() - start) / 60}) + "\n")
         log.flush()
         now = time.monotonic()
@@ -187,7 +193,7 @@ def main(argv: list[str]) -> int:
             train, val, args.out, config_of(args), args.epochs, args.batch,
             args.lr, args.seed, args.max_minutes,
             resume=args.resume, vocab=vocab, warmup=args.warmup,
-            decay=args.decay, clip=args.clip,
+            decay=args.decay, clip=args.clip, keep_epochs=args.keep_epochs,
         )  # fmt: skip
     except (OSError, ValueError) as e:  # --out unwritable, a ResumeError, examples too long
         print(f"error: {e}", file=sys.stderr)

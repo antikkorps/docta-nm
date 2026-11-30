@@ -15,7 +15,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 - **`fit --clip` and `fit --decay`**: gradient-norm clipping and a cosine decay
   of the rate to a tenth by the last epoch, to test whether a steadier recipe
-  stops whole question shapes flipping between epochs. Off by default.
+  stops whole question shapes flipping between epochs. Off by default. Each
+  epoch now logs the gradient norm and how often clipping acted;
+  `--keep-epochs` keeps a core per epoch to score held-out data afterwards.
 - **`fit --name-runs`**: a whole name ("Kelda Bridge") takes one rank instead
   of one per word, for a screen of why delex text lowers the worlds' scores.
   Balancing now keeps worlds and delex apart, one draw per group, so adding

@@ -94,3 +94,20 @@ def test_the_log_says_how_large_the_gradient_was_and_how_often_the_clip_bit(tmp_
     run(tmp_path / "off", 1)
     line = json.loads((tmp_path / "off" / "log.jsonl").read_text())
     assert line["grad_norm_mean"] > 0 and line["clipped_share"] == 0.0
+
+
+def test_keep_epochs_saves_a_servable_core_at_every_epoch(tmp_path):
+    # To follow a held-out score epoch by epoch (delex-val's AUC) after the run.
+    from docta_train.predictor import Predictor
+
+    run(tmp_path, 2, keep_epochs=True)
+    assert Predictor(tmp_path / "epoch-1.pt") and Predictor(tmp_path / "epoch-2.pt")
+    run(tmp_path / "off", 1)
+    assert not list((tmp_path / "off").glob("epoch-*.pt"))
+
+
+def test_the_cli_keeps_epochs_when_asked(tmp_path, monkeypatch):
+    from test_fit import run_cli
+
+    assert run_cli(tmp_path, monkeypatch, "--keep-epochs")["keep_epochs"] is True
+    assert run_cli(tmp_path, monkeypatch)["keep_epochs"] is False

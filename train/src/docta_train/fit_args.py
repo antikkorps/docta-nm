@@ -83,6 +83,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="after warmup, lower the rate along a cosine to a tenth by the last epoch",
     )
     p.add_argument(
+        "--keep-epochs",
+        action="store_true",
+        help="also save OUT/epoch-N.pt each epoch, to score held-out data epoch by epoch",
+    )
+    p.add_argument(
         "--max-train", type=int, help="cap the training examples read (before balancing)"
     )
     p.add_argument(
