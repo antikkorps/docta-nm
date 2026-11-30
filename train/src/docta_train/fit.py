@@ -6,6 +6,7 @@ and OUT/log.jsonl. `--resume` adds `--epochs` more to the run in OUT.
 
 import argparse
 import json
+import math
 import random
 import sys
 import time
@@ -53,11 +54,14 @@ def fit(
     resume: bool = False,
     vocab: Vocab | None = None,
     warmup: int = 0,
+    decay: bool = False,
+    clip: float = 0.0,
 ) -> dict:
     """Trains from scratch, or `epochs` more on OUT/last.pt with `resume`;
     keeps the epoch with the best validation accuracy in OUT/model.pt. `lr`
     None means the default when fresh, the run's own when resumed. `vocab`
-    defaults to the one learned from `train`."""
+    defaults to the one learned from `train`. `decay` brings a fresh run's
+    rate down by its last epoch; a resume keeps its own recipe."""
     require(train, "train")
     require(val, "val")
     out.mkdir(parents=True, exist_ok=True)
@@ -66,7 +70,10 @@ def fit(
     vocab = vocab or Vocab.build(train)  # from train only: val stays unseen
     vocab = Vocab(vocab.words, config.name_runs)
     run = checkpoint.resume(out / "last.pt", config, vocab, lr, data) if resume else None
-    run = run or checkpoint.fresh(config, vocab, DEFAULT_LR if lr is None else lr, seed, warmup)
+    decay_until = epochs * math.ceil(len(train) / batch) if decay else 0
+    run = run or checkpoint.fresh(
+        config, vocab, DEFAULT_LR if lr is None else lr, seed, warmup, decay_until, clip
+    )
     train_data = encoded(train, vocab, config.max_len)
     val_data = encoded(val, vocab, config.max_len)
     shapes = [shape(e.question) for e in val]
@@ -161,6 +168,7 @@ def main(argv: list[str]) -> int:
             train, val, args.out, config_of(args), args.epochs, args.batch,
             args.lr, args.seed, args.max_minutes,
             resume=args.resume, vocab=vocab, warmup=args.warmup,
+            decay=args.decay, clip=args.clip,
         )  # fmt: skip
     except (OSError, ValueError) as e:  # --out unwritable, a ResumeError, examples too long
         print(f"error: {e}", file=sys.stderr)

@@ -35,11 +35,14 @@ class Run:
     best: dict | None = None
 
 
-def fresh(config: Config, vocab: Vocab, lr: float, seed: int, warmup: int = 0) -> Run:
+def fresh(config: Config, vocab: Vocab, lr: float, seed: int, warmup: int = 0,
+          decay_until: int = 0, clip: float = 0.0) -> Run:  # fmt: skip
     torch.manual_seed(seed)
     model = CoreEvaluate(config, len(vocab.words))
     optimiser = torch.optim.AdamW(model.parameters(), lr=lr)
-    return Run(model, optimiser, random.Random(seed), vocab, Warmup(lr, warmup))
+    return Run(
+        model, optimiser, random.Random(seed), vocab, Warmup(lr, warmup, 0, decay_until, clip)
+    )
 
 
 def save_best(run: Run, metrics: dict, path: Path) -> None:

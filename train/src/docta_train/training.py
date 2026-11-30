@@ -1,5 +1,6 @@
 """Training steps and validation for the Evaluate core: deterministic, CPU-only."""
 
+import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
@@ -12,19 +13,33 @@ Batch = tuple[Sequence[list[int]], torch.Tensor]  # (token ids, 0/1 labels)
 LOSS = nn.BCEWithLogitsLoss()
 
 
+FLOOR = 0.1  # a decayed rate ends at this share of its peak, then holds
+
+
 @dataclass
 class Warmup:
-    """The learning rate of each step: a straight climb over the first `steps`
-    ones, then `lr`. Without it a high rate locks a fresh transformer on one
-    constant answer (seen at 1e-3: two epochs at 50%)."""
+    """The recipe of each step: a straight climb over the first `steps` ones,
+    then `lr`. Without it a high rate locks a fresh transformer on one
+    constant answer (seen at 1e-3: two epochs at 50%). With `decay_until`, the
+    rate then falls along a cosine to a tenth by that step and holds there;
+    with `clip`, each step's gradient norm is bounded. Both target whole
+    question shapes flipping between epochs (run A); off, nothing changes.
+    Saved with the run, so a resume keeps its own recipe."""
 
     lr: float
     steps: int
     done: int = 0  # steps taken so far, across epochs and resumes
+    decay_until: int = 0
+    clip: float = 0.0
 
     def next(self) -> float:
         self.done += 1
-        return self.lr * min(1.0, self.done / self.steps) if self.steps else self.lr
+        if self.steps and self.done < self.steps:
+            return self.lr * self.done / self.steps
+        if self.decay_until <= self.steps:
+            return self.lr
+        progress = min(1.0, (self.done - self.steps) / (self.decay_until - self.steps))
+        return self.lr * (FLOOR + (1 - FLOOR) * 0.5 * (1 + math.cos(math.pi * progress)))
 
 
 def over_budget(elapsed: float, last_epoch: float, max_minutes: float | None) -> bool:
@@ -65,6 +80,8 @@ def run_epoch(
         loss = LOSS(model(*pad_batch(sequences)), labels.float())
         optimiser.zero_grad()
         loss.backward()
+        if warmup is not None and warmup.clip:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), warmup.clip)
         optimiser.step()
         losses.append(loss.item())
     return sum(losses) / len(losses)
