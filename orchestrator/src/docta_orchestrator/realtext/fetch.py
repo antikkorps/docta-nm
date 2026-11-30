@@ -15,10 +15,11 @@ from pathlib import Path
 # Wikimedia asks automated clients to name themselves; the public repository
 # is enough, no personal address.
 USER_AGENT = "docta-nm-corpus/0.1 (research; https://github.com/antikkorps/docta-nm)"
-# The query service throttles bursts (429) and briefly fails under load (502,
-# 503): it lets a request through again after a wait (seen 2026-11-30: ~15
+# The query service throttles bursts (429) and briefly fails under load
+# (502-504): it lets a request through again after a wait (seen 2026-11-30: ~15
 # queries at one a second, then 429; the same query passed two minutes later).
 RETRIES, TRANSIENT, DEFAULT_WAIT = 3, {429, 502, 503, 504}, 60.0
+MAX_WAIT = 600.0  # a longer ask means rerun later, not a run frozen for hours
 
 
 class FetchError(RuntimeError):
@@ -53,11 +54,12 @@ class Fetcher:
                 with self.opener(request, timeout=120) as response:
                     return response.read()
             except urllib.error.HTTPError as e:
+                e.close()
                 delay = e.headers.get("Retry-After") if e.headers else None
                 if e.code not in TRANSIENT or attempt == RETRIES:
                     said = f", Retry-After {delay}" if delay else ""
                     raise FetchError(f"{url}: refused ({e.code}{said})") from e
-                self.sleep(float(delay) if delay and delay.isdigit() else DEFAULT_WAIT)
+                self.sleep(seconds(delay))
             except (http.client.HTTPException, urllib.error.URLError, TimeoutError) as e:
                 raise FetchError(f"{url}: connection failed ({e!r})") from e
         raise AssertionError("unreachable: the last attempt returns or raises")
@@ -67,6 +69,13 @@ class Fetcher:
         if self.last is not None and now - self.last < self.pause:
             self.sleep(self.pause - (now - self.last))
         self.last = time.monotonic()
+
+
+def seconds(delay: str | None) -> float:
+    """Retry-After in seconds; a date or anything else waits the default."""
+    text = (delay or "").strip()
+    wait = float(text) if text.isascii() and text.isdigit() else DEFAULT_WAIT
+    return min(wait, MAX_WAIT)
 
 
 def checked(body: bytes, url: str) -> dict:

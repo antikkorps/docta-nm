@@ -7,7 +7,7 @@ import urllib.error
 from email.message import Message
 
 import pytest
-from docta_orchestrator.realtext.fetch import RETRIES, Fetcher, FetchError
+from docta_orchestrator.realtext.fetch import MAX_WAIT, RETRIES, Fetcher, FetchError
 
 
 def refusal(code, retry_after=None):
@@ -53,6 +53,7 @@ def test_a_service_that_keeps_refusing_ends_in_an_error_naming_its_delay(tmp_pat
     with pytest.raises(FetchError, match="429.*Retry-After 120"):
         fetcher(tmp_path, opener, waits).json("https://x.org/sparql", {})
     assert opener.calls == RETRIES + 1 and list(tmp_path.iterdir()) == []
+    assert waits == [120.0] * RETRIES  # no pointless wait after the last try
 
 
 def test_a_request_the_service_rejects_is_not_retried(tmp_path):
@@ -61,3 +62,28 @@ def test_a_request_the_service_rejects_is_not_retried(tmp_path):
     with pytest.raises(FetchError, match="404"):
         fetcher(tmp_path, opener, waits).json("https://x.org/sparql", {})
     assert opener.calls == 1 and waits == []
+
+
+@pytest.mark.parametrize("asked", ["Wed, 21 Oct 2026 07:28:00 GMT", "\u00b2", "1.5"])
+def test_a_delay_that_is_not_whole_seconds_waits_the_default(tmp_path, asked):
+    waits = []
+    fetcher(tmp_path, Answers(refusal(503, asked)), waits).json("https://x.org/sparql", {})
+    assert waits == [60.0]
+
+
+def test_a_very_long_delay_is_capped(tmp_path):
+    waits = []
+    fetcher(tmp_path, Answers(refusal(504, "86400")), waits).json("https://x.org/sparql", {})
+    assert waits == [MAX_WAIT]
+
+
+def test_a_dropped_connection_is_not_retried(tmp_path):
+    waits, calls = [], []
+
+    def down(request, timeout):
+        calls.append(1)
+        raise urllib.error.URLError("down")
+
+    with pytest.raises(FetchError, match="connection failed"):
+        fetcher(tmp_path, down, waits).json("https://x.org/sparql", {})
+    assert calls == [1] and waits == []
