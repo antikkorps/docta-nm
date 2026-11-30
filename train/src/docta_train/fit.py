@@ -16,7 +16,7 @@ from typing import TextIO
 
 import torch
 
-from docta_train import checkpoint
+from docta_train import checkpoint, training
 from docta_train.evaluate_data import Example, read_examples
 from docta_train.fit_args import DEFAULT_LR, build_parser, config_of
 from docta_train.guard import protect_machine
@@ -120,12 +120,11 @@ def next_epoch(
 ) -> dict:
     """One epoch of training then validation; `run` moves to it."""
     run.epoch += 1
-    metrics = {
-        "epoch": run.epoch,
-        "train_loss": run_epoch(
-            run.model, run.optimiser, batches(train_data, batch, run.rng), run.warmup
-        ),
-    }
+    norms: list[float] = []
+    loss = run_epoch(
+        run.model, run.optimiser, batches(train_data, batch, run.rng), run.warmup, norms
+    )
+    metrics = {"epoch": run.epoch, "train_loss": loss} | training.norm_stats(norms, run.warmup.clip)
     metrics |= validate(run.model, batches(val_data, batch), shapes)
     if better(metrics, run.best):
         run.best = metrics

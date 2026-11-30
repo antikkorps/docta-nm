@@ -81,3 +81,16 @@ def test_a_run_saved_before_the_recipe_resumes_with_it_off(tmp_path):
     run(tmp_path, 1, resume=True, decay=True, clip=0.5)
     after = torch.load(tmp_path / "last.pt", weights_only=True)["warmup"]
     assert after["decay_until"] == 0 and after["clip"] == 0.0
+
+
+def test_the_log_says_how_large_the_gradient_was_and_how_often_the_clip_bit(tmp_path):
+    # Without it, a run with --clip cannot tell whether clipping ever acted.
+    import json
+
+    run(tmp_path, 3, clip=1e-6)
+    line = json.loads((tmp_path / "log.jsonl").read_text().splitlines()[-1])
+    assert line["grad_norm_mean"] > 1e-6 and line["grad_norm_max"] >= line["grad_norm_mean"]
+    assert line["clipped_share"] == 1.0
+    run(tmp_path / "off", 1)
+    line = json.loads((tmp_path / "off" / "log.jsonl").read_text())
+    assert line["grad_norm_mean"] > 0 and line["clipped_share"] == 0.0

@@ -68,6 +68,7 @@ def run_epoch(
     optimiser: torch.optim.Optimizer,
     batches: Iterable[Batch],
     warmup: Warmup | None = None,
+    norms: list[float] | None = None,
 ) -> float:
     """One optimiser step per batch; returns the mean loss. The optimiser is
     passed in so AdamW's moments carry over from one epoch to the next."""
@@ -81,10 +82,30 @@ def run_epoch(
         optimiser.zero_grad()
         loss.backward()
         if warmup is not None and warmup.clip:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), warmup.clip)
+            norm = torch.nn.utils.clip_grad_norm_(model.parameters(), warmup.clip)
+        elif norms is not None:
+            norm = grad_norm(model)
+        if norms is not None:
+            norms.append(float(norm))
         optimiser.step()
         losses.append(loss.item())
     return sum(losses) / len(losses)
+
+
+def grad_norm(model: nn.Module) -> torch.Tensor:
+    """The norm clipping would see, read without touching the gradients, so a
+    run without --clip trains exactly as before."""
+    grads = [p.grad.detach().norm(2) for p in model.parameters() if p.grad is not None]
+    return torch.stack(grads).norm(2)
+
+
+def norm_stats(norms: Sequence[float], clip: float) -> dict[str, float]:
+    """Whether --clip ever acted: the share of steps it cut down."""
+    return {
+        "grad_norm_mean": sum(norms) / len(norms),
+        "grad_norm_max": max(norms),
+        "clipped_share": sum(n > clip for n in norms) / len(norms) if clip else 0.0,
+    }
 
 
 def train_steps(model: nn.Module, batches: Iterable[Batch], lr: float) -> float:
