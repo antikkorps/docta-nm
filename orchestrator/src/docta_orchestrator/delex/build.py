@@ -5,7 +5,14 @@ data/delex/bridges/rewritten --names data/delex/names.txt`.
 Writes articles.jsonl and entities.jsonl in the probe's format, so its
 question machinery runs on them, and mapping.json (each original name's
 replacement, each article's shift and factor) apart: ground truth for the
-leak check, never a model's input."""
+leak check, never a model's input.
+
+The pool: `docta-worldgen --seed 42 --emit-names data/delex/names.txt
+--names 3000000`. Each name sits at a position its spelling fixes, so a
+pool far larger than any domain's names keeps collisions, and with them the
+renames a larger collection causes, rare. Its size is fixed: positions
+depend on it, so another size renames every name. Which words count as
+names still follows the domain's counts: a larger collection may move a few."""
 
 import argparse
 import json

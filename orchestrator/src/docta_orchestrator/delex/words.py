@@ -7,6 +7,7 @@ far more often than "Bridge"). A word of the answer key or of a link that
 is never written in lowercase counts too, even at sentence starts only.
 Sentence starts alone prove nothing: every word is capitalised there."""
 
+import hashlib
 import re
 from collections import Counter
 from collections.abc import Iterable
@@ -133,13 +134,33 @@ class Namer:
         self.pool, self.forbidden = pool, forbidden
 
     def assign(self, originals: set[str]) -> dict[str, str]:
-        """Sorted originals take pool names in order: the same corpus maps the
-        same way whatever order its articles came in."""
-        free = (n for n in self.pool if n.lower() not in self.forbidden)
+        """Each original starts at a pool position drawn from its own spelling
+        and takes the first free, allowed name from there. A larger collection
+        then renames an original only where it meets a collision or a newly
+        forbidden word (and the few next to it along that run of the pool),
+        instead of shifting every name after the first added one, so the
+        same article mostly reads the same in both."""
+        taken: set[str] = set()
         out = {}
-        for original in sorted(originals):
-            name = next(free, None)
+        for original in sorted(originals):  # sorted: collisions resolve the same way
+            name = self.first_free(start(original, len(self.pool)), taken)
             if name is None:
                 raise ValueError(f"name pool too small for {len(originals)} names")
+            taken.add(name)
             out[original] = name
         return out
+
+    def first_free(self, i: int, taken: set[str]) -> str | None:
+        n = len(self.pool)
+        for step in range(n):
+            name = self.pool[(i + step) % n]
+            if name not in taken and name.lower() not in self.forbidden:
+                return name
+        return None
+
+
+def start(original: str, size: int) -> int:
+    """A position fixed by the spelling and the pool's size: sha256, as
+    Python's own hash changes from run to run. A pool of another size moves
+    every name, so the pool's size stays fixed (see delex.build)."""
+    return int.from_bytes(hashlib.sha256(original.encode()).digest()[:8], "big") % size

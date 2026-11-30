@@ -3,6 +3,7 @@ value becomes an invented one, the same way in the text and in the facts."""
 
 import random
 
+import pytest
 from docta_orchestrator.delex import numbers, rewrite, words
 
 ARTICLE = {
@@ -36,9 +37,52 @@ def test_entity_words_skip_any_word_seen_in_lowercase():
     assert found == {"Brask", "Mount", "Orlo", "Smith", "Varn"}
 
 
-def test_names_are_consistent_skip_corpus_words_and_follow_a_fixed_order():
-    namer = words.Namer(["Mountain", "Kelda", "Rosta", "Thive"], forbidden={"mountain"})
-    assert namer.assign({"Varn", "Brask"}) == {"Brask": "Kelda", "Varn": "Rosta"}
+POOL = [f"Nam{i:04d}" for i in range(10_000)]
+
+
+def test_names_skip_corpus_words_and_never_repeat():
+    namer = words.Namer(["Mountain", "Kelda", "Rosta"], forbidden={"mountain"})
+    out = namer.assign({"Varn", "Brask"})
+    assert sorted(out.values()) == ["Kelda", "Rosta"]
+
+
+def test_adding_names_leaves_the_names_already_given():
+    # A larger collection must not rename the articles a smaller one held,
+    # or data built from both no longer describe the same text. These
+    # strings land on no common slot; a collision may still move a name.
+    first = [f"Orig{i}" for i in range(50)]
+    more = [f"Extra{i}" for i in range(50)]
+    before = words.Namer(POOL, set()).assign(set(first))
+    after = words.Namer(POOL, set()).assign(set(first + more))
+    assert {o: after[o] for o in first} == before
+
+
+def test_a_newly_forbidden_word_moves_only_the_name_that_held_it():
+    first = {f"Orig{i}" for i in range(50)}
+    before = words.Namer(POOL, set()).assign(first)
+    lost = before["Orig7"]
+    after = words.Namer(POOL, {lost.lower()}).assign(first)
+    assert after["Orig7"] != lost
+    assert {o: n for o, n in after.items() if o != "Orig7"} == {
+        o: n for o, n in before.items() if o != "Orig7"
+    }
+
+
+def test_names_meeting_on_one_slot_still_get_distinct_names():
+    # Three names in a pool of three: every start collides with another.
+    out = words.Namer(["Kelda", "Rosta", "Thive"], set()).assign({"Varn", "Brask", "Orlo"})
+    assert sorted(out.values()) == ["Kelda", "Rosta", "Thive"]
+
+
+def test_the_start_depends_on_the_spelling_alone_not_on_the_process():
+    # Python's hash() changes with each process: a rewrite would differ
+    # from run to run without anything in one test noticing.
+    assert words.start("Varn", 10_000) == 113
+
+
+def test_a_pool_too_small_is_refused():
+    with pytest.raises(ValueError, match="pool too small"):
+        words.Namer(["Kelda", "Mountain"], forbidden={"mountain"}).assign({"Varn", "Brask"})
 
 
 def test_years_shift_and_quantities_scale_keeping_their_form():
