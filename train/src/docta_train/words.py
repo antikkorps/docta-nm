@@ -22,7 +22,7 @@ from docta_orchestrator.search import Hit
 
 from docta_train.evaluate_data import Example
 from docta_train.reading import WORD
-from docta_train.shortcut import NAME
+from docta_train.shortcut import NAME, corpus
 
 SPECIAL = ("<pad>", "<cls>", "<unk>", "<num>", "<name>", "<src>", "<body>", "<stop>")
 MAX_NAMES = 4  # a comparison of two people names four words
@@ -43,23 +43,56 @@ def names(question: str) -> list[str]:
     return [m.group() for m in NAME.finditer(question) if m.start() > 0]
 
 
+def name_runs(question: str) -> list[list[str]]:
+    """The question's names grouped into whole names: capitalised words with
+    only spaces between them ("Kelda Bridge"). A lowercase particle splits a
+    name in two ("University of Velmin"): kept simple for a first test."""
+    question = question.strip()
+    runs: list[list[str]] = []
+    last = None
+    for m in (m for m in NAME.finditer(question) if m.start() > 0):
+        if last is not None and question[last.end() : m.start()].isspace():
+            runs[-1].append(m.group())
+        else:
+            runs.append([m.group()])
+        last = m
+    return runs
+
+
+def rank(n: int) -> str:
+    return RANKS[min(n, MAX_NAMES - 1)]
+
+
+def ranks_by_run(question: str) -> dict[str, str]:
+    """Each word takes its whole name's rank, so a part of the name seen alone
+    keeps it; a word two names share ("Bridge") tells them apart no more."""
+    of_run: dict[tuple[str, ...], str] = {}
+    out: dict[str, str] = {}
+    for run in name_runs(question):
+        r = of_run.setdefault(tuple(run), rank(len(of_run)))
+        for word in run:
+            out[word] = r if out.get(word, r) == r else "<name>"
+    return out
+
+
 def units(e: Example) -> list[tuple[str, str]]:
     """(unit, text) pairs for counting where a word appears: the world, or
     for a delexicalised example each excerpt's own article."""
     texts = [(e.world_id, e.question)]
+    delex = corpus(e) == "delex"
     for h in e.excerpts:
-        delex = e.world_id.startswith("delex_")
         unit = f"{e.world_id}:{h.source_id.split(':')[0]}" if delex else e.world_id
         texts.append((unit, f"{h.title} {h.body}"))
     return texts
 
 
 class Vocab:
-    def __init__(self, words: Sequence[str]):
+    def __init__(self, words: Sequence[str], name_runs: bool = False):
         if tuple(words[: len(FIXED)]) != FIXED:
             raise ValueError("vocabulary without the current special tokens")
         self.words = tuple(words)
         self.index = {w: i for i, w in enumerate(self.words)}
+        self.name_runs = name_runs
 
     @classmethod
     def build(cls, examples: Iterable[Example], min_worlds: int = MIN_WORLDS) -> "Vocab":
@@ -75,9 +108,9 @@ class Vocab:
         return cls(FIXED + tuple(w for w in kept if not w.isdigit() and w != "."))
 
     def tokens(self, question: str, excerpts: Iterable[Hit]) -> list[str]:
-        ranks: dict[str, str] = {}
-        for name in names(question):
-            ranks.setdefault(name, RANKS[min(len(ranks), MAX_NAMES - 1)])
+        ranks: dict[str, str] = ranks_by_run(question) if self.name_runs else {}
+        for name in [] if self.name_runs else names(question):
+            ranks.setdefault(name, rank(len(ranks)))
         opener = next(iter(WORD.findall(question)), "")
         if opener.lower() not in self.index and opener not in ranks:
             # Held-out questions open with words train never saw ("When"):

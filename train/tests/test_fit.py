@@ -131,7 +131,7 @@ def run_cli(tmp_path, monkeypatch, *flags):
     monkeypatch.setattr(
         fit_module,
         "fit",
-        lambda train, val, *a, **kw: seen.update(train=train, val=val, **kw) or {},
+        lambda train, val, *a, **kw: seen.update(train=train, val=val, args=a, **kw) or {},
     )
     fit_module.main(["--data", str(tmp_path), *flags])
     return seen

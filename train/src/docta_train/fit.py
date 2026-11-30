@@ -64,6 +64,7 @@ def fit(
     # With the vocabulary, a dataset regenerated at the same size is refused too.
     data = {"seed": seed, "batch": batch, "train": len(train), "val": len(val)}
     vocab = vocab or Vocab.build(train)  # from train only: val stays unseen
+    vocab = Vocab(vocab.words, config.name_runs)
     run = checkpoint.resume(out / "last.pt", config, vocab, lr, data) if resume else None
     run = run or checkpoint.fresh(config, vocab, DEFAULT_LR if lr is None else lr, seed, warmup)
     train_data = encoded(train, vocab, config.max_len)

@@ -26,18 +26,24 @@ def shape(question: str) -> str:
     return NUMBER.sub("#", NAME.sub("_", question))
 
 
+def corpus(e: Example) -> str:
+    return "delex" if e.world_id.startswith("delex_") else "worlds"
+
+
 def balance(examples: Sequence[Example], seed: int) -> list[Example]:
-    """Per shape, as many enough as not enough: the minority label is kept
-    whole, the majority one sampled down. Shapes with a single label go, since
-    their label is the shape. Order is kept so results do not move otherwise."""
-    rng = random.Random(seed)
-    groups: dict[tuple[str, bool], list[int]] = defaultdict(list)
+    """Per corpus and shape, as many enough as not enough: the minority label
+    is kept whole, the majority one sampled down. Shapes with a single label
+    go, since their label is the shape. Corpora apart, or a shape both share
+    would tie the label to the corpus; one draw per group, so adding a corpus
+    leaves the other's sample as it was. Order is kept."""
+    groups: dict[tuple[str, str, bool], list[int]] = defaultdict(list)
     for i, e in enumerate(examples):
-        groups[(shape(e.question), e.label)].append(i)
+        groups[(corpus(e), shape(e.question), e.label)].append(i)
     kept: list[int] = []
-    for s in sorted({s for s, _ in groups}):
-        yes, no = groups[(s, True)], groups[(s, False)]
+    for c, s in sorted({(c, s) for c, s, _ in groups}):
+        yes, no = groups[(c, s, True)], groups[(c, s, False)]
         n = min(len(yes), len(no))
+        rng = random.Random(f"{seed}:{c}:{s}")
         kept += rng.sample(yes, n) + rng.sample(no, n)
     return [examples[i] for i in sorted(kept)]
 

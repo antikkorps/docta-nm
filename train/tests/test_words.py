@@ -91,3 +91,38 @@ def test_delexicalised_words_count_by_article_not_by_world():
     assert {"bridge", "spans", "river"} <= set(v.words)
     one = Vocab.build([example("delex_bridges_train", "What?", hits[0])], 2)
     assert "bridge" not in one.words
+
+
+def ranked(v, question, *hits):
+    return [t for t in v.tokens(question, list(hits)) if t.startswith("<name")]
+
+
+def test_with_name_runs_a_whole_name_takes_one_rank_and_lends_it_to_its_words():
+    # One entity, one rank, as a city already has; a word of the name seen
+    # alone in an excerpt ("Everest" after "Mount Everest") keeps that rank.
+    v = Vocab(vocab().words, name_runs=True)
+    hit = Hit("s4", "Chronicle", "Teste lives in Varnelle.", 0.5)
+    assert ranked(v, "Is Orlan Teste taller than Ana Lo?", hit) == [
+        "<name_1>", "<name_1>", "<name_2>", "<name_2>", "<name_1>", "<name>",
+    ]  # fmt: skip
+
+
+def test_with_name_runs_a_word_two_names_share_tells_them_apart_no_more():
+    v = Vocab(vocab().words, name_runs=True)
+    assert ranked(v, "Which opened earlier, Kelda Bridge or Rosta Bridge?") == [
+        "<name_1>", "<name>", "<name_2>", "<name>",
+    ]  # fmt: skip
+
+
+def test_without_name_runs_each_word_keeps_its_own_rank():
+    assert ranked(vocab(), "Is Orlan Teste taller than Ana Lo?") == [
+        "<name_1>", "<name_2>", "<name_3>", "<name_4>",
+    ]  # fmt: skip
+
+
+def test_with_name_runs_names_past_the_cap_share_the_last_rank():
+    v = Vocab(vocab().words, name_runs=True)
+    assert ranked(v, "Is Ana Lo, Bo Cel, Dun, Eve Fa or Gil here?") == [
+        "<name_1>", "<name_1>", "<name_2>", "<name_2>", "<name_3>",
+        "<name_4>", "<name_4>", "<name_4>",
+    ]  # fmt: skip
