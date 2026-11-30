@@ -28,6 +28,7 @@ SPECIAL = ("<pad>", "<cls>", "<unk>", "<num>", "<name>", "<src>", "<body>", "<st
 MAX_NAMES = 4  # a comparison of two people names four words
 RANKS = tuple(f"<name_{k}>" for k in range(1, MAX_NAMES + 1))
 FIXED = SPECIAL + RANKS
+MIN_WORLDS = 20  # see the module docstring: templates' words pass, names never do
 PAD = 0
 # Fixed ids: the model numbers sentences from them, whatever the vocabulary.
 SRC, BODY, STOP = (SPECIAL.index(t) for t in ("<src>", "<body>", "<stop>"))
@@ -61,7 +62,7 @@ class Vocab:
         self.index = {w: i for i, w in enumerate(self.words)}
 
     @classmethod
-    def build(cls, examples: Iterable[Example], min_worlds: int = 20) -> "Vocab":
+    def build(cls, examples: Iterable[Example], min_worlds: int = MIN_WORLDS) -> "Vocab":
         """Lowercased words and signs seen in at least `min_worlds` worlds.
         In the delexicalised corpus an article counts as a world: its three
         worlds per split hold thousands of articles, each its own text."""

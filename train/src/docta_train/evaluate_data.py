@@ -125,15 +125,27 @@ def delex_questions(paths: Iterable[Path]) -> dict[str, list[dict]]:
     return merged
 
 
-def write_delex(conn: psycopg.Connection, paths: list[Path], out: Path) -> None:
+def write_delex(conn: psycopg.Connection, paths: list[Path], out: Path, max_len: int) -> None:
     """One file per split; no chain is ever dug (none in this corpus)."""
     for split, questions in delex_questions(paths).items():
-        examples = build_examples(questions, lambda wid: lambda q: search(conn, wid, q), split)
+        examples = build_examples(
+            questions, lambda wid: lambda q: search(conn, wid, q), split, max_len=max_len
+        )
         n = write_examples(examples, out / f"{split}.jsonl")
         print(f"delex {split}: {n} examples", file=sys.stderr)
 
 
-def main(argv: list[str]) -> int:
+def write_worlds(conn: psycopg.Connection, paths: list[Path], out: Path, max_len: int) -> None:
+    for path in paths:
+        bridges = chain_bridges(r for _, r in read_records(path))
+        questions = (r for _, r in read_records(path) if r["type"] == "question")
+        search_for = lambda wid: lambda q: search(conn, wid, q)  # noqa: E731
+        examples = build_examples(questions, search_for, path.stem, bridges, max_len=max_len)
+        n = write_examples(examples, out / f"{path.stem}.jsonl")
+        print(f"{path.stem}: {n} examples", file=sys.stderr)
+
+
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m docta_train.evaluate_data")
     parser.add_argument(
         "splits", type=Path, nargs="+", help="generated splits, e.g. data/train.jsonl"
@@ -142,24 +154,28 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--delex", action="store_true", help="inputs are delex-v0 files (delex.load), by split"
     )
+    parser.add_argument(
+        "--max-len",
+        type=int,
+        default=MAX_LEN,
+        help=f"tokens an example may hold, 1 to {MAX_LEN} (the core's window)",
+    )
+    return parser
+
+
+def main(argv: list[str]) -> int:
+    parser = build_parser()
     args = parser.parse_args(argv)
+    if not 1 <= args.max_len <= MAX_LEN:
+        parser.error(f"--max-len must be between 1 and {MAX_LEN}")
     url = os.environ.get("DATABASE_URL")
     if not url:
         print("error: DATABASE_URL is not set (see .env.example)", file=sys.stderr)
         return 2
+    write = write_delex if args.delex else write_worlds
     try:
         with psycopg.connect(url, autocommit=True) as conn:
-            if args.delex:
-                write_delex(conn, args.splits, args.out)
-                return 0
-            for path in args.splits:
-                bridges = chain_bridges(r for _, r in read_records(path))
-                questions = (r for _, r in read_records(path) if r["type"] == "question")
-                examples = build_examples(
-                    questions, lambda wid: lambda q: search(conn, wid, q), path.stem, bridges
-                )
-                n = write_examples(examples, args.out / f"{path.stem}.jsonl")
-                print(f"{path.stem}: {n} examples", file=sys.stderr)
+            write(conn, args.splits, args.out, args.max_len)
     except (OSError, ValueError, psycopg.Error) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

@@ -7,6 +7,7 @@ from pathlib import Path
 
 from docta_train import checkpoint
 from docta_train.model import Config
+from docta_train.words import MIN_WORLDS
 
 # Over three seeds on val, these got every Evaluate run off the shape-alone
 # plateau; warmup 1000 left two seeds in four there, a lower lr overfitted.
@@ -76,6 +77,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--max-minutes",
         type=float,
         help="start no epoch that would likely end past this budget (the first always runs)",
+    )
+    p.add_argument(
+        "--min-worlds",
+        type=within(int, 1, float("inf")),
+        default=MIN_WORLDS,
+        help="worlds (or delex articles) a word must appear in to join the vocabulary",
     )
     p.add_argument("--max-gb", type=float, default=6.0, help="address-space cap (Linux only)")
     p.add_argument("--threads", type=int, default=2, help="CPU threads left to training")
