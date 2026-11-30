@@ -50,3 +50,21 @@ def test_shape_accuracy_refuses_an_empty_split():
         shape_accuracy([], [example(0, CHAIN, True)])
     with pytest.raises(ValueError, match="no example"):
         shape_accuracy([example(0, CHAIN, True)], [])
+
+
+def test_balance_never_pairs_a_world_label_with_a_delex_one():
+    # Sharing a shape, the two corpora would otherwise tie the label to
+    # which corpus a question comes from.
+    worlds = [example(i, RETRIEVE, True) for i in range(3)]
+    delex = [Example("delex_bridges_train", f"d{i}", "train", RETRIEVE, (), False)
+             for i in range(3)]  # fmt: skip
+    assert balance(worlds + delex, seed=0) == []
+
+
+def test_adding_delex_examples_leaves_the_worlds_sample_as_it_was():
+    worlds = [example(i, CHAIN, i % 3 == 0) for i in range(30)]
+    delex = [Example("delex_bridges_train", f"d{i}", "train", f"Is Kelda Bridge {i}?", (), i % 2)
+             for i in range(10)]  # fmt: skip
+    alone = balance(worlds, seed=3)
+    mixed = [e for e in balance(worlds + delex, seed=3) if not e.world_id.startswith("delex_")]
+    assert mixed == alone

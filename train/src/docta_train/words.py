@@ -22,7 +22,7 @@ from docta_orchestrator.search import Hit
 
 from docta_train.evaluate_data import Example
 from docta_train.reading import WORD
-from docta_train.shortcut import NAME
+from docta_train.shortcut import NAME, corpus
 
 SPECIAL = ("<pad>", "<cls>", "<unk>", "<num>", "<name>", "<src>", "<body>", "<stop>")
 MAX_NAMES = 4  # a comparison of two people names four words
@@ -47,8 +47,8 @@ def units(e: Example) -> list[tuple[str, str]]:
     """(unit, text) pairs for counting where a word appears: the world, or
     for a delexicalised example each excerpt's own article."""
     texts = [(e.world_id, e.question)]
+    delex = corpus(e) == "delex"
     for h in e.excerpts:
-        delex = e.world_id.startswith("delex_")
         unit = f"{e.world_id}:{h.source_id.split(':')[0]}" if delex else e.world_id
         texts.append((unit, f"{h.title} {h.body}"))
     return texts
