@@ -61,9 +61,17 @@ pub fn question<R: Rng>(pred: Pred, subj: &Written, wording: Wording, rng: &mut 
     }
 }
 
-pub fn comparison(pred: Pred, a: &str, b: &str, wording: Wording) -> Written {
+/// `picks` is the comparisons' own stream: drawing a seen wording from the
+/// world's main stream would shift every later draw of train and test.
+pub fn comparison<R: Rng>(
+    pred: Pred,
+    a: &str,
+    b: &str,
+    wording: Wording,
+    picks: &mut R,
+) -> Written {
     let phrasings = comparison_phrasings(pred).expect("only numeric predicates are compared");
-    written(one(phrasings, wording), a, b)
+    written(pick(phrasings, wording, picks), a, b)
 }
 
 /// A name as the subject of a question: the template is just `{s}`.
@@ -135,8 +143,8 @@ fn pick<R: Rng>(phrasings: Phrasings, wording: Wording, rng: &mut R) -> &'static
     }
 }
 
-/// Comparisons have one seen phrasing: no draw, so the RNG stream stays as it
-/// was. The keyword baseline finds the two names joined by "or", in any wording.
+/// Links have one seen phrasing: no draw, so the RNG stream stays as it was.
+/// Held-out wordings of any kind come from here too, also without a draw.
 fn one(phrasings: Phrasings, wording: Wording) -> &'static str {
     match wording {
         Wording::Seen => phrasings.seen[0],

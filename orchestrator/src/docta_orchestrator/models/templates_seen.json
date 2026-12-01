@@ -9,12 +9,36 @@
     "member_of": "the guild that {s} belongs to"
   },
   "comparisons": {
-    "born_in": "Who was born earlier, {s} or {o}?",
-    "elevation": "Which lies higher, {s} or {o}?",
-    "founded_in": "Which was founded earlier, {s} or {o}?",
-    "height": "Who is taller, {s} or {o}?",
-    "members": "Which has more members, {s} or {o}?",
-    "population": "Which has the larger population, {s} or {o}?"
+    "born_in": [
+      "Who was born earlier, {s} or {o}?",
+      "{s} or {o}: who was born earlier?",
+      "Tell me who was born earlier: {s} or {o}?"
+    ],
+    "elevation": [
+      "Which lies higher, {s} or {o}?",
+      "{s} or {o}: which lies higher?",
+      "Tell me which lies higher: {s} or {o}?"
+    ],
+    "founded_in": [
+      "Which was founded earlier, {s} or {o}?",
+      "{s} or {o}: which was founded earlier?",
+      "Tell me which was founded earlier: {s} or {o}?"
+    ],
+    "height": [
+      "Who is taller, {s} or {o}?",
+      "{s} or {o}: who is taller?",
+      "Tell me who is taller: {s} or {o}?"
+    ],
+    "members": [
+      "Which has more members, {s} or {o}?",
+      "{s} or {o}: which has more members?",
+      "Tell me which has more members: {s} or {o}?"
+    ],
+    "population": [
+      "Which has the larger population, {s} or {o}?",
+      "{s} or {o}: which has the larger population?",
+      "Tell me which has the larger population: {s} or {o}?"
+    ]
   },
   "questions": {
     "based_in": [

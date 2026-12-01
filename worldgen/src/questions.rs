@@ -8,8 +8,11 @@ use crate::sources::{name, render};
 use crate::split::Wording;
 use crate::templates;
 use crate::templates::Written;
+use rand::SeedableRng;
+use rand::rngs::ChaCha8Rng;
 use rand::seq::{IndexedRandom, SliceRandom};
 use rand::{Rng, RngExt};
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Chain combinations only the ood split may ask, so composing them there was
@@ -21,6 +24,11 @@ pub const HELD_OUT_CHAINS: [(Pred, Pred); 2] = [
 
 // Redraws allowed per slot when a draw duplicates an earlier question.
 const MAX_ATTEMPTS: usize = 1000;
+
+// Mixed into the world seed for the comparisons' wording stream, so it never
+// replays the main stream's draws. Each Ctx starts it afresh: only the main
+// Ctx asks comparisons.
+const COMPARISON_WORDING: u64 = 0x636f_6d70_6172_6531;
 
 /// A drawn question before numbering: its text, answer and the facts it rests on.
 struct Draft<'a> {
@@ -103,6 +111,8 @@ struct Ctx<'a> {
     hidden: &'a BTreeSet<String>,
     wording: Wording,
     source_of: BTreeMap<&'a str, &'a str>,
+    // Draws compare's seen wording; a RefCell, as drafts are drawn through &self.
+    picks: RefCell<ChaCha8Rng>,
 }
 
 impl<'a> Ctx<'a> {
@@ -121,6 +131,7 @@ impl<'a> Ctx<'a> {
             hidden,
             wording,
             source_of,
+            picks: RefCell::new(ChaCha8Rng::seed_from_u64(world.seed ^ COMPARISON_WORDING)),
         }
     }
 
@@ -187,7 +198,8 @@ impl<'a> Ctx<'a> {
         }
         let (na, nb) = (name(self.world, &a.subj), name(self.world, &b.subj));
         let winner = if first_wins(a, b) { na } else { nb };
-        let text = templates::comparison(a.pred, na, nb, self.wording);
+        let text =
+            templates::comparison(a.pred, na, nb, self.wording, &mut *self.picks.borrow_mut());
         Some(Draft {
             shape: Primitive::Compare,
             text,

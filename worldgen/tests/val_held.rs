@@ -210,3 +210,19 @@ fn no_val_sentence_fits_a_seen_or_ood_template() {
         }
     }
 }
+
+/// One seen wording per comparison, wh-word first, taught the core a fixed
+/// slot for each name: val's names-first wording then failed. Seen wordings
+/// put the names first and last, and none takes val's or ood's structure, so
+/// both still judge a wording train never shows.
+#[test]
+fn comparisons_are_seen_names_first_and_last_none_in_a_held_structure() {
+    for p in PREDS.into_iter().filter_map(comparison_phrasings) {
+        let seen: std::collections::BTreeSet<_> = p.seen.iter().map(|t| skeleton(t)).collect();
+        assert!(seen.len() >= 3, "{:?}", p.seen);
+        assert!(!seen.contains(&skeleton(p.val_held)), "{}", p.val_held);
+        assert!(!seen.contains(&skeleton(p.held_out)), "{}", p.held_out);
+        assert!(p.seen.iter().any(|t| t.starts_with("{s}")), "{:?}", p.seen);
+        assert!(p.seen.iter().any(|t| t.ends_with("{o}?")), "{:?}", p.seen);
+    }
+}
