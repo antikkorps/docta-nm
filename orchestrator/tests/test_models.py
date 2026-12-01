@@ -79,6 +79,15 @@ def test_keyword_model_compares_two_people_with_two_word_names():
     assert (outcome.answer, set(outcome.cited)) == ("Orlan Teste", {"p1", "p2"})
 
 
+def test_keyword_model_compares_when_the_question_opens_on_a_name():
+    people = [
+        Hit("p1", "Notes", "Orlan Teste is 182 centimetres tall.", 0.9),
+        Hit("p2", "Notes", "Mira Kol is 191 centimetres tall.", 0.9),
+    ]
+    outcome, _ = run("Mira Kol or Orlan Teste: who is taller?", KeywordModel(), lambda q: people)
+    assert outcome.answer == "Mira Kol"
+
+
 def test_keyword_model_abstains_when_nothing_relevant_comes_back():
     assert ask(KeywordModel(), "In what year was Orlan Teste born?").exit == Exit.NOT_FOUND
     assert ask(KeywordModel(), "How tall is Zorvath, in centimetres?").exit == Exit.NOT_FOUND

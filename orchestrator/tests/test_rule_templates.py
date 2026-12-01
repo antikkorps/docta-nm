@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from docta_orchestrator.jsonl import read_records
 from docta_orchestrator.models.rule_evaluate import needs, read_body, read_sentence
-from docta_orchestrator.models.templates import COMPARISONS, QUESTIONS, SENTENCES
+from docta_orchestrator.models.templates import COMPARISON_WORDINGS, QUESTIONS, SENTENCES
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -99,8 +99,9 @@ def test_every_template_copy_round_trips():
     for pred, templates in QUESTIONS.items():
         for t in templates:
             assert needs(t.format(s="Kel Dorn")) == [("Kel Dorn", (pred,))]
-    for pred, t in COMPARISONS.items():
-        assert needs(t.format(s="Kel Dorn", o="Brask")) == [
-            ("Kel Dorn", (pred,)),
-            ("Brask", (pred,)),
-        ]
+    for pred, wordings in COMPARISON_WORDINGS.items():
+        for t in wordings:
+            assert needs(t.format(s="Kel Dorn", o="Brask")) == [
+                ("Kel Dorn", (pred,)),
+                ("Brask", (pred,)),
+            ]

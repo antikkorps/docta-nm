@@ -7,7 +7,7 @@ with the question, then takes a number or a new proper name from it.
 
 import re
 
-from docta_orchestrator.models.templates import TEMPLATE_WORDS
+from docta_orchestrator.models.templates import SEEN_WORDS, TEMPLATE_WORDS
 from docta_orchestrator.states import (
     Conclusion,
     Confrontation,
@@ -70,10 +70,12 @@ def best_sentence(question: str, evidence: Evidence, subject: list[str], kind: s
 
 
 def compared(question: str) -> tuple[str, str] | None:
-    """The two names a comparison weighs, in any wording. The opening word is
-    skipped: capitalised, it would join the first name."""
-    opening = re.match(r"\W*\w+", question)
-    options = re.search(rf"({NAME}) or ({NAME})", question[opening.end() if opening else 0 :])
+    """The two names a comparison weighs, in any wording. An opening template
+    word is skipped: capitalised, it would join the first name. A question may
+    also open on the first name itself, which stays."""
+    opening = re.match(r"\W*(\w+)", question)
+    skip = opening.end() if opening and opening[1].lower() in SEEN_WORDS else 0
+    options = re.search(rf"({NAME}) or ({NAME})", question[skip:])
     return (options[1], options[2]) if options else None
 
 
@@ -98,7 +100,9 @@ class KeywordModel:
         q = framing.question
         # Rules on what a question asks, never on its wording: the ood split
         # words questions differently, and a rule fitted to train's openings
-        # would hide whatever the judgement gets right there.
+        # would hide whatever the judgement gets right there. `compared` reads
+        # seen words only to tell an opener from a name; worldgen's tests keep
+        # every val and ood opener among them.
         options = compared(q)
         if options:
             return _choice(q, evidence, *options)

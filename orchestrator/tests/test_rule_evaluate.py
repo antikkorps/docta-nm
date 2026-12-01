@@ -65,6 +65,16 @@ def test_comparison_needs_both_sides():
     assert (both.answer, both.exit) == ("Kel Dorn", None)
 
 
+def test_every_seen_comparison_wording_needs_both_sides():
+    taller = Hit("s5", "Notes on Orlan Teste", "Orlan Teste is 175 centimetres tall.", 0.8)
+    for q in (
+        "Kel Dorn or Orlan Teste: who is taller?",
+        "Tell me who is taller: Kel Dorn or Orlan Teste?",
+    ):
+        assert ask(q).exit == Exit.NOT_FOUND
+        assert ask(q, [*HITS, taller]).answer == "Kel Dorn"
+
+
 def test_unknown_phrasing_falls_back_to_keyword():
     assert ask("How tall is Kel Dorn?").answer == "181"
 
