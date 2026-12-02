@@ -38,7 +38,7 @@ spotting, and the core has no reason to learn to tie a value to its entity.
 - So a sentence near the asked name is about it, and a name revealed next to
   a person is always its city or its guild, never a decoy of the same kind.
 
-## Proposal: mentions (decided direction, details open)
+## Proposal: mentions (decided)
 
 A clause may **name a second entity of the world that it states nothing
 about**, in wordings that speak of the text, not of the world (see "No
@@ -100,7 +100,7 @@ later trouble Confront if two sources disagree on them. Two ways out:
 
 If every sentence held a mention, worlds would stop looking like text and the
 core could learn "everything is a trap". Proposed rate: about one sentence in
-three **(open)**. Every score is then also read on two subsets: examples whose
+three, tuned on the trial generation. Every score is then also read on two subsets: examples whose
 excerpts hold a mention that matters to the question (hard) and the rest
 (easy).
 
@@ -113,7 +113,7 @@ cases, so 0.60 is unlikely. Hence, measured on the regenerated data before
 any training:
 
 1. **Firm condition:** enough hard cases to score the "cue wrong" half: at
-   least **(open: 300 proposed)** examples per family and per label in test
+   least **300** examples per family and per label in test
    where the count cue is wrong. Checked first on a **trial generation of a
    few hundred worlds**, before the full regeneration; the mention rate is
    tuned there.
