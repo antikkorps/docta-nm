@@ -1,7 +1,7 @@
 # Design: hard cases in the worlds (mentions)
 
-Status: proposed, 2026-12-02. Plan only: no code before the maintainer has
-read it. Decisions marked **(open)** are his.
+Status: proposed, 2026-12-02, amended after review the same day. Plan only:
+no code before the maintainer has read it. Decisions marked **(open)** are his.
 
 ## Why
 
@@ -41,25 +41,44 @@ spotting, and the core has no reason to learn to tie a value to its entity.
 ## Proposal: mentions (decided direction, details open)
 
 A clause may **name a second entity of the world that it states nothing
-about**: an aside like the existing ones ("as scholars agree"), with a name
-slot.
+about**, in wordings that speak of the text, not of the world (see "No
+unrecorded relations" below):
 
-- "Varnelle, a rival of Brask, was founded in 1432." (city mentions a city)
-- "Orlan Teste lives in Varnelle, not far from Brask." (link mentions a city)
-- "Orlan Teste, a friend of Mira Sol, is 182 centimetres tall."
+- "Varnelle, not to be confused with Brask, was founded in 1432."
+- "Orlan Teste lives in Varnelle, a name often written next to Brask."
+- "Named with Brask in the old lists, Varnelle was founded in 1432."
+
+**The mention's position is drawn, in equal parts:** before the subject (as
+a frame; `frames.rs` already wraps clauses with a prefix, "In the archives,
+{c}."), after the subject (as an aside), or after the object. Otherwise "the
+asked name is the first name" and "the bridge is the first name after the
+link word" would solve every hard case by position alone.
 
 This one mechanism makes the three hard cases:
 
 | Hard case | Example | What it breaks |
 |---|---|---|
-| A sentence cites the asked entity but states the predicate on another | asked Brask's founding year; "Varnelle, a rival of Brask, was founded in 1432." | "name in window" (97.2%) |
-| Two candidate bridges of the same kind, both carrying the asked fact | "X lives in Varnelle, not far from Brask." Both cities have a founding year | the second hop picking the bridge alone (4% today) |
-| A person next to two entities of the bridge's kind | the same sentence: "lives in" ties one, "not far from" the other | "a link word is present" (85.2%) |
+| A sentence cites the asked entity but states the predicate on another | asked Brask's founding year; "Varnelle, not to be confused with Brask, was founded in 1432." | "name in window" (97.2%) |
+| Two candidate bridges of the same kind, both carrying the asked fact | "X lives in Varnelle, a name often written next to Brask." Both cities have a founding year | the second hop picking the bridge alone (4% today) |
+| A person next to two entities of the bridge's kind | the same sentence: "lives in" ties one, the mention names the other | "a link word is present" (85.2%) |
 
 A mention carries no fact, so `facts`, `answer` and `required_*` do not
 change. Considered and kept aside: a new link predicate (`works_in` a second
 city). It makes case 3 stronger, but costs a predicate, its questions and its
 ood wordings; to revisit only if mentions are not enough.
+
+## No unrecorded relations **(open)**
+
+Facts live in sources and in ground truth. "A rival of Brask" or "a friend
+of Mira Sol" would assert relations that exist nowhere in `facts`, and could
+later trouble Confront if two sources disagree on them. Two ways out:
+
+- **Proposed:** wordings about the text, which assert nothing about the
+  world ("not to be confused with", "named with ... in the old lists", "a
+  name often written next to").
+- Or record such relations as facts that no question ever asks. That adds
+  facts per entity and touches the "one withheld fact per entity" guarantee,
+  so it costs more.
 
 ## Guards: not creating a new shortcut (the #106 lesson)
 
@@ -87,17 +106,35 @@ excerpts hold a mention that matters to the question (hard) and the rest
 
 ## Stop criterion (written before code)
 
-Measured on the regenerated data, before any training:
+A rough count from `world.rs` (3–5 cities, 2–3 guilds, 4–8 persons, uniform
+draws) says about one question in three would get a mention that matters at
+one sentence in three: the count cue would stay right in about two thirds of
+cases, so 0.60 is unlikely. Hence, measured on the regenerated data before
+any training:
 
-1. **Target:** no family above 0.60 in the per-family no-reading regression
-   (fit on train, read on val, test, ood). The regression becomes a permanent
-   check, run after every `just gen`.
-2. **If a family stays above after one iteration** **(open: how many)**: no
-   further generator change. For that family, report the core's score split
-   by whether the count cue is right, and read only the "cue wrong" half.
-3. Also reported, not gates: the "name in window" floor (97.2% today), the
-   first-hop link-word floor (85.2%), the share of chains with two candidates
+1. **Firm condition:** enough hard cases to score the "cue wrong" half: at
+   least **(open: 300 proposed)** examples per family and per label in test
+   where the count cue is wrong. Checked first on a **trial generation of a
+   few hundred worlds**, before the full regeneration; the mention rate is
+   tuned there.
+2. **Target, not a gate:** no family above 0.60 in the per-family no-reading
+   regression (fit on train, read on val, test, ood). No further generator
+   change if it is missed after **(open: one proposed)** iteration; the
+   regression stays a permanent check after every `just gen`.
+3. **No-reading floors, reported beside every score:** "the asked name is in
+   the window" (97.2% today), "the asked name is the first name of the
+   sentence", "the bridge is the first name after the link word", the first
+   hop's link-word rule (85.2%), the share of chains with two candidates
    carrying the asked fact (4%), and the Read position guess (+0.4 pts).
+
+## Effects on search, measured before and after
+
+A name will appear in more sources while search returns 5 per query, so
+sources that only mention a name may push out the one stating the fact.
+Reported at step 3, old data against new: the share of questions whose
+needed sources are in the first 5, the share of examples already enough
+after the first round, and the fake models' scores (`just baseline`). Without
+them a drop in the third A reference could not be attributed.
 
 ## What it costs in the rules
 
@@ -115,7 +152,9 @@ Measured on the regenerated data, before any training:
 
 1. Worldgen: mentions, their wording sets and guards (TDD), schema v3.
 2. Readers and rules on v3 (loader, `rule_evaluate`, templates).
-3. Regenerate; run the stop criterion and the floors; report before training.
+3. Trial generation (a few hundred worlds): hard-case counts, floors, mention
+   rate. Then regenerate; stop criterion, floors and search effects reported
+   before training.
 4. New A reference, two seeds; read it split by cue and by hard/easy subset;
    rerun the chain split (`CoreChainModel`) and its first-hop score.
 
@@ -123,10 +162,21 @@ Then, in order: the first hop trained as a full arm (its floor will have
 dropped), splitting never-seen chain wordings (`decompose.py` splits 0% of
 val and ood chains today), the bridge flag last.
 
+## Known cue left out of scope
+
+Founding years of cities (800–1499), of guilds (1500–1799) and birth years
+(1820–1999) are drawn from disjoint ranges (`world.rs`), so a year tells the
+kind of what it dates. Not changed here; watched in the no-reading
+regression.
+
 ## Open decisions
 
-- The mention rate (one sentence in three proposed).
+- The mention rate (one sentence in three to start, tuned on the trial
+  generation).
 - Which kinds a mention may name (same kind as the subject, and the bridge's
   kind in link sentences, proposed).
-- How many generator iterations before falling back to criterion 2 (one
+- How many generator iterations before keeping the data as they are (one
   proposed).
+- The minimum of hard cases per family and label in test (300 proposed).
+- Wordings about the text, or relations recorded as facts never asked
+  (wordings proposed).
