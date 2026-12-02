@@ -58,19 +58,22 @@ def build_examples(
     max_len: int = MAX_LEN,
 ) -> Iterator[Example]:
     """One example per question, searched the way the models plan: a single
-    query made of the question itself. A question not yet enough gets a
-    second one, as core_bridge sees it in round 2: what it holds once a name
-    it brought in was searched (see dug_name). Both hold only what the core
-    can read (see readable)."""
+    query made of the question itself. Each question gets a second one, as
+    core_bridge sees it in round 2: what it holds once a name it brought in
+    was searched (see dug_name). Questions already enough dig too: were
+    only "not enough" ones dug, the number of excerpts alone would give the
+    label away. Both hold only what the core can read (see readable)."""
     for q in questions:
         search, text = search_for(q["world_id"]), q["text"]
         hits = readable(text, search(text), max_len)
         yield Example(q["world_id"], q["question_id"], split, text, hits, enough(q, hits))
-        name = None if enough(q, hits) else dug_name(q, hits, bridges or {})
+        name = dug_name(q, hits, bridges or {})
         if name:
             read = {h.source_id for h in hits}
             more = hits + tuple(h for h in search(name) if h.source_id not in read)
             dug = readable(text, more, max_len)
+            if dug == hits:
+                continue  # nothing new fits: the same example twice would weigh double
             yield Example(q["world_id"], q["question_id"], split, text, dug, enough(q, dug))
 
 

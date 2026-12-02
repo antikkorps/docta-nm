@@ -217,6 +217,17 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Fixed
 
+- **Evaluate data no longer gives the label away by its excerpt count**: a
+  question already enough after its first search is now dug too (a dig that
+  adds nothing new no longer repeats the example), so 6–10 excerpt examples
+  exist on both labels, and balancing now keeps as many
+  enough as not enough within each round, so the excerpt count tells nothing
+  on any shape (val: the 2nd-round share is equal on both labels; 21,310
+  examples kept instead of 20,558). Before, every 2nd-round example of a
+  one-hop question was "not enough", and the 0.0.2 one-hop scores are a little
+  inflated by it (steady A on test: balanced 88.0 on all examples, 85.2 on
+  first-round examples alone). Regenerate `data/evaluate*` and `data/read*`
+  (Read takes the enough examples) to pick it up.
 - `search` refuses a `k` below 1 instead of reading `LIMIT 0` as "nothing
   found" or failing in SQL; Confront ties a copy to the read source that
   bears its credited title and says what it repeats, so two sources sharing

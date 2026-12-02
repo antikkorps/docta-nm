@@ -2,7 +2,7 @@
 
 import pytest
 from docta_train.evaluate_data import Example
-from docta_train.shortcut import balance, shape, shape_accuracy
+from docta_train.shortcut import balance, rounds, shape, shape_accuracy
 
 CHAIN = "In what year was the city where Orlan Teste lives founded?"
 RETRIEVE = "In what year was Varnelle founded?"
@@ -68,3 +68,18 @@ def test_adding_delex_examples_leaves_the_worlds_sample_as_it_was():
     alone = balance(worlds, seed=3)
     mixed = [e for e in balance(worlds + delex, seed=3) if not e.world_id.startswith("delex_")]
     assert mixed == alone
+
+
+def test_balance_keeps_as_many_enough_as_not_enough_within_each_round():
+    # A question's second example (the one after a dig) holds more
+    # excerpts: were one label commoner among them, the excerpt count would
+    # give it away.
+    labels = {0: (False, True), 1: (False, True), 2: (False, True), 3: (True, False)}
+    data = [example(i, CHAIN, first) for i, (first, _) in labels.items()]
+    data += [example(i, CHAIN, second) for i, (_, second) in labels.items()]
+    kept = balance(data, seed=0)
+    # Rounds as written: once balanced, a 2nd example may have lost its 1st.
+    round_of = {id(e): r for e, r in zip(data, rounds(data), strict=True)}
+    by_round = [(round_of[id(e)], e) for e in kept]
+    assert sorted(e.label for r, e in by_round if r == 1) == [False, True]
+    assert sorted(e.label for r, e in by_round if r == 2) == [False, True]
