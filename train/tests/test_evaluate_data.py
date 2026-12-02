@@ -80,9 +80,42 @@ def test_without_a_known_bridge_the_name_a_sentence_about_the_subject_brings_is_
     assert after.excerpts == (S2, S1)
 
 
-def test_no_dig_without_a_name_to_search_or_once_enough():
+def test_no_dig_without_a_name_to_search():
     assert len(dug({("w1", "q1"): ("Varnelle", "s2")}, first=(S1,))) == 1  # nothing names it
-    assert len(dug({("w1", "q1"): ("Varnelle", "s2")}, first=(S2, S1))) == 1  # enough already
+
+
+def test_a_question_already_enough_is_judged_after_a_dig_too():
+    # Digging only after "not enough" made every 2nd-round example a "not
+    # enough": the excerpt count alone gave the label away. Enough stays
+    # enough once more is read.
+    s3 = Hit("s3", "Varnelle today", "Varnelle lies on a river.", 0.8)
+
+    def search(query):
+        return [S2, S1] if query == CHAIN else [s3]
+
+    q = question("q1", CHAIN, True, ["s2", "s1"])
+    bridges = {("w1", "q1"): ("Varnelle", "s2")}
+    first, after = build_examples([q], lambda world_id: search, "train", bridges)
+    assert (first.label, after.label) == (True, True)
+    assert after.excerpts == (S2, S1, s3)
+
+
+def test_a_dig_that_brings_nothing_new_adds_no_example():
+    # The same excerpts twice would only count the question twice.
+    q = question("q4", "In what year was Orlan Teste's city founded?", True, ["s2"])
+    examples = list(build_examples([q], lambda world_id: lambda query: [S2], "train", {}))
+    assert len(examples) == 1
+
+
+def test_a_one_hop_question_enough_at_once_also_sees_more_read():
+    q = question("q3", "In what year was Orlan Teste's city founded?", True, ["s2"])
+
+    def search(query):
+        return [S2] if query == q["text"] else [S1]
+
+    first, after = build_examples([q], lambda world_id: search, "train", {})
+    assert (first.excerpts, first.label) == ((S2,), True)
+    assert (after.excerpts, after.label) == ((S2, S1), True)
 
 
 def test_a_one_hop_question_is_judged_after_a_dig_too():
