@@ -123,32 +123,56 @@ pub fn question_phrasings(pred: Pred) -> Phrasings {
 pub fn comparison_phrasings(pred: Pred) -> Option<Phrasings> {
     Some(match pred {
         Pred::FoundedIn => p(
-            &["Which was founded earlier, {s} or {o}?"],
+            &[
+                "Which was founded earlier, {s} or {o}?",
+                "{s} or {o}: which was founded earlier?",
+                "Tell me which was founded earlier: {s} or {o}?",
+            ],
             "Which of {s} or {o} was founded earlier?",
             "Of {s} or {o}, which was founded earlier?",
         ),
         Pred::Population => p(
-            &["Which has the larger population, {s} or {o}?"],
+            &[
+                "Which has the larger population, {s} or {o}?",
+                "{s} or {o}: which has the larger population?",
+                "Tell me which has the larger population: {s} or {o}?",
+            ],
             "Which of {s} or {o} has the larger population?",
             "Of {s} or {o}, which has the larger population?",
         ),
         Pred::BornIn => p(
-            &["Who was born earlier, {s} or {o}?"],
+            &[
+                "Who was born earlier, {s} or {o}?",
+                "{s} or {o}: who was born earlier?",
+                "Tell me who was born earlier: {s} or {o}?",
+            ],
             "Which of {s} or {o} was born earlier?",
             "Of {s} or {o}, who was born earlier?",
         ),
         Pred::Elevation => p(
-            &["Which lies higher, {s} or {o}?"],
+            &[
+                "Which lies higher, {s} or {o}?",
+                "{s} or {o}: which lies higher?",
+                "Tell me which lies higher: {s} or {o}?",
+            ],
             "Which of {s} or {o} lies higher?",
             "Of {s} or {o}, which lies higher?",
         ),
         Pred::Members => p(
-            &["Which has more members, {s} or {o}?"],
+            &[
+                "Which has more members, {s} or {o}?",
+                "{s} or {o}: which has more members?",
+                "Tell me which has more members: {s} or {o}?",
+            ],
             "Which of {s} or {o} has more members?",
             "Of {s} or {o}, which has more members?",
         ),
         Pred::Height => p(
-            &["Who is taller, {s} or {o}?"],
+            &[
+                "Who is taller, {s} or {o}?",
+                "{s} or {o}: who is taller?",
+                "Tell me who is taller: {s} or {o}?",
+            ],
             "Which of {s} or {o} is taller?",
             "Of {s} or {o}, who is taller?",
         ),

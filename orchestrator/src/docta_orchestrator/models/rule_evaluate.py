@@ -12,7 +12,12 @@ import re
 from functools import cache
 
 from docta_orchestrator.models.keyword import KeywordModel
-from docta_orchestrator.models.templates import CHAIN_LINKS, COMPARISONS, QUESTIONS, SENTENCES
+from docta_orchestrator.models.templates import (
+    CHAIN_LINKS,
+    COMPARISON_WORDINGS,
+    QUESTIONS,
+    SENTENCES,
+)
 from docta_orchestrator.states import Evidence, Exit, Framing, Verdict
 
 Statement = tuple[str, str, str]  # (subject, predicate, object), as written
@@ -96,10 +101,11 @@ def read_body(body: str) -> list[list[Statement]]:
 
 def needs(question: str) -> list[Need] | None:
     """The facts a seen question needs; None when its phrasing is unknown."""
-    for pred, template in COMPARISONS.items():
-        m = pattern(template).fullmatch(question)
-        if m:
-            return [(m["s"], (pred,)), (m["o"], (pred,))]
+    for pred, wordings in COMPARISON_WORDINGS.items():
+        for template in wordings:
+            m = pattern(template).fullmatch(question)
+            if m:
+                return [(m["s"], (pred,)), (m["o"], (pred,))]
     for pred, templates in QUESTIONS.items():
         for template in templates:
             m = pattern(template).fullmatch(question)

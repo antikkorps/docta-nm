@@ -25,7 +25,7 @@ pub fn seen_templates_json() -> String {
         );
         questions.insert(key.clone(), json!(question_phrasings(pred).seen));
         if let Some(c) = comparison_phrasings(pred) {
-            comparisons.insert(key.clone(), json!(c.seen[0]));
+            comparisons.insert(key.clone(), json!(c.seen));
         }
         if let Some(l) = link_phrasings(pred) {
             links.insert(key, json!(l.seen[0]));

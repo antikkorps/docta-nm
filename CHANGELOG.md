@@ -156,6 +156,15 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Changed
 
+- **Comparisons are asked in three seen wordings, names first or last**: one
+  wording, wh-word first, let the core learn a fixed slot for each name. Train
+  and test now draw from three (none in val's or ood's structure), from a stream
+  of their own, so val and ood are byte-identical and only comparison questions
+  change. Scores before and after do not compare, on test or val: val now judges
+  a new wording with the names before the question word, an order train now
+  shows; only ood keeps an order never seen (names between "Which of" and the
+  predicate).
+  Run A must be retrained as the new reference.
 - **Delex names no longer shift when the collection grows**: each real name
   starts at a pool position its spelling fixes, instead of taking the next
   pool name in sorted order. Collecting 3,000 articles instead of 1,000 now
