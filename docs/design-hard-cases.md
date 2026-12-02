@@ -48,11 +48,17 @@ unrecorded relations" below):
 - "Orlan Teste lives in Varnelle, a name often written next to Brask."
 - "Named with Brask in the old lists, Varnelle was founded in 1432."
 
-**The mention's position is drawn, in equal parts:** before the subject (as
-a frame; `frames.rs` already wraps clauses with a prefix, "In the archives,
-{c}."), after the subject (as an aside), or after the object. Otherwise "the
-asked name is the first name" and "the bridge is the first name after the
-link word" would solve every hard case by position alone.
+**The mention's position is drawn half and half:** before or after the
+subject; in link sentences, before or after the true bridge. Before is a
+frame (`frames.rs` already wraps clauses with a prefix, "In the archives,
+{c}."), after is an aside. Otherwise "the asked name is the first name" and
+"the bridge is the first name after the link word" would solve every hard
+case by position alone.
+
+**What a mention may name:** an entity of the subject's kind, or of the
+bridge's kind in link sentences, never the sentence's own subject or object
+(a mention of the city a person really lives in traps nothing and would
+inflate the count of hard cases).
 
 This one mechanism makes the three hard cases:
 
@@ -73,9 +79,11 @@ Facts live in sources and in ground truth. "A rival of Brask" or "a friend
 of Mira Sol" would assert relations that exist nowhere in `facts`, and could
 later trouble Confront if two sources disagree on them. Two ways out:
 
-- **Proposed:** wordings about the text, which assert nothing about the
-  world ("not to be confused with", "named with ... in the old lists", "a
-  name often written next to").
+- **Decided:** wordings about the text, which assert nothing about the
+  world ("not to be confused with", "often confused with", "named with ...
+  in the old lists", "a name often written next to"). None denies anything
+  ("some say Brask, wrongly"): that reads as a false claim, the ground of
+  Confront's traps.
 - Or record such relations as facts that no question ever asks. That adds
   facts per entity and touches the "one withheld fact per entity" guarantee,
   so it costs more.
@@ -89,7 +97,8 @@ later trouble Confront if two sources disagree on them. Two ways out:
   and "not enough" examples, in every shape.
 - **Wordings split like the rest.** Mention frames come in seen, val-held and
   ood-held sets, like asides and frames; `tests/ood.rs` and `val_held.rs`
-  extend to them.
+  extend to them. Val and ood then both judge binding on unseen mention
+  wordings; test's hard subset measures it on seen ones.
 - **Pronouns.** A pronoun never follows a sentence holding a mention, so a
   pronoun's antecedent stays unambiguous and ground truth stays right.
   (Ambiguous pronouns are a real-text case for later, not this change.)
@@ -112,11 +121,16 @@ one sentence in three: the count cue would stay right in about two thirds of
 cases, so 0.60 is unlikely. Hence, measured on the regenerated data before
 any training:
 
-1. **Firm condition:** enough hard cases to score the "cue wrong" half: at
-   least **300** examples per family and per label in test
-   where the count cue is wrong. Checked first on a **trial generation of a
-   few hundred worlds**, before the full regeneration; the mention rate is
-   tuned there.
+1. **Firm condition:** at least **200** test examples per family and per
+   label where the count cue is wrong (about 3.5 points of uncertainty on a
+   score, enough to tell 60 from 80). Checked first on a **trial generation
+   of a few hundred worlds**, before the full regeneration; the mention rate
+   is tuned there. Today, without mentions, that count runs from 75 to 432 by
+   family, so some families may miss it. Decided in advance, in this order:
+   (a) a family below 200 is read pooled with the other families of its kind
+   (comparisons, one hop, chains), without touching the generator; (b) as a
+   last resort, more worlds, with `--max-train` capping train at today's size
+   so trainings do not lengthen.
 2. **Target, not a gate:** no family above 0.60 in the per-family no-reading
    regression (fit on train, read on val, test, ood). No further generator
    change if it is missed after **one** iteration; the
@@ -124,7 +138,9 @@ any training:
 3. **No-reading floors, reported beside every score:** "the asked name is in
    the window" (97.2% today), "the asked name is the first name of the
    sentence", "the bridge is the first name after the link word", the first
-   hop's link-word rule (85.2%), the share of chains with two candidates
+   hop's link-word rule (85.2%), "the name inside a mention wording is not
+   the subject" (the marker rule, strong on test where the wordings are
+   seen), the share of chains with two candidates
    carrying the asked fact (4%), and the Read position guess (+0.4 pts).
 
 ## Effects on search, measured before and after
@@ -134,7 +150,9 @@ sources that only mention a name may push out the one stating the fact.
 Reported at step 3, old data against new: the share of questions whose
 needed sources are in the first 5, the share of examples already enough
 after the first round, and the fake models' scores (`just baseline`). Without
-them a drop in the third A reference could not be attributed.
+them a drop in the third A reference could not be attributed. If recall
+drops, mention sentences are **not** demoted in search: that would remove
+the hard cases before they reach the core.
 
 ## What it costs in the rules
 
@@ -160,7 +178,11 @@ them a drop in the third A reference could not be attributed.
 
 Then, in order: the first hop trained as a full arm (its floor will have
 dropped), splitting never-seen chain wordings (`decompose.py` splits 0% of
-val and ood chains today), the bridge flag last.
+val and ood chains today), the bridge flag last. For the split, the
+direction is a learned one at Plan, trained on a target, which needs several
+link wordings in train. A predicate lexicon is a fallback that saves the
+measure on seen wordings only, not generalisation: it recognises templates,
+as `decompose.py` does.
 
 ## Known cue left out of scope
 
@@ -174,7 +196,10 @@ regression.
 - Mention rate: one sentence in three to start, tuned on the trial
   generation.
 - Kinds a mention may name: the subject's kind, and the bridge's kind in
-  link sentences.
+  link sentences; never the sentence's subject or object.
+- Position: before or after the subject (link sentences: the bridge), half
+  and half.
 - One generator iteration, then the data are kept as they are.
-- At least 300 hard cases per family and label in test.
+- At least 200 test examples per family and label where the count cue is
+  wrong; below it, pooled by kind, then more worlds capped by `--max-train`.
 - Wordings about the text, not relations recorded as facts.
