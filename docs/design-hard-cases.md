@@ -1,7 +1,7 @@
 # Design: hard cases in the worlds (mentions)
 
-Status: proposed, 2026-12-02, amended after review the same day. Plan only:
-no code before the maintainer has read it. Decisions marked **(open)** are his.
+Status: decided, 2026-12-02 (amended after review the same day, open points
+settled by the maintainer as proposed). Code follows the steps below.
 
 ## Why
 
@@ -67,7 +67,7 @@ change. Considered and kept aside: a new link predicate (`works_in` a second
 city). It makes case 3 stronger, but costs a predicate, its questions and its
 ood wordings; to revisit only if mentions are not enough.
 
-## No unrecorded relations **(open)**
+## No unrecorded relations (decided: wordings about the text)
 
 Facts live in sources and in ground truth. "A rival of Brask" or "a friend
 of Mira Sol" would assert relations that exist nowhere in `facts`, and could
@@ -119,7 +119,7 @@ any training:
    tuned there.
 2. **Target, not a gate:** no family above 0.60 in the per-family no-reading
    regression (fit on train, read on val, test, ood). No further generator
-   change if it is missed after **(open: one proposed)** iteration; the
+   change if it is missed after **one** iteration; the
    regression stays a permanent check after every `just gen`.
 3. **No-reading floors, reported beside every score:** "the asked name is in
    the window" (97.2% today), "the asked name is the first name of the
@@ -169,14 +169,12 @@ Founding years of cities (800–1499), of guilds (1500–1799) and birth years
 kind of what it dates. Not changed here; watched in the no-reading
 regression.
 
-## Open decisions
+## Decisions (2026-12-02, as proposed)
 
-- The mention rate (one sentence in three to start, tuned on the trial
-  generation).
-- Which kinds a mention may name (same kind as the subject, and the bridge's
-  kind in link sentences, proposed).
-- How many generator iterations before keeping the data as they are (one
-  proposed).
-- The minimum of hard cases per family and label in test (300 proposed).
-- Wordings about the text, or relations recorded as facts never asked
-  (wordings proposed).
+- Mention rate: one sentence in three to start, tuned on the trial
+  generation.
+- Kinds a mention may name: the subject's kind, and the bridge's kind in
+  link sentences.
+- One generator iteration, then the data are kept as they are.
+- At least 300 hard cases per family and label in test.
+- Wordings about the text, not relations recorded as facts.
