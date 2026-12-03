@@ -2,7 +2,7 @@
 //! writes, and template matching over a list.
 
 use super::fits::{fits, fits_loose};
-use docta_worldgen::corpus::Corpus;
+use docta_worldgen::corpus::{Corpus, Source};
 use docta_worldgen::model::Pred;
 use std::collections::BTreeSet;
 
@@ -18,18 +18,29 @@ pub const PREDS: [Pred; 9] = [
     Pred::Height,
 ]; // fmt: skip
 
-/// Every sentence a source writes itself. A copy repeats its origin's
-/// sentence behind an attribution; tests/traps.rs seals the attributions.
+/// Every sentence a source writes itself, mentions taken out. A copy repeats
+/// its origin's sentence behind an attribution; tests/traps.rs seals the
+/// attributions, tests/mentions.rs the mentions.
 pub fn sentences(c: &Corpus) -> Vec<String> {
     c.sources
         .iter()
         .filter(|s| s.copy_of.is_none())
         .flat_map(|s| {
-            s.text
+            plain_text(s)
                 .split(". ")
                 .map(|x| x.trim_end_matches('.').to_string() + ".")
+                .collect::<Vec<_>>()
         })
         .collect()
+}
+
+/// A source's text as its templates wrote it: each mention is exactly the
+/// text inserted, so removing it gives the sentence back.
+pub fn plain_text(s: &Source) -> String {
+    s.phrasings
+        .iter()
+        .filter_map(|p| p.mention.as_ref())
+        .fold(s.text.clone(), |text, m| text.replacen(&m.text, "", 1))
 }
 
 pub fn any_fits(templates: &[&str], text: &str) -> bool {

@@ -3,6 +3,7 @@
 
 mod common;
 
+use common::seal::plain_text;
 use common::{DEFAULT, corpora_in};
 use docta_worldgen::corpus::{Corpus, Primitive};
 use docta_worldgen::model::Obj;
@@ -34,7 +35,8 @@ fn every_stated_sentence_carries_its_template() {
                         .template
                         .replace("{s}", &name(&c, &fact.subj))
                         .replace("{o}", &object(&c, obj));
-                    assert!(s.text.contains(&filled), "{filled} not in {}", s.text);
+                    let plain = plain_text(s);
+                    assert!(plain.contains(&filled), "{filled} not in {plain}");
                 }
             }
         }

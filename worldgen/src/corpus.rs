@@ -69,6 +69,20 @@ impl Primitive {
 pub struct Phrasing {
     pub fact: String,
     pub template: String,
+    /// Ground truth: a second entity the sentence names without stating
+    /// anything about it, if any (crate::mentions).
+    pub mention: Option<Mention>,
+}
+
+/// A name a sentence carries next to its subject (or its bridge) without a
+/// fact: `text` is exactly what was inserted, so removing it gives back the
+/// sentence its template wrote.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mention {
+    pub entity: String,
+    pub text: String,
+    /// Before the name it stands next to, or after it.
+    pub before: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

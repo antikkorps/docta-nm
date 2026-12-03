@@ -2,6 +2,7 @@
 //! other source, and copies that repeat it while crediting their origin.
 
 use crate::corpus::{Phrasing, Source};
+use crate::mentions;
 use crate::model::{Fact, Obj, World};
 use crate::sources::{name, render};
 use crate::split::Wording;
@@ -95,6 +96,16 @@ impl<'a> Claim<'a> {
         let subj = name(self.world, &self.fact.subj);
         let wrong = render(self.world, &self.wrong);
         let written = templates::sentence(self.fact.pred, subj, &wrong, self.wording, rng);
+        // A false claim names a second entity as often as a true sentence:
+        // otherwise a mention would mark the true side of a contradiction.
+        let said = mentions::Said {
+            fact: self.fact,
+            obj: &self.wrong,
+        };
+        let (written, mention) = match rng.random_bool(mentions::RATE) {
+            true => mentions::add(self.world, said, written, (subj, &wrong), self.wording, rng),
+            false => (written, None),
+        };
         Source {
             id: format!("{}:origin", self.tag),
             title: self.titles.for_origin(subj, rng),
@@ -103,6 +114,7 @@ impl<'a> Claim<'a> {
             phrasings: vec![Phrasing {
                 fact: self.fact.id.clone(),
                 template: written.template,
+                mention,
             }],
             facts: Vec::new(),
             false_claims: vec![(self.fact.id.clone(), self.wrong.clone())],

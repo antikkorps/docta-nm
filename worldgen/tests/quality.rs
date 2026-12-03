@@ -72,8 +72,10 @@ fn unanswerable_subjects_are_as_documented_as_answerable_ones() {
     // unanswerable question were cited less, "few mentions => abstain" would
     // score without checking the predicate.
     // Questions without a trap: trapped subjects gain sources by design, a
-    // known gap measured by the next test.
-    let all = corpora_n(1000, &DEFAULT);
+    // known gap measured by the next test. 3,000 worlds: mentions add names
+    // to sources, and on 1,000 the gap's sampling noise alone reached 0.15
+    // (worlds 0-999: -0.154, 1000-1999: -0.014, 2000-2999: +0.019).
+    let all = corpora_n(3000, &DEFAULT);
     let missing = mean_mentions(&all, |q| q.trap.is_none() && !q.answerable());
     let answerable = mean_mentions(&all, |q| q.trap.is_none() && q.answerable());
     assert!(

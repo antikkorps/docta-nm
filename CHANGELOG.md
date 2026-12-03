@@ -13,6 +13,19 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Mentions in the worlds (JSONL v3)**: about one sentence in three names a
+  second entity it states nothing about ("Varnelle, not to be confused with
+  Brask, was founded in 1432."), half before the name, half after; in a link
+  sentence, an entity of the bridge's kind. A sentence near the asked name was
+  always about it, and a name next to a person always its city or guild, so
+  spotting a name or a link word told which entity a sentence was about
+  (docs/design-hard-cases.md). A mention may follow a pronoun ("It, often
+  confused with Brask, ..."), false claims carry them as often as true
+  sentences, and val and ood have mention wordings and structures of their
+  own. No pronoun follows a mention it could stand for, so a sixth of sources
+  use one (a fifth before). `rule_evaluate` reads past seen mentions only.
+  Every split changes: rerun `just gen`, `just load`, `just evaluate-data` and
+  `just read-data`.
 - **Collection waits when Wikidata throttles it**: on 429 or 502–504 the
   fetcher waits as `Retry-After` asks (a minute otherwise) and tries again, up
   to three times, naming the delay if it still fails.

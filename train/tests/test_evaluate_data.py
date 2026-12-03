@@ -151,7 +151,7 @@ def test_delex_files_merge_by_split_and_check_their_schema(tmp_path):
         (tmp_path / domain / "train.jsonl").write_text(json.dumps(rec) + "\n")
     merged = delex_questions([tmp_path / "bridges/train.jsonl", tmp_path / "mountains/train.jsonl"])
     assert list(merged) == ["train"] and len(merged["train"]) == 2
-    (tmp_path / "bad.jsonl").write_text(json.dumps({"schema": "v2"}) + "\n")
+    (tmp_path / "bad.jsonl").write_text(json.dumps({"schema": "v3"}) + "\n")
     with pytest.raises(ValueError, match="delex-v0"):
         delex_questions([tmp_path / "bad.jsonl"])
 

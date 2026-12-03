@@ -92,3 +92,13 @@ def test_rejects_an_unknown_trap_or_exit(tmp_path, field, value):
     path = write_lines(tmp_path / "a.jsonl", [WORLD, {**QUESTIONS[0], field: value}])
     with pytest.raises(ValueError, match=rf"a\.jsonl:2.*{value}"):
         list(read_records(path))
+
+
+def test_rejects_a_v3_phrasing_without_its_mention(tmp_path):
+    # v3 is v2 plus the mention a sentence may carry: a v2 line relabelled v3
+    # must not pass.
+    phrasing = {"fact": "f1", "template": "{s} was founded in {o}."}
+    source = {**SOURCES[0], "phrasings": [phrasing]}
+    path = write_lines(tmp_path / "a.jsonl", [WORLD, source])
+    with pytest.raises(ValueError, match=r"a\.jsonl:2.*mention"):
+        list(read_records(path))

@@ -1,7 +1,8 @@
 //! Source documents: the world's facts, minus the withheld ones, spread over
 //! short template-written texts.
 
-use crate::corpus::{Phrasing, Source};
+use crate::corpus::{Mention, Phrasing, Source};
+use crate::mentions;
 use crate::model::{Fact, Obj, World};
 use crate::pronouns::Pronoun;
 use crate::split::Wording;
@@ -78,33 +79,15 @@ fn source<R: Rng>(
     wording: Wording,
     rng: &mut R,
 ) -> Source {
-    let written: Vec<templates::Written> = facts
-        .iter()
-        .enumerate()
-        .map(|(i, f)| {
-            let named = templates::sentence(
-                f.pred,
-                name(world, &f.subj),
-                &render(world, &f.obj),
-                wording,
-                rng,
-            );
-            // Only right after a sentence about the same subject: with another
-            // name in between, even a person could not tell whom it means.
-            let again = i > 0 && facts[i - 1].subj == f.subj;
-            match again && rng.random_bool(BY_PRONOUN) {
-                true => pronoun_of(world, f, &named).unwrap_or(named),
-                false => named,
-            }
-        })
-        .collect();
-    let text: Vec<&str> = written.iter().map(|w| w.text.as_str()).collect();
+    let written = sentences(world, facts, wording, rng);
+    let text: Vec<&str> = written.iter().map(|(w, _)| w.text.as_str()).collect();
     let phrasings = facts
         .iter()
         .zip(&written)
-        .map(|(f, w)| Phrasing {
+        .map(|(f, (w, m))| Phrasing {
             fact: f.id.clone(),
             template: w.template.clone(),
+            mention: m.clone(),
         })
         .collect();
     Source {
@@ -118,6 +101,65 @@ fn source<R: Rng>(
         false_claims: Vec::new(),
         copy_of: None,
     }
+}
+
+/// One sentence per fact, each perhaps naming a second entity (a mention).
+fn sentences<R: Rng>(
+    world: &World,
+    facts: &[&Fact],
+    wording: Wording,
+    rng: &mut R,
+) -> Vec<(templates::Written, Option<Mention>)> {
+    let mut out: Vec<(templates::Written, Option<Mention>)> = Vec::new();
+    for (i, f) in facts.iter().enumerate() {
+        // Only right after a sentence about the same subject, and never after
+        // one naming someone the same pronoun could stand for: with such a
+        // name in between, even a person could not tell whom it means.
+        let again = i > 0 && facts[i - 1].subj == f.subj && !ambiguous(world, f, &out[i - 1].1);
+        out.push(sentence(world, f, again, wording, rng));
+    }
+    out
+}
+
+/// One fact's sentence, by pronoun when `again` allows and the odds say so,
+/// perhaps with a mention.
+fn sentence<R: Rng>(
+    world: &World,
+    f: &Fact,
+    again: bool,
+    wording: Wording,
+    rng: &mut R,
+) -> (templates::Written, Option<Mention>) {
+    let (subj, obj) = (name(world, &f.subj), render(world, &f.obj));
+    let named = templates::sentence(f.pred, subj, &obj, wording, rng);
+    // Drawn for every sentence, whatever its fact is withheld or asked, and
+    // whether its subject is named or said by pronoun: otherwise how many
+    // facts read by pronoun, which the withheld fact shifts, would set how
+    // many mentions a subject gets.
+    let mention = rng.random_bool(mentions::RATE);
+    let at = named.template.find("{s}");
+    let w = match again && rng.random_bool(BY_PRONOUN) {
+        true => pronoun_of(world, f, &named).unwrap_or(named),
+        false => named,
+    };
+    let said = mentions::Said {
+        fact: f,
+        obj: &f.obj,
+    };
+    let by_pronoun = !w.template.contains("{s}") && matches!(f.obj, Obj::Int(_));
+    match (mention, by_pronoun) {
+        (false, _) => (w, None),
+        (true, true) => mentions::after_pronoun(world, said, (w, at), (subj, &obj), wording, rng),
+        (true, false) => mentions::add(world, said, w, (subj, &obj), wording, rng),
+    }
+}
+
+/// Whether the name a sentence mentions takes the pronoun `f`'s subject would.
+fn ambiguous(world: &World, f: &Fact, mention: &Option<Mention>) -> bool {
+    let pronoun = |id: &str| world.entity(id).map(|e| Pronoun::of(world.seed, e));
+    mention
+        .as_ref()
+        .is_some_and(|m| pronoun(&m.entity) == pronoun(&f.subj))
 }
 
 /// `named` with its subject said by pronoun, where one reads naturally.

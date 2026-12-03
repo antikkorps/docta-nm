@@ -40,6 +40,18 @@
       "Tell me which has the larger population: {s} or {o}?"
     ]
   },
+  "mentions": {
+    "after": [
+      ", not to be confused with {m}",
+      ", often confused with {m}",
+      ", a name often written next to {m}"
+    ],
+    "before": [
+      "the one the gazetteers, beside {m}, call ",
+      "the one the indexes, next to {m}, name ",
+      "the one the lists, along with {m}, give as "
+    ]
+  },
   "questions": {
     "based_in": [
       "In which city is {s} based?",

@@ -91,17 +91,23 @@ later trouble Confront if two sources disagree on them. Two ways out:
 ## Guards: not creating a new shortcut (the #106 lesson)
 
 - **Independent of the label.** Whether a sentence gets a mention is drawn per
-  sentence at a fixed rate, before and regardless of withholding and
-  questions. The mentioned entity is drawn among the world's entities of the
+  sentence at a fixed rate, whatever is withheld or asked and whether its
+  subject is named or said by pronoun. The mentioned entity is drawn among the world's entities of the
   chosen kind, withheld facts included. So mentions are as common in "enough"
   and "not enough" examples, in every shape.
 - **Wordings split like the rest.** Mention frames come in seen, val-held and
   ood-held sets, like asides and frames; `tests/ood.rs` and `val_held.rs`
   extend to them. Val and ood then both judge binding on unseen mention
   wordings; test's hard subset measures it on seen ones.
-- **Pronouns.** A pronoun never follows a sentence holding a mention, so a
-  pronoun's antecedent stays unambiguous and ground truth stays right.
-  (Ambiguous pronouns are a real-text case for later, not this change.)
+- **Pronouns.** A pronoun never follows a sentence holding a mention the
+  same pronoun could stand for, so its antecedent stays unambiguous and
+  ground truth stays right (ambiguous pronouns are a real-text case for
+  later). A mention may follow a subject pronoun ("It, often confused with
+  Brask, ..."). The pronoun guard drops from a fifth to a sixth of sources,
+  and pronouns are checked to be as common around answerable and
+  unanswerable questions, shape by shape.
+- **False claims** carry mentions as often as true sentences, never naming
+  the true object.
 - **Quality test** (`tests/quality.rs`): mention rate equal, within a bound,
   between answerable and unanswerable questions and across families.
 
@@ -156,8 +162,10 @@ the hard cases before they reach the core.
 
 ## What it costs in the rules
 
-- **Schema v3.** A phrasing's template gains a mention slot (`{m}`) and each
-  phrasing lists its `mentions` (ground truth, never a model input). Readers
+- **Schema v3.** Each phrasing records its `mention` (the entity, the exact
+  text inserted, before or after; ground truth, never a model input). The
+  template stays the one that wrote the sentence: removing the inserted text
+  gives it back. Readers
   accept the current version only, so the loader, `rule_evaluate`'s template
   patterns, `templates_seen.json` and the scratch diagnostics move to v3.
 - **`tests/quality.rs`:** the new mention-rate test. The "no shortcut to

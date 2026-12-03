@@ -22,6 +22,9 @@ COMPARISONS: dict[str, str] = {p: w[0] for p, w in COMPARISON_WORDINGS.items()}
 # The first hop of a chain: only predicates whose object is an entity can lead
 # to a second fact ("the city where X lives" → that city's founding year).
 CHAIN_LINKS: dict[str, str] = _SEEN["chain_links"]
+# Seen wordings that name a second entity next to a sentence's subject or
+# bridge, stating nothing about it; `{m}` is that name.
+MENTIONS: dict[str, list[str]] = _SEEN["mentions"]
 
 
 def _capitalised(template: str) -> set[str]:
@@ -43,8 +46,10 @@ TEMPLATE_WORDS: frozenset[str] = frozenset(
         *(w for ws in COMPARISON_WORDINGS.values() for w in ws),
         *_SEEN["attributions"],
         *_SEEN["titles"],
+        # A mention before the subject opens the sentence: "The one the ...".
+        *(m[:1].upper() + m[1:] for m in _SEEN["mentions"]["before"]),
     ]
-    for w in _capitalised(t.replace("{t}", "").replace("{x}", ""))
+    for w in _capitalised(t.replace("{t}", "").replace("{x}", "").replace("{m}", ""))
 )
 
 

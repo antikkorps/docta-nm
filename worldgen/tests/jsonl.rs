@@ -1,7 +1,7 @@
-//! The v2 line format (v1 plus the templates that wrote each text), checked
+//! The v3 line format (v2 plus the mention a sentence may carry), checked
 //! byte for byte.
 
-use docta_worldgen::corpus::{Corpus, Phrasing, Primitive, Question, Source, Trap};
+use docta_worldgen::corpus::{Corpus, Mention, Phrasing, Primitive, Question, Source, Trap};
 use docta_worldgen::jsonl::lines;
 use docta_worldgen::model::{Entity, Fact, Kind, Obj, Pred, World};
 use docta_worldgen::split::Split;
@@ -56,10 +56,15 @@ fn tiny() -> Corpus {
                 id: "s1".into(),
                 title: "Chronicle of Varnelle".into(),
                 reliability: 0.9,
-                text: "Varnelle was founded in 1432.".into(),
+                text: "Varnelle, often confused with Orlan Teste, was founded in 1432.".into(),
                 phrasings: vec![Phrasing {
                     fact: "f1".into(),
                     template: "{s} was founded in {o}.".into(),
+                    mention: Some(Mention {
+                        entity: "e2".into(),
+                        text: ", often confused with Orlan Teste,".into(),
+                        before: false,
+                    }),
                 }],
                 facts: vec!["f1".into()],
                 false_claims: Vec::new(),
@@ -84,14 +89,14 @@ fn tiny() -> Corpus {
 }
 
 #[test]
-fn matches_the_v2_format() {
+fn matches_the_v3_format() {
     let out = lines(&tiny(), Split::Train);
     let expected = [
-        r#"{"schema":"v2","type":"world","world_id":"w_000123","seed":123,"split":"train","entities":[{"id":"e1","kind":"city","name":"Varnelle"},{"id":"e2","kind":"person","name":"Orlan Teste"}],"facts":[{"id":"f1","subj":"e1","pred":"founded_in","obj":1432},{"id":"f2","subj":"e2","pred":"lives_in","obj":"e1"}]}"#,
-        r#"{"schema":"v2","type":"source","world_id":"w_000123","source_id":"s1","title":"Chronicle of Varnelle","reliability":0.9,"text":"Varnelle was founded in 1432.","phrasings":[{"fact":"f1","template":"{s} was founded in {o}."}],"facts":["f1"],"false_claims":[],"copy_of":null}"#,
-        r#"{"schema":"v2","type":"source","world_id":"w_000123","source_id":"s2","title":"Notes on Varnelle","reliability":0.6,"text":"According to Annals of Varnelle, Varnelle was founded in 1450.","phrasings":[],"facts":[],"false_claims":[{"fact":"f1","obj":1450}],"copy_of":"s1"}"#,
-        r#"{"schema":"v2","type":"question","world_id":"w_000123","question_id":"q1","text":"In what year was Varnelle founded?","template":"In what year was {s} founded?","primitive":"retrieve","hops":1,"answerable":true,"answer":"1432","required_facts":["f1"],"required_sources":["s1"],"trap":"contradiction","expected_exit":null}"#,
-        r#"{"schema":"v2","type":"question","world_id":"w_000123","question_id":"q1","text":"In what year was Varnelle founded?","template":"In what year was {s} founded?","primitive":"spot_missing","hops":1,"answerable":false,"answer":null,"missing":"no source mentions it","required_facts":[],"required_sources":[],"trap":null,"expected_exit":null}"#,
+        r#"{"schema":"v3","type":"world","world_id":"w_000123","seed":123,"split":"train","entities":[{"id":"e1","kind":"city","name":"Varnelle"},{"id":"e2","kind":"person","name":"Orlan Teste"}],"facts":[{"id":"f1","subj":"e1","pred":"founded_in","obj":1432},{"id":"f2","subj":"e2","pred":"lives_in","obj":"e1"}]}"#,
+        r#"{"schema":"v3","type":"source","world_id":"w_000123","source_id":"s1","title":"Chronicle of Varnelle","reliability":0.9,"text":"Varnelle, often confused with Orlan Teste, was founded in 1432.","phrasings":[{"fact":"f1","template":"{s} was founded in {o}.","mention":{"entity":"e2","text":", often confused with Orlan Teste,","before":false}}],"facts":["f1"],"false_claims":[],"copy_of":null}"#,
+        r#"{"schema":"v3","type":"source","world_id":"w_000123","source_id":"s2","title":"Notes on Varnelle","reliability":0.6,"text":"According to Annals of Varnelle, Varnelle was founded in 1450.","phrasings":[],"facts":[],"false_claims":[{"fact":"f1","obj":1450}],"copy_of":"s1"}"#,
+        r#"{"schema":"v3","type":"question","world_id":"w_000123","question_id":"q1","text":"In what year was Varnelle founded?","template":"In what year was {s} founded?","primitive":"retrieve","hops":1,"answerable":true,"answer":"1432","required_facts":["f1"],"required_sources":["s1"],"trap":"contradiction","expected_exit":null}"#,
+        r#"{"schema":"v3","type":"question","world_id":"w_000123","question_id":"q1","text":"In what year was Varnelle founded?","template":"In what year was {s} founded?","primitive":"spot_missing","hops":1,"answerable":false,"answer":null,"missing":"no source mentions it","required_facts":[],"required_sources":[],"trap":null,"expected_exit":null}"#,
     ];
     assert_eq!(out, expected);
 }

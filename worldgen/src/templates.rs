@@ -153,7 +153,7 @@ fn one(phrasings: Phrasings, wording: Wording) -> &'static str {
     }
 }
 
-fn fill(template: &str, s: &str, o: &str) -> String {
+pub(crate) fn fill(template: &str, s: &str, o: &str) -> String {
     template.replace("{s}", s).replace("{o}", o)
 }
 
