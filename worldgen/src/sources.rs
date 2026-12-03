@@ -6,6 +6,7 @@ use crate::mention_draws::Draws;
 use crate::mentions;
 use crate::model::{Fact, Obj, World};
 use crate::pronouns::Pronoun;
+use crate::shared_frames::FrameDraws;
 use crate::split::Wording;
 use crate::templates;
 use rand::seq::{IndexedRandom, SliceRandom};
@@ -34,12 +35,21 @@ const SAME_SUBJECT: f64 = 0.3;
 /// subject in fewer sources and widen the "many mentions => trap" gap).
 const BY_PRONOUN: f64 = 0.7;
 
+/// How a world's sentences are written: its split's wording, and the
+/// mentions' and frames' own draws.
+#[derive(Clone, Copy)]
+pub struct Writing<'a> {
+    pub wording: Wording,
+    pub mentions: &'a Draws,
+    pub frames: &'a FrameDraws,
+}
+
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
 /// first means a 2-hop question often needs two different sources.
 pub fn write<R: Rng>(
     world: &World,
     withheld: &BTreeSet<String>,
-    how: (Wording, &Draws),
+    how: Writing,
     rng: &mut R,
 ) -> Vec<Source> {
     let mut visible: Vec<&Fact> = world
@@ -73,13 +83,7 @@ fn take_group<'a, R: Rng>(rest: &mut Vec<&'a Fact>, size: usize, rng: &mut R) ->
     group
 }
 
-fn source<R: Rng>(
-    world: &World,
-    n: usize,
-    facts: &[&Fact],
-    how: (Wording, &Draws),
-    rng: &mut R,
-) -> Source {
+fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &mut R) -> Source {
     let written = sentences(world, facts, how, rng);
     let text: Vec<&str> = written.iter().map(|(w, _)| w.text.as_str()).collect();
     let phrasings = facts
@@ -108,7 +112,7 @@ fn source<R: Rng>(
 fn sentences<R: Rng>(
     world: &World,
     facts: &[&Fact],
-    how: (Wording, &Draws),
+    how: Writing,
     rng: &mut R,
 ) -> Vec<(templates::Written, Option<Mention>)> {
     let mut out: Vec<(templates::Written, Option<Mention>)> = Vec::new();
@@ -129,11 +133,12 @@ fn sentence<R: Rng>(
     world: &World,
     f: &Fact,
     (same, blocked): (bool, bool),
-    (wording, mentions): (Wording, &Draws),
+    how: Writing,
     rng: &mut R,
 ) -> (templates::Written, Option<Mention>) {
+    let (wording, mentions) = (how.wording, how.mentions);
     let (subj, obj) = (name(world, &f.subj), render(world, &f.obj));
-    let named = templates::sentence(f.pred, subj, &obj, wording, rng);
+    let named = templates::sentence(f.pred, subj, &obj, (wording, how.frames), rng);
     // Drawn for every sentence, whatever its fact is withheld or asked, and
     // whether its subject is named or said by pronoun: otherwise how many
     // facts read by pronoun, which the withheld fact shifts, would set how

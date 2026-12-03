@@ -5,7 +5,8 @@ use docta_worldgen::corpus::Options;
 use docta_worldgen::mention_draws::Draws;
 use docta_worldgen::model::{Entity, Fact, Kind, Obj, Pred, World};
 use docta_worldgen::questions::generate;
-use docta_worldgen::sources::{withhold, write};
+use docta_worldgen::shared_frames::FrameDraws;
+use docta_worldgen::sources::{Writing, withhold, write};
 use docta_worldgen::split::Wording;
 use rand::SeedableRng;
 use rand::rngs::ChaCha8Rng;
@@ -40,13 +41,22 @@ fn a_slot_no_draw_can_fill_stops_generation() {
     let world = tiny_world();
     let mut rng = ChaCha8Rng::seed_from_u64(0);
     let hidden = withhold(&world, &mut rng);
-    let mentions = Draws::new(world.seed, 0.0);
-    let sources = write(&world, &hidden, (Wording::Seen, &mentions), &mut rng);
+    let (mentions, frames) = (
+        Draws::new(world.seed, 0.0),
+        FrameDraws::new(world.seed, 0.0),
+    );
+    let writing = Writing {
+        wording: Wording::Seen,
+        mentions: &mentions,
+        frames: &frames,
+    };
+    let sources = write(&world, &hidden, writing, &mut rng);
     let opts = Options {
         unanswerable_ratio: 0.33,
         max_hops: 2,
         trap_ratio: 0.0,
         mention_rate: 0.0,
+        frame_weight: 0.0,
     };
     generate(&world, &sources, &hidden, 3, &opts, Wording::Seen, &mut rng);
 }

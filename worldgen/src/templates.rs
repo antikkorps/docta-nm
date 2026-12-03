@@ -4,6 +4,7 @@
 pub use crate::clauses::sentence_clauses;
 use crate::model::Pred;
 pub use crate::phrasings::{Phrasings, comparison_phrasings, link_phrasings, question_phrasings};
+use crate::shared_frames::FrameDraws;
 use crate::split::Wording;
 use rand::Rng;
 use rand::seq::IndexedRandom;
@@ -29,7 +30,7 @@ pub fn sentence<R: Rng>(
     pred: Pred,
     subj: &str,
     obj: &str,
-    wording: Wording,
+    (wording, frames): (Wording, &FrameDraws),
     rng: &mut R,
 ) -> Written {
     let phrasings = crate::grammar::sentence_phrasings(pred);
@@ -38,16 +39,23 @@ pub fn sentence<R: Rng>(
         Wording::ValHeld => &phrasings.val_held,
         Wording::OodHeld => &phrasings.held_out,
     };
-    written(
-        pool.choose(rng).expect("templates are non-empty"),
-        subj,
-        obj,
-    )
+    let own = pool.choose(rng).expect("templates are non-empty");
+    // Drawn from the world's stream whatever the frame: a frame replaces the
+    // pick without moving any later draw. Seen wording only.
+    match wording {
+        Wording::Seen => frames
+            .pick(pred)
+            .map_or_else(|| written(own, subj, obj), |t| written(&t, subj, obj)),
+        _ => written(own, subj, obj),
+    }
 }
 
 /// `named` again with its subject said by `p`; `None` where no pronoun reads
 /// naturally. The template records the pronoun, so diagnosis sees it.
 pub fn by_pronoun(named: &Written, p: crate::pronouns::Pronoun, obj: &str) -> Option<Written> {
+    if crate::shared_frames::is_shared(&named.template) {
+        return None; // "For it, the founding year is 1432." reads as nothing
+    }
     crate::pronouns::variant(&named.template, p).map(|t| written(&t, "", obj))
 }
 

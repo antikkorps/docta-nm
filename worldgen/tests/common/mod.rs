@@ -16,6 +16,7 @@ pub const DEFAULT: Options = Options {
     max_hops: 2,
     trap_ratio: 0.3,
     mention_rate: docta_worldgen::mentions::RATE,
+    frame_weight: docta_worldgen::shared_frames::WEIGHT,
 };
 
 /// Worlds without traps.

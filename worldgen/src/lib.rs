@@ -18,6 +18,7 @@ pub mod pool;
 pub mod pronouns;
 pub mod questions;
 pub mod seed;
+pub mod shared_frames;
 pub mod sources;
 pub mod split;
 pub mod templates;

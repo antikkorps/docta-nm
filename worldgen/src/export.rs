@@ -20,10 +20,10 @@ pub fn seen_templates_json() -> String {
     let mut links = Map::new();
     for pred in Pred::ALL {
         let key = pred.as_str().to_string();
-        sentences.insert(
-            key.clone(),
-            json!(with_pronouns(pred, sentence_phrasings(pred).seen)),
-        );
+        // Shared frames are seen phrasings too, without pronoun forms.
+        let mut seen = with_pronouns(pred, sentence_phrasings(pred).seen);
+        seen.extend(crate::shared_frames::clauses(pred));
+        sentences.insert(key.clone(), json!(seen));
         questions.insert(key.clone(), json!(question_phrasings(pred).seen));
         if let Some(c) = comparison_phrasings(pred) {
             comparisons.insert(key.clone(), json!(c.seen));
