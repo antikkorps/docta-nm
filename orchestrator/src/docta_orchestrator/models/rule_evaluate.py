@@ -15,6 +15,7 @@ from docta_orchestrator.models.keyword import KeywordModel
 from docta_orchestrator.models.templates import (
     CHAIN_LINKS,
     COMPARISON_WORDINGS,
+    MENTIONS,
     QUESTIONS,
     SENTENCES,
 )
@@ -75,10 +76,47 @@ def candidates(sentence: str) -> list[Entry]:
     return sorted(found)
 
 
+@cache
+def mention_patterns() -> list[re.Pattern[str]]:
+    """A seen mention as worldgen inserts it: before a name, or after it with
+    a closing comma when the clause goes on."""
+
+    def named(wording: str) -> str:
+        head, tail = (re.escape(part) for part in wording.split("{m}"))
+        return f"{head}{NAME}{tail}"
+
+    before = [f"(?i:{named(w)[0]}){named(w)[1:]}" for w in MENTIONS["before"]]
+    after = [named(w) + ",?" for w in MENTIONS["after"]]
+    return [re.compile(p) for p in before + after]
+
+
+def unmentioned(sentence: str) -> list[str]:
+    """The sentence with any seen mention taken out: one reading, or two when
+    a comma after the name may be the mention's or the aside's that follows."""
+    for pattern in mention_patterns():
+        m = pattern.search(sentence)
+        if m:
+            cut = sentence[: m.start()] + sentence[m.end() :]
+            cut = cut[0].upper() + cut[1:] if m.start() == 0 else cut
+            if m.group().endswith(","):
+                return [cut, sentence[: m.start()] + sentence[m.end() - 1 :]]
+            return [cut]
+    return [sentence]
+
+
 def read_sentence(sentence: str, previous: str | None = None) -> list[Statement]:
     """Every fact a seen sentence template states; none for anything else. A
     template without `{s}` names its subject by pronoun, which worldgen writes
-    only right after a sentence about the same subject: `previous`."""
+    only right after a sentence about the same subject: `previous`. A seen
+    mention is read past: it names someone the sentence says nothing about."""
+    for reading in unmentioned(sentence):
+        found = read_template(reading, previous)
+        if found:
+            return found
+    return []
+
+
+def read_template(sentence: str, previous: str | None) -> list[Statement]:
     found = []
     for _, pred, template, _ in candidates(sentence):
         m = sentence_pattern(template).fullmatch(sentence)

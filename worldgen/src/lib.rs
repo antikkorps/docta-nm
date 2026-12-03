@@ -9,6 +9,7 @@ pub mod frames;
 pub mod grammar;
 pub mod jsonl;
 pub mod liars;
+pub mod mentions;
 pub mod model;
 pub mod names;
 pub mod phrasings;

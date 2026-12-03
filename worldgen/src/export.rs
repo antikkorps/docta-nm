@@ -7,6 +7,7 @@
 
 use crate::grammar::{sentence_phrasings, with_pronouns};
 use crate::model::Pred;
+use crate::split::Wording;
 use crate::templates::{comparison_phrasings, link_phrasings, question_phrasings};
 use serde_json::{Map, Value, json};
 
@@ -39,6 +40,11 @@ pub fn seen_templates_json() -> String {
         // Copies and titles write these words too: never names either.
         "attributions": json!(crate::liars::ATTRIBUTIONS),
         "titles": json!(crate::templates::titles("{s}")),
+        // A rule reads past a seen mention, never past a held-out one.
+        "mentions": json!({
+            "before": crate::mentions::wordings(Wording::Seen).before,
+            "after": crate::mentions::wordings(Wording::Seen).after,
+        }),
     });
     serde_json::to_string_pretty(&all).expect("plain strings serialise") + "\n"
 }

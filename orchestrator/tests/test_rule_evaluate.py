@@ -93,3 +93,25 @@ def test_a_pronoun_with_no_readable_sentence_before_states_nothing():
     from docta_orchestrator.models.rule_evaluate import read_body
 
     assert read_body("She was born in 1950.") == [[]]
+
+
+def test_a_mention_is_read_past_never_as_the_subject():
+    # A seen mention names another entity next to the subject or the bridge
+    # and states nothing about it.
+    assert read_sentence("Varnelle, not to be confused with Brask, was founded in 1432.") == [
+        ("Varnelle", "founded_in", "1432")
+    ]
+    before = "The one the gazetteers, beside Brask, call Varnelle was founded in 1432."
+    assert read_sentence(before) == [("Varnelle", "founded_in", "1432")]
+    link = "Orlan Teste resides in the one the indexes, next to Kel Dorn, name Varnelle."
+    assert read_sentence(link) == [("Orlan Teste", "lives_in", "Varnelle")]
+
+
+def test_a_mention_before_an_aside_keeps_the_asides_comma():
+    sentence = "Varnelle, often confused with Brask, it is recorded, was founded in 1432."
+    assert read_sentence(sentence) == [("Varnelle", "founded_in", "1432")]
+
+
+def test_a_held_out_mention_wording_is_not_read():
+    # The rule knows only what a core trained on train sees.
+    assert read_sentence("Varnelle, seldom told apart from Brask, was founded in 1432.") == []
