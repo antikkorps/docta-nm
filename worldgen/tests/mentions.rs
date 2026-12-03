@@ -189,8 +189,11 @@ fn mention_share(c: &Corpus, question: &str) -> Option<f64> {
 fn false_claims_carry_mentions_as_often_as_true_sentences() {
     // Otherwise "the sentence with a mention is the true one" would settle a
     // contradiction without reading. 1,000 worlds: 200 hold only about 100
-    // false claims, too few for the bound (0.230 on one draw, 0.30-0.31 on
-    // three samples of 1,000 against 0.33 for true sentences).
+    // false claims, too few for the bound (0.230 on one draw). A small gap
+    // is real and older than the mentions' own stream: on three samples of
+    // 1,000, false claims 0.30-0.31 against 0.33 (-0.023 to -0.025; -0.025
+    // to -0.066 before it), likely because a false claim's mention may not
+    // name its true object either, leaving fewer entities to name.
     let (mut lies, mut lies_with, mut true_n, mut true_with) = (0, 0, 0, 0);
     for c in corpora_n(1000, &DEFAULT) {
         for s in c.sources.iter().filter(|s| s.copy_of.is_none()) {

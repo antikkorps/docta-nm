@@ -123,8 +123,8 @@ fn sentences<R: Rng>(
     out
 }
 
-/// One fact's sentence, by pronoun when `again` allows and the odds say so,
-/// perhaps with a mention.
+/// One fact's sentence, by pronoun when its subject is the last one's, no
+/// mention blocks it (`blocked`) and the odds say so, perhaps with a mention.
 fn sentence<R: Rng>(
     world: &World,
     f: &Fact,
