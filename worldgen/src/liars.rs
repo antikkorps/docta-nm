@@ -2,6 +2,7 @@
 //! other source, and copies that repeat it while crediting their origin.
 
 use crate::corpus::{Phrasing, Source};
+use crate::mention_draws::Draws;
 use crate::mentions;
 use crate::model::{Fact, Obj, World};
 use crate::sources::{name, render};
@@ -23,6 +24,7 @@ pub struct Claim<'a> {
     /// Prefix of temporary ids, unique within the world until renumbering.
     pub tag: String,
     pub wording: Wording,
+    pub mentions: &'a Draws,
     pub titles: &'a mut Titles,
 }
 
@@ -75,7 +77,7 @@ impl<'a> Claim<'a> {
         world: &'a World,
         fact: &'a Fact,
         tag: String,
-        wording: Wording,
+        (wording, mentions): (Wording, &'a Draws),
         titles: &'a mut Titles,
         rng: &mut R,
     ) -> Self {
@@ -86,6 +88,7 @@ impl<'a> Claim<'a> {
             wrong,
             tag,
             wording,
+            mentions,
             titles,
         }
     }
@@ -102,8 +105,10 @@ impl<'a> Claim<'a> {
             fact: self.fact,
             obj: &self.wrong,
         };
-        let (written, mention) = match rng.random_bool(mentions::RATE) {
-            true => mentions::add(self.world, said, written, (subj, &wrong), self.wording, rng),
+        let (written, mention) = match self.mentions.happens() {
+            true => self
+                .mentions
+                .add(self.world, said, written, (subj, &wrong), self.wording),
             false => (written, None),
         };
         Source {

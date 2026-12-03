@@ -33,6 +33,10 @@ struct Args {
     /// (about 23% at 0.3). The real count is reported per split.
     #[arg(long, default_value_t = 0.3, value_parser = parse_ratio)]
     trap_ratio: f64,
+    /// Share of sentences naming a second entity they state nothing about;
+    /// 0 writes none and leaves every other draw of the worlds as it is.
+    #[arg(long, default_value_t = docta_worldgen::mentions::RATE, value_parser = parse_ratio)]
+    mention_rate: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -84,6 +88,7 @@ fn main() -> ExitCode {
             unanswerable_ratio: args.unanswerable_ratio,
             max_hops: args.max_hops,
             trap_ratio: args.trap_ratio,
+            mention_rate: args.mention_rate,
         },
     };
     match write(&cfg, &args.out) {

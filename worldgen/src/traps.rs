@@ -8,6 +8,7 @@
 
 use crate::corpus::{Primitive, Question, Source, Trap};
 use crate::liars::{Claim, Titles, cents};
+use crate::mention_draws::Draws;
 use crate::model::{Fact, World};
 use crate::sources::name;
 use crate::split::Wording;
@@ -24,6 +25,9 @@ pub struct Ground<'a> {
     /// The facts no source states (one per entity).
     pub withheld: &'a BTreeSet<String>,
     pub wording: Wording,
+    /// False claims carry mentions as often as true sentences, on the
+    /// mentions' own stream.
+    pub mentions: &'a Draws,
 }
 
 /// Sets a trap on at most `round(ratio × eligible)` questions, eligible being
@@ -46,7 +50,7 @@ pub fn apply<R: Rng>(
         contested.insert(questions[i].required_facts[0].clone());
         let kind = choose_kind(ground, sources, questions, &contested, rng);
         let q = &mut questions[i];
-        let how = (ground.wording, &mut titles);
+        let how = (ground.wording, &mut titles, ground.mentions);
         added.extend(set(ground.world, sources, q, kind, how, rng));
     }
     insert_and_renumber(sources, added, questions, rng);
@@ -129,14 +133,14 @@ fn set<R: Rng>(
     sources: &mut [Source],
     q: &mut Question,
     kind: Trap,
-    (wording, titles): (Wording, &mut Titles),
+    (wording, titles, mentions): (Wording, &mut Titles, &Draws),
     rng: &mut R,
 ) -> Vec<Source> {
     let fact = world.fact(&q.required_facts[0]).expect("fact");
     let truth = sources.iter_mut().find(|s| s.id == q.required_sources[0]);
     let truth = truth.expect("source");
     let tag = format!("{}:{}", q.text, kind.as_str());
-    let mut claim = Claim::new(world, fact, tag, wording, titles, rng);
+    let mut claim = Claim::new(world, fact, tag, (wording, mentions), titles, rng);
     q.trap = Some(kind);
     match kind {
         Trap::Contradiction => contradiction(&mut claim, truth, rng),
