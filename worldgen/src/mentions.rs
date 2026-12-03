@@ -53,9 +53,10 @@ pub fn wordings(wording: Wording) -> &'static Wordings {
     }
 }
 
-/// Odds that a sentence names a second entity. Drawn for every sentence,
-/// before its pronoun, whatever its fact is withheld or asked: mentions are as
-/// common next to an answerable question's facts as next to any other.
+/// Default odds that a sentence names a second entity (`--mention-rate`).
+/// Drawn for every sentence on the mentions' own stream, whatever its fact is
+/// withheld or asked: mentions are as common next to an answerable
+/// question's facts as next to any other.
 pub const RATE: f64 = 1.0 / 3.0;
 
 /// What a sentence states: a fact, with its true object or, for a false
@@ -67,7 +68,8 @@ pub struct Said<'a> {
 
 /// `w` with another entity named next to its anchor: the bridge in a link
 /// sentence, the subject otherwise. `names` are what `w`'s template was
-/// filled with. The caller draws whether a sentence gets one (`RATE`).
+/// filled with. The caller draws whether a sentence gets one, on the
+/// mentions' own stream (crate::mention_draws).
 pub fn add<R: Rng>(
     world: &World,
     said: Said,

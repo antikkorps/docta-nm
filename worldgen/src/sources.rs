@@ -2,6 +2,7 @@
 //! short template-written texts.
 
 use crate::corpus::{Mention, Phrasing, Source};
+use crate::mention_draws::Draws;
 use crate::mentions;
 use crate::model::{Fact, Obj, World};
 use crate::pronouns::Pronoun;
@@ -38,7 +39,7 @@ const BY_PRONOUN: f64 = 0.7;
 pub fn write<R: Rng>(
     world: &World,
     withheld: &BTreeSet<String>,
-    wording: Wording,
+    how: (Wording, &Draws),
     rng: &mut R,
 ) -> Vec<Source> {
     let mut visible: Vec<&Fact> = world
@@ -51,7 +52,7 @@ pub fn write<R: Rng>(
     while !visible.is_empty() {
         let size = rng.random_range(1..=3).min(visible.len());
         let group = take_group(&mut visible, size, rng);
-        sources.push(source(world, sources.len() + 1, &group, wording, rng));
+        sources.push(source(world, sources.len() + 1, &group, how, rng));
     }
     sources
 }
@@ -76,10 +77,10 @@ fn source<R: Rng>(
     world: &World,
     n: usize,
     facts: &[&Fact],
-    wording: Wording,
+    how: (Wording, &Draws),
     rng: &mut R,
 ) -> Source {
-    let written = sentences(world, facts, wording, rng);
+    let written = sentences(world, facts, how, rng);
     let text: Vec<&str> = written.iter().map(|(w, _)| w.text.as_str()).collect();
     let phrasings = facts
         .iter()
@@ -107,7 +108,7 @@ fn source<R: Rng>(
 fn sentences<R: Rng>(
     world: &World,
     facts: &[&Fact],
-    wording: Wording,
+    how: (Wording, &Draws),
     rng: &mut R,
 ) -> Vec<(templates::Written, Option<Mention>)> {
     let mut out: Vec<(templates::Written, Option<Mention>)> = Vec::new();
@@ -115,19 +116,20 @@ fn sentences<R: Rng>(
         // Only right after a sentence about the same subject, and never after
         // one naming someone the same pronoun could stand for: with such a
         // name in between, even a person could not tell whom it means.
-        let again = i > 0 && facts[i - 1].subj == f.subj && !ambiguous(world, f, &out[i - 1].1);
-        out.push(sentence(world, f, again, wording, rng));
+        let same = i > 0 && facts[i - 1].subj == f.subj;
+        let blocked = same && ambiguous(world, f, &out[i - 1].1);
+        out.push(sentence(world, f, (same, blocked), how, rng));
     }
     out
 }
 
-/// One fact's sentence, by pronoun when `again` allows and the odds say so,
-/// perhaps with a mention.
+/// One fact's sentence, by pronoun when its subject is the last one's, no
+/// mention blocks it (`blocked`) and the odds say so, perhaps with a mention.
 fn sentence<R: Rng>(
     world: &World,
     f: &Fact,
-    again: bool,
-    wording: Wording,
+    (same, blocked): (bool, bool),
+    (wording, mentions): (Wording, &Draws),
     rng: &mut R,
 ) -> (templates::Written, Option<Mention>) {
     let (subj, obj) = (name(world, &f.subj), render(world, &f.obj));
@@ -136,9 +138,11 @@ fn sentence<R: Rng>(
     // whether its subject is named or said by pronoun: otherwise how many
     // facts read by pronoun, which the withheld fact shifts, would set how
     // many mentions a subject gets.
-    let mention = rng.random_bool(mentions::RATE);
+    let mention = mentions.happens();
     let at = named.template.find("{s}");
-    let w = match again && rng.random_bool(BY_PRONOUN) {
+    // Drawn whenever the subject is the last one's, as before mentions:
+    // a mention that blocks the pronoun moves no draw of the world.
+    let w = match same && rng.random_bool(BY_PRONOUN) && !blocked {
         true => pronoun_of(world, f, &named).unwrap_or(named),
         false => named,
     };
@@ -149,8 +153,8 @@ fn sentence<R: Rng>(
     let by_pronoun = !w.template.contains("{s}") && matches!(f.obj, Obj::Int(_));
     match (mention, by_pronoun) {
         (false, _) => (w, None),
-        (true, true) => mentions::after_pronoun(world, said, (w, at), (subj, &obj), wording, rng),
-        (true, false) => mentions::add(world, said, w, (subj, &obj), wording, rng),
+        (true, true) => mentions.after_pronoun(world, said, (w, at), (subj, &obj), wording),
+        (true, false) => mentions.add(world, said, w, (subj, &obj), wording),
     }
 }
 

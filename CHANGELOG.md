@@ -13,6 +13,11 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **`docta-worldgen --mention-rate`**: mentions draw from their own random
+  stream, so their rate moves nothing else; at 0 the worlds are byte for byte
+  those of the generator before mentions (checked on `just gen`'s 20,000
+  worlds), to measure a change with mentions off. Worlds with mentions differ
+  from the earlier v3 ones; none was trained on.
 - **`fit --weight-decay`**: AdamW's penalty on the weights, for a regularisation
   arm; without it a run trains with 0.01, AdamW's own default, as every run
   before it, and a resume keeps its own.

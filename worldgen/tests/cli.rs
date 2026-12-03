@@ -119,3 +119,26 @@ fn emit_names_writes_one_seeded_name_per_line_and_stops() {
     );
     assert!(!dir.join("train.jsonl").exists(), "no worlds written");
 }
+
+#[test]
+fn mention_rate_zero_writes_the_same_worlds_without_mentions() {
+    // The structures are measured with mentions off on the very worlds the
+    // default writes (docs/design-sentence-structures.md).
+    let (on, off) = (temp_dir("mentions-on"), temp_dir("mentions-off"));
+    assert!(run(&on, &[]) && run(&off, &["--mention-rate", "0"]));
+    for split in SPLITS {
+        let (a, b) = (read(&on, split), read(&off, split));
+        assert!(
+            a.contains("\"mention\":{") && !b.contains("\"mention\":{"),
+            "{split}"
+        );
+        let questions = |text: &str| -> Vec<String> {
+            text.lines()
+                .filter(|l| l.contains("\"type\":\"question\""))
+                .map(String::from)
+                .collect()
+        };
+        assert_eq!(questions(&a), questions(&b), "{split}");
+    }
+    assert!(!run(&temp_dir("mentions-bad"), &["--mention-rate", "1.5"]));
+}

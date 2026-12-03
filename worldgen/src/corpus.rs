@@ -1,5 +1,6 @@
 //! What a model gets to read (sources) and is asked (questions) about a world.
 
+use crate::mention_draws::Draws;
 use crate::model::Obj;
 use crate::model::World;
 use crate::split::Split;
@@ -20,6 +21,9 @@ pub struct Options {
     /// Ceiling on the share of answerable retrieve questions whose fact gets
     /// a trap; the real share is lower (crate::dataset::Counts).
     pub trap_ratio: f64,
+    /// Share of sentences naming a second entity they state nothing about
+    /// (crate::mentions); 0 writes none, and moves no other draw.
+    pub mention_rate: f64,
 }
 
 /// Disagreeing sources around the fact a question asks about (since JSONL v1).
@@ -202,7 +206,8 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     let n_missing = unanswerable_count(opts.unanswerable_ratio);
     let withheld = sources::withhold(&world, &mut rng);
     let wording = split.wording();
-    let mut srcs = sources::write(&world, &withheld, wording, &mut rng);
+    let mentions = Draws::new(world.seed, opts.mention_rate);
+    let mut srcs = sources::write(&world, &withheld, (wording, &mentions), &mut rng);
     let mut questions =
         questions::generate(&world, &srcs, &withheld, n_missing, opts, wording, &mut rng);
     // Drawn last: without traps, every earlier draw and byte stays as it was.
@@ -210,6 +215,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         world: &world,
         withheld: &withheld,
         wording,
+        mentions: &mentions,
     };
     traps::apply(
         &ground,

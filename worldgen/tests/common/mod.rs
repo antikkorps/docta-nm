@@ -15,6 +15,7 @@ pub const DEFAULT: Options = Options {
     unanswerable_ratio: 0.33,
     max_hops: 2,
     trap_ratio: 0.3,
+    mention_rate: docta_worldgen::mentions::RATE,
 };
 
 /// Worlds without traps.
