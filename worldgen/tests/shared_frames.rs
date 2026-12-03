@@ -7,10 +7,9 @@ mod common;
 use common::{DEFAULT, corpora_in, corpora_n};
 use docta_worldgen::corpus::{Corpus, Options};
 use docta_worldgen::model::{Kind, Pred};
-use docta_worldgen::pronouns::Pronoun;
+use docta_worldgen::pronouns::variants;
 use docta_worldgen::shared_frames::{FRAMES, clauses, frame_forms, is_shared, key};
 use docta_worldgen::split::Split;
-use docta_worldgen::templates::{Written, by_pronoun};
 
 const NO_FRAMES: Options = Options {
     frame_weight: 0.0,
@@ -144,14 +143,8 @@ fn a_frame_takes_a_pronoun_only_where_it_reads() {
     let never = ["For {s},", "As far as {s} goes,"];
     for pred in Pred::ALL {
         for clause in clauses(pred) {
-            let w = Written {
-                text: String::new(),
-                template: clause.clone(),
-            };
-            let said = Pronoun::ALL
-                .into_iter()
-                .filter_map(|p| by_pronoun(&w, p, "1432"))
-                .count();
+            // Only the pronouns of the predicate's kind, as the generator says.
+            let said = variants(&clause, pred).len();
             if never.iter().any(|n| clause.starts_with(n)) {
                 assert_eq!(said, 0, "{clause}");
             } else {

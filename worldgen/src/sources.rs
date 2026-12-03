@@ -147,10 +147,10 @@ fn sentence<R: Rng>(
     let mention = mentions.happens();
     // Drawn whenever the subject is the last one's, as before mentions:
     // a mention that blocks the pronoun moves no draw of the world.
-    let by_pronoun = same && rng.random_bool(BY_PRONOUN) && !blocked;
-    let named = framed_or_own(world, f, (own, framed), by_pronoun, how.frames);
+    let drawn = same && rng.random_bool(BY_PRONOUN) && !blocked;
+    let named = framed_or_own(world, f, (own, framed), drawn, how.frames);
     let at = named.template.find("{s}");
-    let w = match by_pronoun {
+    let w = match drawn {
         true => pronoun_of(world, f, &named).unwrap_or(named),
         false => named,
     };

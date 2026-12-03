@@ -156,7 +156,9 @@ record as its seat."; never "For it, ..." or "As far as it goes, ...").
 pronoun is drawn as without frames; a frame it cannot say is drawn again
 among those it can, else the sentence keeps its own clause. Side effect:
 sentences said by pronoun use the frames that take one a little more, and
-home and guild, whose frames take none, keep their own clause there. No
+home and guild, whose frames take none, keep their own clause there, so a
+framed home or guild sentence is a little rarer right after one about the
+same subject (absorbed by the framed-presence guard, 0.05). No
 sentence said by pronoun without frames loses its pronoun (tested, mentions
 off). Drawn on their own stream (3): at `--mention-rate 0`, val and ood are
 byte for byte `data/`, train and test differ only in source text.

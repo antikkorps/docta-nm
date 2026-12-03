@@ -4,6 +4,9 @@
 //! could tell a sentence's fact from its shape alone; in these frames only
 //! the carrier noun (and unit) tells it (docs/design-sentence-structures.md).
 //!
+//! A frame takes a pronoun where the pronoun grammar finds one natural
+//! ("Records put its population at 5210."), never "For it, ...".
+//!
 //! Seen wording only: val and ood draw nothing here and stay as they were.
 //! The draw has its own stream, so worlds, facts and questions do not move.
 
