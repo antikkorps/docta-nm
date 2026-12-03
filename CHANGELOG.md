@@ -226,6 +226,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Fixed
 
+- **The core sees the first name of a question that opens on one**: since the
+  comparison wordings that put the names first ("Varnelle or Brask: which was
+  founded earlier?"), the core read that name as an unknown word and the second
+  as the first, in the question and in every excerpt (11% of train and test
+  questions). An opening word the vocabulary lacks now reads as a name when the
+  excerpts write it too; an unseen question word ("When") stays unknown. Data
+  unchanged; models trained before it read those questions differently.
 - **Evaluate data no longer gives the label away by its excerpt count**: a
   question already enough after its first search is now dug too (a dig that
   adds nothing new no longer repeats the example), so 6–10 excerpt examples

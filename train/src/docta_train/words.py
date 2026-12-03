@@ -34,23 +34,23 @@ PAD = 0
 SRC, BODY, STOP = (SPECIAL.index(t) for t in ("<src>", "<body>", "<stop>"))
 
 
-def names(question: str) -> list[str]:
-    """Capitalised words of the question except its opening one ("Who", "In").
-
-    Relies on worldgen: every question template opens with a question word, and
-    names are ASCII syllables with one capital, which both NAME and WORD match."""
+def names(question: str, opener_named: bool = False) -> list[str]:
+    """Capitalised words of the question, except its opening one ("Who", "In")
+    unless `opener_named`: a wording may open on a name ("Varnelle or Brask:
+    which ...?"). Names are ASCII syllables with one capital, which both NAME
+    and WORD match."""
     question = question.strip()
-    return [m.group() for m in NAME.finditer(question) if m.start() > 0]
+    return [m.group() for m in NAME.finditer(question) if m.start() > 0 or opener_named]
 
 
-def name_runs(question: str) -> list[list[str]]:
+def name_runs(question: str, opener_named: bool = False) -> list[list[str]]:
     """The question's names grouped into whole names: capitalised words with
     only spaces between them ("Kelda Bridge"). A lowercase particle splits a
     name in two ("University of Velmin"): kept simple for a first test."""
     question = question.strip()
     runs: list[list[str]] = []
     last = None
-    for m in (m for m in NAME.finditer(question) if m.start() > 0):
+    for m in (m for m in NAME.finditer(question) if m.start() > 0 or opener_named):
         if last is not None and question[last.end() : m.start()].isspace():
             runs[-1].append(m.group())
         else:
@@ -63,12 +63,12 @@ def rank(n: int) -> str:
     return RANKS[min(n, MAX_NAMES - 1)]
 
 
-def ranks_by_run(question: str) -> dict[str, str]:
+def ranks_by_run(question: str, opener_named: bool = False) -> dict[str, str]:
     """Each word takes its whole name's rank, so a part of the name seen alone
     keeps it; a word two names share ("Bridge") tells them apart no more."""
     of_run: dict[tuple[str, ...], str] = {}
     out: dict[str, str] = {}
-    for run in name_runs(question):
+    for run in name_runs(question, opener_named):
         r = of_run.setdefault(tuple(run), rank(len(of_run)))
         for word in run:
             out[word] = r if out.get(word, r) == r else "<name>"
@@ -108,10 +108,12 @@ class Vocab:
         return cls(FIXED + tuple(w for w in kept if not w.isdigit() and w != "."))
 
     def tokens(self, question: str, excerpts: Iterable[Hit]) -> list[str]:
-        ranks: dict[str, str] = ranks_by_run(question) if self.name_runs else {}
-        for name in [] if self.name_runs else names(question):
-            ranks.setdefault(name, rank(len(ranks)))
+        excerpts = tuple(excerpts)
         opener = next(iter(WORD.findall(question)), "")
+        named = self.opens_on_name(opener, excerpts)
+        ranks: dict[str, str] = ranks_by_run(question, named) if self.name_runs else {}
+        for name in [] if self.name_runs else names(question, named):
+            ranks.setdefault(name, rank(len(ranks)))
         if opener.lower() not in self.index and opener not in ranks:
             # Held-out questions open with words train never saw ("When"):
             # capitalised, they would pass for a name.
@@ -121,6 +123,17 @@ class Vocab:
             out += ["<src>", *self.words_of(hit.title, ranks)]
             out += ["<body>", *self.words_of(hit.body, ranks)]
         return out
+
+    def opens_on_name(self, opener: str, excerpts: tuple[Hit, ...]) -> bool:
+        """An opening word the vocabulary lacks is a name when the excerpts
+        write it too: a name recurs there, an unseen question word ("When")
+        almost never. Reads only what the core reads. With no excerpt holding
+        it, the first name still reads as unknown: Evaluate and Read are only
+        called with excerpts, but a state before any search (Frame, Plan) using
+        these tokens would need another rule."""
+        if opener.lower() in self.index:
+            return False
+        return any(opener in WORD.findall(f"{h.title} {h.body}") for h in excerpts)
 
     def words_of(self, text: str, ranks: dict[str, str]) -> list[str]:
         return [self.token(w, ranks) for w in WORD.findall(text)]

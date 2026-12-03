@@ -126,3 +126,62 @@ def test_with_name_runs_names_past_the_cap_share_the_last_rank():
         "<name_1>", "<name_1>", "<name_2>", "<name_2>", "<name_3>",
         "<name_4>", "<name_4>", "<name_4>",
     ]  # fmt: skip
+
+
+def seen_questions():
+    """Every seen question wording, filled with names: one-hop, chains and
+    comparisons, whose wordings may open on a name (#105)."""
+    from docta_orchestrator.models.templates import CHAIN_LINKS, COMPARISON_WORDINGS, QUESTIONS
+
+    one = [t for ts in QUESTIONS.values() for t in ts]
+    chains = [t.replace("{s}", link) for t in one if "{s}" in t for link in CHAIN_LINKS.values()]
+    two = [w for ws in COMPARISON_WORDINGS.values() for w in ws]
+    return one + chains + two
+
+
+def fill(template, person, city):
+    return template.replace("{s}", person).replace("{o}", city)
+
+
+def seen_vocab(name_runs):
+    """Every seen wording's words, from two worlds whose names differ."""
+    built = Vocab.build(
+        [example(w, fill(t, p, c))
+         for w, p, c in (("w1", "Ana Lo", "Brask"), ("w2", "Bo Cel", "Kelda"))
+         for t in seen_questions()],
+        2,
+    )  # fmt: skip
+    return Vocab(built.words, name_runs=name_runs)
+
+
+@pytest.mark.parametrize("name_runs", [True, False])
+def test_every_name_of_every_seen_wording_takes_a_rank(name_runs):
+    # The opening word was taken for a question word: a wording that opens on
+    # a name hid that name as <unk> and shifted the other one to rank 1.
+    v = seen_vocab(name_runs)
+    hit = Hit("s", "Notes on Orlan Teste", "Orlan Teste lives in Varnelle.", 0.5)
+    for question in (fill(t, "Orlan Teste", "Varnelle") for t in seen_questions()):
+        tokens = v.tokens(question, [hit])
+        tokens = tokens[: tokens.index("<src>")]
+        named = [t for t in tokens if t.startswith("<name")]
+        assert "<unk>" not in tokens, question
+        expected = ["<name_1>"] * 2 if name_runs else ["<name_1>", "<name_2>"]
+        if "Varnelle" in question:
+            expected += ["<name_2>"] if name_runs else ["<name_3>"]
+        assert named == expected, question
+
+
+def test_a_question_opening_on_a_name_reads_as_one_opening_after_a_word():
+    v = Vocab(vocab().words, name_runs=True)
+    hit = Hit("s", "Notes on Orlan Teste", "Orlan Teste lives in Varnelle.", 0.5)
+    assert ranked(v, "Orlan Teste or Varnelle: who?", hit) == ranked(
+        v, "Of Orlan Teste or Varnelle, who?", hit
+    )
+
+
+def test_an_unseen_opening_word_shifts_no_rank():
+    # ood's "When" is in no excerpt: it stays <unk>, and Brask keeps rank 1.
+    hit = Hit("s", "Chronicle of Brask", "Brask was founded in 1432.", 0.5)
+    for runs in (True, False):
+        tokens = Vocab(vocab().words, name_runs=runs).tokens("When was Brask founded?", [hit])
+        assert tokens[:4] == ["<cls>", "<unk>", "was", "<name_1>"]
