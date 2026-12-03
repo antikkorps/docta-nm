@@ -1588,7 +1588,8 @@
       "Ask anyone in the region: it, as is well known, meets in the great hall of {o}.",
       "For {s}, the seat is {o}.",
       "As far as {s} goes, the seat is {o}.",
-      "{o} is on record as the seat of {s}."
+      "{o} is on record as the seat of {s}.",
+      "{o} is on record as its seat."
     ],
     "born_in": [
       "{s} was born in {o}.",
@@ -5792,7 +5793,13 @@
       "For {s}, the birth year is {o}.",
       "{s} is listed with a birth year of {o}.",
       "Records put the birth year of {s} at {o}.",
-      "As far as {s} goes, the birth year is {o}."
+      "As far as {s} goes, the birth year is {o}.",
+      "He is listed with a birth year of {o}.",
+      "She is listed with a birth year of {o}.",
+      "They are listed with a birth year of {o}.",
+      "Records put his birth year at {o}.",
+      "Records put her birth year at {o}.",
+      "Records put their birth year at {o}."
     ],
     "elevation": [
       "{s} lies at an elevation of {o} metres.",
@@ -7552,7 +7559,13 @@
       "As far as {s} goes, the elevation is {o} metres.",
       "As far as {s} goes, the altitude is {o} metres.",
       "{o} metres is on record as the elevation of {s}.",
-      "{o} metres is on record as the altitude of {s}."
+      "{o} metres is on record as the altitude of {s}.",
+      "It is listed with an elevation of {o} metres.",
+      "It is listed with an altitude of {o} metres.",
+      "Records put its elevation at {o} metres.",
+      "Records put its altitude at {o} metres.",
+      "{o} metres is on record as its elevation.",
+      "{o} metres is on record as its altitude."
     ],
     "founded_in": [
       "{s} was founded in {o}.",
@@ -9601,7 +9614,9 @@
       "For {s}, the founding year is {o}.",
       "Records put the founding year of {s} at {o}.",
       "As far as {s} goes, the founding year is {o}.",
-      "{o} is on record as the founding year of {s}."
+      "{o} is on record as the founding year of {s}.",
+      "Records put its founding year at {o}.",
+      "{o} is on record as its founding year."
     ],
     "height": [
       "{s} is {o} centimetres tall.",
@@ -14493,7 +14508,13 @@
       "For {s}, the height is {o} centimetres.",
       "{s} is listed with a height of {o} centimetres.",
       "Records put the height of {s} at {o} centimetres.",
-      "As far as {s} goes, the height is {o} centimetres."
+      "As far as {s} goes, the height is {o} centimetres.",
+      "He is listed with a height of {o} centimetres.",
+      "She is listed with a height of {o} centimetres.",
+      "They are listed with a height of {o} centimetres.",
+      "Records put his height at {o} centimetres.",
+      "Records put her height at {o} centimetres.",
+      "Records put their height at {o} centimetres."
     ],
     "lives_in": [
       "{s} lives in {o}.",
@@ -25477,7 +25498,9 @@
       "For {s}, the membership is {o}.",
       "Records put the membership of {s} at {o}.",
       "As far as {s} goes, the membership is {o}.",
-      "{o} is on record as the membership of {s}."
+      "{o} is on record as the membership of {s}.",
+      "Records put its membership at {o}.",
+      "{o} is on record as its membership."
     ],
     "population": [
       "{s} has a population of {o}.",
@@ -26945,7 +26968,13 @@
       "As far as {s} goes, the population is {o}.",
       "As far as {s} goes, the headcount is {o}.",
       "{o} is on record as the population of {s}.",
-      "{o} is on record as the headcount of {s}."
+      "{o} is on record as the headcount of {s}.",
+      "It is listed with a population of {o}.",
+      "It is listed with a headcount of {o}.",
+      "Records put its population at {o}.",
+      "Records put its headcount at {o}.",
+      "{o} is on record as its population.",
+      "{o} is on record as its headcount."
     ]
   },
   "titles": [

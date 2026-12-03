@@ -8,7 +8,7 @@ use common::{DEFAULT, corpora_in, corpora_n};
 use docta_worldgen::corpus::{Corpus, Options};
 use docta_worldgen::model::{Kind, Pred};
 use docta_worldgen::pronouns::Pronoun;
-use docta_worldgen::shared_frames::{FRAMES, clauses, is_shared, key};
+use docta_worldgen::shared_frames::{FRAMES, clauses, frame_forms, is_shared, key};
 use docta_worldgen::split::Split;
 use docta_worldgen::templates::{Written, by_pronoun};
 
@@ -138,16 +138,117 @@ fn frames_change_only_the_wording_of_train_and_test() {
 }
 
 #[test]
-fn a_frame_takes_no_pronoun() {
-    // "For it, the founding year is 1432." reads as nothing.
+fn a_frame_takes_a_pronoun_only_where_it_reads() {
+    // "For it, the founding year is 1432." reads as nothing; "Records put
+    // its population at 5210." does. The pronoun grammar decides.
+    let never = ["For {s},", "As far as {s} goes,"];
     for pred in Pred::ALL {
         for clause in clauses(pred) {
             let w = Written {
                 text: String::new(),
                 template: clause.clone(),
             };
-            for p in Pronoun::ALL {
-                assert_eq!(by_pronoun(&w, p, "1432"), None, "{clause}");
+            let said = Pronoun::ALL
+                .into_iter()
+                .filter_map(|p| by_pronoun(&w, p, "1432"))
+                .count();
+            if never.iter().any(|n| clause.starts_with(n)) {
+                assert_eq!(said, 0, "{clause}");
+            } else {
+                assert!(said > 0, "{clause}");
+            }
+        }
+    }
+}
+
+/// A pronoun form's key with the pronoun back as its subject, so it compares
+/// with a held-out clause's ("its N" is "the N of {s}").
+fn named_key(pred: Pred, form: &str) -> String {
+    let k = key(pred, form);
+    let k = ["its", "his", "her", "their"]
+        .iter()
+        .fold(k, |k, p| k.replace(&format!("{p} N"), "the N of {s}"));
+    ["it ", "he ", "she ", "they "]
+        .iter()
+        .fold(k, |k, p| match k.strip_prefix(*p) {
+            Some(rest) => format!("{{s}} {rest}"),
+            None => k,
+        })
+}
+
+#[test]
+fn no_pronoun_form_of_a_frame_writes_a_val_or_ood_structure() {
+    for (pred, held) in HELD {
+        for form in frame_forms(pred) {
+            assert_ne!(named_key(pred, &form), held, "{pred:?}: {form}");
+        }
+    }
+}
+
+#[test]
+fn a_framed_sentence_repeated_mid_way_loses_its_opening_capital() {
+    // A copy repeats a false claim after "According to ...,": "For" must not
+    // keep its capital there, or it would read as a name.
+    for pred in Pred::ALL {
+        for clause in clauses(pred).iter().filter(|c| !c.starts_with('{')) {
+            let sentence = clause.replace("{s}", "Varnelle").replace("{o}", "1432");
+            let lowered = docta_worldgen::grammar::lower_opening(&sentence);
+            assert!(lowered.starts_with(|c: char| c.is_lowercase()), "{lowered}");
+        }
+    }
+}
+
+#[test]
+fn the_held_out_keys_still_fit_clauses_rs() {
+    // HELD is written by hand (a structure is what no regex states); it must
+    // not drift from the clauses it stands for: N stands for one or more words.
+    use docta_worldgen::templates::sentence_clauses;
+    for (pred, held) in HELD {
+        let c = sentence_clauses(pred);
+        let fits = |clause: &str| {
+            let parts: Vec<&str> = held.split('N').collect();
+            let mut rest = clause.to_lowercase();
+            parts
+                .iter()
+                .enumerate()
+                .all(|(i, p)| match rest.find(&p.to_lowercase()) {
+                    Some(at) if i > 0 || at == 0 => {
+                        rest = rest[at + p.len()..].to_string();
+                        true
+                    }
+                    _ => false,
+                })
+                && (held.ends_with('N') || rest.is_empty())
+        };
+        assert!(fits(c.val_held) || fits(c.held_out), "{pred:?}: {held}");
+    }
+}
+
+#[test]
+fn a_frame_never_takes_a_pronoun_away() {
+    // The pronoun is drawn as without frames; a frame that takes none gives
+    // way to one that does, or to the sentence's own clause: every sentence
+    // said by pronoun without frames still is with them. Mentions off: a
+    // frame moves the mentions' draws, and a mention may block a pronoun.
+    let quiet = Options {
+        mention_rate: 0.0,
+        ..DEFAULT
+    };
+    let plain = Options {
+        frame_weight: 0.0,
+        ..quiet
+    };
+    let (on, off) = (corpora_n(150, &quiet), corpora_n(150, &plain));
+    for (a, b) in on.iter().zip(&off) {
+        for (s, t) in a.sources.iter().zip(&b.sources) {
+            for (p, q) in s.phrasings.iter().zip(&t.phrasings) {
+                let by_pronoun = |t: &str| !t.contains("{s}");
+                assert!(
+                    !by_pronoun(&q.template) || by_pronoun(&p.template),
+                    "{} / {}",
+                    p.template,
+                    q.template
+                );
             }
         }
     }

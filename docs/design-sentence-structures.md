@@ -149,8 +149,17 @@ so ood's population, seat, home and elevation clauses are no closer than
 before. Guards (`tests/shared_frames.rs`): a frame serves no predicate of a
 kind or at least two; no (frame, predicate) has a val or ood clause's key;
 about a quarter of seen sentences take one; val and ood never do; frames
-take no pronoun. Drawn on their own stream (3): at `--mention-rate 0`, val
-and ood are byte for byte `data/`, train and test differ only in source text.
+take a pronoun only where the pronoun grammar finds one natural (the second, third and last frames above:
+"It is listed with...", "Records put its population at...", "{o} is on
+record as its seat."; never "For it, ..." or "As far as it goes, ...").
+**The pronoun decides, the frame gives way** (maintainer, 2026-12-03): the
+pronoun is drawn as without frames; a frame it cannot say is drawn again
+among those it can, else the sentence keeps its own clause. Side effect:
+sentences said by pronoun use the frames that take one a little more, and
+home and guild, whose frames take none, keep their own clause there. No
+sentence said by pronoun without frames loses its pronoun (tested, mentions
+off). Drawn on their own stream (3): at `--mention-rate 0`, val and ood are
+byte for byte `data/`, train and test differ only in source text.
 
 ## What a structure reader sees must not become a cue (decided)
 
@@ -172,7 +181,8 @@ trial measure, presented as the intended effect, not a guard:
 Lookalikes come from the worlds' sources, through the search, like
 mentions: **no excerpt is ever written into an example** (the core learns
 on what the loop shows it). When mentions return (step 5), measure whether
-the core reads a framed sentence as a mention.
+the core reads a framed sentence as a mention, and consider keeping mentions
+out of `As far as {s} goes`, heavy with an aside after the name.
 
 ## Measure: a structure-only classifier
 
@@ -211,6 +221,13 @@ compute each); mixed, neither effect could be told.
   entity, and how many. If it rises, the frames opened a cue nobody looked
   for.
 - The lookalike share, by shape and label (the intended effect).
+- The pronoun share, train against val and ood: frames now add pronouns in
+  train and test (0.176 against 0.169 on 1,000 worlds), while val and ood
+  keep the old rate. A drop on val could come from a pronoun gap, not from
+  the frames: the reference is also read
+  per family split by whether the carrier sentence uses a pronoun, and a
+  lower frame weight, if the structure-only classifier already falls there,
+  narrows the gap too.
 - The no-reading floors and search recall, old data against new.
 
 ## Steps (one PR each)

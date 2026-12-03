@@ -5,7 +5,7 @@
 //! combinatorial grammar, so worldgen writes the file and a test keeps the committed copy
 //! (orchestrator/src/docta_orchestrator/models/templates_seen.json) in step.
 
-use crate::grammar::{sentence_phrasings, with_pronouns};
+use crate::grammar::seen_sentences;
 use crate::model::Pred;
 use crate::split::Wording;
 use crate::templates::{comparison_phrasings, link_phrasings, question_phrasings};
@@ -20,10 +20,7 @@ pub fn seen_templates_json() -> String {
     let mut links = Map::new();
     for pred in Pred::ALL {
         let key = pred.as_str().to_string();
-        // Shared frames are seen phrasings too, without pronoun forms.
-        let mut seen = with_pronouns(pred, sentence_phrasings(pred).seen);
-        seen.extend(crate::shared_frames::clauses(pred));
-        sentences.insert(key.clone(), json!(seen));
+        sentences.insert(key.clone(), json!(seen_sentences(pred)));
         questions.insert(key.clone(), json!(question_phrasings(pred).seen));
         if let Some(c) = comparison_phrasings(pred) {
             comparisons.insert(key.clone(), json!(c.seen));

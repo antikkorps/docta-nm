@@ -96,8 +96,16 @@ impl<'a> Claim<'a> {
     pub fn origin<R: Rng>(&mut self, reliability: f64, rng: &mut R) -> Source {
         let subj = name(self.world, &self.fact.subj);
         let wrong = render(self.world, &self.wrong);
-        let how = (self.writing.wording, self.writing.frames);
-        let written = templates::sentence(self.fact.pred, subj, &wrong, how, rng);
+        let (pred, wording) = (self.fact.pred, self.writing.wording);
+        let own = templates::sentence(pred, subj, &wrong, wording, rng);
+        // As a true sentence would be: in a shared frame as often.
+        let written = match self.writing.frames.pick(pred, wording) {
+            Some(t) => templates::Written {
+                text: templates::fill(&t, subj, &wrong),
+                template: t,
+            },
+            None => own,
+        };
         // A false claim names a second entity as often as a true sentence:
         // otherwise a mention would mark the true side of a contradiction.
         let said = mentions::Said {

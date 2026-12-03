@@ -52,6 +52,14 @@ pub fn sentence_phrasings(pred: Pred) -> Sentences {
     }
 }
 
+/// Every seen phrasing of `pred`'s sentences: its clauses in every form and
+/// pronoun, and the shared frames written for it.
+pub fn seen_sentences(pred: Pred) -> Vec<String> {
+    let mut seen = with_pronouns(pred, sentence_phrasings(pred).seen);
+    seen.extend(crate::shared_frames::frame_forms(pred));
+    seen
+}
+
 /// `templates` and every pronoun form of each: a sentence a source writes by
 /// pronoun is the same phrasing, seen or held out alike.
 pub fn with_pronouns(pred: Pred, templates: Vec<String>) -> Vec<String> {
@@ -69,9 +77,11 @@ pub fn opening_words() -> BTreeSet<&'static str> {
         let c = sentence_clauses(p);
         c.seen.iter().copied().chain([c.val_held, c.held_out])
     });
+    let shared = crate::shared_frames::FRAMES.iter().map(|f| f.template);
     FRAMES
         .into_iter()
         .chain(clauses)
+        .chain(shared)
         .filter(|t| !t.starts_with('{'))
         .filter_map(|t| t.split(' ').next())
         .collect()

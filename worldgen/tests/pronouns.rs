@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{DEFAULT, corpora};
+use common::{DEFAULT, corpora, corpora_n};
 use docta_worldgen::corpus::{Corpus, Source};
 use std::collections::BTreeMap;
 
@@ -21,7 +21,7 @@ fn subject<'a>(c: &'a Corpus, fact: &str) -> &'a str {
 
 #[test]
 fn many_sources_name_a_subject_again_by_pronoun() {
-    let all: Vec<Corpus> = corpora(&DEFAULT);
+    let all: Vec<Corpus> = corpora_n(3000, &DEFAULT);
     let long = all
         .iter()
         .flat_map(|c| &c.sources)
@@ -32,11 +32,15 @@ fn many_sources_name_a_subject_again_by_pronoun() {
         .flat_map(|c| &c.sources)
         .filter(|s| !pronoun_facts(s).is_empty())
         .count();
-    // A sixth, not a fifth as before mentions: no pronoun may follow a
-    // sentence naming someone it could stand for, and one sentence in three
-    // names someone (docs/design-hard-cases.md).
+    // 0.17 on 3,000 worlds (maintainer, 2026-12-03). A sixth before, on 200
+    // worlds: the true share sat on it (0.169 on 1,000) and the test passed
+    // by its sample. Measured over six samples of 1,000 with shared frames:
+    // 0.204 (spread 0.0030) mentions off, 0.176 (0.0020) at the default
+    // rate; on 3,000 the floor is about five spreads below the lower one.
+    // Lower than a fifth: no pronoun may follow a sentence naming someone it
+    // could stand for (docs/design-hard-cases.md).
     assert!(
-        with * 6 >= long,
+        with * 100 >= long * 17,
         "{with} of {long} sources of two facts or more"
     );
 }

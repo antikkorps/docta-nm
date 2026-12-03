@@ -7,7 +7,10 @@
 //! Seen wording only: val and ood draw nothing here and stay as they were.
 //! The draw has its own stream, so worlds, facts and questions do not move.
 
+use crate::grammar::with_pronouns;
 use crate::model::Pred;
+use crate::pronouns::{Pronoun, variant};
+use crate::split::Wording;
 use rand::rngs::ChaCha8Rng;
 use rand::seq::IndexedRandom;
 use rand::{RngExt, SeedableRng};
@@ -129,15 +132,24 @@ fn clauses_in(frame: &Frame, pred: Pred) -> Vec<String> {
 
 /// The frame `template` was written in, for a sentence stating `pred`.
 pub fn frame_of(pred: Pred, template: &str) -> Option<&'static Frame> {
-    FRAMES
-        .iter()
-        .find(|f| f.preds.contains(&pred) && clauses_in(f, pred).iter().any(|c| c == template))
+    FRAMES.iter().find(|f| {
+        f.preds.contains(&pred)
+            && with_pronouns(pred, clauses_in(f, pred))
+                .iter()
+                .any(|c| c == template)
+    })
 }
 
-/// Whether `template` is a frame's: those take no pronoun ("For it, ...").
+/// Every form `pred`'s frames are written in: named, and by pronoun where
+/// the pronoun grammar finds one natural (never "For it, ...").
+pub fn frame_forms(pred: Pred) -> Vec<String> {
+    with_pronouns(pred, clauses(pred))
+}
+
+/// Whether `template` is one of a frame's forms.
 pub fn is_shared(template: &str) -> bool {
     static ALL: OnceLock<BTreeSet<String>> = OnceLock::new();
-    ALL.get_or_init(|| Pred::ALL.into_iter().flat_map(clauses).collect())
+    ALL.get_or_init(|| Pred::ALL.into_iter().flat_map(frame_forms).collect())
         .contains(template)
 }
 
@@ -167,12 +179,23 @@ impl FrameDraws {
         }
     }
 
-    /// A frame for the next seen sentence stating `pred`, or none.
-    pub fn pick(&self, pred: Pred) -> Option<String> {
+    /// A frame for the next sentence stating `pred`, or none; seen wording
+    /// only, so val and ood never draw here.
+    pub fn pick(&self, pred: Pred, wording: Wording) -> Option<String> {
         let mut rng = self.rng.borrow_mut();
-        if self.weight <= 0.0 || !rng.random_bool(self.weight) {
+        if wording != Wording::Seen || self.weight <= 0.0 || !rng.random_bool(self.weight) {
             return None;
         }
         clauses(pred).choose(&mut *rng).cloned()
+    }
+
+    /// Another of `pred`'s frames, one `p` can say: a sentence drawn by
+    /// pronoun keeps it whatever frame it drew. None if no frame takes one.
+    pub fn pick_with(&self, pred: Pred, p: Pronoun) -> Option<String> {
+        let takes: Vec<String> = clauses(pred)
+            .into_iter()
+            .filter(|c| variant(c, p).is_some())
+            .collect();
+        takes.choose(&mut *self.rng.borrow_mut()).cloned()
     }
 }

@@ -159,6 +159,11 @@ mod tests {
                 texts.push(p.val_held);
             }
         }
+        let framed: Vec<String> = Pred::ALL
+            .into_iter()
+            .flat_map(crate::shared_frames::clauses)
+            .collect();
+        texts.extend(framed.iter().map(String::as_str));
         let titles = crate::templates::titles("");
         texts.extend(titles.iter().map(String::as_str));
         let words = texts
