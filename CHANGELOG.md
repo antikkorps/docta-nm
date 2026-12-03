@@ -13,6 +13,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **`fit --weight-decay`**: AdamW's penalty on the weights, for a regularisation
+  arm; without it a run trains with 0.01, AdamW's own default, as every run
+  before it, and a resume keeps its own.
 - **Mentions in the worlds (JSONL v3)**: about one sentence in three names a
   second entity it states nothing about ("Varnelle, not to be confused with
   Brask, was founded in 1432."), half before the name, half after; in a link

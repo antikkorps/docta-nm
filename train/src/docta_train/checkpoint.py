@@ -35,11 +35,17 @@ class Run:
     best: dict | None = None
 
 
+# AdamW's own default: every run before --weight-decay trained with it. A
+# resume needs none: the optimiser's saved state carries the run's own.
+DEFAULT_WEIGHT_DECAY = 0.01
+
+
 def fresh(config: Config, vocab: Vocab, lr: float, seed: int, warmup: int = 0,
-          decay_until: int = 0, clip: float = 0.0) -> Run:  # fmt: skip
+          decay_until: int = 0, clip: float = 0.0,
+          weight_decay: float = DEFAULT_WEIGHT_DECAY) -> Run:  # fmt: skip
     torch.manual_seed(seed)
     model = CoreEvaluate(config, len(vocab.words))
-    optimiser = torch.optim.AdamW(model.parameters(), lr=lr)
+    optimiser = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     return Run(
         model, optimiser, random.Random(seed), vocab, Warmup(lr, warmup, 0, decay_until, clip)
     )
