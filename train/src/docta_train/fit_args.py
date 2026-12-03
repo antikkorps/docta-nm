@@ -78,6 +78,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="bound each step's gradient norm (0: off; a resume keeps the run's own)",
     )
     p.add_argument(
+        "--weight-decay",
+        type=within(float, 0, 1),
+        default=checkpoint.DEFAULT_WEIGHT_DECAY,
+        help=f"AdamW's penalty on the weights (default {checkpoint.DEFAULT_WEIGHT_DECAY}, "
+        "as every run before it); a resume keeps the run's own",
+    )
+    p.add_argument(
         "--decay",
         action="store_true",
         help="after warmup, lower the rate along a cosine to a tenth by the last epoch",

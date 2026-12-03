@@ -58,6 +58,7 @@ def fit(
     decay: bool = False,
     clip: float = 0.0,
     keep_epochs: bool = False,
+    weight_decay: float = checkpoint.DEFAULT_WEIGHT_DECAY,
 ) -> dict:
     """Trains from scratch, or `epochs` more on OUT/last.pt with `resume`;
     keeps the epoch with the best validation accuracy in OUT/model.pt. `lr`
@@ -76,7 +77,8 @@ def fit(
     if resume:
         run = checkpoint.resume(out / "last.pt", config, vocab, lr, data)
     else:
-        run = fresh_run(config, vocab, lr, seed, warmup, decay, clip, epochs * steps)
+        run = fresh_run(config, vocab, lr, seed, warmup, decay, clip, epochs * steps,
+                        weight_decay)  # fmt: skip
     train_data = encoded(train, vocab, config.max_len)
     val_data = (encoded(val, vocab, config.max_len), [shape(e.question) for e in val])
     with (out / "log.jsonl").open("a" if resume else "w", encoding="utf-8") as log:
@@ -112,13 +114,16 @@ def train_epochs(
 def fresh_run(
     config: Config, vocab: Vocab, lr: float | None, seed: int,
     warmup: int, decay: bool, clip: float, total: int,
+    weight_decay: float = checkpoint.DEFAULT_WEIGHT_DECAY,
 ) -> checkpoint.Run:  # fmt: skip
     """`decay` ends on the run's last step; a run no longer than its warmup
     would never decay, so it is refused rather than trained flat unawares."""
     if decay and total <= warmup:
         raise ValueError(f"--decay needs more steps than the warmup ({total} <= {warmup})")
     lr = DEFAULT_LR if lr is None else lr
-    return checkpoint.fresh(config, vocab, lr, seed, warmup, total if decay else 0, clip)
+    return checkpoint.fresh(
+        config, vocab, lr, seed, warmup, total if decay else 0, clip, weight_decay
+    )
 
 
 def next_epoch(
@@ -194,6 +199,7 @@ def main(argv: list[str]) -> int:
             args.lr, args.seed, args.max_minutes,
             resume=args.resume, vocab=vocab, warmup=args.warmup,
             decay=args.decay, clip=args.clip, keep_epochs=args.keep_epochs,
+            weight_decay=args.weight_decay,
         )  # fmt: skip
     except (OSError, ValueError) as e:  # --out unwritable, a ResumeError, examples too long
         print(f"error: {e}", file=sys.stderr)
