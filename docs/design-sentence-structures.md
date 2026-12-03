@@ -1,7 +1,7 @@
 # Design: no sentence structure owned by one predicate
 
-Status: proposed, 2026-12-03, amended after review the same day. Open points
-at the end are the maintainer's.
+Status: decided 2026-12-03; step 2 as built is in "Decided: shared frames"
+below, which replaces the per-structure twins of "The rule".
 
 ## Why (measured 2026-12-03 on ref-a-106, scripts in the session notes)
 
@@ -122,16 +122,69 @@ founding and birth say whether the habit transfers to a structure only
 another kind owns. Link clauses (home, guild, seat) are classified with the
 keys in step 2.
 
-## Lookalikes must not become a cue
+## Decided: shared frames (step 2)
 
-If a lookalike (another predicate in the asked predicate's structure, on an
-asked entity) showed up only in "not enough" examples, "lookalike present =>
-not enough" would replace one shortcut by another. Guard, in
-`tests/quality.rs` beside the citation guard: the share of asked entities
-carrying a lookalike is equal, within a bound, between answerable and
-unanswerable questions, shape by shape. Lookalikes come from the worlds'
-sources, through the search, like mentions: **no excerpt is ever written
-into an example** (the core learns on what the loop shows it).
+The inventory showed that almost every seen structure belongs to one
+predicate (cities: 2 to 4 of 29 clauses shared; guilds 2 of 29): twins for
+all would be about 70 awkward sentences, and would still not reach the four
+val clauses that copy another kind. Decided instead (maintainer,
+2026-12-03): a few **generic frames whose carrier noun is a slot**, drawn
+for a quarter of seen sentences (`--frame-weight`, tuned once on the
+trial). The unit is a carrier word, not part of a structure.
+
+| Frame | Predicates |
+|---|---|
+| `For {s}, the N is {o}.` | all |
+| `{s} is listed with a/an N of {o}.` | population, elevation, birth, height (not founding: near val's clause; not guilds: members alone there) |
+| `Records put the N of {s} at {o}.` | the six numeric |
+| `As far as {s} goes, the N is {o}.` | all |
+| `{o} is on record as the N of {s}.` | cities and guilds (not people: near ood's birth clause, and height alone left) |
+
+Nouns: founding year; population, headcount; elevation, altitude (metres);
+membership; birth year; height (centimetres); home; guild; seat (two where
+train already writes a synonym, so the noun is not one keyword to spot).
+`The N of {s} is {o}.` and `{o} is the N of {s}.` are val's or ood's own
+structures, left out; the first already serves seven predicates in train,
+so ood's population, seat, home and elevation clauses are no closer than
+before. Guards (`tests/shared_frames.rs`): a frame serves no predicate of a
+kind or at least two; no (frame, predicate) has a val or ood clause's key;
+about a quarter of seen sentences take one; val and ood never do; frames
+take a pronoun only where the pronoun grammar finds one natural (the second, third and last frames above:
+"It is listed with...", "Records put its population at...", "{o} is on
+record as its seat."; never "For it, ..." or "As far as it goes, ...").
+**The pronoun decides, the frame gives way** (maintainer, 2026-12-03): the
+pronoun is drawn as without frames; a frame it cannot say is drawn again
+among those it can, else the sentence keeps its own clause. Side effect:
+sentences said by pronoun use the frames that take one a little more, and
+home and guild, whose frames take none, keep their own clause there, so a
+framed home or guild sentence is a little rarer right after one about the
+same subject (absorbed by the framed-presence guard, 0.05). No
+sentence said by pronoun without frames loses its pronoun (tested, mentions
+off). Drawn on their own stream (3): at `--mention-rate 0`, val and ood are
+byte for byte `data/`, train and test differ only in source text.
+
+## What a structure reader sees must not become a cue (decided)
+
+Guard, in `tests/quality.rs` beside the citation guard: the share of
+questions whose asked entity has a **sentence in a shared frame** is equal
+between answerable and unanswerable questions, shape by shape (3,000
+worlds, bound 0.05, about four spreads). A **lookalike** (another
+predicate's sentence in a frame the asked one takes) is commoner around
+unanswerable questions by construction, since each entity withholds one
+fact; telling it apart takes reading its noun, which is the point. It is a
+trial measure, presented as the intended effect, not a guard:
+
+| Shape | Framed sentence on the asked entity (unanswerable / answerable) | Lookalike (unanswerable / answerable) |
+|---|---|---|
+| chain | 0.754-0.759 / 0.759-0.774 | 0.68-0.70 / 0.57 |
+| compare | 0.748-0.766 / 0.764-0.782 | 0.69-0.70 / 0.59-0.60 |
+| retrieve | 0.510-0.570 / 0.510-0.538 | 0.48-0.54 / 0.33-0.35 |
+
+Lookalikes come from the worlds' sources, through the search, like
+mentions: **no excerpt is ever written into an example** (the core learns
+on what the loop shows it). When mentions return (step 5), measure whether
+the core reads a framed sentence as a mention, and consider keeping mentions
+out of `As far as {s} goes`, heavy with an aside after the name.
 
 ## Measure: a structure-only classifier
 
@@ -142,8 +195,8 @@ carrier words, and predicts Evaluate's label; run on today's examples
 trial generation, where its drop is what the rule took away. The keys are
 ground truth: used for diagnosis only, never as a core's input. Indicative
 target: it errs on at least a quarter of "not enough" comparisons (the
-ceiling is the 81% above); the twins' draw weight is tuned once on the
-trial.
+ceiling is the 81% above). Run at several frame weights on the trial, to
+tell whether a quarter is too much; the weight is then set once.
 
 ## Mentions off, and their own random stream
 
@@ -166,8 +219,17 @@ compute each); mixed, neither effect could be told.
 ## Checks after regeneration, before any training
 
 - The per-family no-reading regression (counts + question shape), as after
-  #106: if it rises, the twins opened a cue nobody looked for.
-- The lookalike share against the target, by shape and label.
+  #106, with two more cues: whether a framed sentence is on the asked
+  entity, and how many. If it rises, the frames opened a cue nobody looked
+  for.
+- The lookalike share, by shape and label (the intended effect).
+- The pronoun share, train against val and ood: frames now add pronouns in
+  train and test (0.176 against 0.169 on 1,000 worlds), while val and ood
+  keep the old rate. A drop on val could come from a pronoun gap, not from
+  the frames: the reference is also read
+  per family split by whether the carrier sentence uses a pronoun, and a
+  lower frame weight, if the structure-only classifier already falls there,
+  narrows the gap too.
 - The no-reading floors and search recall, old data against new.
 
 ## Steps (one PR each)
@@ -181,10 +243,10 @@ not worth 21 h).
 
 1. Mentions on their own stream, `--mention-rate`; at 0, worlds equal to
    `data/` (TDD).
-2. Structure keys, the structures test with its exemptions, twins, the
-   lookalike balance guard.
-3. Trial generation (mentions off): lookalike share, no-reading regression,
-   floors. Twin weight tuned once.
+2. Shared frames, their guards, the framed-presence guard (as decided above).
+3. Trial generation (mentions off): structure-only classifier at several
+   weights, lookalike share, no-reading regression with the framed cues,
+   floors. Frame weight set once.
 4. Regeneration (mentions off), reference: seed 1 first, read as soon as it
    ends with the carrier-word probe and the four-cell table (test/val worlds
    x seen/val question, excerpt rewrite as fifth column); if it reads the
@@ -192,9 +254,8 @@ not worth 21 h).
    then measure the spread.
 5. Mentions on, regeneration, reference.
 
-## Open points (maintainer)
+## Read with every arm
 
-1. The exemption list as it comes out of step 2, guilds included.
-2. Whether the limited reach on val (one of the three failing families
-   covered; the other two read as transfer tests) justifies steps 3-5 now,
-   or after the regularisation arm reads.
+The carrier-word probe joins the standard table of each arm, beside the four
+cells. Step 4 starts with seed 1 alone, predictions written before; its
+criterion is that all three seeds read, not the median.

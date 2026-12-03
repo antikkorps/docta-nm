@@ -3,6 +3,8 @@
 use crate::mention_draws::Draws;
 use crate::model::Obj;
 use crate::model::World;
+use crate::shared_frames::FrameDraws;
+use crate::sources::Writing;
 use crate::split::Split;
 use crate::templates::Written;
 use crate::{questions, sources, traps};
@@ -24,6 +26,9 @@ pub struct Options {
     /// Share of sentences naming a second entity they state nothing about
     /// (crate::mentions); 0 writes none, and moves no other draw.
     pub mention_rate: f64,
+    /// Share of seen sentences written in a shared frame
+    /// (crate::shared_frames); 0 writes none, and moves no other draw.
+    pub frame_weight: f64,
 }
 
 /// Disagreeing sources around the fact a question asks about (since JSONL v1).
@@ -206,16 +211,23 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     let n_missing = unanswerable_count(opts.unanswerable_ratio);
     let withheld = sources::withhold(&world, &mut rng);
     let wording = split.wording();
-    let mentions = Draws::new(world.seed, opts.mention_rate);
-    let mut srcs = sources::write(&world, &withheld, (wording, &mentions), &mut rng);
+    let (mentions, frames) = (
+        Draws::new(world.seed, opts.mention_rate),
+        FrameDraws::new(world.seed, opts.frame_weight),
+    );
+    let writing = Writing {
+        wording,
+        mentions: &mentions,
+        frames: &frames,
+    };
+    let mut srcs = sources::write(&world, &withheld, writing, &mut rng);
     let mut questions =
         questions::generate(&world, &srcs, &withheld, n_missing, opts, wording, &mut rng);
     // Drawn last: without traps, every earlier draw and byte stays as it was.
     let ground = traps::Ground {
         world: &world,
         withheld: &withheld,
-        wording,
-        mentions: &mentions,
+        writing,
     };
     traps::apply(
         &ground,

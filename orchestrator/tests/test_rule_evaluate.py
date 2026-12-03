@@ -115,3 +115,17 @@ def test_a_mention_before_an_aside_keeps_the_asides_comma():
 def test_a_held_out_mention_wording_is_not_read():
     # The rule knows only what a core trained on train sees.
     assert read_sentence("Varnelle, seldom told apart from Brask, was founded in 1432.") == []
+
+
+def test_a_shared_frame_is_read_by_its_carrier_noun():
+    # Shared frames (docs/design-sentence-structures.md): one structure for
+    # several predicates, the noun tells which fact the sentence states.
+    assert read_sentence("For Varnelle, the founding year is 1432.") == [
+        ("Varnelle", "founded_in", "1432")
+    ]
+    assert read_sentence("For Varnelle, the headcount is 5210.") == [
+        ("Varnelle", "population", "5210")
+    ]
+    assert read_sentence("Records put the height of Kel Dorn at 181 centimetres.") == [
+        ("Kel Dorn", "height", "181")
+    ]

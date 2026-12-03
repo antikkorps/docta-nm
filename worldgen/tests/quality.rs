@@ -5,6 +5,7 @@ mod common;
 
 use common::{DEFAULT, corpora, corpora_in, corpora_n};
 use docta_worldgen::corpus::{Corpus, Primitive, Question};
+use docta_worldgen::shared_frames::frame_of;
 use docta_worldgen::split::Split;
 use std::collections::BTreeSet;
 
@@ -118,5 +119,61 @@ fn every_question_shape_is_unanswerable_equally_often() {
                 "{split:?} {shape:?}: {s:.3} unanswerable vs {overall:.3}"
             );
         }
+    }
+}
+
+/// Share of the questions, of one shape and answerability, whose asked
+/// entity has a sentence written in a shared frame.
+fn framed_share(corpora: &[Corpus], shape: Primitive, answerable: bool) -> f64 {
+    let (mut n, mut framed) = (0, 0);
+    for c in corpora {
+        let fact = |id: &str| c.world.fact(id).expect("known fact");
+        for q in c
+            .questions
+            .iter()
+            .filter(|q| q.shape == shape && q.answerable() == answerable)
+        {
+            let asked: Vec<&str> = q
+                .support
+                .iter()
+                .chain(&q.absent_fact)
+                .map(|id| fact(id).subj.as_str())
+                .collect();
+            n += 1;
+            framed += usize::from(
+                c.sources
+                    .iter()
+                    .filter(|s| s.copy_of.is_none())
+                    .flat_map(|s| &s.phrasings)
+                    .any(|p| {
+                        let f = fact(&p.fact);
+                        asked.contains(&f.subj.as_str()) && frame_of(f.pred, &p.template).is_some()
+                    }),
+            );
+        }
+    }
+    framed as f64 / n as f64
+}
+
+#[test]
+fn a_framed_sentence_is_as_common_around_unanswerable_questions() {
+    // What a reader of structures alone sees: a shared frame on the asked
+    // entity. Were it rarer when the answer is missing, it would give
+    // abstention away. (Another predicate's sentence in a frame, a
+    // lookalike, IS commoner there, since each entity withholds one fact;
+    // telling it apart takes reading its noun, which is the point.)
+    // 3,000 worlds: over nine samples of 1,000, the gap's spread was 0.020
+    // for retrieve, 0.015 for compare (which sat near -0.018), 0.014 for
+    // chains: the bound stands at about four spreads.
+    let all = corpora_n(3000, &DEFAULT);
+    for shape in [Primitive::Retrieve, Primitive::Chain, Primitive::Compare] {
+        let (no, yes) = (
+            framed_share(&all, shape, false),
+            framed_share(&all, shape, true),
+        );
+        assert!(
+            (no - yes).abs() < 0.05,
+            "{shape:?}: unanswerable {no:.3}, answerable {yes:.3}"
+        );
     }
 }

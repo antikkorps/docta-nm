@@ -37,6 +37,10 @@ struct Args {
     /// 0 writes none and leaves every other draw of the worlds as it is.
     #[arg(long, default_value_t = docta_worldgen::mentions::RATE, value_parser = parse_ratio)]
     mention_rate: f64,
+    /// Share of seen sentences written in a frame shared by several
+    /// predicates; 0 writes none and leaves every other draw as it is.
+    #[arg(long, default_value_t = docta_worldgen::shared_frames::WEIGHT, value_parser = parse_ratio)]
+    frame_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -89,6 +93,7 @@ fn main() -> ExitCode {
             max_hops: args.max_hops,
             trap_ratio: args.trap_ratio,
             mention_rate: args.mention_rate,
+            frame_weight: args.frame_weight,
         },
     };
     match write(&cfg, &args.out) {

@@ -13,6 +13,15 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Shared frames in the worlds (`docta-worldgen --frame-weight`)**: a quarter
+  of seen sentences take one of five generic frames whose carrier noun is a
+  slot ("For Varnelle, the founding year is 1432."), so a sentence's
+  structure no longer names its predicate (docs/design-sentence-structures.md).
+  Val and ood are unchanged; at `--mention-rate 0`, train and test change
+  only in source text (with mentions, their draws follow the new wording).
+  A frame takes a pronoun where one reads naturally and never takes one away.
+  The pronoun guard reads 3,000 worlds with a floor of 0.17 (a sixth on 200
+  before, which the true share sat on).
 - **`docta-worldgen --mention-rate`**: mentions draw from their own random
   stream, so their rate moves nothing else; at 0 the worlds are byte for byte
   those of the generator before mentions (checked on `just gen`'s 20,000
