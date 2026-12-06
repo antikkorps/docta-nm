@@ -13,6 +13,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Training on a GPU (`fit --device mps|cuda`)**: the Evaluate core may
+  train on the machine's GPU to go faster (about 4 times on an M3, measured
+  on 40 steps). Nothing else changes: the default stays the CPU, a seed
+  starts from the same weights, checkpoints are CPU ones every tool reads,
+  and the core is served on the CPU. A device the machine lacks is refused.
+
 - **Shared frames in the worlds (`docta-worldgen --frame-weight`)**: a quarter
   of seen sentences take one of five generic frames whose carrier noun is a
   slot ("For Varnelle, the founding year is 1432."), so a sentence's

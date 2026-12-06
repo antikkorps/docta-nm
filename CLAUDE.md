@@ -24,7 +24,7 @@ worldgen (Rust) → JSONL → Postgres → orchestrator (baseline models) → ev
 On a clean machine with Docker, Rust, uv and just,
 `just up && just gen && just load && just baseline` prints the scores. Work now
 follows the roadmap: the method's steps (collect, sort, challenge, dig, answer)
-one at a time, and small cores trained from scratch on CPU (`train/`).
+one at a time, and small cores trained from scratch (`train/`).
 
 - Phase 0 brief (scope, schema, JSONL v0, required tests): @docs/BRIEF-phase0.md
 - Living spec (vision, loop, decisions): https://claude.ai/artifact/M8Aj7PFp75ooF3dhXfaR4R
@@ -97,7 +97,7 @@ db/schema.sql        # mounted in docker-entrypoint-initdb.d; schema from the br
 worldgen/            # Rust crate docta-worldgen (clap, serde, rand with the chacha feature, pinned)
 orchestrator/        # Python pkg docta_orchestrator: loader, state machine, search, fake models
 eval/                # Python pkg docta_eval: metrics, console table, JSON export
-train/               # Python pkg docta_train: Evaluate core (PyTorch, CPU-only), memory guard
+train/               # Python pkg docta_train: Evaluate core (PyTorch), memory guard
 tests/               # repo-wide checks (one version everywhere)
 models/              # trained checkpoints — gitignored
 data/                # generated JSONL and traces/ — gitignored, never edit by hand
@@ -124,8 +124,11 @@ docs/                # brief and design notes
 - The loop lives in the orchestrator (explicit state machine); a model only
   fills each state. Anything computable (arithmetic, comparison) goes through
   deterministic code, not the model.
-- Out of scope for now: GPU, vector search (pgvector installed but unused).
-  Training stays small and CPU-only. Noisy or contradictory sources arrive with
+- Out of scope for now: vector search (pgvector installed but unused).
+  Training stays small. A GPU may train a core (`fit --device`) to go
+  faster, never to make it bigger: the core is served on the CPU, its
+  checkpoints are CPU ones, tests and CI run on the CPU, and a core must
+  stay trainable on a CPU. Noisy or contradictory sources arrive with
   the challenge step, as a new JSONL schema version.
 
 **Data**
