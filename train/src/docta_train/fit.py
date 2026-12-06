@@ -59,6 +59,7 @@ def fit(
     clip: float = 0.0,
     keep_epochs: bool = False,
     weight_decay: float = checkpoint.DEFAULT_WEIGHT_DECAY,
+    device: str = "cpu",
 ) -> dict:
     """Trains from scratch, or `epochs` more on OUT/last.pt with `resume`;
     keeps the epoch with the best validation accuracy in OUT/model.pt. `lr`
@@ -66,6 +67,7 @@ def fit(
     defaults to the one learned from `train`. `decay` brings a fresh run's
     rate down by its last epoch; a resume keeps its own recipe.
     `keep_epochs` also saves OUT/epoch-N.pt each epoch."""
+    checkpoint.device_of(device)  # refused before anything is written
     require(train, "train")
     require(val, "val")
     out.mkdir(parents=True, exist_ok=True)
@@ -75,10 +77,10 @@ def fit(
     vocab = vocab or Vocab.build(train)  # from train only: val stays unseen
     vocab = Vocab(vocab.words, config.name_runs)
     if resume:
-        run = checkpoint.resume(out / "last.pt", config, vocab, lr, data)
+        run = checkpoint.resume(out / "last.pt", config, vocab, lr, data, device)
     else:
         run = fresh_run(config, vocab, lr, seed, warmup, decay, clip, epochs * steps,
-                        weight_decay)  # fmt: skip
+                        weight_decay, device)  # fmt: skip
     train_data = encoded(train, vocab, config.max_len)
     val_data = (encoded(val, vocab, config.max_len), [shape(e.question) for e in val])
     with (out / "log.jsonl").open("a" if resume else "w", encoding="utf-8") as log:
@@ -114,7 +116,7 @@ def train_epochs(
 def fresh_run(
     config: Config, vocab: Vocab, lr: float | None, seed: int,
     warmup: int, decay: bool, clip: float, total: int,
-    weight_decay: float = checkpoint.DEFAULT_WEIGHT_DECAY,
+    weight_decay: float = checkpoint.DEFAULT_WEIGHT_DECAY, device: str = "cpu",
 ) -> checkpoint.Run:  # fmt: skip
     """`decay` ends on the run's last step; a run no longer than its warmup
     would never decay, so it is refused rather than trained flat unawares."""
@@ -122,7 +124,7 @@ def fresh_run(
         raise ValueError(f"--decay needs more steps than the warmup ({total} <= {warmup})")
     lr = DEFAULT_LR if lr is None else lr
     return checkpoint.fresh(
-        config, vocab, lr, seed, warmup, total if decay else 0, clip, weight_decay
+        config, vocab, lr, seed, warmup, total if decay else 0, clip, weight_decay, device
     )
 
 
@@ -181,6 +183,7 @@ def main(argv: list[str]) -> int:
     args = build_parser().parse_args(argv)
     protect_machine(max_gb=args.max_gb, threads=args.threads)
     try:
+        checkpoint.device_of(args.device)  # before the minutes spent loading
         train, val, shortcut, vocab = load(args)
     except EmptySplit as e:  # no data: balancing is not the cause
         print(f"error: {e}", file=sys.stderr)
@@ -199,7 +202,7 @@ def main(argv: list[str]) -> int:
             args.lr, args.seed, args.max_minutes,
             resume=args.resume, vocab=vocab, warmup=args.warmup,
             decay=args.decay, clip=args.clip, keep_epochs=args.keep_epochs,
-            weight_decay=args.weight_decay,
+            weight_decay=args.weight_decay, device=args.device,
         )  # fmt: skip
     except (OSError, ValueError) as e:  # --out unwritable, a ResumeError, examples too long
         print(f"error: {e}", file=sys.stderr)

@@ -98,7 +98,7 @@ keyword            0.855     0.285     1.000     0.941     0.201     0.000     1
 
 ### Evaluate core: training and running
 
-The Evaluate core is trained and run by the `train/` package (PyTorch, on CPU). Once `just up`, `just gen` and `just load` have run:
+The Evaluate core is trained and run by the `train/` package (PyTorch; on CPU by default, `fit --device mps` only trains faster). Once `just up`, `just gen` and `just load` have run:
 
 ```bash
 just evaluate-data     # builds data/evaluate from data/{train,val,test,ood}.jsonl: a question, the excerpts read, labelled enough or not

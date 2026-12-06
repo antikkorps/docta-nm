@@ -85,6 +85,13 @@ def build_parser() -> argparse.ArgumentParser:
         "as every run before it); a resume keeps the run's own",
     )
     p.add_argument(
+        "--device",
+        choices=checkpoint.DEVICES,
+        default="cpu",
+        help="where training computes (default cpu, as every run before it); a GPU only "
+        "goes faster: checkpoints stay CPU ones and the core is served on the CPU",
+    )
+    p.add_argument(
         "--decay",
         action="store_true",
         help="after warmup, lower the rate along a cosine to a tenth by the last epoch",

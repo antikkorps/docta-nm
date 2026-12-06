@@ -1,4 +1,5 @@
-"""Training steps and validation for the Evaluate core: deterministic, CPU-only."""
+"""Training steps and validation for the Evaluate core. Deterministic on the
+CPU; a model placed on a GPU trains there, each batch following it."""
 
 import math
 from collections.abc import Iterable, Sequence
@@ -63,6 +64,13 @@ def require(examples: Sequence, split: str) -> None:
         )
 
 
+def placed(model: nn.Module, sequences: Sequence[list[int]]) -> tuple[torch.Tensor, ...]:
+    """The padded batch, on the device the model is on: batches are built on
+    the CPU whatever trains, so a run differs only by where it computes."""
+    device = next(model.parameters()).device
+    return tuple(t.to(device) for t in pad_batch(sequences))
+
+
 def run_epoch(
     model: nn.Module,
     optimiser: torch.optim.Optimizer,
@@ -78,7 +86,8 @@ def run_epoch(
         if warmup is not None:
             for group in optimiser.param_groups:
                 group["lr"] = warmup.next()
-        loss = LOSS(model(*pad_batch(sequences)), labels.float())
+        inputs = placed(model, sequences)
+        loss = LOSS(model(*inputs), labels.float().to(inputs[0].device))
         optimiser.zero_grad()
         loss.backward()
         if warmup is not None and warmup.clip:
@@ -119,7 +128,7 @@ def judged(model: nn.Module, batches: Iterable[Batch]) -> tuple[float, torch.Ten
     model.eval()
     total, said, truth = 0.0, [], []
     for sequences, labels in batches:
-        logits = model(*pad_batch(sequences))
+        logits = model(*placed(model, sequences)).cpu()  # scores are counted on the CPU
         total += LOSS(logits, labels.float()).item() * len(labels)
         said.append(logits > 0)
         truth.append(labels > 0.5)
