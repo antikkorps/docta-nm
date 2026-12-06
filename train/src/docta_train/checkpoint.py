@@ -18,6 +18,23 @@ from docta_train.training import Warmup
 from docta_train.words import Vocab
 
 RERUN = "rerun without --resume"
+DEVICES = ("cpu", "mps", "cuda")
+
+
+def device_of(name: str) -> torch.device:
+    """The device to train on, refused when this machine lacks it: a run
+    silently falling back to the CPU would take hours longer than planned."""
+    there = {"cpu": True, "mps": torch.backends.mps.is_available(),
+             "cuda": torch.cuda.is_available()}  # fmt: skip
+    if not there.get(name):
+        raise ValueError(f"--device {name}: not available on this machine")
+    return torch.device(name)
+
+
+def cpu_state(model: torch.nn.Module) -> dict[str, torch.Tensor]:
+    """Weights as every tool reads them: a checkpoint never depends on the
+    device that trained it, and the core is served on the CPU."""
+    return {name: value.cpu() for name, value in model.state_dict().items()}
 
 
 class ResumeError(ValueError):
@@ -42,9 +59,10 @@ DEFAULT_WEIGHT_DECAY = 0.01
 
 def fresh(config: Config, vocab: Vocab, lr: float, seed: int, warmup: int = 0,
           decay_until: int = 0, clip: float = 0.0,
-          weight_decay: float = DEFAULT_WEIGHT_DECAY) -> Run:  # fmt: skip
+          weight_decay: float = DEFAULT_WEIGHT_DECAY, device: str = "cpu") -> Run:  # fmt: skip
     torch.manual_seed(seed)
-    model = CoreEvaluate(config, len(vocab.words))
+    # Drawn on the CPU then moved: a seed starts from the same weights anywhere.
+    model = CoreEvaluate(config, len(vocab.words)).to(device_of(device))
     optimiser = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     return Run(
         model, optimiser, random.Random(seed), vocab, Warmup(lr, warmup, 0, decay_until, clip)
@@ -57,7 +75,7 @@ def save_best(run: Run, metrics: dict, path: Path) -> None:
         {
             "config": asdict(run.model.config),
             "vocab": list(run.vocab.words),
-            "state": run.model.state_dict(),
+            "state": cpu_state(run.model),
             "metrics": metrics,
         },
         path,
@@ -70,7 +88,7 @@ def save_last(run: Run, path: Path, data: dict) -> None:
     state = {
         "config": asdict(run.model.config),
         "vocab": list(run.vocab.words),
-        "state": run.model.state_dict(),
+        "state": cpu_state(run.model),
         "optimiser": run.optimiser.state_dict(),
         "warmup": asdict(run.warmup),
         "rng": run.rng.getstate(),
@@ -88,13 +106,16 @@ def load_last(path: Path) -> dict:
     if not path.exists():
         raise ResumeError(f"nothing to resume: no {path}")
     try:
-        return torch.load(path, weights_only=True)
+        return torch.load(path, weights_only=True, map_location="cpu")
     except (pickle.UnpicklingError, RuntimeError, EOFError) as e:
         raise ResumeError(f"{path} cannot be read ({e.__class__.__name__}): {RERUN}") from e
 
 
-def resume(path: Path, config: Config, vocab: Vocab, lr: float | None, data: dict) -> Run:
-    """The run saved at `path`; `lr` replaces its learning rate when given."""
+def resume(path: Path, config: Config, vocab: Vocab, lr: float | None, data: dict,
+           device: str = "cpu") -> Run:  # fmt: skip
+    """The run saved at `path`; `lr` replaces its learning rate when given.
+    Exact on the CPU; on a GPU dropout draws from the device's own generator,
+    so a resumed run is a continuation, not a bit-for-bit one."""
     saved = load_last(path)
     try:
         # A setting added since the run was saved takes its default, so the
@@ -108,6 +129,7 @@ def resume(path: Path, config: Config, vocab: Vocab, lr: float | None, data: dic
         raise ResumeError(f"{path} was saved by an earlier version: {RERUN}")
     model = CoreEvaluate(config, len(vocab.words))
     model.load_state_dict(saved["state"])
+    model.to(device_of(device))  # before the optimiser: its state follows the weights
     optimiser = torch.optim.AdamW(model.parameters())
     optimiser.load_state_dict(saved["optimiser"])
     warmup = Warmup(**saved["warmup"])
