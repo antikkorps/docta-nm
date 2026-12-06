@@ -67,6 +67,7 @@ def fit(
     defaults to the one learned from `train`. `decay` brings a fresh run's
     rate down by its last epoch; a resume keeps its own recipe.
     `keep_epochs` also saves OUT/epoch-N.pt each epoch."""
+    checkpoint.device_of(device)  # refused before anything is written
     require(train, "train")
     require(val, "val")
     out.mkdir(parents=True, exist_ok=True)
@@ -182,6 +183,7 @@ def main(argv: list[str]) -> int:
     args = build_parser().parse_args(argv)
     protect_machine(max_gb=args.max_gb, threads=args.threads)
     try:
+        checkpoint.device_of(args.device)  # before the minutes spent loading
         train, val, shortcut, vocab = load(args)
     except EmptySplit as e:  # no data: balancing is not the cause
         print(f"error: {e}", file=sys.stderr)

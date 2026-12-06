@@ -31,10 +31,22 @@ def device_of(name: str) -> torch.device:
     return torch.device(name)
 
 
+def on_cpu(value):
+    """`value` with every tensor in it on the CPU (the same objects when
+    they already are): what a checkpoint holds, whatever trained it."""
+    if torch.is_tensor(value):
+        return value.cpu()
+    if isinstance(value, dict):
+        return {key: on_cpu(v) for key, v in value.items()}
+    if isinstance(value, list):
+        return [on_cpu(v) for v in value]
+    return value
+
+
 def cpu_state(model: torch.nn.Module) -> dict[str, torch.Tensor]:
     """Weights as every tool reads them: a checkpoint never depends on the
     device that trained it, and the core is served on the CPU."""
-    return {name: value.cpu() for name, value in model.state_dict().items()}
+    return on_cpu(dict(model.state_dict()))
 
 
 class ResumeError(ValueError):
@@ -89,7 +101,7 @@ def save_last(run: Run, path: Path, data: dict) -> None:
         "config": asdict(run.model.config),
         "vocab": list(run.vocab.words),
         "state": cpu_state(run.model),
-        "optimiser": run.optimiser.state_dict(),
+        "optimiser": on_cpu(run.optimiser.state_dict()),
         "warmup": asdict(run.warmup),
         "rng": run.rng.getstate(),
         "torch_rng": torch.get_rng_state(),  # dropout draws from it
@@ -136,5 +148,8 @@ def resume(path: Path, config: Config, vocab: Vocab, lr: float | None, data: dic
     warmup.lr = warmup.lr if lr is None else lr
     rng = random.Random()
     rng.setstate(saved["rng"])
+    # A GPU's generator is not saved: seeded here from the run, two resumes of
+    # one checkpoint draw the same dropout. The CPU's is restored just after.
+    torch.manual_seed(saved["data"]["seed"] * 1000 + saved["epoch"])
     torch.set_rng_state(saved["torch_rng"])
     return Run(model, optimiser, rng, vocab, warmup, saved["epoch"], saved["best"])
