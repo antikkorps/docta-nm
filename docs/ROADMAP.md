@@ -98,6 +98,14 @@ template pairing, more wordings per relation should make them disappear.
 - **Plugins**: data packs loaded like a library, tools run confined like
   programs; one package manager (manifest with the compatible core version,
   signature, consent).
+- **Embedded tools**: deterministic tools ship with the core and run on the
+  machine (arithmetic, date gaps, unit conversion, then text tools such as
+  grep, wc and pipes; network tools such as curl only once the "no external
+  API" rule changes). Small, exact, offline; the core learns when to call
+  them, the tool computes. A tool holds no facts: a unit converter is method,
+  a table of city populations is knowledge and stays a source. Borderline
+  cases (calendars, constants) are Franck's call. Confined like plugins;
+  measured on whether the core calls the right tool, not only on its output.
 - **Clarification**: an ambiguous request (two Charlestons) makes the core
   ask which one, through Frame's `ill_posed_question`.
 - **Notebook memory**, **looped core**, **demo app** (the loop shown live on
