@@ -51,12 +51,13 @@ def scored(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Scores, answer positions and candidate positions for one batch, in
     pointer_loss's order."""
-    where = next(model.parameters()).device
-    ids, pad = (t.to(where) for t in pad_batch([i for i, _, _ in items]))
+    ids, pad = pad_batch([i for i, _, _ in items])
     target = torch.zeros_like(ids, dtype=torch.bool)
     for row, (_, at, _) in enumerate(items):
-        target[row, at] = True
-    bridge = torch.tensor([b for _, _, b in items], device=where)
+        target[row, at] = True  # filled on the CPU: one write per row on a GPU is slow
+    bridge = torch.tensor([b for _, _, b in items])
+    where = next(model.parameters()).device
+    ids, pad, target, bridge = (t.to(where) for t in (ids, pad, target, bridge))
     return model(ids, pad, bridge), target, candidates(ids)
 
 
