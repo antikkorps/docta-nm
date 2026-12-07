@@ -8,7 +8,6 @@ peaks before the last epoch, so it picks the core kept.
 No resume yet: a run is short enough to restart.
 """
 
-import argparse
 import json
 import random
 import sys
@@ -19,7 +18,7 @@ from pathlib import Path
 import torch
 
 from docta_train import checkpoint
-from docta_train.fit_args import DEFAULT_WARMUP, within
+from docta_train.fit_read_args import parse_args
 from docta_train.guard import protect_machine
 from docta_train.model import Config, pad_batch, whole
 from docta_train.read_data import ReadExample, read_reads
@@ -158,29 +157,6 @@ def save(model: CoreRead, vocab: Vocab, metrics: dict, path: Path) -> None:
     # tensors have the very same shapes.
     state = {"kind": "read", "config": model.config.__dict__, "vocab": list(vocab.words)}
     torch.save(state | {"state": checkpoint.cpu_state(model), "metrics": metrics}, path)
-
-
-def parse_args(argv: list[str]) -> argparse.Namespace:
-    p = argparse.ArgumentParser(prog="python -m docta_train.fit_read")
-    p.add_argument("--data", type=Path, default=Path("data/read"))
-    p.add_argument("--out", type=Path, default=Path("models/core_read"))
-    p.add_argument("--epochs", type=int, default=2)
-    p.add_argument("--batch", type=int, default=32)
-    p.add_argument("--lr", type=float, default=1e-3)
-    p.add_argument("--warmup", type=within(int, 0, float("inf")), default=DEFAULT_WARMUP)
-    p.add_argument("--dropout", type=within(float, 0, 0.99), default=0.1)
-    p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--max-train", type=int, help="cap the training examples read")
-    p.add_argument(
-        "--max-minutes",
-        type=float,
-        help="start no epoch that would likely end past this budget (the first always runs)",
-    )
-    p.add_argument("--max-gb", type=float, default=6.0, help="address-space cap (Linux only)")
-    p.add_argument("--threads", type=int, default=2, help="CPU threads left to training")
-    p.add_argument("--device", choices=checkpoint.DEVICES, default="cpu",
-                   help="where to train; the saved core is a CPU one")  # fmt: skip
-    return p.parse_args(argv)
 
 
 def main(argv: list[str]) -> int:
