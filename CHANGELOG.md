@@ -21,6 +21,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
   served on the CPU. A device the machine lacks is refused before any data
   loads. With the pinned CPU wheels, `mps` is the GPU within reach; `cuda`
   needs other wheels.
+- **The Read core trains on a GPU too (`fit_read --device`)**, on the same
+  terms: CPU by default, a CPU checkpoint the reader serves, a lacking device
+  refused before any data loads.
 
 - **Shared frames in the worlds (`docta-worldgen --frame-weight`)**: a quarter
   of seen sentences take one of five generic frames whose carrier noun is a
