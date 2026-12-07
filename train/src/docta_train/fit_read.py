@@ -18,6 +18,7 @@ from pathlib import Path
 
 import torch
 
+from docta_train import checkpoint
 from docta_train.fit_args import DEFAULT_WARMUP, within
 from docta_train.guard import protect_machine
 from docta_train.model import Config, pad_batch, whole
@@ -51,11 +52,12 @@ def scored(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Scores, answer positions and candidate positions for one batch, in
     pointer_loss's order."""
-    ids, pad = pad_batch([i for i, _, _ in items])
+    where = next(model.parameters()).device
+    ids, pad = (t.to(where) for t in pad_batch([i for i, _, _ in items]))
     target = torch.zeros_like(ids, dtype=torch.bool)
     for row, (_, at, _) in enumerate(items):
         target[row, at] = True
-    bridge = torch.tensor([b for _, _, b in items])
+    bridge = torch.tensor([b for _, _, b in items], device=where)
     return model(ids, pad, bridge), target, candidates(ids)
 
 
@@ -107,10 +109,12 @@ def exact(right: list[bool], val: Sequence[ReadExample], head: str) -> float | N
 
 
 def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr: float,
-             seed: int, warmup: int = 0, max_minutes: float | None = None) -> dict:  # fmt: skip
+             seed: int, warmup: int = 0, max_minutes: float | None = None,
+             device: str = "cpu") -> dict:  # fmt: skip
     """Trains from scratch; keeps the epoch with the best val exactness."""
+    checkpoint.device_of(device)  # a device this machine lacks: refused before any write
     out.mkdir(parents=True, exist_ok=True)
-    run, vocab, train_items, val_items = prepared(train, val, config, lr, seed, warmup)
+    run, vocab, train_items, val_items = prepared(train, val, config, lr, seed, warmup, device)
     model = run["model"]
     metrics, best, start = {}, {}, time.monotonic()
     with (out / "log.jsonl").open("w", encoding="utf-8") as log:
@@ -131,7 +135,8 @@ def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr:
     return {"last": metrics, "best": best, "parameters": sum(p.numel() for p in model.parameters())}
 
 
-def prepared(train, val, config: Config, lr: float, seed: int, warmup: int) -> tuple:
+def prepared(train, val, config: Config, lr: float, seed: int, warmup: int,
+             device: str = "cpu") -> tuple:  # fmt: skip
     """A fresh core, its optimiser and the encoded splits; refuses a split
     with nothing in it, or a train split with no answer the core can point at
     (an epoch's mean loss would divide by zero)."""
@@ -139,7 +144,8 @@ def prepared(train, val, config: Config, lr: float, seed: int, warmup: int) -> t
     require(val, "val")
     torch.manual_seed(seed)
     vocab = Vocab.build(train)  # from train only: val stays unseen
-    model = CoreRead(config, len(vocab.words))
+    # Built on the CPU, then moved: a seed starts from the same weights anywhere.
+    model = CoreRead(config, len(vocab.words)).to(checkpoint.device_of(device))
     run = {"model": model, "optimiser": torch.optim.AdamW(model.parameters(), lr=lr),
            "rng": random.Random(seed), "warmup": Warmup(lr, warmup)}  # fmt: skip
     train_items = encoded(train, vocab, config.max_len)
@@ -151,7 +157,7 @@ def save(model: CoreRead, vocab: Vocab, metrics: dict, path: Path) -> None:
     # "kind" keeps an Evaluate predictor from loading these weights, whose
     # tensors have the very same shapes.
     state = {"kind": "read", "config": model.config.__dict__, "vocab": list(vocab.words)}
-    torch.save(state | {"state": model.state_dict(), "metrics": metrics}, path)
+    torch.save(state | {"state": checkpoint.cpu_state(model), "metrics": metrics}, path)
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -172,12 +178,19 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     )
     p.add_argument("--max-gb", type=float, default=6.0, help="address-space cap (Linux only)")
     p.add_argument("--threads", type=int, default=2, help="CPU threads left to training")
+    p.add_argument("--device", choices=checkpoint.DEVICES, default="cpu",
+                   help="where to train; the saved core is a CPU one")  # fmt: skip
     return p.parse_args(argv)
 
 
 def main(argv: list[str]) -> int:
     args = parse_args(argv)
     protect_machine(max_gb=args.max_gb, threads=args.threads)
+    try:
+        checkpoint.device_of(args.device)  # refused before minutes of loading
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     try:
         train = list(read_reads(args.data / "train.jsonl"))[: args.max_train]
         val = list(read_reads(args.data / "val.jsonl"))
@@ -187,7 +200,7 @@ def main(argv: list[str]) -> int:
     try:
         report = fit_read(
             train, val, args.out, Config(dropout=args.dropout), args.epochs,
-            args.batch, args.lr, args.seed, args.warmup, args.max_minutes,
+            args.batch, args.lr, args.seed, args.warmup, args.max_minutes, device=args.device,
         )  # fmt: skip
     except (OSError, ValueError) as e:  # --out unwritable, examples too long, a split empty
         print(f"error: {e}", file=sys.stderr)
