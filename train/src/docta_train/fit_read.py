@@ -176,7 +176,7 @@ def main(argv: list[str]) -> int:
         return 1
     try:
         report = fit_read(
-            train, val, args.out, Config(dropout=args.dropout), args.epochs,
+            train, val, args.out, Config(dropout=args.dropout, overlap=args.overlap), args.epochs,
             args.batch, args.lr, args.seed, args.warmup, args.max_minutes, device=args.device,
         )  # fmt: skip
     except (OSError, ValueError) as e:  # --out unwritable, examples too long, a split empty
