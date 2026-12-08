@@ -139,7 +139,7 @@ def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr:
 
 
 def prepared(train, val, config: Config, lr: float, seed: int, warmup: int,
-             device: str = "cpu", decay: tuple[int, int] | None = None) -> tuple:  # fmt: skip
+             device: str = "cpu", until: tuple[int, int] | None = None) -> tuple:  # fmt: skip
     """A fresh core, its optimiser and the encoded splits; refuses a split
     with nothing in it, or a train split with no answer the core can point at
     (an epoch's mean loss would divide by zero)."""
@@ -154,8 +154,8 @@ def prepared(train, val, config: Config, lr: float, seed: int, warmup: int,
     train_items = encoded(train, vocab, config.max_len)
     answered = [item for item in train_items if item[1]]
     require(answered, "train")
-    if decay is not None:
-        run["warmup"].decay_until = decay_end(len(answered), *decay, warmup)
+    if until is not None:  # (epochs, batch): the run's last step ends the fall
+        run["warmup"].decay_until = decay_end(len(answered), *until, warmup)
     return run, vocab, train_items, encoded(val, vocab, config.max_len)
 
 
