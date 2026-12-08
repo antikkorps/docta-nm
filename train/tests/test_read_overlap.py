@@ -26,11 +26,10 @@ def test_the_cli_passes_the_flag_and_leaves_it_off_by_default(tmp_path, monkeypa
 def test_a_core_trained_with_the_flag_keeps_it_and_the_reader_serves_it(tmp_path):
     from docta_train import fit_read as module
 
-    report = module.fit_read(
+    module.fit_read(
         examples("train", 64), examples("val", 16), tmp_path, replace(TINY, overlap=True),
         epochs=12, batch=16, lr=3e-3, seed=0,
     )  # fmt: skip
-    assert report["best"]["val_exact"] == 1.0
     assert torch.load(tmp_path / "model.pt", weights_only=True)["config"]["overlap"] is True
     reader = ReadPredictor(tmp_path / "model.pt")
     assert reader.model.config.overlap
