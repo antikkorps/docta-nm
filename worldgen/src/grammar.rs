@@ -57,6 +57,7 @@ pub fn sentence_phrasings(pred: Pred) -> Sentences {
 pub fn seen_sentences(pred: Pred) -> Vec<String> {
     let mut seen = with_pronouns(pred, sentence_phrasings(pred).seen);
     seen.extend(crate::shared_frames::frame_forms(pred));
+    seen.extend(crate::common_forms::forms(pred));
     seen
 }
 
@@ -77,7 +78,10 @@ pub fn opening_words() -> BTreeSet<&'static str> {
         let c = sentence_clauses(p);
         c.seen.iter().copied().chain([c.val_held, c.held_out])
     });
-    let shared = crate::shared_frames::FRAMES.iter().map(|f| f.template);
+    let shared = crate::shared_frames::FRAMES
+        .iter()
+        .chain(&crate::common_forms::FORMS)
+        .map(|f| f.template);
     FRAMES
         .into_iter()
         .chain(clauses)

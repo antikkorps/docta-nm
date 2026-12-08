@@ -33,15 +33,28 @@ const EXCLUDED: &[&str] = &[
 #[derive(Default)]
 pub struct NameGen {
     used: BTreeSet<String>,
+    /// Words excluded only in some runs (crate::common_forms::excluded_names):
+    /// excluding them always would rename worlds every earlier run kept.
+    extra: &'static [&'static str],
 }
 
 impl NameGen {
+    pub fn excluding(extra: &'static [&'static str]) -> Self {
+        Self {
+            extra,
+            ..Self::default()
+        }
+    }
+
     /// A single-token name for a place or an organisation.
     pub fn token<R: Rng>(&mut self, rng: &mut R) -> String {
         loop {
             let candidate = raw_token(rng);
             if (4..=12).contains(&candidate.len())
                 && is_allowed(&candidate)
+                && !self
+                    .extra
+                    .contains(&candidate.to_ascii_lowercase().as_str())
                 && self.used.insert(candidate.clone())
             {
                 return candidate;
@@ -177,6 +190,37 @@ mod tests {
                 !spellable(&w, 0) || !is_allowed(&w),
                 "a name could spell {w:?}"
             );
+        }
+    }
+
+    /// The common forms' words go into `extra` when the forms are written.
+    #[test]
+    fn no_name_spells_a_common_form_word_when_the_forms_are_on() {
+        let words: Vec<String> = crate::model::Pred::ALL
+            .into_iter()
+            .flat_map(crate::common_forms::clauses)
+            .flat_map(|t| {
+                t.split(|c: char| !c.is_ascii_alphabetic())
+                    .map(str::to_ascii_lowercase)
+                    .collect::<Vec<_>>()
+            })
+            .filter(|w| (4..=12).contains(&w.len()))
+            .collect();
+        let on = crate::common_forms::excluded_names(0.25);
+        for w in words {
+            let excluded = !is_allowed(&w) || on.contains(&w.as_str());
+            assert!(!spellable(&w, 0) || excluded, "a name could spell {w:?}");
+        }
+        assert!(crate::common_forms::excluded_names(0.0).is_empty());
+    }
+
+    #[test]
+    fn a_word_excluded_for_one_run_is_never_drawn_there() {
+        let mut names = NameGen::excluding(&["there"]);
+        let mut rng = ChaCha8Rng::seed_from_u64(0);
+        for _ in 0..20_000 {
+            assert_ne!(names.token(&mut rng).to_ascii_lowercase(), "there");
+            names.used.clear();
         }
     }
 

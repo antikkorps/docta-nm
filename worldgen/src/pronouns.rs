@@ -80,6 +80,10 @@ pub fn variant(template: &str, p: Pronoun) -> Option<String> {
     if BEFORE_SUBJECT.iter().any(|w| before.ends_with(w)) && opens {
         return Some(format!("{before}{}", subject(p, after)));
     }
+    // "{s}'s population is" -> "Its population is", never "It's".
+    if let ("", Some(rest)) = (before, after.strip_prefix("'s ")) {
+        return Some(capital(&format!("{} {rest}", p.possessive())));
+    }
     if before.ends_with("to ") || before.ends_with("has ") {
         return Some(format!("{before}{}{after}", p.object()));
     }

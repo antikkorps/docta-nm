@@ -41,6 +41,11 @@ struct Args {
     /// predicates; 0 writes none and leaves every other draw as it is.
     #[arg(long, default_value_t = docta_worldgen::shared_frames::WEIGHT, value_parser = parse_ratio)]
     frame_weight: f64,
+    /// Share of the seen sentences no frame took written in a common form
+    /// (possessive, "there is", reported forms); 0, the default, writes none
+    /// and leaves every other draw as it is.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    common_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -94,6 +99,7 @@ fn main() -> ExitCode {
             trap_ratio: args.trap_ratio,
             mention_rate: args.mention_rate,
             frame_weight: args.frame_weight,
+            common_weight: args.common_weight,
         },
     };
     match write(&cfg, &args.out) {

@@ -36,12 +36,13 @@ const SAME_SUBJECT: f64 = 0.3;
 const BY_PRONOUN: f64 = 0.7;
 
 /// How a world's sentences are written: its split's wording, and the
-/// mentions' and frames' own draws.
+/// mentions', frames' and common forms' own draws.
 #[derive(Clone, Copy)]
 pub struct Writing<'a> {
     pub wording: Wording,
     pub mentions: &'a Draws,
     pub frames: &'a FrameDraws,
+    pub common: &'a FrameDraws,
 }
 
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
@@ -140,6 +141,13 @@ fn sentence<R: Rng>(
     let (subj, obj) = (name(world, &f.subj), render(world, &f.obj));
     let own = templates::sentence(f.pred, subj, &obj, wording, rng);
     let framed = how.frames.pick(f.pred, wording);
+    // Drawn for every sentence, framed or not, so the frames' share and
+    // draws stay step 4's whatever this weight is; a frame keeps its sentence.
+    let common = how.common.pick(f.pred, wording);
+    let (shared, family) = match framed {
+        Some(t) => (Some(t), how.frames),
+        None => (common, how.common),
+    };
     // Drawn for every sentence, whatever its fact is withheld or asked, and
     // whether its subject is named or said by pronoun: otherwise how many
     // facts read by pronoun, which the withheld fact shifts, would set how
@@ -148,7 +156,7 @@ fn sentence<R: Rng>(
     // Drawn whenever the subject is the last one's, as before mentions:
     // a mention that blocks the pronoun moves no draw of the world.
     let drawn = same && rng.random_bool(BY_PRONOUN) && !blocked;
-    let named = framed_or_own(world, f, (own, framed), drawn, how.frames);
+    let named = framed_or_own(world, f, (own, shared), drawn, family);
     let at = named.template.find("{s}");
     let w = match drawn {
         true => pronoun_of(world, f, &named).unwrap_or(named),
@@ -174,10 +182,11 @@ fn ambiguous(world: &World, f: &Fact, mention: &Option<Mention>) -> bool {
         .is_some_and(|m| pronoun(&m.entity) == pronoun(&f.subj))
 }
 
-/// The frame drawn, else the sentence's own clause. The pronoun decides, the
-/// frame gives way: one a pronoun cannot say ("For it, ...") is drawn again
-/// among those it can, else the own clause stands, so frames never lower how
-/// many subjects are said by pronoun.
+/// The shared clause drawn (a frame, else a common form), else the
+/// sentence's own. The pronoun decides, the shared clause gives way: one a
+/// pronoun cannot say ("For it, ...") is drawn again among its family's that
+/// can, else the own clause stands, so neither family lowers how many
+/// subjects are said by pronoun.
 fn framed_or_own(
     world: &World,
     f: &Fact,

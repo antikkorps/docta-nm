@@ -49,6 +49,7 @@ fn a_slot_no_draw_can_fill_stops_generation() {
         wording: Wording::Seen,
         mentions: &mentions,
         frames: &frames,
+        common: &frames,
     };
     let sources = write(&world, &hidden, writing, &mut rng);
     let opts = Options {
@@ -57,6 +58,7 @@ fn a_slot_no_draw_can_fill_stops_generation() {
         trap_ratio: 0.0,
         mention_rate: 0.0,
         frame_weight: 0.0,
+        common_weight: 0.0,
     };
     generate(&world, &sources, &hidden, 3, &opts, Wording::Seen, &mut rng);
 }

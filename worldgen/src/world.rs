@@ -20,7 +20,12 @@ const HEIGHT: RangeInclusive<i64> = 150..=205;
 
 /// Builds the world `world_id` from `seed`; same inputs, same world.
 pub fn generate(world_id: &str, seed: u64) -> World {
-    let mut b = Builder::new(seed);
+    generate_excluding(world_id, seed, &[])
+}
+
+/// As `generate`, never drawing a name that spells one of `extra`'s words.
+pub fn generate_excluding(world_id: &str, seed: u64, extra: &'static [&'static str]) -> World {
+    let mut b = Builder::new(seed, extra);
     let cities = b.cities();
     let guilds = b.guilds(&cities);
     b.persons(&cities, &guilds);
@@ -41,10 +46,10 @@ struct Builder {
 }
 
 impl Builder {
-    fn new(seed: u64) -> Self {
+    fn new(seed: u64, extra: &'static [&'static str]) -> Self {
         Self {
             rng: ChaCha8Rng::seed_from_u64(seed),
-            names: NameGen::default(),
+            names: NameGen::excluding(extra),
             entities: Vec::new(),
             facts: Vec::new(),
             drawn: BTreeSet::new(),

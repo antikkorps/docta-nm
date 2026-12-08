@@ -4,7 +4,7 @@ use crate::corpus::{Options, build};
 use crate::jsonl::lines;
 use crate::seed::world_seed;
 use crate::split::{Ratios, Split, assign};
-use crate::world::generate;
+use crate::world::generate_excluding;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Write};
@@ -41,7 +41,12 @@ pub fn write(cfg: &Config, out: &Path) -> io::Result<BTreeMap<Split, Counts>> {
     for i in 0..cfg.worlds {
         let seed = world_seed(cfg.seed, i);
         let split = assign(seed, &cfg.ratios);
-        let corpus = build(generate(&format!("w_{i:06}"), seed), split, &cfg.options);
+        let extra = crate::common_forms::excluded_names(cfg.options.common_weight);
+        let corpus = build(
+            generate_excluding(&format!("w_{i:06}"), seed, extra),
+            split,
+            &cfg.options,
+        );
         let file = files.get_mut(&split).expect("one file per split");
         for line in lines(&corpus, split) {
             writeln!(file, "{line}")?;
