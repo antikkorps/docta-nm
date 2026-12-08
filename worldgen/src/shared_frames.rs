@@ -81,7 +81,7 @@ pub const FRAMES: [Frame; 5] = [
 
 /// Two nouns where train already writes a synonym: one noun per predicate
 /// would be a keyword to spot, not a word to read.
-fn nouns(pred: Pred) -> &'static [&'static str] {
+pub(crate) fn nouns(pred: Pred) -> &'static [&'static str] {
     match pred {
         Pred::FoundedIn => &["founding year"],
         Pred::Population => &["population", "headcount"],
@@ -96,7 +96,7 @@ fn nouns(pred: Pred) -> &'static [&'static str] {
 }
 
 /// A unit names the quantity, as a carrier noun does.
-fn unit(pred: Pred) -> Option<&'static str> {
+pub(crate) fn unit(pred: Pred) -> Option<&'static str> {
     match pred {
         Pred::Elevation => Some("metres"),
         Pred::Height => Some("centimetres"),
@@ -114,7 +114,7 @@ pub fn clauses(pred: Pred) -> Vec<String> {
 }
 
 /// `frame` written for `pred`, once per noun.
-fn clauses_in(frame: &Frame, pred: Pred) -> Vec<String> {
+pub(crate) fn clauses_in(frame: &Frame, pred: Pred) -> Vec<String> {
     let value = unit(pred).map_or("{o}".to_string(), |u| format!("{{o}} {u}"));
     nouns(pred)
         .iter()
@@ -169,15 +169,23 @@ pub fn key(pred: Pred, clause: &str) -> String {
 /// The frames' own draws.
 pub struct FrameDraws {
     weight: f64,
+    family: fn(Pred) -> Vec<String>,
     rng: RefCell<ChaCha8Rng>,
 }
 
 impl FrameDraws {
     pub fn new(world_seed: u64, weight: f64) -> Self {
+        Self::of(world_seed, weight, STREAM, clauses)
+    }
+
+    /// Draws over another family of shared clauses (crate::common_forms),
+    /// on a stream of its own so neither family moves the other's draws.
+    pub fn of(world_seed: u64, weight: f64, stream: u64, family: fn(Pred) -> Vec<String>) -> Self {
         let mut rng = ChaCha8Rng::seed_from_u64(world_seed);
-        rng.set_stream(STREAM);
+        rng.set_stream(stream);
         Self {
             weight,
+            family,
             rng: RefCell::new(rng),
         }
     }
@@ -189,13 +197,13 @@ impl FrameDraws {
         if wording != Wording::Seen || self.weight <= 0.0 || !rng.random_bool(self.weight) {
             return None;
         }
-        clauses(pred).choose(&mut *rng).cloned()
+        (self.family)(pred).choose(&mut *rng).cloned()
     }
 
     /// Another of `pred`'s frames, one `p` can say: a sentence drawn by
     /// pronoun keeps it whatever frame it drew. None if no frame takes one.
     pub fn pick_with(&self, pred: Pred, p: Pronoun) -> Option<String> {
-        let takes: Vec<String> = clauses(pred)
+        let takes: Vec<String> = (self.family)(pred)
             .into_iter()
             .filter(|c| variant(c, p).is_some())
             .collect();

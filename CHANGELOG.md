@@ -24,6 +24,15 @@ lines under a new version, and its GitHub Release carries the reference scores.
 - **The Read core trains on a GPU too (`fit_read --device`)**, on the same
   terms: CPU by default, a CPU checkpoint the reader serves, a lacking device
   refused before any data loads.
+- **Common forms in the worlds (`docta-worldgen --common-weight`)**: the
+  sentences no frame took may be written in a form built on common words
+  the templates never wrote: a possessive ("Varnelle's population is listed
+  as 5210."), "There is a population of 5210 on record for Varnelle.", and
+  reported forms ("is reported to have", "has been considered to have"), each
+  for several predicates. First step towards real text (issue #133). Off by
+  default: at 0 every split is byte for byte what it was; val and ood never
+  take one. With the forms on, no name spells "There" (two train worlds of
+  seed 42 drew it); at 0 those worlds keep it.
 - **The Read core may flag shared words (`fit_read --overlap`)**: the flag
   that marks the excerpt words the question also holds, which cured
   Evaluate's pairing of question and sentence wordings, offered to Read. Off

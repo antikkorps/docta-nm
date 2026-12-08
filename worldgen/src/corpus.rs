@@ -29,6 +29,9 @@ pub struct Options {
     /// Share of seen sentences written in a shared frame
     /// (crate::shared_frames); 0 writes none, and moves no other draw.
     pub frame_weight: f64,
+    /// Share of the seen sentences no frame took written in a common form
+    /// (crate::common_forms); 0 writes none, and moves no other draw.
+    pub common_weight: f64,
 }
 
 /// Disagreeing sources around the fact a question asks about (since JSONL v1).
@@ -215,10 +218,12 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         Draws::new(world.seed, opts.mention_rate),
         FrameDraws::new(world.seed, opts.frame_weight),
     );
+    let common = crate::common_forms::draws(world.seed, opts.common_weight);
     let writing = Writing {
         wording,
         mentions: &mentions,
         frames: &frames,
+        common: &common,
     };
     let mut srcs = sources::write(&world, &withheld, writing, &mut rng);
     let mut questions =
