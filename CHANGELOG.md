@@ -24,6 +24,11 @@ lines under a new version, and its GitHub Release carries the reference scores.
 - **The Read core trains on a GPU too (`fit_read --device`)**, on the same
   terms: CPU by default, a CPU checkpoint the reader serves, a lacking device
   refused before any data loads.
+- **The Read core may flag shared words (`fit_read --overlap`)**: the flag
+  that marks the excerpt words the question also holds, which cured
+  Evaluate's pairing of question and sentence wordings, offered to Read. Off
+  by default; a core trained with it keeps it in its checkpoint and the
+  reader serves it as is.
 
 - **Shared frames in the worlds (`docta-worldgen --frame-weight`)**: a quarter
   of seen sentences take one of five generic frames whose carrier noun is a

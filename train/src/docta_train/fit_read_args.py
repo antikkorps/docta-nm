@@ -23,6 +23,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         type=float,
         help="start no epoch that would likely end past this budget (the first always runs)",
     )
+    p.add_argument(
+        "--overlap",
+        action="store_true",
+        help="flag excerpt words the question also holds (kept by the checkpoint)",
+    )
     p.add_argument("--max-gb", type=float, default=6.0, help="address-space cap (Linux only)")
     p.add_argument("--threads", type=int, default=2, help="CPU threads left to training")
     p.add_argument("--device", choices=checkpoint.DEVICES, default="cpu",
