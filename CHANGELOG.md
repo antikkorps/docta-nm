@@ -33,6 +33,10 @@ lines under a new version, and its GitHub Release carries the reference scores.
   default: at 0 every split is byte for byte what it was; val and ood never
   take one. With the forms on, no name spells "There" (two train worlds of
   seed 42 drew it); at 0 those worlds keep it.
+- **The Read core's rate may fall by the end of its run (`fit_read --decay`)**:
+  after the warmup, a cosine down to a tenth by the last step, as Evaluate's
+  `--decay`, to steady the late epochs. Off by default; a run no longer than
+  its warmup is refused before anything is written.
 - **The Read core may flag shared words (`fit_read --overlap`)**: the flag
   that marks the excerpt words the question also holds, which cured
   Evaluate's pairing of question and sentence wordings, offered to Read. Off

@@ -31,7 +31,7 @@ from docta_train.reader import (
     pointer_loss,
 )
 from docta_train.shortcut import shape
-from docta_train.training import Warmup, by_shape, over_budget, require
+from docta_train.training import Warmup, by_shape, decay_end, over_budget, require
 from docta_train.words import Vocab
 
 Item = tuple[list[int], list[int], bool]  # token ids, positions of the answer, bridge head
@@ -110,11 +110,14 @@ def exact(right: list[bool], val: Sequence[ReadExample], head: str) -> float | N
 
 def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr: float,
              seed: int, warmup: int = 0, max_minutes: float | None = None,
-             device: str = "cpu") -> dict:  # fmt: skip
+             device: str = "cpu", decay: bool = False) -> dict:  # fmt: skip
     """Trains from scratch; keeps the epoch with the best val exactness."""
     checkpoint.device_of(device)  # a device this machine lacks: refused before any write
+    until = (epochs, batch) if decay else None
+    run, vocab, train_items, val_items = prepared(
+        train, val, config, lr, seed, warmup, device, until
+    )
     out.mkdir(parents=True, exist_ok=True)
-    run, vocab, train_items, val_items = prepared(train, val, config, lr, seed, warmup, device)
     model = run["model"]
     metrics, best, start = {}, {}, time.monotonic()
     with (out / "log.jsonl").open("w", encoding="utf-8") as log:
@@ -136,7 +139,7 @@ def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr:
 
 
 def prepared(train, val, config: Config, lr: float, seed: int, warmup: int,
-             device: str = "cpu") -> tuple:  # fmt: skip
+             device: str = "cpu", until: tuple[int, int] | None = None) -> tuple:  # fmt: skip
     """A fresh core, its optimiser and the encoded splits; refuses a split
     with nothing in it, or a train split with no answer the core can point at
     (an epoch's mean loss would divide by zero)."""
@@ -149,7 +152,10 @@ def prepared(train, val, config: Config, lr: float, seed: int, warmup: int,
     run = {"model": model, "optimiser": torch.optim.AdamW(model.parameters(), lr=lr),
            "rng": random.Random(seed), "warmup": Warmup(lr, warmup)}  # fmt: skip
     train_items = encoded(train, vocab, config.max_len)
-    require([item for item in train_items if item[1]], "train")
+    answered = [item for item in train_items if item[1]]
+    require(answered, "train")
+    if until is not None:  # (epochs, batch): the run's last step ends the fall
+        run["warmup"].decay_until = decay_end(len(answered), *until, warmup)
     return run, vocab, train_items, encoded(val, vocab, config.max_len)
 
 
@@ -178,6 +184,7 @@ def main(argv: list[str]) -> int:
         report = fit_read(
             train, val, args.out, Config(dropout=args.dropout, overlap=args.overlap), args.epochs,
             args.batch, args.lr, args.seed, args.warmup, args.max_minutes, device=args.device,
+            decay=args.decay,
         )  # fmt: skip
     except (OSError, ValueError) as e:  # --out unwritable, examples too long, a split empty
         print(f"error: {e}", file=sys.stderr)
