@@ -43,6 +43,16 @@ class Warmup:
         return self.lr * (FLOOR + (1 - FLOOR) * 0.5 * (1 + math.cos(math.pi * progress)))
 
 
+def decay_end(answered: int, epochs: int, batch: int, warmup: int) -> int:
+    """The run's last step, where the rate reaches a tenth (Evaluate's --decay).
+    A run no longer than its warmup would never decay: refused, not trained
+    flat unawares."""
+    total = epochs * math.ceil(answered / batch)  # an epoch steps over answered items only
+    if total <= warmup:
+        raise ValueError(f"--decay needs more steps than the warmup ({total} <= {warmup})")
+    return total
+
+
 def over_budget(elapsed: float, last_epoch: float, max_minutes: float | None) -> bool:
     """Whether another epoch as long as the last one would end past the budget
     (seconds). An epoch is never cut half-way: --resume goes on from a whole
