@@ -24,7 +24,7 @@ pub fn generate(world_id: &str, seed: u64) -> World {
 }
 
 /// As `generate`, never drawing a name that spells one of `extra`'s words.
-pub fn generate_excluding(world_id: &str, seed: u64, extra: &'static [&'static str]) -> World {
+pub fn generate_excluding(world_id: &str, seed: u64, extra: &[&'static str]) -> World {
     let mut b = Builder::new(seed, extra);
     let cities = b.cities();
     let guilds = b.guilds(&cities);
@@ -46,10 +46,10 @@ struct Builder {
 }
 
 impl Builder {
-    fn new(seed: u64, extra: &'static [&'static str]) -> Self {
+    fn new(seed: u64, extra: &[&'static str]) -> Self {
         Self {
             rng: ChaCha8Rng::seed_from_u64(seed),
-            names: NameGen::excluding(extra),
+            names: NameGen::excluding(extra.to_vec()),
             entities: Vec::new(),
             facts: Vec::new(),
             drawn: BTreeSet::new(),

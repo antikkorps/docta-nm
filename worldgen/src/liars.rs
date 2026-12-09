@@ -122,6 +122,12 @@ impl<'a> Claim<'a> {
             ),
             false => (written, None),
         };
+        // Opened as often as a true sentence, for the same reason (drawn
+        // after every true source, so theirs do not move).
+        let (written, mention) = match self.writing.openers.pick(self.writing.wording) {
+            Some(o) => crate::openers::opened(o, written, mention),
+            None => (written, mention),
+        };
         Source {
             id: format!("{}:origin", self.tag),
             title: self.titles.for_origin(subj, rng),
@@ -146,7 +152,11 @@ impl<'a> Claim<'a> {
         } else {
             ATTRIBUTIONS.choose(rng).expect("non-empty")
         };
-        let claim = crate::grammar::lower_opening(&origin.text);
+        // A copy repeats the claim, not its origin's opener.
+        let claim = match crate::openers::without_opener(&origin.text) {
+            Some(rest) => rest.to_string(),
+            None => crate::grammar::lower_opening(&origin.text),
+        };
         Source {
             id: format!("{}:copy{k}", origin.id),
             title: self.titles.for_copy(name(self.world, &self.fact.subj), rng),

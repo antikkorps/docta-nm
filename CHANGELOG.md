@@ -30,6 +30,16 @@ lines under a new version, and its GitHub Release carries the reference scores.
   widths its memory grew past a 16 GB machine's (7.8 GB after 1,000 steps
   and rising, against 3.2 GB flat once rounded). Evaluate and Read alike;
   the CPU path is unchanged.
+- **Openers in the worlds (`docta-worldgen --opener-weight`)**: a source's
+  sentence may open on words that assert nothing checkable: time
+  words ("Still,", "At the time of writing,") and number words that are not
+  values ("In two old registers,", "In several accounts,"). Vocabulary step
+  2. A false claim opens at the same odds as a true sentence and a copy
+  repeats its origin without the opener, so an opener says nothing of a
+  source's honesty; none reads like a copy citing its origin; seen wording
+  only; off by default, every split byte for byte what it was at 0. With
+  openers on, no name spells an opener word (two train worlds of seed 42
+  drew "Time"). The rules read past an opener as past a mention.
 - **Common forms in the worlds (`docta-worldgen --common-weight`)**: the
   sentences no frame took may be written in a form built on common words
   the templates never wrote: a possessive ("Varnelle's population is listed

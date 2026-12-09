@@ -41,9 +41,9 @@ pub fn write(cfg: &Config, out: &Path) -> io::Result<BTreeMap<Split, Counts>> {
     for i in 0..cfg.worlds {
         let seed = world_seed(cfg.seed, i);
         let split = assign(seed, &cfg.ratios);
-        let extra = crate::common_forms::excluded_names(cfg.options.common_weight);
+        let extra = crate::corpus::excluded_names(&cfg.options);
         let corpus = build(
-            generate_excluding(&format!("w_{i:06}"), seed, extra),
+            generate_excluding(&format!("w_{i:06}"), seed, &extra),
             split,
             &cfg.options,
         );

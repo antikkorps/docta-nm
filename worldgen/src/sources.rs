@@ -43,6 +43,7 @@ pub struct Writing<'a> {
     pub mentions: &'a Draws,
     pub frames: &'a FrameDraws,
     pub common: &'a FrameDraws,
+    pub openers: &'a crate::openers::OpenerDraws,
 }
 
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
@@ -85,7 +86,15 @@ fn take_group<'a, R: Rng>(rest: &mut Vec<&'a Fact>, size: usize, rng: &mut R) ->
 }
 
 fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &mut R) -> Source {
-    let written = sentences(world, facts, how, rng);
+    // Openers come last, on the whole sentence: a true source's sentences
+    // here, false-claim origins in crate::liars, never a copy.
+    let written: Vec<_> = sentences(world, facts, how, rng)
+        .into_iter()
+        .map(|(w, m)| match how.openers.pick(how.wording) {
+            Some(o) => crate::openers::opened(o, w, m),
+            None => (w, m),
+        })
+        .collect();
     let text: Vec<&str> = written.iter().map(|(w, _)| w.text.as_str()).collect();
     let phrasings = facts
         .iter()

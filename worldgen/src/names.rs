@@ -33,13 +33,13 @@ const EXCLUDED: &[&str] = &[
 #[derive(Default)]
 pub struct NameGen {
     used: BTreeSet<String>,
-    /// Words excluded only in some runs (crate::common_forms::excluded_names):
+    /// Words excluded only in some runs (crate::corpus::excluded_names):
     /// excluding them always would rename worlds every earlier run kept.
-    extra: &'static [&'static str],
+    extra: Vec<&'static str>,
 }
 
 impl NameGen {
-    pub fn excluding(extra: &'static [&'static str]) -> Self {
+    pub fn excluding(extra: Vec<&'static str>) -> Self {
         Self {
             extra,
             ..Self::default()
@@ -215,8 +215,22 @@ mod tests {
     }
 
     #[test]
+    fn no_name_spells_an_opener_word_when_openers_are_on() {
+        let words = crate::openers::OPENERS
+            .iter()
+            .flat_map(|o| o.split(|c: char| !c.is_ascii_alphabetic()))
+            .map(str::to_ascii_lowercase)
+            .filter(|w| (4..=12).contains(&w.len()));
+        let on = crate::openers::words();
+        for w in words {
+            let excluded = !is_allowed(&w) || on.contains(&w.as_str());
+            assert!(!spellable(&w, 0) || excluded, "a name could spell {w:?}");
+        }
+    }
+
+    #[test]
     fn a_word_excluded_for_one_run_is_never_drawn_there() {
-        let mut names = NameGen::excluding(&["there"]);
+        let mut names = NameGen::excluding(vec!["there"]);
         let mut rng = ChaCha8Rng::seed_from_u64(0);
         for _ in 0..20_000 {
             assert_ne!(names.token(&mut rng).to_ascii_lowercase(), "there");

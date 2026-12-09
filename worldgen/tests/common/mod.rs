@@ -6,7 +6,7 @@ pub mod fits;
 pub mod held;
 pub mod seal;
 
-use docta_worldgen::common_forms::excluded_names;
+use docta_worldgen::corpus::excluded_names;
 use docta_worldgen::corpus::{Corpus, Options, Source, build};
 use docta_worldgen::model::{Fact, Obj};
 use docta_worldgen::split::Split;
@@ -20,6 +20,7 @@ pub const DEFAULT: Options = Options {
     mention_rate: docta_worldgen::mentions::RATE,
     frame_weight: docta_worldgen::shared_frames::WEIGHT,
     common_weight: 0.0,
+    opener_weight: 0.0,
 };
 
 /// Worlds without traps.
@@ -68,8 +69,7 @@ pub fn corpora_n(n: u64, opts: &Options) -> Vec<Corpus> {
 pub fn corpora_in(split: Split, n: u64, opts: &Options) -> Vec<Corpus> {
     (0..n)
         .map(|i| {
-            let world =
-                generate_excluding(&format!("w_{i:06}"), i, excluded_names(opts.common_weight));
+            let world = generate_excluding(&format!("w_{i:06}"), i, &excluded_names(opts));
             build(world, split, opts)
         })
         .collect()

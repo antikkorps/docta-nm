@@ -154,7 +154,7 @@ fn with_parentheticals(clause: &str) -> Vec<(String, Option<&'static str>)> {
 }
 
 /// A name placeholder keeps its capital; an opening word loses it.
-fn lower_first(text: &str) -> String {
+pub(crate) fn lower_first(text: &str) -> String {
     let mut chars = text.chars();
     match chars.next() {
         Some(c) if c != '{' => c.to_lowercase().chain(chars).collect(),
