@@ -20,7 +20,7 @@ import torch
 from docta_train import checkpoint
 from docta_train.fit_read_args import parse_args
 from docta_train.guard import protect_machine
-from docta_train.model import Config, pad_batch, whole
+from docta_train.model import Config, whole
 from docta_train.read_data import ReadExample, read_reads
 from docta_train.reader import (
     CoreRead,
@@ -31,7 +31,14 @@ from docta_train.reader import (
     pointer_loss,
 )
 from docta_train.shortcut import shape
-from docta_train.training import Warmup, by_shape, decay_end, over_budget, require
+from docta_train.training import (
+    Warmup,
+    by_shape,
+    decay_end,
+    over_budget,
+    padded_for,
+    require,
+)
 from docta_train.words import Vocab
 
 Item = tuple[list[int], list[int], bool]  # token ids, positions of the answer, bridge head
@@ -51,7 +58,7 @@ def scored(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Scores, answer positions and candidate positions for one batch, in
     pointer_loss's order."""
-    ids, pad = pad_batch([i for i, _, _ in items])
+    ids, pad = padded_for(model, [i for i, _, _ in items])
     target = torch.zeros_like(ids, dtype=torch.bool)
     for row, (_, at, _) in enumerate(items):
         target[row, at] = True  # filled on the CPU: one write per row on a GPU is slow

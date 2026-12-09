@@ -24,6 +24,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
 - **The Read core trains on a GPU too (`fit_read --device`)**, on the same
   terms: CPU by default, a CPU checkpoint the reader serves, a lacking device
   refused before any data loads.
+- **Training on a GPU no longer fills the machine's memory**: on a GPU a
+  batch is padded to a multiple of 64 tokens (masked, so no prediction
+  moves). MPS keeps one compiled graph per batch width; with about 150
+  widths its memory grew past a 16 GB machine's (7.8 GB after 1,000 steps
+  and rising, against 3.2 GB flat once rounded). Evaluate and Read alike;
+  the CPU path is unchanged.
 - **Common forms in the worlds (`docta-worldgen --common-weight`)**: the
   sentences no frame took may be written in a form built on common words
   the templates never wrote: a possessive ("Varnelle's population is listed

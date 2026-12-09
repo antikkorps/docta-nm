@@ -110,7 +110,9 @@ def test_a_gpu_run_resumes_on_the_gpu_and_the_same_way_twice(tmp_path):
     assert moments and {t.device.type for t in moments} == {GPU}  # the step count stays put
     first = run(tmp_path / "a", 1, resume=True, device=GPU)["best"]
     again = run(tmp_path / "b", 1, resume=True, device=GPU)["best"]
-    assert first["train_loss"] == again["train_loss"]
+    # Not bit for bit since GPU batches are padded to a step (#123): MPS may
+    # sum a wider, padded row in another order; seen at 2 parts in 1e8.
+    assert first["train_loss"] == pytest.approx(again["train_loss"], rel=1e-6)
 
 
 def _vocab_of(out):
