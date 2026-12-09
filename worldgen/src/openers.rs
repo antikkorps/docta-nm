@@ -3,9 +3,11 @@
 //! words that are not values ("In two old registers,", "In several
 //! accounts,"). Vocabulary step 2 (issue #141).
 //!
-//! Only true sources take one, never a copy or a false claim: Confront reads
-//! how a copy cites its origin, and no opener looks like that ("According
-//! to", "As ... reports", "... records that"). None states or orders a fact
+//! True sources and false-claim origins take one at the same odds (else an
+//! opener would mark the true side of a contradiction); a copy repeats its
+//! origin's claim without it. Confront reads how a copy cites its origin, and
+//! no opener looks like that ("According to", "As ... reports", "... records
+//! that"). None states or orders a fact
 //! ("Since then") or claims agreement ("All agree"). Seen wording only, on a
 //! stream of its own; 0 writes none and moves no draw.
 
@@ -39,6 +41,11 @@ pub fn is_opened(template: &str) -> bool {
     OPENERS.iter().any(|o| template.starts_with(o))
 }
 
+/// `text` without the opener it opens on, if any: already lowered behind it.
+pub fn without_opener(text: &str) -> Option<&str> {
+    OPENERS.iter().find_map(|o| text.strip_prefix(o))
+}
+
 /// The words the openers write that a name could spell: never drawn as a
 /// name when openers are written (crate::names), drawn as before otherwise.
 pub fn words() -> &'static [&'static str] {
@@ -48,6 +55,8 @@ pub fn words() -> &'static [&'static str] {
             .iter()
             .flat_map(|o| o.split(|c: char| !c.is_ascii_alphabetic()))
             .filter(|w| w.len() >= 4)
+            // Names are compared lowercased (crate::names); built once per run.
+            .map(|w| &*Box::leak(w.to_ascii_lowercase().into_boxed_str()))
             .collect();
         w.sort_unstable();
         w.dedup();
@@ -56,9 +65,10 @@ pub fn words() -> &'static [&'static str] {
 }
 
 /// `w` behind `opener`: the word it now follows loses its capital unless it
-/// is a name (a template opening on a placeholder opens on a name).
+/// is a name. A template opening on a placeholder opens on a name, unless a
+/// mention was set before it: the mention lives in the text only.
 pub fn opened(opener: &str, w: Written) -> Written {
-    let keep = w.template.starts_with('{');
+    let keep = w.template.starts_with('{') && !opens_on_mention(&w.text);
     let lower = |s: &str| match keep {
         true => s.to_string(),
         false => crate::grammar::lower_first(s),
@@ -67,6 +77,21 @@ pub fn opened(opener: &str, w: Written) -> Written {
         text: format!("{opener}{}", lower(&w.text)),
         template: format!("{opener}{}", lower(&w.template)),
     }
+}
+
+/// Whether `text` opens on a seen mention set before its subject ("The one
+/// the gazetteers, beside X, call ...").
+fn opens_on_mention(text: &str) -> bool {
+    crate::mentions::wordings(Wording::Seen)
+        .before
+        .iter()
+        .any(|b| {
+            let head = b.split("{m}").next().unwrap_or("");
+            let mut chars = head.chars();
+            chars.next().is_some_and(|c| {
+                text.starts_with(c.to_ascii_uppercase()) && text[1..].starts_with(chars.as_str())
+            })
+        })
 }
 
 /// The openers' own draws.

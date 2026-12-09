@@ -91,6 +91,42 @@ fn the_weight_sets_the_share_of_opened_sentences() {
 }
 
 #[test]
+fn a_false_claim_is_opened_as_often_as_a_true_sentence() {
+    // Otherwise an opener would mark the true side of a contradiction.
+    let (mut n, mut opened) = (0, 0);
+    for c in corpora_n(400, &ON) {
+        // Origins: a false claim of their own, not a copy (ids are renumbered).
+        for s in c
+            .sources
+            .iter()
+            .filter(|s| !s.false_claims.is_empty() && s.copy_of.is_none())
+        {
+            n += 1;
+            opened += usize::from(s.phrasings.iter().any(|p| is_opened(&p.template)));
+        }
+    }
+    let share = opened as f64 / n as f64;
+    assert!(
+        n > 100 && (0.17..=0.33).contains(&share),
+        "origins opened {share} of {n}"
+    );
+}
+
+#[test]
+fn a_copy_repeats_its_origin_without_the_opener() {
+    for c in corpora_n(400, &ON) {
+        for copy in c.sources.iter().filter(|s| s.copy_of.is_some()) {
+            let lowered = copy.text.to_lowercase();
+            assert!(
+                !OPENERS.iter().any(|o| lowered.contains(&o.to_lowercase())),
+                "{}",
+                copy.text
+            );
+        }
+    }
+}
+
+#[test]
 fn copies_never_take_an_opener() {
     for c in corpora_n(200, &ON) {
         for s in c.sources.iter().filter(|s| s.copy_of.is_some()) {
@@ -99,6 +135,30 @@ fn copies_never_take_an_opener() {
                 "{}",
                 s.text
             );
+        }
+    }
+}
+
+#[test]
+fn an_opened_text_lowers_the_word_it_now_follows_unless_a_name() {
+    // On the text, where a mention set before the subject shows.
+    for c in corpora_n(200, &ON) {
+        for s in c.sources.iter().filter(|s| s.copy_of.is_none()) {
+            for sentence in s.text.split_inclusive(". ") {
+                let Some(o) = OPENERS.iter().find(|o| sentence.starts_with(*o)) else {
+                    continue;
+                };
+                let next = sentence[o.len()..].split([' ', ',']).next().unwrap_or("");
+                let name = c
+                    .world
+                    .entities
+                    .iter()
+                    .any(|e| e.name.split(' ').next() == Some(next));
+                assert!(
+                    name || next.starts_with(|ch: char| !ch.is_uppercase()),
+                    "{sentence}"
+                );
+            }
         }
     }
 }
