@@ -74,11 +74,25 @@ def require(examples: Sequence, split: str) -> None:
         )
 
 
+# MPS keeps one compiled graph per batch width: ~150 widths grew its memory
+# past the machine's (7.8 GB after 1,000 steps and rising; 3.2 GB flat with
+# widths rounded to 64, issue #123). Padding is masked: no prediction moves.
+WIDTH_STEP = 64
+
+
+def padded_for(model: nn.Module, sequences: Sequence[list[int]]) -> tuple[torch.Tensor, ...]:
+    """The padded batch, still on the CPU: rounded to WIDTH_STEP when the
+    model sits on a GPU, exactly as before on the CPU."""
+    if next(model.parameters()).device.type == "cpu":
+        return pad_batch(sequences)
+    return pad_batch(sequences, WIDTH_STEP, model.config.max_len)
+
+
 def placed(model: nn.Module, sequences: Sequence[list[int]]) -> tuple[torch.Tensor, ...]:
     """The padded batch, on the device the model is on: batches are built on
     the CPU whatever trains, so a run differs only by where it computes."""
     device = next(model.parameters()).device
-    return tuple(t.to(device) for t in pad_batch(sequences))
+    return tuple(t.to(device) for t in padded_for(model, sequences))
 
 
 def run_epoch(

@@ -51,9 +51,16 @@ def whole(seqs: Sequence[list[int]], max_len: int) -> Sequence[list[int]]:
     return seqs
 
 
-def pad_batch(batch: Sequence[list[int]]) -> tuple[torch.Tensor, torch.Tensor]:
-    """Token ids padded to the longest sequence, and the mask of padding."""
-    width = max(len(seq) for seq in batch)
+def pad_batch(
+    batch: Sequence[list[int]], step: int = 1, cap: int | None = None
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Token ids padded to the longest sequence, and the mask of padding.
+    `step` rounds the width up to a multiple of it; `cap` stops it there but
+    never under the longest sequence: on a GPU one width = one compiled graph."""
+    longest = max(len(seq) for seq in batch)
+    width = -(-longest // step) * step
+    if cap is not None:
+        width = max(longest, min(width, cap))
     ids = torch.full((len(batch), width), PAD, dtype=torch.long)
     for row, seq in enumerate(batch):
         ids[row, : len(seq)] = torch.tensor(seq, dtype=torch.long)
