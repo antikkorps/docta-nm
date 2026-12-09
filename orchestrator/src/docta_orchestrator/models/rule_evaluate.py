@@ -16,6 +16,7 @@ from docta_orchestrator.models.templates import (
     CHAIN_LINKS,
     COMPARISON_WORDINGS,
     MENTIONS,
+    OPENERS,
     QUESTIONS,
     SENTENCES,
 )
@@ -104,12 +105,23 @@ def unmentioned(sentence: str) -> list[str]:
     return [sentence]
 
 
+def unopened(sentence: str) -> str:
+    """The sentence without a seen opener, its first word capitalised again:
+    worldgen lowered it behind the opener unless it was a name."""
+    for opener in OPENERS:
+        if sentence.startswith(opener):
+            rest = sentence[len(opener) :]
+            return rest[:1].upper() + rest[1:]
+    return sentence
+
+
 def read_sentence(sentence: str, previous: str | None = None) -> list[Statement]:
     """Every fact a seen sentence template states; none for anything else. A
     template without `{s}` names its subject by pronoun, which worldgen writes
     only right after a sentence about the same subject: `previous`. A seen
-    mention is read past: it names someone the sentence says nothing about."""
-    for reading in unmentioned(sentence):
+    mention is read past: it names someone the sentence says nothing about;
+    so is an opener, which asserts nothing."""
+    for reading in unmentioned(unopened(sentence)):
         found = read_template(reading, previous)
         if found:
             return found

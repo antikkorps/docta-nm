@@ -52,6 +52,19 @@
       "the one the lists, along with {m}, give as "
     ]
   },
+  "openers": [
+    "Then as now, ",
+    "Still, ",
+    "Once again, ",
+    "At the time of writing, ",
+    "As in other parts of the region, ",
+    "Even today, ",
+    "In two old registers, ",
+    "In several accounts, ",
+    "On a second reading of the archives, ",
+    "In each guide to the region, ",
+    "In another old ledger, "
+  ],
   "questions": {
     "based_in": [
       "In which city is {s} based?",

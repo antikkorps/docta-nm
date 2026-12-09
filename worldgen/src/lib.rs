@@ -14,6 +14,7 @@ pub mod mention_draws;
 pub mod mentions;
 pub mod model;
 pub mod names;
+pub mod openers;
 pub mod phrasings;
 pub mod pool;
 pub mod pronouns;

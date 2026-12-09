@@ -25,6 +25,9 @@ CHAIN_LINKS: dict[str, str] = _SEEN["chain_links"]
 # Seen wordings that name a second entity next to a sentence's subject or
 # bridge, stating nothing about it; `{m}` is that name.
 MENTIONS: dict[str, list[str]] = _SEEN["mentions"]
+# Words a true source may open a sentence with that assert nothing
+# ("Still, ", "In several accounts, "); each ends on its comma and space.
+OPENERS: list[str] = _SEEN["openers"]
 
 
 def _capitalised(template: str) -> set[str]:
@@ -45,6 +48,7 @@ TEMPLATE_WORDS: frozenset[str] = frozenset(
     for t in [
         *(w for ws in COMPARISON_WORDINGS.values() for w in ws),
         *_SEEN["attributions"],
+        *OPENERS,
         *_SEEN["titles"],
         # A mention before the subject opens the sentence: "The one the ...".
         *(m[:1].upper() + m[1:] for m in _SEEN["mentions"]["before"]),

@@ -36,6 +36,8 @@ pub fn seen_templates_json() -> String {
         "chain_links": Value::Object(links),
         // Copies and titles write these words too: never names either.
         "attributions": json!(crate::liars::ATTRIBUTIONS),
+        // A rule reads past an opener (crate::openers), as past a mention.
+        "openers": json!(crate::openers::OPENERS),
         "titles": json!(crate::templates::titles("{s}")),
         // A rule reads past a seen mention, never past a held-out one.
         "mentions": json!({

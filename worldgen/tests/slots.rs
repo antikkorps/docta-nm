@@ -50,6 +50,7 @@ fn a_slot_no_draw_can_fill_stops_generation() {
         mentions: &mentions,
         frames: &frames,
         common: &frames,
+        openers: &docta_worldgen::openers::OpenerDraws::new(1, 0.0),
     };
     let sources = write(&world, &hidden, writing, &mut rng);
     let opts = Options {
@@ -59,6 +60,7 @@ fn a_slot_no_draw_can_fill_stops_generation() {
         mention_rate: 0.0,
         frame_weight: 0.0,
         common_weight: 0.0,
+        opener_weight: 0.0,
     };
     generate(&world, &sources, &hidden, 3, &opts, Wording::Seen, &mut rng);
 }
