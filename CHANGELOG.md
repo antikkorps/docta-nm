@@ -11,6 +11,8 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-10
+
 ### Added
 
 - **Training on a GPU (`fit --device mps|cuda`)**: the Evaluate core may
@@ -523,6 +525,7 @@ sources disagree, ready for the challenge step.
   2.1), security policy, issue and pull request templates, and a test that
   keeps every package on the released version.
 
-[Unreleased]: https://github.com/antikkorps/docta-nm/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/antikkorps/docta-nm/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/antikkorps/docta-nm/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/antikkorps/docta-nm/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/antikkorps/docta-nm/releases/tag/v0.0.1
