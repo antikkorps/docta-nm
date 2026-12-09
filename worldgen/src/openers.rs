@@ -11,6 +11,7 @@
 //! ("Since then") or claims agreement ("All agree"). Seen wording only, on a
 //! stream of its own; 0 writes none and moves no draw.
 
+use crate::corpus::Mention;
 use crate::split::Wording;
 use crate::templates::Written;
 use rand::rngs::ChaCha8Rng;
@@ -42,6 +43,8 @@ pub fn is_opened(template: &str) -> bool {
 }
 
 /// `text` without the opener it opens on, if any: already lowered behind it.
+/// Safe at weight 0: no name spells an opener ("Still," is the only
+/// one-word one, and names have at least two syllables of a vowel each).
 pub fn without_opener(text: &str) -> Option<&str> {
     OPENERS.iter().find_map(|o| text.strip_prefix(o))
 }
@@ -66,17 +69,27 @@ pub fn words() -> &'static [&'static str] {
 
 /// `w` behind `opener`: the word it now follows loses its capital unless it
 /// is a name. A template opening on a placeholder opens on a name, unless a
-/// mention was set before it: the mention lives in the text only.
-pub fn opened(opener: &str, w: Written) -> Written {
-    let keep = w.template.starts_with('{') && !opens_on_mention(&w.text);
+/// mention was set before it: the mention lives in the text only, and its
+/// own text is lowered with it so it stays a part of the sentence.
+pub fn opened(opener: &str, w: Written, m: Option<Mention>) -> (Written, Option<Mention>) {
+    let on_mention = opens_on_mention(&w.text);
+    let keep = w.template.starts_with('{') && !on_mention;
     let lower = |s: &str| match keep {
         true => s.to_string(),
         false => crate::grammar::lower_first(s),
     };
-    Written {
+    let m = m.map(|m| match on_mention && w.text.starts_with(&m.text) {
+        true => Mention {
+            text: crate::grammar::lower_first(&m.text),
+            ..m
+        },
+        false => m,
+    });
+    let w = Written {
         text: format!("{opener}{}", lower(&w.text)),
         template: format!("{opener}{}", lower(&w.template)),
-    }
+    };
+    (w, m)
 }
 
 /// Whether `text` opens on a seen mention set before its subject ("The one
@@ -89,7 +102,8 @@ fn opens_on_mention(text: &str) -> bool {
             let head = b.split("{m}").next().unwrap_or("");
             let mut chars = head.chars();
             chars.next().is_some_and(|c| {
-                text.starts_with(c.to_ascii_uppercase()) && text[1..].starts_with(chars.as_str())
+                text.starts_with(c.to_ascii_uppercase())
+                    && text[c.len_utf8()..].starts_with(chars.as_str())
             })
         })
 }
@@ -110,8 +124,8 @@ impl OpenerDraws {
         }
     }
 
-    /// An opener for the next sentence of a true source, or none; seen
-    /// wording only, so val and ood never draw here.
+    /// An opener for the next sentence of a true source or a false-claim
+    /// origin, or none; seen wording only, so val and ood never draw here.
     pub fn pick(&self, wording: Wording) -> Option<&'static str> {
         let mut rng = self.rng.borrow_mut();
         if wording != Wording::Seen || self.weight <= 0.0 || !rng.random_bool(self.weight) {

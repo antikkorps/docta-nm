@@ -124,9 +124,9 @@ impl<'a> Claim<'a> {
         };
         // Opened as often as a true sentence, for the same reason (drawn
         // after every true source, so theirs do not move).
-        let written = match self.writing.openers.pick(self.writing.wording) {
-            Some(o) => crate::openers::opened(o, written),
-            None => written,
+        let (written, mention) = match self.writing.openers.pick(self.writing.wording) {
+            Some(o) => crate::openers::opened(o, written, mention),
+            None => (written, mention),
         };
         Source {
             id: format!("{}:origin", self.tag),

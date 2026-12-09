@@ -86,12 +86,12 @@ fn take_group<'a, R: Rng>(rest: &mut Vec<&'a Fact>, size: usize, rng: &mut R) ->
 }
 
 fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &mut R) -> Source {
-    // Openers come last, on the whole sentence, and only here: a true
-    // source's own sentences, never a copy or a false claim (crate::openers).
+    // Openers come last, on the whole sentence: a true source's sentences
+    // here, false-claim origins in crate::liars, never a copy.
     let written: Vec<_> = sentences(world, facts, how, rng)
         .into_iter()
         .map(|(w, m)| match how.openers.pick(how.wording) {
-            Some(o) => (crate::openers::opened(o, w), m),
+            Some(o) => crate::openers::opened(o, w, m),
             None => (w, m),
         })
         .collect();

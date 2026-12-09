@@ -127,6 +127,17 @@ fn a_copy_repeats_its_origin_without_the_opener() {
 }
 
 #[test]
+fn a_mention_stays_a_part_of_its_opened_sentence() {
+    for c in corpora_n(400, &ON) {
+        for s in &c.sources {
+            for m in s.phrasings.iter().filter_map(|p| p.mention.as_ref()) {
+                assert!(s.text.contains(&m.text), "{:?} not in {}", m.text, s.text);
+            }
+        }
+    }
+}
+
+#[test]
 fn copies_never_take_an_opener() {
     for c in corpora_n(200, &ON) {
         for s in c.sources.iter().filter(|s| s.copy_of.is_some()) {
