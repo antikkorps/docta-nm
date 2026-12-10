@@ -306,6 +306,11 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Fixed
 
+- **The delexicaliser's century pattern runs in linear time**: two runs of
+  separators around an optional joining word ("14th and 15th centuries")
+  could share the same characters, so a crafted string backtracked
+  exponentially (CodeQL `py/redos`). Same matches as before, checked on
+  200,000 random strings; the delexicalised text is unchanged.
 - **The core sees the first name of a question that opens on one**: since the
   comparison wordings that put the names first ("Varnelle or Brask: which was
   founded earlier?"), the core read that name as an unknown word and the second

@@ -21,9 +21,11 @@ UNITS = (
 ORDINAL = r"(?:st|nd|rd|th)"
 ORDINAL_AFTER = re.compile(rf"^{ORDINAL}\b")
 # An ordinal in a list or range of centuries stays: "14th and 15th
-# centuries", "4th–5th Century".
+# centuries", "4th–5th Century". Separators after the joining word exist
+# only with the word: two runs that could share the same separators would
+# backtrack exponentially (CodeQL py/redos).
 CENTURY = re.compile(
-    r"^(?:st|nd|rd|th)(?:[\s,–—-]+(?:and|or|to)?[\s,–—-]*\d+(?:st|nd|rd|th))*"
+    r"^(?:st|nd|rd|th)(?:[\s,–—-]+(?:(?:and|or|to)[\s,–—-]*)?\d+(?:st|nd|rd|th))*"
     r"[\s–—-]+(?:century|centuries|millennium|millennia)\b",
     re.IGNORECASE,
 )
