@@ -44,6 +44,7 @@ pub struct Writing<'a> {
     pub frames: &'a FrameDraws,
     pub common: &'a FrameDraws,
     pub openers: &'a crate::openers::OpenerDraws,
+    pub hedges: &'a crate::hedges::HedgeDraws,
 }
 
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
@@ -86,10 +87,12 @@ fn take_group<'a, R: Rng>(rest: &mut Vec<&'a Fact>, size: usize, rng: &mut R) ->
 }
 
 fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &mut R) -> Source {
-    // Openers come last, on the whole sentence: a true source's sentences
-    // here, false-claim origins in crate::liars, never a copy.
+    // Hedges, then openers, come last: a true source's sentences here,
+    // false-claim origins in crate::liars; a copy repeats its origin.
     let written: Vec<_> = sentences(world, facts, how, rng)
         .into_iter()
+        .zip(facts)
+        .map(|((w, m), f)| (hedge(world, f, w, how), m))
         .map(|(w, m)| match how.openers.pick(how.wording) {
             Some(o) => crate::openers::opened(o, w, m),
             None => (w, m),
@@ -116,6 +119,24 @@ fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &
         false_claims: Vec::new(),
         copy_of: None,
     }
+}
+
+/// `w` hedged before its value when `f` gives a number and the draw says so.
+pub fn hedge(world: &World, f: &Fact, w: templates::Written, how: Writing) -> templates::Written {
+    hedged(&w, &f.obj, world, how).unwrap_or(w)
+}
+
+/// The hedged sentence, if `obj` is a number, a hedge is drawn and it fits.
+pub fn hedged(
+    w: &templates::Written,
+    obj: &Obj,
+    world: &World,
+    how: Writing,
+) -> Option<templates::Written> {
+    // Only a number is drawn for, so the share is among sentences giving one.
+    matches!(obj, Obj::Int(_)).then_some(())?;
+    let h = how.hedges.pick(how.wording)?;
+    crate::hedges::hedged(h, w, &render(world, obj))
 }
 
 /// One sentence per fact, each perhaps naming a second entity (a mention).

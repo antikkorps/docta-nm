@@ -35,15 +35,21 @@ pub struct Options {
     /// Share of the seen sentences of true sources opened by an opener
     /// (crate::openers); 0 writes none, and moves no other draw.
     pub opener_weight: f64,
+    /// Share of the seen sentences giving a number that hedge it ("about
+    /// 1432", crate::hedges); 0 writes none, and moves no other draw.
+    pub hedge_weight: f64,
 }
 
-/// Words a name never spells in this run: those the common forms and the
-/// openers write, when they are written; none otherwise, so a run with both
-/// at 0 keeps every world it had.
+/// Words a name never spells in this run: those the common forms, the
+/// openers and the hedges write, when they are written; none otherwise, so a
+/// run with all three at 0 keeps every world it had.
 pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
     let mut words = crate::common_forms::excluded_names(opts.common_weight).to_vec();
     if opts.opener_weight > 0.0 {
         words.extend(crate::openers::words());
+    }
+    if opts.hedge_weight > 0.0 {
+        words.extend(crate::hedges::WORDS);
     }
     words
 }
@@ -234,12 +240,14 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     );
     let common = crate::common_forms::draws(world.seed, opts.common_weight);
     let openers = crate::openers::OpenerDraws::new(world.seed, opts.opener_weight);
+    let hedges = crate::hedges::HedgeDraws::new(world.seed, opts.hedge_weight);
     let writing = Writing {
         wording,
         mentions: &mentions,
         frames: &frames,
         common: &common,
         openers: &openers,
+        hedges: &hedges,
     };
     let mut srcs = sources::write(&world, &withheld, writing, &mut rng);
     let mut questions =

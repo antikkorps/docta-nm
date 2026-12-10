@@ -21,6 +21,7 @@ pub const DEFAULT: Options = Options {
     frame_weight: docta_worldgen::shared_frames::WEIGHT,
     common_weight: 0.0,
     opener_weight: 0.0,
+    hedge_weight: 0.0,
 };
 
 /// Worlds without traps.

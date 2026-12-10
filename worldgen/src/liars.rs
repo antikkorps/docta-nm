@@ -122,8 +122,10 @@ impl<'a> Claim<'a> {
             ),
             false => (written, None),
         };
-        // Opened as often as a true sentence, for the same reason (drawn
-        // after every true source, so theirs do not move).
+        // Hedged and opened as often as a true sentence, for the same reason
+        // (drawn after every true source, so theirs do not move).
+        let written = crate::sources::hedged(&written, &self.wrong, self.world, self.writing)
+            .unwrap_or(written);
         let (written, mention) = match self.writing.openers.pick(self.writing.wording) {
             Some(o) => crate::openers::opened(o, written, mention),
             None => (written, mention),

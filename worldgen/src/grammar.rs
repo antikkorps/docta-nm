@@ -88,6 +88,7 @@ pub fn opening_words() -> BTreeSet<&'static str> {
         .chain(shared)
         .filter(|t| !t.starts_with('{'))
         .filter_map(|t| t.split(' ').next())
+        .chain(crate::hedges::OPENING)
         .collect()
 }
 
@@ -160,6 +161,15 @@ pub(crate) fn lower_first(text: &str) -> String {
         Some(c) if c != '{' => c.to_lowercase().chain(chars).collect(),
         _ => text.to_string(),
     }
+}
+
+/// `text` with its first letter a capital (a hedge or pronoun opening a sentence).
+pub(crate) fn upper_first(text: &str) -> String {
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map(|c| c.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

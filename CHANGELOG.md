@@ -13,6 +13,16 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Hedges in the worlds (`docta-worldgen --hedge-weight`)**: a sentence
+  giving a number may give it as near, not exact: "founded in about 1432",
+  "a population of roughly 5210" ("about", "around", "approximately",
+  "roughly"). The value is still the fact (issue #142); comparing and
+  confronting near values come later. A false claim is hedged at the same
+  odds as a true value and a copy repeats its origin's hedge, so a hedge says
+  nothing of a source's honesty. No hedge word is a template word; seen
+  wording only; off by default, every split byte for byte what it was at 0,
+  and no name spells a hedge word when hedges are on. The rules read past a
+  hedge to its number.
 - **Training on a GPU (`fit --device mps|cuda`)**: the Evaluate core may
   train on the machine's GPU to go faster (a first timing on an M3: 0.41 s
   a step against 1.54 s, over 40 steps; a whole arm is still to be compared).
