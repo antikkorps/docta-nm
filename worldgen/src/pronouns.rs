@@ -75,14 +75,17 @@ pub fn variant(template: &str, p: Pronoun) -> Option<String> {
     // description may not ("She, a name found in many records, ...").
     let opens = after.starts_with(' ') || PARENTHETICALS.iter().any(|a| after.starts_with(a));
     if before.is_empty() && opens {
-        return Some(capital(&subject(p, after)));
+        return Some(crate::grammar::upper_first(&subject(p, after)));
     }
     if BEFORE_SUBJECT.iter().any(|w| before.ends_with(w)) && opens {
         return Some(format!("{before}{}", subject(p, after)));
     }
     // "{s}'s population is" -> "Its population is", never "It's".
     if let ("", Some(rest)) = (before, after.strip_prefix("'s ")) {
-        return Some(capital(&format!("{} {rest}", p.possessive())));
+        return Some(crate::grammar::upper_first(&format!(
+            "{} {rest}",
+            p.possessive()
+        )));
     }
     if before.ends_with("to ") || before.ends_with("has ") {
         return Some(format!("{before}{}{after}", p.object()));
@@ -141,19 +144,11 @@ fn possessive(before: &str, after: &str, p: Pronoun) -> Option<String> {
         return None; // "Its number of members" reads worse than the name
     }
     let word = if head[the..].starts_with('T') {
-        capital(p.possessive())
+        crate::grammar::upper_first(p.possessive())
     } else {
         p.possessive().to_string()
     };
     Some(format!("{}{word} {noun}{after}", &head[..the]))
-}
-
-fn capital(text: &str) -> String {
-    let mut chars = text.chars();
-    chars
-        .next()
-        .map(|c| c.to_uppercase().chain(chars).collect())
-        .unwrap_or_default()
 }
 
 /// Every pronoun form a source can write for `template` of `pred`: what the

@@ -15,6 +15,7 @@ from docta_orchestrator.models.keyword import KeywordModel
 from docta_orchestrator.models.templates import (
     CHAIN_LINKS,
     COMPARISON_WORDINGS,
+    HEDGES,
     MENTIONS,
     OPENERS,
     QUESTIONS,
@@ -115,13 +116,24 @@ def unopened(sentence: str) -> str:
     return sentence
 
 
+def unhedged(sentence: str) -> str:
+    """The sentence without a seen hedge before its number ("about 1432"):
+    a near value still states the fact (worldgen's crate::hedges)."""
+    return _HEDGED.sub("", sentence)
+
+
+_HEDGED = re.compile(
+    r"\b(?:" + "|".join(re.escape(h.strip()) for h in HEDGES) + r") (?=\d)", re.IGNORECASE
+)
+
+
 def read_sentence(sentence: str, previous: str | None = None) -> list[Statement]:
     """Every fact a seen sentence template states; none for anything else. A
     template without `{s}` names its subject by pronoun, which worldgen writes
     only right after a sentence about the same subject: `previous`. A seen
     mention is read past: it names someone the sentence says nothing about;
     so is an opener, which asserts nothing."""
-    for reading in unmentioned(unopened(sentence)):
+    for reading in unmentioned(unopened(unhedged(sentence))):
         found = read_template(reading, previous)
         if found:
             return found

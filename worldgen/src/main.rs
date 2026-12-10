@@ -50,6 +50,10 @@ struct Args {
     /// ("Still,", "In several accounts,"); 0, the default, writes none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     opener_weight: f64,
+    /// Share of the seen sentences giving a number that hedge it ("about
+    /// 1432", "roughly 5210"); 0, the default, writes none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    hedge_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -105,6 +109,7 @@ fn main() -> ExitCode {
             frame_weight: args.frame_weight,
             common_weight: args.common_weight,
             opener_weight: args.opener_weight,
+            hedge_weight: args.hedge_weight,
         },
     };
     match write(&cfg, &args.out) {

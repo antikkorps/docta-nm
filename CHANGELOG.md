@@ -11,6 +11,19 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ## [Unreleased]
 
+### Added
+
+- **Hedges in the worlds (`docta-worldgen --hedge-weight`)**: a sentence
+  giving a number may give it as near, not exact: "founded in about 1432",
+  "a population of roughly 5210" ("about", "around", "approximately",
+  "roughly"). The value is still the fact (issue #142); comparing and
+  confronting near values come later. A false claim is hedged at the same
+  odds as a true value and a copy repeats its origin's hedge, so a hedge says
+  nothing of a source's honesty. No hedge word is a template word; seen
+  wording only; off by default, every split byte for byte what it was at 0,
+  and no name spells a hedge word when hedges are on. The rules read past a
+  hedge to its number.
+
 ## [0.0.3] - 2026-12-10
 
 ### Added

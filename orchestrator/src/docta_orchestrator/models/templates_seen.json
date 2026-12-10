@@ -40,6 +40,12 @@
       "Tell me which has the larger population: {s} or {o}?"
     ]
   },
+  "hedges": [
+    "about ",
+    "around ",
+    "approximately ",
+    "roughly "
+  ],
   "mentions": {
     "after": [
       ", not to be confused with {m}",

@@ -28,6 +28,7 @@ MENTIONS: dict[str, list[str]] = _SEEN["mentions"]
 # Words a true source may open a sentence with that assert nothing
 # ("Still, ", "In several accounts, "); each ends on its comma and space.
 OPENERS: list[str] = _SEEN["openers"]
+HEDGES: list[str] = _SEEN["hedges"]
 
 
 def _capitalised(template: str) -> set[str]:
@@ -49,6 +50,8 @@ TEMPLATE_WORDS: frozenset[str] = frozenset(
         *(w for ws in COMPARISON_WORDINGS.values() for w in ws),
         *_SEEN["attributions"],
         *OPENERS,
+        # A hedge may open a sentence: "About 1432 is the year ...".
+        *(h.strip().capitalize() for h in HEDGES),
         *_SEEN["titles"],
         # A mention before the subject opens the sentence: "The one the ...".
         *(m[:1].upper() + m[1:] for m in _SEEN["mentions"]["before"]),

@@ -146,20 +146,13 @@ fn phrase<R: Rng>(
         .expect("wordings are non-empty")
         .replace("{m}", name);
     if before && at == 0 {
-        text = capitalised(&text);
+        text = crate::grammar::upper_first(&text);
     }
     // Mid-clause an aside closes with a comma; before "," or "." it needs none.
     if !before && next == Some(' ') {
         text.push(',');
     }
     (text, before)
-}
-
-fn capitalised(text: &str) -> String {
-    let mut chars = text.chars();
-    chars
-        .next()
-        .map_or_else(String::new, |c| c.to_uppercase().chain(chars).collect())
 }
 
 /// `w`, whose subject a pronoun says, with a mention right after that

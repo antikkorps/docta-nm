@@ -38,6 +38,8 @@ pub fn seen_templates_json() -> String {
         "attributions": json!(crate::liars::ATTRIBUTIONS),
         // A rule reads past an opener (crate::openers), as past a mention.
         "openers": json!(crate::openers::OPENERS),
+        // A rule reads past a hedge to the number (crate::hedges).
+        "hedges": json!(crate::hedges::HEDGES),
         "titles": json!(crate::templates::titles("{s}")),
         // A rule reads past a seen mention, never past a held-out one.
         "mentions": json!({
