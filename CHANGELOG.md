@@ -17,7 +17,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 - **Training on a GPU (`fit --device mps|cuda`)**: the Evaluate core may
   train on the machine's GPU to go faster (a first timing on an M3: 0.41 s
-  a step against 1.54 s, over 40 steps; a whole arm is still to be compared).
+  a step against 1.54 s, over 40 steps). A whole arm compared: vocabulary
+  step 1 retrained on the GPU kept the CPU arm's profile over 3 seeds
+  (median val 83.1 against 82.2, every criterion held).
   Nothing else changes: the default stays the CPU, a seed starts from the
   same weights, checkpoints are CPU ones every tool reads, and the core is
   served on the CPU. A device the machine lacks is refused before any data
