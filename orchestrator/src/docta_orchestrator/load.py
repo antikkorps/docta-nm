@@ -1,4 +1,4 @@
-"""Loads JSONL v1 files into Postgres: `python -m docta_orchestrator.load data/*.jsonl`.
+"""Loads JSONL v2 files into Postgres: `python -m docta_orchestrator.load data/*.jsonl`.
 
 Postgres is a projection of the canonical JSONL: loading a world replaces it, so
 reloading after `just gen` is always safe.
@@ -95,13 +95,17 @@ def _copy(cur: psycopg.Cursor, table: str, columns: str, rows: list[tuple]) -> N
             copy.write_row(row)
 
 
+# Splits loaded by their own loader, never from data/*.jsonl.
+OWN_LOADERS = ("real", "delex-train", "delex-val", "delex-test")
+
+
 def load_files(conn: psycopg.Connection, paths: list[Path], prune: bool = False) -> int:
     """Loads every world of `paths` in one transaction, so a bad line leaves the
     database exactly as it was; returns the number of worlds loaded.
 
-    With `prune`, worlds absent from `paths` are deleted, so the database mirrors
-    the files exactly. Off by default: loading test.jsonl alone must not wipe
-    the train split.
+    With `prune`, worlds absent from `paths` are deleted (the real-text probe
+    excepted), so the database mirrors the files exactly. Off by default:
+    loading test.jsonl alone must not wipe the train split.
     """
     seen: set[str] = set()
     with conn.transaction():
@@ -117,13 +121,18 @@ def load_files(conn: psycopg.Connection, paths: list[Path], prune: bool = False)
             # or truncated input file is far likelier than a wish to wipe it.
             if not seen:
                 raise ValueError("no world read: refusing to prune the database against nothing")
-            conn.execute("DELETE FROM worlds WHERE NOT (world_id = ANY(%s))", [list(seen)])
+            # The real-text probe and the delexicalised corpus load from
+            # their own folders: a reload of the invented worlds keeps them.
+            conn.execute(
+                "DELETE FROM worlds WHERE NOT (split = ANY(%s)) AND NOT (world_id = ANY(%s))",
+                [list(OWN_LOADERS), list(seen)],
+            )
     return len(seen)
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="python -m docta_orchestrator.load", description="Load JSONL v1 files into Postgres."
+        prog="python -m docta_orchestrator.load", description="Load JSONL v2 files into Postgres."
     )
     parser.add_argument("files", nargs="+", type=Path, help="JSONL files from docta-worldgen")
     parser.add_argument(

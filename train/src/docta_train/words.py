@@ -15,57 +15,105 @@ changed nothing on 20,000 worlds (73.1% against 74.2% on balanced val, chains
 unmoved).
 """
 
-import re
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 
 from docta_orchestrator.search import Hit
 
 from docta_train.evaluate_data import Example
-from docta_train.shortcut import NAME
+from docta_train.reading import WORD
+from docta_train.shortcut import NAME, corpus
 
 SPECIAL = ("<pad>", "<cls>", "<unk>", "<num>", "<name>", "<src>", "<body>", "<stop>")
 MAX_NAMES = 4  # a comparison of two people names four words
 RANKS = tuple(f"<name_{k}>" for k in range(1, MAX_NAMES + 1))
 FIXED = SPECIAL + RANKS
+MIN_WORLDS = 20  # see the module docstring: templates' words pass, names never do
 PAD = 0
 # Fixed ids: the model numbers sentences from them, whatever the vocabulary.
 SRC, BODY, STOP = (SPECIAL.index(t) for t in ("<src>", "<body>", "<stop>"))
-WORD = re.compile(r"[A-Za-z]+|\d+|[^\sA-Za-z\d]")
 
 
-def names(question: str) -> list[str]:
-    """Capitalised words of the question except its opening one ("Who", "In").
-
-    Relies on worldgen: every question template opens with a question word, and
-    names are ASCII syllables with one capital, which both NAME and WORD match."""
+def names(question: str, opener_named: bool = False) -> list[str]:
+    """Capitalised words of the question, except its opening one ("Who", "In")
+    unless `opener_named`: a wording may open on a name ("Varnelle or Brask:
+    which ...?"). Names are ASCII syllables with one capital, which both NAME
+    and WORD match."""
     question = question.strip()
-    return [m.group() for m in NAME.finditer(question) if m.start() > 0]
+    return [m.group() for m in NAME.finditer(question) if m.start() > 0 or opener_named]
+
+
+def name_runs(question: str, opener_named: bool = False) -> list[list[str]]:
+    """The question's names grouped into whole names: capitalised words with
+    only spaces between them ("Kelda Bridge"). A lowercase particle splits a
+    name in two ("University of Velmin"): kept simple for a first test."""
+    question = question.strip()
+    runs: list[list[str]] = []
+    last = None
+    for m in (m for m in NAME.finditer(question) if m.start() > 0 or opener_named):
+        if last is not None and question[last.end() : m.start()].isspace():
+            runs[-1].append(m.group())
+        else:
+            runs.append([m.group()])
+        last = m
+    return runs
+
+
+def rank(n: int) -> str:
+    return RANKS[min(n, MAX_NAMES - 1)]
+
+
+def ranks_by_run(question: str, opener_named: bool = False) -> dict[str, str]:
+    """Each word takes its whole name's rank, so a part of the name seen alone
+    keeps it; a word two names share ("Bridge") tells them apart no more."""
+    of_run: dict[tuple[str, ...], str] = {}
+    out: dict[str, str] = {}
+    for run in name_runs(question, opener_named):
+        r = of_run.setdefault(tuple(run), rank(len(of_run)))
+        for word in run:
+            out[word] = r if out.get(word, r) == r else "<name>"
+    return out
+
+
+def units(e: Example) -> list[tuple[str, str]]:
+    """(unit, text) pairs for counting where a word appears: the world, or
+    for a delexicalised example each excerpt's own article."""
+    texts = [(e.world_id, e.question)]
+    delex = corpus(e) == "delex"
+    for h in e.excerpts:
+        unit = f"{e.world_id}:{h.source_id.split(':')[0]}" if delex else e.world_id
+        texts.append((unit, f"{h.title} {h.body}"))
+    return texts
 
 
 class Vocab:
-    def __init__(self, words: Sequence[str]):
+    def __init__(self, words: Sequence[str], name_runs: bool = False):
         if tuple(words[: len(FIXED)]) != FIXED:
             raise ValueError("vocabulary without the current special tokens")
         self.words = tuple(words)
         self.index = {w: i for i, w in enumerate(self.words)}
+        self.name_runs = name_runs
 
     @classmethod
-    def build(cls, examples: Iterable[Example], min_worlds: int = 20) -> "Vocab":
-        """Lowercased words and signs seen in at least `min_worlds` worlds."""
+    def build(cls, examples: Iterable[Example], min_worlds: int = MIN_WORLDS) -> "Vocab":
+        """Lowercased words and signs seen in at least `min_worlds` worlds.
+        In the delexicalised corpus an article counts as a world: its three
+        worlds per split hold thousands of articles, each its own text."""
         worlds: dict[str, set[str]] = defaultdict(set)
         for e in examples:
-            text = " ".join([e.question, *(f"{h.title} {h.body}" for h in e.excerpts)])
-            for w in WORD.findall(text):
-                worlds[w.lower()].add(e.world_id)
+            for unit, text in units(e):
+                for w in WORD.findall(text):
+                    worlds[w.lower()].add(unit)
         kept = sorted(w for w, seen in worlds.items() if len(seen) >= min_worlds)
         return cls(FIXED + tuple(w for w in kept if not w.isdigit() and w != "."))
 
     def tokens(self, question: str, excerpts: Iterable[Hit]) -> list[str]:
-        ranks: dict[str, str] = {}
-        for name in names(question):
-            ranks.setdefault(name, RANKS[min(len(ranks), MAX_NAMES - 1)])
+        excerpts = tuple(excerpts)
         opener = next(iter(WORD.findall(question)), "")
+        named = self.opens_on_name(opener, excerpts)
+        ranks: dict[str, str] = ranks_by_run(question, named) if self.name_runs else {}
+        for name in [] if self.name_runs else names(question, named):
+            ranks.setdefault(name, rank(len(ranks)))
         if opener.lower() not in self.index and opener not in ranks:
             # Held-out questions open with words train never saw ("When"):
             # capitalised, they would pass for a name.
@@ -75,6 +123,17 @@ class Vocab:
             out += ["<src>", *self.words_of(hit.title, ranks)]
             out += ["<body>", *self.words_of(hit.body, ranks)]
         return out
+
+    def opens_on_name(self, opener: str, excerpts: tuple[Hit, ...]) -> bool:
+        """An opening word the vocabulary lacks is a name when the excerpts
+        write it too: a name recurs there, an unseen question word ("When")
+        almost never. Reads only what the core reads. With no excerpt holding
+        it, the first name still reads as unknown: Evaluate and Read are only
+        called with excerpts, but a state before any search (Frame, Plan) using
+        these tokens would need another rule."""
+        if opener.lower() in self.index:
+            return False
+        return any(opener in WORD.findall(f"{h.title} {h.body}") for h in excerpts)
 
     def words_of(self, text: str, ranks: dict[str, str]) -> list[str]:
         return [self.token(w, ranks) for w in WORD.findall(text)]

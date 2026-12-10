@@ -71,7 +71,24 @@ human split="test":
     uv run python -m docta_train.run_core data/{{split}}.jsonl --human predictions/{{split}}/human
     uv run python -m docta_eval.human data/{{split}}.jsonl predictions/{{split}}/human
 
+# The method step by step for one model (default core_read) on test, val and ood, and the change since the last snapshot in scores/
+[positional-arguments]
+steps *args:
+    uv run python -m docta_eval.steps "$@"
+
 # Run the trained cores on a split (core_read too once `just fit-read` ran), then score them next to the baselines
 core split="test":
     uv run python -m docta_train.run_core data/{{split}}.jsonl --out predictions/{{split}} --traces data/traces/{{split}}
     uv run python -m docta_eval data/{{split}}.jsonl predictions/{{split}}/random.jsonl predictions/{{split}}/always_abstain.jsonl predictions/{{split}}/keyword.jsonl predictions/{{split}}/rule_evaluate.jsonl predictions/{{split}}/dig.jsonl predictions/{{split}}/majority.jsonl predictions/{{split}}/challenge.jsonl predictions/{{split}}/core_*.jsonl --traces data/traces/{{split}} --json predictions/{{split}}/scores.json
+
+# Real-text probe on one domain (cities or languages): cut and ask, load, run the baselines and the trained cores, score
+[positional-arguments]
+real domain="cities":
+    @# "$1", never the raw argument: past this guard it can only be one of two names.
+    @case "$1" in cities|languages) ;; *) echo "domain must be cities or languages"; exit 2;; esac
+    uv run python -m docta_orchestrator.realtext.probe data/real/{{domain}}
+    uv run python -m docta_orchestrator.realtext.load data/real/{{domain}}
+    rm -rf predictions/real_{{domain}} data/traces/real_{{domain}}
+    uv run python -m docta_orchestrator.baseline data/real/{{domain}} --out predictions/real_{{domain}} --traces data/traces/real_{{domain}}
+    if [ -f models/core_evaluate/model.pt ]; then uv run python -m docta_train.run_core data/real/{{domain}} --out predictions/real_{{domain}} --traces data/traces/real_{{domain}}; fi
+    uv run python -m docta_eval data/real/{{domain}} predictions/real_{{domain}}/*.jsonl --traces data/traces/real_{{domain}} --json predictions/real_{{domain}}/scores.json

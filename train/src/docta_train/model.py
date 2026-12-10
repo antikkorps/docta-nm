@@ -10,7 +10,8 @@ from dataclasses import dataclass
 import torch
 from torch import nn
 
-from docta_train.words import BODY, PAD, SRC, STOP
+from docta_train.reading import MAX_LEN
+from docta_train.words import BODY, PAD, SPECIAL, SRC, STOP
 
 
 @dataclass(frozen=True)
@@ -19,13 +20,17 @@ class Config:
     layers: int = 4
     heads: int = 4
     ff: int = 256
-    # Longest example: 270 words on 20,000 worlds since the sentence grammar
-    # (157 before); a cut-off excerpt would turn its label into noise.
-    max_len: int = 320
+    max_len: int = MAX_LEN  # see reading.py
     # Each attention matrix (length x length per head) is kept for backward:
     # the sentence mask, like any dropout, rules out the memory-efficient kernel.
     dropout: float = 0.0
     local_heads: int = 2  # heads that read within one sentence; the others read all
+    # Flag the excerpt words the question also holds (see `overlap`). Off by
+    # default so cores saved before it load unchanged.
+    overlap: bool = False
+    # Read a whole name as one rank (words.ranks_by_run): tokens only, no
+    # weight, but the core must be served the way it was trained.
+    name_runs: bool = False
 
     def __post_init__(self):
         # With every head local, <cls> never sees an excerpt: training would run
@@ -34,9 +39,28 @@ class Config:
             raise ValueError(f"local_heads must be in [0, heads), got {self.local_heads}")
 
 
-def pad_batch(batch: Sequence[list[int]]) -> tuple[torch.Tensor, torch.Tensor]:
-    """Token ids padded to the longest sequence, and the mask of padding."""
-    width = max(len(seq) for seq in batch)
+def whole(seqs: Sequence[list[int]], max_len: int) -> Sequence[list[int]]:
+    """A cut excerpt can lose the sentence a label or an answer rests on, so
+    an example the core cannot read whole is refused, never cut."""
+    over = [len(s) for s in seqs if len(s) > max_len]
+    if over:
+        raise ValueError(
+            f"{len(over)} of {len(seqs)} examples are longer than max_len {max_len} "
+            f"(longest {max(over)} tokens): raise Config.max_len in model.py and retrain"
+        )
+    return seqs
+
+
+def pad_batch(
+    batch: Sequence[list[int]], step: int = 1, cap: int | None = None
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Token ids padded to the longest sequence, and the mask of padding.
+    `step` rounds the width up to a multiple of it; `cap` stops it there but
+    never under the longest sequence: on a GPU one width = one compiled graph."""
+    longest = max(len(seq) for seq in batch)
+    width = -(-longest // step) * step
+    if cap is not None:
+        width = max(longest, min(width, cap))
     ids = torch.full((len(batch), width), PAD, dtype=torch.long)
     for row, seq in enumerate(batch):
         ids[row, : len(seq)] = torch.tensor(seq, dtype=torch.long)
@@ -67,6 +91,26 @@ def attention_mask(ids: torch.Tensor, heads: int, local: int) -> torch.Tensor:
     return ~allowed.flatten(0, 1)
 
 
+def overlap(ids: torch.Tensor) -> torch.Tensor:
+    """1 on each excerpt word the question also holds, else 0.
+
+    On val, the core abstained wrongly on 86% of "What is the guild of X Y?",
+    though train holds thousands of "the guild of X Y is Z": it had paired
+    question templates with sentence templates instead of reading for the
+    question's words. Which words repeat is counting, so code marks them, as
+    reading systems long have (DrQA's exact-match feature). Special tokens
+    (<num>, <unk>, the generic <name>) never count; a name's rank does."""
+    in_question = (ids == SRC).cumsum(1) == 0
+    word = ids >= len(SPECIAL)
+    # One row of the vocabulary per example, marked at the question's words:
+    # (batch, vocab), not a (batch, length, length) comparison. Non-words go
+    # to <pad>, which is never a word.
+    asked = torch.zeros(ids.shape[0], int(ids.max()) + 1, dtype=torch.bool, device=ids.device)
+    asked.scatter_(1, ids.masked_fill(~(in_question & word), PAD), True)
+    asked[:, PAD] = False
+    return (asked.gather(1, ids) & word & ~in_question).long()
+
+
 class CoreEvaluate(nn.Module):
     """Reads question + excerpts, returns the logit of "this is enough"."""
 
@@ -75,6 +119,8 @@ class CoreEvaluate(nn.Module):
         self.config = config
         self.tokens = nn.Embedding(vocab_size, config.d_model, padding_idx=PAD)
         self.positions = nn.Embedding(config.max_len, config.d_model)
+        if config.overlap:
+            self.shared = nn.Embedding(2, config.d_model)  # see `overlap`
         layer = nn.TransformerEncoderLayer(
             config.d_model,
             config.heads,
@@ -92,6 +138,8 @@ class CoreEvaluate(nn.Module):
         """Each token read in context, normalised: (batch, length, d_model)."""
         positions = torch.arange(ids.shape[1], device=ids.device)
         x = self.tokens(ids) + self.positions(positions)
+        if self.config.overlap:
+            x = x + self.shared(overlap(ids))
         # The mask covers padding too.
         mask = attention_mask(ids, self.config.heads, self.config.local_heads)
         return self.norm(self.encoder(x, mask=mask))

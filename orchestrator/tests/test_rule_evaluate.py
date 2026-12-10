@@ -65,5 +65,67 @@ def test_comparison_needs_both_sides():
     assert (both.answer, both.exit) == ("Kel Dorn", None)
 
 
+def test_every_seen_comparison_wording_needs_both_sides():
+    taller = Hit("s5", "Notes on Orlan Teste", "Orlan Teste is 175 centimetres tall.", 0.8)
+    for q in (
+        "Kel Dorn or Orlan Teste: who is taller?",
+        "Tell me who is taller: Kel Dorn or Orlan Teste?",
+    ):
+        assert ask(q).exit == Exit.NOT_FOUND
+        assert ask(q, [*HITS, taller]).answer == "Kel Dorn"
+
+
 def test_unknown_phrasing_falls_back_to_keyword():
     assert ask("How tall is Kel Dorn?").answer == "181"
+
+
+def test_a_pronoun_reads_as_the_subject_of_the_sentence_before():
+    from docta_orchestrator.models.rule_evaluate import read_body
+
+    body = "Kel Dorn lives in Brask. She was born in 1950."
+    assert read_body(body) == [
+        [("Kel Dorn", "lives_in", "Brask")],
+        [("Kel Dorn", "born_in", "1950")],
+    ]
+
+
+def test_a_pronoun_with_no_readable_sentence_before_states_nothing():
+    from docta_orchestrator.models.rule_evaluate import read_body
+
+    assert read_body("She was born in 1950.") == [[]]
+
+
+def test_a_mention_is_read_past_never_as_the_subject():
+    # A seen mention names another entity next to the subject or the bridge
+    # and states nothing about it.
+    assert read_sentence("Varnelle, not to be confused with Brask, was founded in 1432.") == [
+        ("Varnelle", "founded_in", "1432")
+    ]
+    before = "The one the gazetteers, beside Brask, call Varnelle was founded in 1432."
+    assert read_sentence(before) == [("Varnelle", "founded_in", "1432")]
+    link = "Orlan Teste resides in the one the indexes, next to Kel Dorn, name Varnelle."
+    assert read_sentence(link) == [("Orlan Teste", "lives_in", "Varnelle")]
+
+
+def test_a_mention_before_an_aside_keeps_the_asides_comma():
+    sentence = "Varnelle, often confused with Brask, it is recorded, was founded in 1432."
+    assert read_sentence(sentence) == [("Varnelle", "founded_in", "1432")]
+
+
+def test_a_held_out_mention_wording_is_not_read():
+    # The rule knows only what a core trained on train sees.
+    assert read_sentence("Varnelle, seldom told apart from Brask, was founded in 1432.") == []
+
+
+def test_a_shared_frame_is_read_by_its_carrier_noun():
+    # Shared frames (docs/design-sentence-structures.md): one structure for
+    # several predicates, the noun tells which fact the sentence states.
+    assert read_sentence("For Varnelle, the founding year is 1432.") == [
+        ("Varnelle", "founded_in", "1432")
+    ]
+    assert read_sentence("For Varnelle, the headcount is 5210.") == [
+        ("Varnelle", "population", "5210")
+    ]
+    assert read_sentence("Records put the height of Kel Dorn at 181 centimetres.") == [
+        ("Kel Dorn", "height", "181")
+    ]

@@ -37,7 +37,7 @@ fn same_seed_gives_byte_identical_files() {
 }
 
 #[test]
-fn every_line_is_v1_json_and_worlds_never_cross_splits() {
+fn every_line_is_v3_json_and_worlds_never_cross_splits() {
     let dir = temp_dir("lines");
     assert!(run(&dir, &[]));
     let mut owner: BTreeMap<String, &str> = BTreeMap::new();
@@ -45,7 +45,7 @@ fn every_line_is_v1_json_and_worlds_never_cross_splits() {
         let mut declared = BTreeSet::new();
         for line in read(&dir, split).lines() {
             let v: Value = serde_json::from_str(line).expect("valid JSON");
-            assert_eq!(v["schema"], "v1");
+            assert_eq!(v["schema"], "v3");
             let id = v["world_id"].as_str().expect("world_id").to_string();
             match v["type"].as_str() {
                 Some("world") => {
@@ -72,4 +72,73 @@ fn invalid_options_fail() {
     assert!(!run(&dir, &["--split-ratio", "0.5,0.1"]));
     assert!(!run(&dir, &["--unanswerable-ratio", "1.5"]));
     assert!(!run(&dir, &["--max-hops", "3"]));
+}
+
+/// `--trap-ratio` is a ceiling (one trap per true source, no trap on a fact
+/// another question uses), so the binary reports how many questions really
+/// got one, and that count must be what the file holds.
+#[test]
+fn the_real_trap_count_is_reported_per_split() {
+    let dir = temp_dir("traps");
+    let output = Command::new(env!("CARGO_BIN_EXE_docta-worldgen"))
+        .args(["--seed", "42", "--worlds", "300", "--out"])
+        .arg(&dir)
+        .output()
+        .expect("binary runs");
+    let report = String::from_utf8(output.stderr).expect("utf-8");
+    for split in SPLITS {
+        let traps = read(&dir, split)
+            .lines()
+            .map(|l| serde_json::from_str::<Value>(l).expect("valid JSON"))
+            .filter(|v| v["type"] == "question" && !v["trap"].is_null())
+            .count();
+        let line = report
+            .lines()
+            .find(|l| l.starts_with(&format!("{split}:")))
+            .expect("a line per split");
+        assert!(line.contains(&format!(", {traps} with a trap")), "{line}");
+    }
+}
+
+#[test]
+fn emit_names_writes_one_seeded_name_per_line_and_stops() {
+    let dir = temp_dir("names");
+    std::fs::create_dir_all(&dir).expect("temp dir");
+    let file = dir.join("names.txt");
+    let ok = Command::new(env!("CARGO_BIN_EXE_docta-worldgen"))
+        .args(["--seed", "7", "--names", "50", "--emit-names"])
+        .arg(&file)
+        .status()
+        .expect("binary runs")
+        .success();
+    assert!(ok);
+    let text = std::fs::read_to_string(&file).expect("names written");
+    assert_eq!(
+        text.lines().collect::<Vec<_>>(),
+        docta_worldgen::pool::pool(7, 50)
+    );
+    assert!(!dir.join("train.jsonl").exists(), "no worlds written");
+}
+
+#[test]
+fn mention_rate_zero_writes_the_same_worlds_without_mentions() {
+    // The structures are measured with mentions off on the very worlds the
+    // default writes (docs/design-sentence-structures.md).
+    let (on, off) = (temp_dir("mentions-on"), temp_dir("mentions-off"));
+    assert!(run(&on, &[]) && run(&off, &["--mention-rate", "0"]));
+    for split in SPLITS {
+        let (a, b) = (read(&on, split), read(&off, split));
+        assert!(
+            a.contains("\"mention\":{") && !b.contains("\"mention\":{"),
+            "{split}"
+        );
+        let questions = |text: &str| -> Vec<String> {
+            text.lines()
+                .filter(|l| l.contains("\"type\":\"question\""))
+                .map(String::from)
+                .collect()
+        };
+        assert_eq!(questions(&a), questions(&b), "{split}");
+    }
+    assert!(!run(&temp_dir("mentions-bad"), &["--mention-rate", "1.5"]));
 }

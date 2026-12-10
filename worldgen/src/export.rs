@@ -5,8 +5,9 @@
 //! combinatorial grammar, so worldgen writes the file and a test keeps the committed copy
 //! (orchestrator/src/docta_orchestrator/models/templates_seen.json) in step.
 
-use crate::grammar::sentence_phrasings;
+use crate::grammar::seen_sentences;
 use crate::model::Pred;
+use crate::split::Wording;
 use crate::templates::{comparison_phrasings, link_phrasings, question_phrasings};
 use serde_json::{Map, Value, json};
 
@@ -19,10 +20,10 @@ pub fn seen_templates_json() -> String {
     let mut links = Map::new();
     for pred in Pred::ALL {
         let key = pred.as_str().to_string();
-        sentences.insert(key.clone(), json!(sentence_phrasings(pred).seen));
+        sentences.insert(key.clone(), json!(seen_sentences(pred)));
         questions.insert(key.clone(), json!(question_phrasings(pred).seen));
         if let Some(c) = comparison_phrasings(pred) {
-            comparisons.insert(key.clone(), json!(c.seen[0]));
+            comparisons.insert(key.clone(), json!(c.seen));
         }
         if let Some(l) = link_phrasings(pred) {
             links.insert(key, json!(l.seen[0]));
@@ -35,7 +36,14 @@ pub fn seen_templates_json() -> String {
         "chain_links": Value::Object(links),
         // Copies and titles write these words too: never names either.
         "attributions": json!(crate::liars::ATTRIBUTIONS),
+        // A rule reads past an opener (crate::openers), as past a mention.
+        "openers": json!(crate::openers::OPENERS),
         "titles": json!(crate::templates::titles("{s}")),
+        // A rule reads past a seen mention, never past a held-out one.
+        "mentions": json!({
+            "before": crate::mentions::wordings(Wording::Seen).before,
+            "after": crate::mentions::wordings(Wording::Seen).after,
+        }),
     });
     serde_json::to_string_pretty(&all).expect("plain strings serialise") + "\n"
 }

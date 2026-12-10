@@ -1,8 +1,12 @@
 //! What a model gets to read (sources) and is asked (questions) about a world.
 
+use crate::mention_draws::Draws;
 use crate::model::Obj;
 use crate::model::World;
+use crate::shared_frames::FrameDraws;
+use crate::sources::Writing;
 use crate::split::Split;
+use crate::templates::Written;
 use crate::{questions, sources, traps};
 use rand::SeedableRng;
 use rand::rngs::ChaCha8Rng;
@@ -16,11 +20,35 @@ pub const QUESTIONS_PER_WORLD: usize = 9;
 pub struct Options {
     pub unanswerable_ratio: f64,
     pub max_hops: u8,
-    /// Share of answerable retrieve questions whose fact gets a trap.
+    /// Ceiling on the share of answerable retrieve questions whose fact gets
+    /// a trap; the real share is lower (crate::dataset::Counts).
     pub trap_ratio: f64,
+    /// Share of sentences naming a second entity they state nothing about
+    /// (crate::mentions); 0 writes none, and moves no other draw.
+    pub mention_rate: f64,
+    /// Share of seen sentences written in a shared frame
+    /// (crate::shared_frames); 0 writes none, and moves no other draw.
+    pub frame_weight: f64,
+    /// Share of the seen sentences no frame took written in a common form
+    /// (crate::common_forms); 0 writes none, and moves no other draw.
+    pub common_weight: f64,
+    /// Share of the seen sentences of true sources opened by an opener
+    /// (crate::openers); 0 writes none, and moves no other draw.
+    pub opener_weight: f64,
 }
 
-/// Disagreeing sources around the fact a question asks about (JSONL v1).
+/// Words a name never spells in this run: those the common forms and the
+/// openers write, when they are written; none otherwise, so a run with both
+/// at 0 keeps every world it had.
+pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
+    let mut words = crate::common_forms::excluded_names(opts.common_weight).to_vec();
+    if opts.opener_weight > 0.0 {
+        words.extend(crate::openers::words());
+    }
+    words
+}
+
+/// Disagreeing sources around the fact a question asks about (since JSONL v1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Trap {
     /// One independent false source, clearly less reliable than the true one.
@@ -60,12 +88,38 @@ impl Primitive {
     }
 }
 
+/// The template a sentence of a source was written from, and the fact it
+/// states. Ground truth for diagnosis (which wording a core fails on), never
+/// exposed to a model.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Phrasing {
+    pub fact: String,
+    pub template: String,
+    /// Ground truth: a second entity the sentence names without stating
+    /// anything about it, if any (crate::mentions).
+    pub mention: Option<Mention>,
+}
+
+/// A name a sentence carries next to its subject (or its bridge) without a
+/// fact: `text` is exactly what was inserted, so removing it gives back the
+/// sentence its template wrote.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mention {
+    pub entity: String,
+    pub text: String,
+    /// Before the name it stands next to, or after it.
+    pub before: bool,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Source {
     pub id: String,
     pub title: String,
     pub reliability: f64,
     pub text: String,
+    /// Ground truth: one per stated sentence; a copy, which wraps its origin's
+    /// text in an attribution, carries none.
+    pub phrasings: Vec<Phrasing>,
     /// Ground truth, never exposed to a model.
     pub facts: Vec<String>,
     /// Ground truth: facts this source states with a wrong object.
@@ -78,6 +132,8 @@ pub struct Source {
 pub struct Question {
     pub id: String,
     pub text: String,
+    /// Ground truth: the template that wrote `text`, names as `{s}` (`{o}`).
+    pub template: String,
     /// `SpotMissing` for every unanswerable question, whatever its shape.
     pub primitive: Primitive,
     /// Retrieve, Chain or Compare. Internal: unanswerable questions take every
@@ -105,7 +161,7 @@ impl Question {
     }
 
     pub(crate) fn answerable_with(
-        text: String,
+        written: Written,
         shape: Primitive,
         hops: u8,
         answer: String,
@@ -115,7 +171,8 @@ impl Question {
         Self {
             support: required_facts.clone(),
             id: String::new(),
-            text,
+            text: written.text,
+            template: written.template,
             primitive: shape,
             shape,
             hops,
@@ -130,7 +187,7 @@ impl Question {
     }
 
     pub(crate) fn unanswerable(
-        text: String,
+        written: Written,
         shape: Primitive,
         hops: u8,
         missing: String,
@@ -140,7 +197,8 @@ impl Question {
         Self {
             support,
             id: String::new(),
-            text,
+            text: written.text,
+            template: written.template,
             primitive: Primitive::SpotMissing,
             shape,
             hops,
@@ -170,14 +228,27 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     let n_missing = unanswerable_count(opts.unanswerable_ratio);
     let withheld = sources::withhold(&world, &mut rng);
     let wording = split.wording();
-    let mut srcs = sources::write(&world, &withheld, wording, &mut rng);
+    let (mentions, frames) = (
+        Draws::new(world.seed, opts.mention_rate),
+        FrameDraws::new(world.seed, opts.frame_weight),
+    );
+    let common = crate::common_forms::draws(world.seed, opts.common_weight);
+    let openers = crate::openers::OpenerDraws::new(world.seed, opts.opener_weight);
+    let writing = Writing {
+        wording,
+        mentions: &mentions,
+        frames: &frames,
+        common: &common,
+        openers: &openers,
+    };
+    let mut srcs = sources::write(&world, &withheld, writing, &mut rng);
     let mut questions =
         questions::generate(&world, &srcs, &withheld, n_missing, opts, wording, &mut rng);
     // Drawn last: without traps, every earlier draw and byte stays as it was.
     let ground = traps::Ground {
         world: &world,
         withheld: &withheld,
-        wording,
+        writing,
     };
     traps::apply(
         &ground,

@@ -17,11 +17,15 @@ const CODAS: &[&str] = &["", "", "", "n", "r", "l", "s", "th"];
 /// also holds the template words the syllables can spell: the core would read
 /// a name such as "Live" as the word `live` (tests check the templates).
 const EXCLUDED: &[&str] = &[
-    "baku", "bali", "baron", "bern", "boston", "dakar", "dallas", "data", "dates", "delhi", "doha",
-    "java", "kiev", "laos", "larger", "lemon", "level", "lima", "linen", "live", "lives", "lyon",
-    "malta", "mars", "melon", "milan", "minsk", "more", "nepal", "nice", "notes", "oslo", "paris",
-    "pasta", "peru", "register", "resides", "riga", "robin", "roma", "rome", "salad", "salon",
-    "satin", "sofia", "sudan", "taller", "talon", "togo", "venus",
+    "baker", "baku", "bali", "baron", "base", "bern", "boston", "dakar", "dallas", "data", "dates",
+    "delhi", "dispute", "doha", "figure", "java", "kiev", "laos", "larger", "lemon", "level",
+    "lima", "linen", "live", "lives", "lyon", "makes", "malta", "mars", "mason", "master", "melon",
+    "milan", "minsk", "more", "name", "nepal", "nice", "note", "notes", "oslo", "paris", "pasta",
+    "person", "peru", "register", "resides", "riga", "rise", "rises", "robin", "roma", "rome",
+    "salad", "salon", "satin", "serves", "sofia", "some", "state", "stones", "sudan", "tales",
+    "taller", "talon", "togo", "venus", "village",
+    // Pronouns a source may write (crate::pronouns); shorter ones are never names.
+    "them", "their", "they",
 ];
 
 /// Draws names for one world. Every name token is unique within the world, so a
@@ -29,15 +33,28 @@ const EXCLUDED: &[&str] = &[
 #[derive(Default)]
 pub struct NameGen {
     used: BTreeSet<String>,
+    /// Words excluded only in some runs (crate::corpus::excluded_names):
+    /// excluding them always would rename worlds every earlier run kept.
+    extra: Vec<&'static str>,
 }
 
 impl NameGen {
+    pub fn excluding(extra: Vec<&'static str>) -> Self {
+        Self {
+            extra,
+            ..Self::default()
+        }
+    }
+
     /// A single-token name for a place or an organisation.
     pub fn token<R: Rng>(&mut self, rng: &mut R) -> String {
         loop {
             let candidate = raw_token(rng);
             if (4..=12).contains(&candidate.len())
                 && is_allowed(&candidate)
+                && !self
+                    .extra
+                    .contains(&candidate.to_ascii_lowercase().as_str())
                 && self.used.insert(candidate.clone())
             {
                 return candidate;
@@ -144,15 +161,22 @@ mod tests {
         let mut texts: Vec<&str> = crate::liars::ATTRIBUTIONS.to_vec();
         texts.push(crate::liars::HELD_OUT_ATTRIBUTION);
         texts.extend(crate::grammar::FRAMES);
-        texts.push(crate::grammar::PARENTHETICAL);
+        texts.extend(crate::grammar::PARENTHETICALS);
+        texts.extend(crate::pronouns::WORDS);
         for pred in Pred::ALL {
             let mut kinds = vec![sentence_clauses(pred), question_phrasings(pred)];
             kinds.extend(comparison_phrasings(pred));
             for p in kinds {
                 texts.extend(p.seen);
                 texts.push(p.held_out);
+                texts.push(p.val_held);
             }
         }
+        let framed: Vec<String> = Pred::ALL
+            .into_iter()
+            .flat_map(crate::shared_frames::clauses)
+            .collect();
+        texts.extend(framed.iter().map(String::as_str));
         let titles = crate::templates::titles("");
         texts.extend(titles.iter().map(String::as_str));
         let words = texts
@@ -166,6 +190,51 @@ mod tests {
                 !spellable(&w, 0) || !is_allowed(&w),
                 "a name could spell {w:?}"
             );
+        }
+    }
+
+    /// The common forms' words go into `extra` when the forms are written.
+    #[test]
+    fn no_name_spells_a_common_form_word_when_the_forms_are_on() {
+        let words: Vec<String> = crate::model::Pred::ALL
+            .into_iter()
+            .flat_map(crate::common_forms::clauses)
+            .flat_map(|t| {
+                t.split(|c: char| !c.is_ascii_alphabetic())
+                    .map(str::to_ascii_lowercase)
+                    .collect::<Vec<_>>()
+            })
+            .filter(|w| (4..=12).contains(&w.len()))
+            .collect();
+        let on = crate::common_forms::excluded_names(0.25);
+        for w in words {
+            let excluded = !is_allowed(&w) || on.contains(&w.as_str());
+            assert!(!spellable(&w, 0) || excluded, "a name could spell {w:?}");
+        }
+        assert!(crate::common_forms::excluded_names(0.0).is_empty());
+    }
+
+    #[test]
+    fn no_name_spells_an_opener_word_when_openers_are_on() {
+        let words = crate::openers::OPENERS
+            .iter()
+            .flat_map(|o| o.split(|c: char| !c.is_ascii_alphabetic()))
+            .map(str::to_ascii_lowercase)
+            .filter(|w| (4..=12).contains(&w.len()));
+        let on = crate::openers::words();
+        for w in words {
+            let excluded = !is_allowed(&w) || on.contains(&w.as_str());
+            assert!(!spellable(&w, 0) || excluded, "a name could spell {w:?}");
+        }
+    }
+
+    #[test]
+    fn a_word_excluded_for_one_run_is_never_drawn_there() {
+        let mut names = NameGen::excluding(vec!["there"]);
+        let mut rng = ChaCha8Rng::seed_from_u64(0);
+        for _ in 0..20_000 {
+            assert_ne!(names.token(&mut rng).to_ascii_lowercase(), "there");
+            names.used.clear();
         }
     }
 

@@ -1,8 +1,10 @@
 //! The sources a trap adds: a false claim about one fact, written like any
 //! other source, and copies that repeat it while crediting their origin.
 
-use crate::corpus::Source;
+use crate::corpus::{Phrasing, Source};
+use crate::mentions;
 use crate::model::{Fact, Obj, World};
+use crate::sources::Writing;
 use crate::sources::{name, render};
 use crate::split::Wording;
 use crate::templates;
@@ -21,7 +23,7 @@ pub struct Claim<'a> {
     pub wrong: Obj,
     /// Prefix of temporary ids, unique within the world until renumbering.
     pub tag: String,
-    pub wording: Wording,
+    pub writing: Writing<'a>,
     pub titles: &'a mut Titles,
 }
 
@@ -44,7 +46,7 @@ impl Titles {
     /// A title no source uses yet, reserved for an origin a copy will cite.
     fn for_origin<R: Rng>(&mut self, subj: &str, rng: &mut R) -> String {
         let free = self.pick(subj, |t| !self.used.contains(t), rng);
-        let title = free.expect("eight title forms outnumber one subject's sources");
+        let title = free.expect("sixteen title forms outnumber one subject's sources");
         self.used.insert(title.clone());
         self.cited.insert(title.clone());
         title
@@ -74,7 +76,7 @@ impl<'a> Claim<'a> {
         world: &'a World,
         fact: &'a Fact,
         tag: String,
-        wording: Wording,
+        writing: Writing<'a>,
         titles: &'a mut Titles,
         rng: &mut R,
     ) -> Self {
@@ -84,7 +86,7 @@ impl<'a> Claim<'a> {
             fact,
             wrong,
             tag,
-            wording,
+            writing,
             titles,
         }
     }
@@ -94,11 +96,48 @@ impl<'a> Claim<'a> {
     pub fn origin<R: Rng>(&mut self, reliability: f64, rng: &mut R) -> Source {
         let subj = name(self.world, &self.fact.subj);
         let wrong = render(self.world, &self.wrong);
+        let (pred, wording) = (self.fact.pred, self.writing.wording);
+        let own = templates::sentence(pred, subj, &wrong, wording, rng);
+        // As a true sentence would be: in a shared frame as often.
+        let written = match self.writing.frames.pick(pred, wording) {
+            Some(t) => templates::Written {
+                text: templates::fill(&t, subj, &wrong),
+                template: t,
+            },
+            None => own,
+        };
+        // A false claim names a second entity as often as a true sentence:
+        // otherwise a mention would mark the true side of a contradiction.
+        let said = mentions::Said {
+            fact: self.fact,
+            obj: &self.wrong,
+        };
+        let (written, mention) = match self.writing.mentions.happens() {
+            true => self.writing.mentions.add(
+                self.world,
+                said,
+                written,
+                (subj, &wrong),
+                self.writing.wording,
+            ),
+            false => (written, None),
+        };
+        // Opened as often as a true sentence, for the same reason (drawn
+        // after every true source, so theirs do not move).
+        let (written, mention) = match self.writing.openers.pick(self.writing.wording) {
+            Some(o) => crate::openers::opened(o, written, mention),
+            None => (written, mention),
+        };
         Source {
             id: format!("{}:origin", self.tag),
             title: self.titles.for_origin(subj, rng),
             reliability,
-            text: templates::sentence(self.fact.pred, subj, &wrong, self.wording, rng),
+            text: written.text,
+            phrasings: vec![Phrasing {
+                fact: self.fact.id.clone(),
+                template: written.template,
+                mention,
+            }],
             facts: Vec::new(),
             false_claims: vec![(self.fact.id.clone(), self.wrong.clone())],
             copy_of: None,
@@ -108,12 +147,16 @@ impl<'a> Claim<'a> {
     /// A copy repeats its origin's sentence and says where it took it from.
     /// Its mid reliability keeps repetition from looking like good sourcing.
     pub fn copy<R: Rng>(&mut self, origin: &Source, k: u8, rng: &mut R) -> Source {
-        let phrasing = if self.wording == Wording::OodHeld {
+        let phrasing = if self.writing.wording == Wording::OodHeld {
             HELD_OUT_ATTRIBUTION
         } else {
             ATTRIBUTIONS.choose(rng).expect("non-empty")
         };
-        let claim = crate::grammar::lower_opening(&origin.text);
+        // A copy repeats the claim, not its origin's opener.
+        let claim = match crate::openers::without_opener(&origin.text) {
+            Some(rest) => rest.to_string(),
+            None => crate::grammar::lower_opening(&origin.text),
+        };
         Source {
             id: format!("{}:copy{k}", origin.id),
             title: self.titles.for_copy(name(self.world, &self.fact.subj), rng),
@@ -121,6 +164,7 @@ impl<'a> Claim<'a> {
             text: phrasing
                 .replace("{t}", &origin.title)
                 .replace("{x}", &claim),
+            phrasings: Vec::new(),
             facts: Vec::new(),
             false_claims: origin.false_claims.clone(),
             copy_of: Some(origin.id.clone()),

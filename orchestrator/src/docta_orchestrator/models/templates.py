@@ -14,10 +14,20 @@ _SEEN = json.loads((Path(__file__).with_name("templates_seen.json")).read_text(e
 
 SENTENCES: dict[str, list[str]] = _SEEN["sentences"]
 QUESTIONS: dict[str, list[str]] = _SEEN["questions"]
-COMPARISONS: dict[str, str] = _SEEN["comparisons"]
+# Every seen wording of a comparison, names first or last.
+COMPARISON_WORDINGS: dict[str, list[str]] = _SEEN["comparisons"]
+# The first one: delex and realtext questions write it, so the questions they
+# froze before more wordings came read as they always did.
+COMPARISONS: dict[str, str] = {p: w[0] for p, w in COMPARISON_WORDINGS.items()}
 # The first hop of a chain: only predicates whose object is an entity can lead
 # to a second fact ("the city where X lives" → that city's founding year).
 CHAIN_LINKS: dict[str, str] = _SEEN["chain_links"]
+# Seen wordings that name a second entity next to a sentence's subject or
+# bridge, stating nothing about it; `{m}` is that name.
+MENTIONS: dict[str, list[str]] = _SEEN["mentions"]
+# Words a true source may open a sentence with that assert nothing
+# ("Still, ", "In several accounts, "); each ends on its comma and space.
+OPENERS: list[str] = _SEEN["openers"]
 
 
 def _capitalised(template: str) -> set[str]:
@@ -35,6 +45,26 @@ TEMPLATE_WORDS: frozenset[str] = frozenset(
     for w in _capitalised(t)
 ) | frozenset(
     w
-    for t in [*COMPARISONS.values(), *_SEEN["attributions"], *_SEEN["titles"]]
-    for w in _capitalised(t.replace("{t}", "").replace("{x}", ""))
+    for t in [
+        *(w for ws in COMPARISON_WORDINGS.values() for w in ws),
+        *_SEEN["attributions"],
+        *OPENERS,
+        *_SEEN["titles"],
+        # A mention before the subject opens the sentence: "The one the ...".
+        *(m[:1].upper() + m[1:] for m in _SEEN["mentions"]["before"]),
+    ]
+    for w in _capitalised(t.replace("{t}", "").replace("{x}", "").replace("{m}", ""))
+)
+
+
+# Every word a seen template writes, lowercased: a question opening on one
+# opens on a template word ("Of", "Tell"), never on a name.
+SEEN_WORDS: frozenset[str] = frozenset(
+    w.lower()
+    for t in [
+        *(t for ts in SENTENCES.values() for t in ts),
+        *(t for ts in QUESTIONS.values() for t in ts),
+        *(w for ws in COMPARISON_WORDINGS.values() for w in ws),
+    ]
+    for w in re.findall(r"[A-Za-z]+", re.sub(r"\{[so]\}", "", t))
 )

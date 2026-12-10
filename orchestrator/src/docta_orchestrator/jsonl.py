@@ -1,4 +1,4 @@
-"""Reading the generator's JSONL v1 output, the canonical dataset format.
+"""Reading the generator's JSONL v3 output, the canonical dataset format.
 
 Every record is checked as it is read, so any later failure is impossible or
 names the file and line to fix.
@@ -9,21 +9,23 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SCHEMA = "v1"
+SCHEMA = "v3"
 
 # Fields each record type must carry; `missing` is optional on questions.
 REQUIRED = {
     "world": ["world_id", "seed", "split", "entities", "facts"],
     "source": [
-        "world_id", "source_id", "title", "reliability", "text", "facts",
-        "false_claims", "copy_of",
+        "world_id", "source_id", "title", "reliability", "text", "phrasings",
+        "facts", "false_claims", "copy_of",
     ],
     "question": [
-        "world_id", "question_id", "text", "primitive", "hops", "answerable",
+        "world_id", "question_id", "text", "template", "primitive", "hops", "answerable",
         "answer", "required_facts", "required_sources", "trap", "expected_exit",
     ],
 }  # fmt: skip
 NESTED = {"entities": ["id", "kind", "name"], "facts": ["id", "subj", "pred", "obj"]}
+# v3 adds the mention a sentence may carry (None when it names no one else).
+PHRASING = ["fact", "template", "mention"]
 # Closed vocabularies of question fields (None = no trap, no exit expected).
 ALLOWED = {
     "trap": {None, "contradiction", "false_consensus", "undecidable"},
@@ -58,7 +60,7 @@ def read_records(path: Path) -> Iterator[Located]:
 
 
 def _problem(record: object) -> str | None:
-    """What is wrong with a parsed line, or None if it is a valid v1 record."""
+    """What is wrong with a parsed line, or None if it is a valid v3 record."""
     if not isinstance(record, dict):
         return f"expected a JSON object, got {type(record).__name__}"
     if record.get("schema") != SCHEMA:
@@ -71,15 +73,21 @@ def _problem(record: object) -> str | None:
         wrong = [f"{k} {record[k]!r}" for k, ok in ALLOWED.items() if record[k] not in ok]
         if wrong:
             return f"question has an unknown {', '.join(wrong)}"
-    if kind == "world" and not missing:
-        missing = [
-            f"{name}[{i}].{k}"
-            for name, keys in NESTED.items()
-            for i, item in enumerate(record[name])
-            for k in keys
-            if k not in item
-        ]
+    missing = missing or _nested_missing(kind, record)
     return f"{kind} lacks {', '.join(missing)}" if missing else None
+
+
+def _nested_missing(kind: str, record: dict) -> list[str]:
+    """Fields missing inside a world's entities and facts, or a source's
+    phrasings."""
+    nested = {"world": NESTED, "source": {"phrasings": PHRASING}}.get(kind, {})
+    return [
+        f"{name}[{i}].{k}"
+        for name, keys in nested.items()
+        for i, item in enumerate(record[name])
+        for k in keys
+        if k not in item
+    ]
 
 
 def group_worlds(records: Iterable[Located]) -> Iterator[WorldBatch]:

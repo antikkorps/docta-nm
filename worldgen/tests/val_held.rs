@@ -8,7 +8,7 @@ use common::seal::{PREDS, any_fits, any_fits_loose, sentences, words};
 use common::{DEFAULT, corpora_in};
 use docta_worldgen::corpus::{Corpus, Primitive};
 use docta_worldgen::export::seen_templates_json;
-use docta_worldgen::grammar::sentence_phrasings;
+use docta_worldgen::grammar::{sentence_phrasings, with_pronouns};
 use docta_worldgen::split::Split;
 use docta_worldgen::templates::{
     Phrasings, comparison_phrasings, link_phrasings, question_phrasings, sentence_clauses,
@@ -25,7 +25,7 @@ fn val_held(of: impl Fn(docta_worldgen::model::Pred) -> Option<Phrasings>) -> Ve
 fn val_sentences() -> Vec<String> {
     PREDS
         .into_iter()
-        .flat_map(|p| sentence_phrasings(p).val_held)
+        .flat_map(|p| with_pronouns(p, sentence_phrasings(p).val_held))
         .collect()
 }
 
@@ -208,5 +208,21 @@ fn no_val_sentence_fits_a_seen_or_ood_template() {
             let text = v.replace("{s}", "Varnelle").replace("{o}", "Brask");
             assert!(!any_fits(&others, &text), "{v}");
         }
+    }
+}
+
+/// One seen wording per comparison, wh-word first, taught the core a fixed
+/// slot for each name: val's names-first wording then failed. Seen wordings
+/// put the names first and last, and none takes val's or ood's structure, so
+/// both still judge a wording train never shows.
+#[test]
+fn comparisons_are_seen_names_first_and_last_none_in_a_held_structure() {
+    for p in PREDS.into_iter().filter_map(comparison_phrasings) {
+        let seen: std::collections::BTreeSet<_> = p.seen.iter().map(|t| skeleton(t)).collect();
+        assert!(seen.len() >= 3, "{:?}", p.seen);
+        assert!(!seen.contains(&skeleton(p.val_held)), "{}", p.val_held);
+        assert!(!seen.contains(&skeleton(p.held_out)), "{}", p.held_out);
+        assert!(p.seen.iter().any(|t| t.starts_with("{s}")), "{:?}", p.seen);
+        assert!(p.seen.iter().any(|t| t.ends_with("{o}?")), "{:?}", p.seen);
     }
 }

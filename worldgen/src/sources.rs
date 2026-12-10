@@ -1,8 +1,12 @@
 //! Source documents: the world's facts, minus the withheld ones, spread over
 //! short template-written texts.
 
-use crate::corpus::Source;
+use crate::corpus::{Mention, Phrasing, Source};
+use crate::mention_draws::Draws;
+use crate::mentions;
 use crate::model::{Fact, Obj, World};
+use crate::pronouns::Pronoun;
+use crate::shared_frames::FrameDraws;
 use crate::split::Wording;
 use crate::templates;
 use rand::seq::{IndexedRandom, SliceRandom};
@@ -23,12 +27,31 @@ pub fn withhold<R: Rng>(world: &World, rng: &mut R) -> BTreeSet<String> {
         .collect()
 }
 
+/// Odds that the next fact of a source is about the subject just named, when
+/// one is left: a pronoun needs its subject named just before.
+const SAME_SUBJECT: f64 = 0.3;
+/// Odds that a later sentence about a subject already named says its pronoun:
+/// high, since grouping by subject is kept low (more of it would cite each
+/// subject in fewer sources and widen the "many mentions => trap" gap).
+const BY_PRONOUN: f64 = 0.7;
+
+/// How a world's sentences are written: its split's wording, and the
+/// mentions', frames' and common forms' own draws.
+#[derive(Clone, Copy)]
+pub struct Writing<'a> {
+    pub wording: Wording,
+    pub mentions: &'a Draws,
+    pub frames: &'a FrameDraws,
+    pub common: &'a FrameDraws,
+    pub openers: &'a crate::openers::OpenerDraws,
+}
+
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
 /// first means a 2-hop question often needs two different sources.
 pub fn write<R: Rng>(
     world: &World,
     withheld: &BTreeSet<String>,
-    wording: Wording,
+    how: Writing,
     rng: &mut R,
 ) -> Vec<Source> {
     let mut visible: Vec<&Fact> = world
@@ -38,33 +61,48 @@ pub fn write<R: Rng>(
         .collect();
     visible.shuffle(rng);
     let mut sources = Vec::new();
-    let mut rest = visible.as_slice();
-    while !rest.is_empty() {
-        let size = rng.random_range(1..=3).min(rest.len());
-        let (group, tail) = rest.split_at(size);
-        sources.push(source(world, sources.len() + 1, group, wording, rng));
-        rest = tail;
+    while !visible.is_empty() {
+        let size = rng.random_range(1..=3).min(visible.len());
+        let group = take_group(&mut visible, size, rng);
+        sources.push(source(world, sources.len() + 1, &group, how, rng));
     }
     sources
 }
 
-fn source<R: Rng>(
-    world: &World,
-    n: usize,
-    facts: &[&Fact],
-    wording: Wording,
-    rng: &mut R,
-) -> Source {
-    let text: Vec<String> = facts
+/// The next `size` facts, each one at `SAME_SUBJECT` odds about the subject of
+/// the fact before it when such a fact is left: a pronoun needs that order.
+fn take_group<'a, R: Rng>(rest: &mut Vec<&'a Fact>, size: usize, rng: &mut R) -> Vec<&'a Fact> {
+    let mut group = vec![rest.remove(0)];
+    while group.len() < size {
+        let last = &group[group.len() - 1].subj;
+        let same = rest.iter().position(|f| &f.subj == last);
+        let at = match same {
+            Some(i) if rng.random_bool(SAME_SUBJECT) => i,
+            _ => 0,
+        };
+        group.push(rest.remove(at));
+    }
+    group
+}
+
+fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &mut R) -> Source {
+    // Openers come last, on the whole sentence: a true source's sentences
+    // here, false-claim origins in crate::liars, never a copy.
+    let written: Vec<_> = sentences(world, facts, how, rng)
+        .into_iter()
+        .map(|(w, m)| match how.openers.pick(how.wording) {
+            Some(o) => crate::openers::opened(o, w, m),
+            None => (w, m),
+        })
+        .collect();
+    let text: Vec<&str> = written.iter().map(|(w, _)| w.text.as_str()).collect();
+    let phrasings = facts
         .iter()
-        .map(|f| {
-            templates::sentence(
-                f.pred,
-                name(world, &f.subj),
-                &render(world, &f.obj),
-                wording,
-                rng,
-            )
+        .zip(&written)
+        .map(|(f, (w, m))| Phrasing {
+            fact: f.id.clone(),
+            template: w.template.clone(),
+            mention: m.clone(),
         })
         .collect();
     Source {
@@ -73,10 +111,126 @@ fn source<R: Rng>(
         // Hundredths keep the JSON value short and exact ("0.85").
         reliability: f64::from(rng.random_range(60..=100_u8)) / 100.0,
         text: text.join(" "),
+        phrasings,
         facts: facts.iter().map(|f| f.id.clone()).collect(),
         false_claims: Vec::new(),
         copy_of: None,
     }
+}
+
+/// One sentence per fact, each perhaps naming a second entity (a mention).
+fn sentences<R: Rng>(
+    world: &World,
+    facts: &[&Fact],
+    how: Writing,
+    rng: &mut R,
+) -> Vec<(templates::Written, Option<Mention>)> {
+    let mut out: Vec<(templates::Written, Option<Mention>)> = Vec::new();
+    for (i, f) in facts.iter().enumerate() {
+        // Only right after a sentence about the same subject, and never after
+        // one naming someone the same pronoun could stand for: with such a
+        // name in between, even a person could not tell whom it means.
+        let same = i > 0 && facts[i - 1].subj == f.subj;
+        let blocked = same && ambiguous(world, f, &out[i - 1].1);
+        out.push(sentence(world, f, (same, blocked), how, rng));
+    }
+    out
+}
+
+/// One fact's sentence, by pronoun when its subject is the last one's, no
+/// mention blocks it (`blocked`) and the odds say so, perhaps with a mention.
+fn sentence<R: Rng>(
+    world: &World,
+    f: &Fact,
+    (same, blocked): (bool, bool),
+    how: Writing,
+    rng: &mut R,
+) -> (templates::Written, Option<Mention>) {
+    let (wording, mentions) = (how.wording, how.mentions);
+    let (subj, obj) = (name(world, &f.subj), render(world, &f.obj));
+    let own = templates::sentence(f.pred, subj, &obj, wording, rng);
+    let framed = how.frames.pick(f.pred, wording);
+    // Drawn for every sentence, framed or not, so the frames' share and
+    // draws stay step 4's whatever this weight is; a frame keeps its sentence.
+    let common = how.common.pick(f.pred, wording);
+    let (shared, family) = match framed {
+        Some(t) => (Some(t), how.frames),
+        None => (common, how.common),
+    };
+    // Drawn for every sentence, whatever its fact is withheld or asked, and
+    // whether its subject is named or said by pronoun: otherwise how many
+    // facts read by pronoun, which the withheld fact shifts, would set how
+    // many mentions a subject gets.
+    let mention = mentions.happens();
+    // Drawn whenever the subject is the last one's, as before mentions:
+    // a mention that blocks the pronoun moves no draw of the world.
+    let drawn = same && rng.random_bool(BY_PRONOUN) && !blocked;
+    let named = framed_or_own(world, f, (own, shared), drawn, family);
+    let at = named.template.find("{s}");
+    let w = match drawn {
+        true => pronoun_of(world, f, &named).unwrap_or(named),
+        false => named,
+    };
+    let said = mentions::Said {
+        fact: f,
+        obj: &f.obj,
+    };
+    let by_pronoun = !w.template.contains("{s}") && matches!(f.obj, Obj::Int(_));
+    match (mention, by_pronoun) {
+        (false, _) => (w, None),
+        (true, true) => mentions.after_pronoun(world, said, (w, at), (subj, &obj), wording),
+        (true, false) => mentions.add(world, said, w, (subj, &obj), wording),
+    }
+}
+
+/// Whether the name a sentence mentions takes the pronoun `f`'s subject would.
+fn ambiguous(world: &World, f: &Fact, mention: &Option<Mention>) -> bool {
+    let pronoun = |id: &str| world.entity(id).map(|e| Pronoun::of(world.seed, e));
+    mention
+        .as_ref()
+        .is_some_and(|m| pronoun(&m.entity) == pronoun(&f.subj))
+}
+
+/// The shared clause drawn (a frame, else a common form), else the
+/// sentence's own. The pronoun decides, the shared clause gives way: one a
+/// pronoun cannot say ("For it, ...") is drawn again among its family's that
+/// can, else the own clause stands, so neither family lowers how many
+/// subjects are said by pronoun.
+fn framed_or_own(
+    world: &World,
+    f: &Fact,
+    (own, framed): (templates::Written, Option<String>),
+    by_pronoun: bool,
+    frames: &FrameDraws,
+) -> templates::Written {
+    let (subj, obj) = (name(world, &f.subj), render(world, &f.obj));
+    let named = |t: String| templates::Written {
+        text: templates::fill(&t, subj, &obj),
+        template: t,
+    };
+    let Some(t) = framed else { return own };
+    if !by_pronoun || templates::by_pronoun(&named(t.clone()), pronoun(world, f), &obj).is_some() {
+        return named(t);
+    }
+    frames
+        .pick_with(f.pred, pronoun(world, f))
+        .map_or(own, named)
+}
+
+fn pronoun(world: &World, fact: &Fact) -> Pronoun {
+    let subject = world
+        .entity(&fact.subj)
+        .expect("facts reference existing entities");
+    Pronoun::of(world.seed, subject)
+}
+
+/// `named` with its subject said by pronoun, where one reads naturally.
+fn pronoun_of(
+    world: &World,
+    fact: &Fact,
+    named: &templates::Written,
+) -> Option<templates::Written> {
+    templates::by_pronoun(named, pronoun(world, fact), &render(world, &fact.obj))
 }
 
 /// Name of an entity of the world.

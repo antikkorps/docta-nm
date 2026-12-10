@@ -24,10 +24,11 @@ worldgen (Rust) → JSONL → Postgres → orchestrator (baseline models) → ev
 On a clean machine with Docker, Rust, uv and just,
 `just up && just gen && just load && just baseline` prints the scores. Work now
 follows the roadmap: the method's steps (collect, sort, challenge, dig, answer)
-one at a time, and small cores trained from scratch on CPU (`train/`).
+one at a time, and small cores trained from scratch (`train/`).
 
 - Phase 0 brief (scope, schema, JSONL v0, required tests): @docs/BRIEF-phase0.md
 - Living spec (vision, loop, decisions): https://claude.ai/artifact/M8Aj7PFp75ooF3dhXfaR4R
+- Roadmap and handoff (where each chantier stands, next steps, moving to another machine): docs/ROADMAP.md
 - The brief is written in French; the code base is **English only** (see rules).
 
 Stack: Rust 1.95 (edition 2024, `rust-toolchain.toml`) for `worldgen/`; Python 3.12
@@ -96,7 +97,7 @@ db/schema.sql        # mounted in docker-entrypoint-initdb.d; schema from the br
 worldgen/            # Rust crate docta-worldgen (clap, serde, rand with the chacha feature, pinned)
 orchestrator/        # Python pkg docta_orchestrator: loader, state machine, search, fake models
 eval/                # Python pkg docta_eval: metrics, console table, JSON export
-train/               # Python pkg docta_train: Evaluate core (PyTorch, CPU-only), memory guard
+train/               # Python pkg docta_train: Evaluate core (PyTorch), memory guard
 tests/               # repo-wide checks (one version everywhere)
 models/              # trained checkpoints — gitignored
 data/                # generated JSONL and traces/ — gitignored, never edit by hand
@@ -111,8 +112,8 @@ docs/                # brief and design notes
 - Never introduce an LLM, external API or pretrained model anywhere in the chain,
   including data generation. Names, source texts and questions come from
   syllable assembly and templates only.
-- Ground truth (`facts`, `fact_ids`, `required_*`, `answer`) is never a model
-  input. `search()` returns only `source_id`, `title`, `body`, `reliability`.
+- Ground truth (`facts`, `fact_ids`, `required_*`, `answer`, `phrasings`,
+  `template`) is never a model input. `search()` returns only `source_id`, `title`, `body`, `reliability`.
   It may serve as a training target or for scoring (Evaluate's label, Read's
   answer position, which sentence carries a hop): a target teaches the method;
   what a model reads at inference holds no ground truth, and its weights hold
@@ -123,18 +124,24 @@ docs/                # brief and design notes
 - The loop lives in the orchestrator (explicit state machine); a model only
   fills each state. Anything computable (arithmetic, comparison) goes through
   deterministic code, not the model.
-- Out of scope for now: GPU, vector search (pgvector installed but unused).
-  Training stays small and CPU-only. Noisy or contradictory sources arrive with
+- Out of scope for now: vector search (pgvector installed but unused).
+  Training stays small. A GPU may train a core (`fit --device`) to go
+  faster, never to make it bigger: the core is served on the CPU, its
+  checkpoints are CPU ones, tests and CI run on the CPU, and a core must
+  stay trainable on a CPU. Noisy or contradictory sources arrive with
   the challenge step, as a new JSONL schema version.
 
 **Data**
 - JSONL is canonical; Postgres is a projection reloaded from it. Loading is
   idempotent: reloading a world replaces it.
-- Every JSONL line carries `"schema":"v1"` (v0 plus traps: see
-  docs/design-challenge.md). Changing the format means a new schema version,
+- Every JSONL line carries `"schema":"v3"`: v1 (v0 plus traps, see
+  docs/design-challenge.md) plus the template that wrote each sentence
+  (`phrasings`) and question (`template`), for diagnosis by wording (v2), plus
+  the `mention` a sentence may carry: a second entity it names without stating
+  anything about it (v3, docs/design-hard-cases.md). Changing the format means a new schema version,
   not a silent edit; the reader accepts the current version only.
-- Trap ground truth (`false_claims`, `copy_of`, `trap`, `expected_exit`) is
-  never a model input, like `facts`.
+- Trap and mention ground truth (`false_claims`, `copy_of`, `trap`,
+  `expected_exit`, `mention`) is never a model input, like `facts`.
 - Determinism: same seed + same options ⇒ byte-identical output. Per-world seeds
   derive from the global seed; use `ChaCha8Rng` (rand `chacha` feature; OS RNG features are off), never thread/OS RNG; iterate
   ordered collections (no `HashMap` iteration in output paths).

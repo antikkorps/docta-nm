@@ -3,18 +3,24 @@
 #![allow(dead_code)] // each test crate uses a different subset
 
 pub mod fits;
+pub mod held;
 pub mod seal;
 
+use docta_worldgen::corpus::excluded_names;
 use docta_worldgen::corpus::{Corpus, Options, Source, build};
 use docta_worldgen::model::{Fact, Obj};
 use docta_worldgen::split::Split;
-use docta_worldgen::world::generate;
+use docta_worldgen::world::generate_excluding;
 
 /// The CLI defaults, traps included: the guards check what `just gen` writes.
 pub const DEFAULT: Options = Options {
     unanswerable_ratio: 0.33,
     max_hops: 2,
     trap_ratio: 0.3,
+    mention_rate: docta_worldgen::mentions::RATE,
+    frame_weight: docta_worldgen::shared_frames::WEIGHT,
+    common_weight: 0.0,
+    opener_weight: 0.0,
 };
 
 /// Worlds without traps.
@@ -62,6 +68,9 @@ pub fn corpora_n(n: u64, opts: &Options) -> Vec<Corpus> {
 /// Worlds 0..n built with `opts` as `split` writes them.
 pub fn corpora_in(split: Split, n: u64, opts: &Options) -> Vec<Corpus> {
     (0..n)
-        .map(|i| build(generate(&format!("w_{i:06}"), i), split, opts))
+        .map(|i| {
+            let world = generate_excluding(&format!("w_{i:06}"), i, &excluded_names(opts));
+            build(world, split, opts)
+        })
         .collect()
 }

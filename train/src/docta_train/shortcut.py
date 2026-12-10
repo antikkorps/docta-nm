@@ -26,20 +26,39 @@ def shape(question: str) -> str:
     return NUMBER.sub("#", NAME.sub("_", question))
 
 
+def corpus(e: Example) -> str:
+    return "delex" if e.world_id.startswith("delex_") else "worlds"
+
+
 def balance(examples: Sequence[Example], seed: int) -> list[Example]:
-    """Per shape, as many enough as not enough: the minority label is kept
-    whole, the majority one sampled down. Shapes with a single label go, since
-    their label is the shape. Order is kept so results do not move otherwise."""
-    rng = random.Random(seed)
-    groups: dict[tuple[str, bool], list[int]] = defaultdict(list)
-    for i, e in enumerate(examples):
-        groups[(shape(e.question), e.label)].append(i)
+    """Per corpus, shape and round, as many enough as not enough: the
+    minority label is kept whole, the majority one sampled down. Shapes with
+    a single label go, since their label is the shape. Corpora apart, or a
+    shape both share would tie the label to the corpus; rounds apart, or the
+    excerpt count a dig adds would tell the label. One draw per group, so
+    adding a corpus leaves the other's sample as it was. Order is kept."""
+    groups: dict[tuple[str, str, int, bool], list[int]] = defaultdict(list)
+    for i, (e, r) in enumerate(zip(examples, rounds(examples), strict=True)):
+        groups[(corpus(e), shape(e.question), r, e.label)].append(i)
     kept: list[int] = []
-    for s in sorted({s for s, _ in groups}):
-        yes, no = groups[(s, True)], groups[(s, False)]
+    for c, s, r in sorted({(c, s, r) for c, s, r, _ in groups}):
+        yes, no = groups[(c, s, r, True)], groups[(c, s, r, False)]
         n = min(len(yes), len(no))
+        rng = random.Random(f"{seed}:{c}:{s}:{r}")
         kept += rng.sample(yes, n) + rng.sample(no, n)
     return [examples[i] for i in sorted(kept)]
+
+
+def rounds(examples: Sequence[Example]) -> list[int]:
+    """1 for a question's first example, 2 for the one after its dig. Reads
+    the input order, so examples must keep the order build_examples wrote."""
+    seen: set[tuple[str, str]] = set()
+    out = []
+    for e in examples:
+        key = (e.world_id, e.question_id)
+        out.append(2 if key in seen else 1)
+        seen.add(key)
+    return out
 
 
 def shape_accuracy(train: Sequence[Example], val: Sequence[Example]) -> float:

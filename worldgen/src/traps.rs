@@ -1,4 +1,4 @@
-//! Traps (JSONL v1): disagreeing sources around the fact a question asks about.
+//! Traps (since JSONL v1): disagreeing sources around the fact a question asks about.
 //!
 //! The challenge step of the method needs something to challenge: a false
 //! source to outweigh, copies of one false origin to count as one, or two
@@ -9,8 +9,8 @@
 use crate::corpus::{Primitive, Question, Source, Trap};
 use crate::liars::{Claim, Titles, cents};
 use crate::model::{Fact, World};
+use crate::sources::Writing;
 use crate::sources::name;
-use crate::split::Wording;
 use crate::{questions as ask, templates};
 use rand::seq::{IndexedRandom, SliceRandom};
 use rand::{Rng, RngExt};
@@ -23,10 +23,14 @@ pub struct Ground<'a> {
     pub world: &'a World,
     /// The facts no source states (one per entity).
     pub withheld: &'a BTreeSet<String>,
-    pub wording: Wording,
+    /// False claims are written like true sentences: mentions and frames
+    /// as often, on their own streams.
+    pub writing: Writing<'a>,
 }
 
-/// Sets a trap on `round(ratio × answerable retrieve questions)` questions.
+/// Sets a trap on at most `round(ratio × eligible)` questions, eligible being
+/// the answerable retrieve questions no other question rests on; one trap per
+/// true source cuts that further (crate::dataset::Counts reports the result).
 pub fn apply<R: Rng>(
     ground: &Ground,
     sources: &mut Vec<Source>,
@@ -44,7 +48,7 @@ pub fn apply<R: Rng>(
         contested.insert(questions[i].required_facts[0].clone());
         let kind = choose_kind(ground, sources, questions, &contested, rng);
         let q = &mut questions[i];
-        let how = (ground.wording, &mut titles);
+        let how = (ground.writing, &mut titles);
         added.extend(set(ground.world, sources, q, kind, how, rng));
     }
     insert_and_renumber(sources, added, questions, rng);
@@ -83,7 +87,8 @@ fn swap_slot<R: Rng>(
     let Some(k) = slot else { return false };
     let (world, hidden) = (ground.world, ground.withheld);
     let asked = (&*questions, contested);
-    let Some(mut fresh) = ask::fresh_retrieve(world, sources, hidden, ground.wording, asked, rng)
+    let Some(mut fresh) =
+        ask::fresh_retrieve(world, sources, hidden, ground.writing.wording, asked, rng)
     else {
         return false;
     };
@@ -127,14 +132,14 @@ fn set<R: Rng>(
     sources: &mut [Source],
     q: &mut Question,
     kind: Trap,
-    (wording, titles): (Wording, &mut Titles),
+    (writing, titles): (Writing, &mut Titles),
     rng: &mut R,
 ) -> Vec<Source> {
     let fact = world.fact(&q.required_facts[0]).expect("fact");
     let truth = sources.iter_mut().find(|s| s.id == q.required_sources[0]);
     let truth = truth.expect("source");
     let tag = format!("{}:{}", q.text, kind.as_str());
-    let mut claim = Claim::new(world, fact, tag, wording, titles, rng);
+    let mut claim = Claim::new(world, fact, tag, writing, titles, rng);
     q.trap = Some(kind);
     match kind {
         Trap::Contradiction => contradiction(&mut claim, truth, rng),

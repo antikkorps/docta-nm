@@ -11,6 +11,351 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-10
+
+### Added
+
+- **Training on a GPU (`fit --device mps|cuda`)**: the Evaluate core may
+  train on the machine's GPU to go faster (a first timing on an M3: 0.41 s
+  a step against 1.54 s, over 40 steps). A whole arm compared: vocabulary
+  step 1 retrained on the GPU kept the CPU arm's profile over 3 seeds
+  (median val 83.1 against 82.2, every criterion held).
+  Nothing else changes: the default stays the CPU, a seed starts from the
+  same weights, checkpoints are CPU ones every tool reads, and the core is
+  served on the CPU. A device the machine lacks is refused before any data
+  loads. With the pinned CPU wheels, `mps` is the GPU within reach; `cuda`
+  needs other wheels.
+- **The Read core trains on a GPU too (`fit_read --device`)**, on the same
+  terms: CPU by default, a CPU checkpoint the reader serves, a lacking device
+  refused before any data loads.
+- **Training on a GPU no longer fills the machine's memory**: on a GPU a
+  batch is padded to a multiple of 64 tokens (masked, so no prediction
+  moves). MPS keeps one compiled graph per batch width; with about 150
+  widths its memory grew past a 16 GB machine's (7.8 GB after 1,000 steps
+  and rising, against 3.2 GB flat once rounded). Evaluate and Read alike;
+  the CPU path is unchanged.
+- **Openers in the worlds (`docta-worldgen --opener-weight`)**: a source's
+  sentence may open on words that assert nothing checkable: time
+  words ("Still,", "At the time of writing,") and number words that are not
+  values ("In two old registers,", "In several accounts,"). Vocabulary step
+  2. A false claim opens at the same odds as a true sentence and a copy
+  repeats its origin without the opener, so an opener says nothing of a
+  source's honesty; none reads like a copy citing its origin; seen wording
+  only; off by default, every split byte for byte what it was at 0. With
+  openers on, no name spells an opener word (two train worlds of seed 42
+  drew "Time"). The rules read past an opener as past a mention.
+- **Common forms in the worlds (`docta-worldgen --common-weight`)**: the
+  sentences no frame took may be written in a form built on common words
+  the templates never wrote: a possessive ("Varnelle's population is listed
+  as 5210."), "There is a population of 5210 on record for Varnelle.", and
+  reported forms ("is reported to have", "has been considered to have"), each
+  for several predicates. First step towards real text (issue #133). Off by
+  default: at 0 every split is byte for byte what it was; val and ood never
+  take one. With the forms on, no name spells "There" (two train worlds of
+  seed 42 drew it); at 0 those worlds keep it.
+- **The Read core's rate may fall by the end of its run (`fit_read --decay`)**:
+  after the warmup, a cosine down to a tenth by the last step, as Evaluate's
+  `--decay`, to steady the late epochs. Off by default; a run no longer than
+  its warmup is refused before anything is written.
+- **The Read core may flag shared words (`fit_read --overlap`)**: the flag
+  that marks the excerpt words the question also holds, which cured
+  Evaluate's pairing of question and sentence wordings, offered to Read. Off
+  by default; a core trained with it keeps it in its checkpoint and the
+  reader serves it as is.
+
+- **Shared frames in the worlds (`docta-worldgen --frame-weight`)**: a quarter
+  of seen sentences take one of five generic frames whose carrier noun is a
+  slot ("For Varnelle, the founding year is 1432."), so a sentence's
+  structure no longer names its predicate (docs/design-sentence-structures.md).
+  Val and ood are unchanged; at `--mention-rate 0`, train and test change
+  only in source text (with mentions, their draws follow the new wording).
+  A frame takes a pronoun where one reads naturally and never takes one away.
+  The pronoun guard reads 3,000 worlds with a floor of 0.17 (a sixth on 200
+  before, which the true share sat on).
+- **`docta-worldgen --mention-rate`**: mentions draw from their own random
+  stream, so their rate moves nothing else; at 0 the worlds are byte for byte
+  those of the generator before mentions (checked on `just gen`'s 20,000
+  worlds), to measure a change with mentions off. Worlds with mentions differ
+  from the earlier v3 ones; none was trained on.
+- **`fit --weight-decay`**: AdamW's penalty on the weights, for a regularisation
+  arm; without it a run trains with 0.01, AdamW's own default, as every run
+  before it, and a resume keeps its own.
+- **Mentions in the worlds (JSONL v3)**: about one sentence in three names a
+  second entity it states nothing about ("Varnelle, not to be confused with
+  Brask, was founded in 1432."), half before the name, half after; in a link
+  sentence, an entity of the bridge's kind. A sentence near the asked name was
+  always about it, and a name next to a person always its city or guild, so
+  spotting a name or a link word told which entity a sentence was about
+  (docs/design-hard-cases.md). A mention may follow a pronoun ("It, often
+  confused with Brask, ..."), false claims carry them as often as true
+  sentences, and val and ood have mention wordings and structures of their
+  own. No pronoun follows a mention it could stand for, so a sixth of sources
+  use one (a fifth before). `rule_evaluate` reads past seen mentions only.
+  Every split changes: rerun `just gen`, `just load`, `just evaluate-data` and
+  `just read-data`.
+- **Collection waits when Wikidata throttles it**: on 429 or 502–504 the
+  fetcher waits as `Retry-After` asks (a minute otherwise) and tries again, up
+  to three times, naming the delay if it still fails.
+- **`fit --clip` and `fit --decay`**: gradient-norm clipping and a cosine decay
+  of the rate to a tenth by the last epoch, to test whether a steadier recipe
+  stops whole question shapes flipping between epochs. Off by default. Each
+  epoch now logs the gradient norm and how often clipping acted;
+  `--keep-epochs` keeps a core per epoch to score held-out data afterwards.
+- **`fit --name-runs`**: a whole name ("Kelda Bridge") takes one rank instead
+  of one per word, for a screen of why delex text lowers the worlds' scores.
+  Balancing now keeps worlds and delex apart, one draw per group, so adding
+  delex no longer changes which worlds examples are trained on.
+- **Two knobs to find why delex text lowers the worlds' scores**: `fit
+  --min-worlds` sets how many worlds (or delex articles) a word needs to join
+  the vocabulary (20 by default), and `evaluate_data --max-len` cuts examples
+  shorter than the core's 576-token window, labels judged on what is kept.
+- **Evaluate examples hold only what the core can read**: excerpts are kept in
+  search order up to the first that would pass 576 tokens, and the label is
+  judged on those (a passage never read cannot make it enough). Real
+  articles outgrew the input (about 730 delexicalised training examples, up
+  to 1,416 tokens); the worlds' examples are unchanged. Delex now gives
+  4,915 training examples (22% enough), 504 val.
+- **Evaluate data from the delexicalised corpus** (`python -m
+  docta_train.evaluate_data --delex data/delex/*/rewritten/{train,val,test}.jsonl
+  --out data/evaluate-delex`): an example is enough when one passage of each
+  answering group was read; words of real English enter the vocabulary when
+  seen in 20 articles, as template words in 20 worlds. 4,909 train examples
+  (23% enough: search often misses the answering passage).
+- **Delexicalised corpus loaded** (`python -m docta_orchestrator.delex.load
+  data/delex/bridges/rewritten`): articles split 80/10/10 by their own seed,
+  one world per domain and split (`delex_bridges_train`) with the passages
+  of the texts after the cuts; each question also exported as `delex-v0`
+  with the groups of passages that answer it (one of each group read means
+  enough). Three new `split` values in `db/schema.sql` (`delex-train`,
+  `delex-val`, `delex-test`), kept by `just load --prune` like the probe:
+  run `just reset-db` and reload. The passage cutting moved to
+  `realtext/passages.py`, shared with the probe.
+- **Questions on the delexicalised corpus** (`python -m
+  docta_orchestrator.delex.prepare data/delex/bridges/rewritten`): each
+  domain's facts asked as a year, a quantity or a name, in the worlds'
+  wordings where a relation has one (founded, based in, elevation), new
+  ones elsewhere, retrieve and compare only; a third of the asked facts cut
+  from the texts (`cuts.jsonl`), and every shape and fact a third
+  unanswerable, so no wording predicts abstention; a cut also reaches other
+  articles stating the value next to the subject's name, and a relation the
+  subject's own name holds ("Rosta University" in Rosta) is never asked.
+  4,974 questions on the three domains. Quantities now round the same way
+  (exact decimals, half up) in the key and in the text.
+- **Delex leak check** (`python -m docta_orchestrator.delex.leaks
+  data/delex/bridges`), and the rules it led to: a word is a name when the
+  corpus writes it capitalised mid-sentence more often than lowercase
+  ("China", not "Bridge"), acronyms included, sentence starts read past
+  abbreviations ("Mt. Hood"), months and small Roman numerals excepted;
+  "c.1901" and glued units ("120mph") count as numbers. The check finds
+  each fact value digit by digit, independently of the rewriter: on the
+  three domains none stays in place (fails past 2%). Subject names made of
+  common words ("Old Bridge") are listed for the hand check (`delex.sample`:
+  the leads of each domain's best-known subjects, then random paragraphs).
+- **Delexicaliser** (`python -m docta_orchestrator.delex.build
+  data/delex/bridges --out data/delex/bridges/rewritten --names
+  data/delex/names.txt`, names from `docta-worldgen --emit-names`): every
+  word of a linked or named entity that the corpus never writes in lowercase
+  becomes an invented name, the same across the domain; years shift back by
+  30 to 150 years per article, other numbers scale by one factor per
+  article; the Wikidata facts change alike. The mapping is written apart,
+  for the leak check.
+- **Delexicalisation corpus, collected** (`python -m
+  docta_orchestrator.delex.collect bridges --out data/delex/bridges`): the
+  1,000 universities, mountains and bridges of lowest Wikidata id, each with
+  every stated value, its aliases and related entities, and its article
+  pinned to its revision with every internal link (the spans step 2 will
+  replace). Kept local, never trained on as is.
+- **Design of delexicalised training text** (`docs/design-delex.md`): real
+  Wikipedia sentences from domains outside the probe, with names and values
+  replaced by invented ones, so the core learns real English without real
+  facts in its weights.
+- **Roadmap and handoff** (`docs/ROADMAP.md`): where each chantier stands,
+  what comes next, the open issues, how we work, and what to rebuild or copy
+  when moving to another machine.
+- **Real text, frozen** (`docta_orchestrator.realtext.collect`): 200 cities
+  of the United States and 150 programming languages from Wikipedia, split
+  into sections and paragraphs and pinned to their revision, with a Wikidata
+  answer key kept apart. Collected once, never trained on: it measures how
+  far the method carries to real English.
+- **Questions on real text** (`python -m docta_orchestrator.realtext.probe
+  data/real/cities`): from
+  the answer key, years only (a city founded, a language released, a person
+  born), as retrieve, chain and compare, in the worlds' own wordings where a
+  relation exists there and tagged `new` where it does not. A question is
+  unanswerable when no text states the value for its subject (its own
+  article, or a sentence naming it), never because the key lacks it. To
+  reach a third on every shape, the sentences stating some facts are cut
+  (`redactions.jsonl`, applied when loading; `articles.jsonl` keeps the text
+  as collected), and each unanswerable question says whether its absence is
+  natural or made.
+- **Real text in the database** (`python -m docta_orchestrator.realtext.load
+  data/real/cities`): one world per domain (`real_cities`), its sources the
+  paragraphs after the cuts (cut between sentences past 120 words, one
+  reliability for all), the key in `facts`. `worlds.split` accepts `real`:
+  run `just reset-db` before loading. `just load --prune` leaves the probe in
+  place.
+- **Real-text labels fixed from the hand check** (150 questions checked by
+  Franck: answerable 8% wrong, 20% with the unsure ones; natural absence 8%;
+  redacted 0%): sentences no longer break after an initial ("John G.
+  Kemeny"), a chain's link may name a person by surname (never "Jr."), and
+  a comparison naturally lacking an answer is dropped when its order reads
+  off the two articles' other dates (20 of 48 such in cities, 10 of 62 in
+  languages; redacted ones, all found right, are kept). A year stated for
+  another event (named, incorporated) still counts: a known limit.
+- **Hand-check sample** (`python -m docta_orchestrator.realtext.sample
+  data/real/cities data/real/languages --out data/real/sample.jsonl`): so
+  many questions of each kind (answerable, natural, redacted), drawn with a
+  seed, each with the sentences that state its year, a chain's link, the
+  cuts, and for an absence the years its article holds, so the label error
+  can be reported next to the scores.
+- **`just real cities`** (or `languages`): cuts and asks, loads, runs the
+  baselines and the trained cores on the domain, and scores them; `just
+  steps` shows a column for each domain scored.
+- **Real text through the loop, scored**: `python -m docta_orchestrator.baseline`
+  and `python -m docta_eval` take a prepared domain folder (`data/real/cities`)
+  as well as a split. Scores add breakdowns by shape and by kind of absence;
+  the worlds' fact citations show `—`, and *supported* (a cited paragraph
+  holds the year and is the entity's own article or names it) stands in for
+  them, weaker and labelled so; so do the reflection measures that need
+  them. Any value the texts state for the year asked is a right answer.
+  A test keeps the answer key out of every
+  module but the probe's own, the scorer, and the runner's question texts.
+- **The method, step by step** (`just steps`): one row per step (search,
+  judge, read, dig, confront, conclude, human) and per measure, on test, `val`
+  and `ood` side by side, with the change since the last release's snapshot
+  in `scores/`, kept in the repository. `just human` now also saves its scores
+  (`predictions/<split>/human/scores.json`).
+- **Overlap flag for the Evaluate core** (`just fit --overlap`): each excerpt
+  word the question also holds is marked, so the core no longer has to pair
+  question and sentence templates to see the subject is there. Full data, 6
+  epochs, 3 seeds: balanced `val` accuracy 80.6–84.1% (median 83.3%) against
+  68.8–76.7% without; on `ood`, measured once, median 82.2% against 77.1% for
+  the 0.0.2 core, and the checkpoint chosen on `val` beforehand wrongly abstains
+  on 4.9% of answerable examples against 23.1%. Seeds still vary on `ood`
+  (75.5–84.0%), and a guild chain wording stays near chance on all of them.
+
+### Changed
+
+- **Comparisons are asked in three seen wordings, names first or last**: one
+  wording, wh-word first, let the core learn a fixed slot for each name. Train
+  and test now draw from three (none in val's or ood's structure), from a stream
+  of their own, so val and ood are byte-identical and only comparison questions
+  change. Scores before and after do not compare, on test or val: val now judges
+  a new wording with the names before the question word, an order train now
+  shows; only ood keeps an order never seen (names between "Which of" and the
+  predicate).
+  Run A must be retrained as the new reference.
+- **Delex names no longer shift when the collection grows**: each real name
+  starts at a pool position its spelling fixes, instead of taking the next
+  pool name in sorted order. Collecting 3,000 articles instead of 1,000 now
+  keeps 98% of the old names (it kept none); the pool grows to 3 million
+  names (`--names 3000000`, same seed), a size now fixed: positions depend
+  on it. Which words are names still follows the domain's counts.
+- **Delex after the hand check** (50 paragraphs checked by Franck: 45
+  clean, 5 with something real): words of scripts without letter case
+  (Korean, Chinese) and acronyms in capitals ("SKY") are now names, and
+  ranks from 4th up scale like other numbers (centuries, lists of
+  centuries and days written as ordinals stay; eras and units in capitals
+  such as "BC" or "MW" stay; marks inside Devanagari or Arabic words keep
+  the word whole). Four of the
+  five leaks are gone; a name made of common words ("Castle Rock") stays,
+  a known limit.
+- **Search weighs query words by rarity** (`search()`): a source scores the
+  sum of BM25's idf, within its world, of the question words it holds;
+  `ts_rank` then `source_id` break ties. Unweighted, "in", "was" and "year"
+  made the chattiest passage win. On the real-text probe the answer reaches
+  the five excerpts for 53% of answerable city retrieve questions (32%
+  before; languages 45%, 47% before); on the invented worlds' test and `ood`
+  every baseline's accuracy moves by under a point.
+
+- `just fit-read` warms up over 4000 steps by default, like `just fit`: over
+  five seeds its `val_exact` spread over 8 points instead of 24, at a median
+  3.9 points lower (59.1% against 63.0%), so runs can be compared.
+- **Pronouns, palier 2 begins**: a source names a subject again by pronoun
+  right after a sentence about it ("Kel Dorn was born in 1950. She lives in
+  Brask."): he, she or singular they (45/45/10, drawn from the world seed and
+  the person, never from the name, the verb agreeing with "they"), it for a
+  city or a guild, as subject, object (him, them) or owner (her home, its
+  ranks). A core must follow the text to know whom a sentence is about.
+  Trap sources always name their subject. The rules read a pronoun as the
+  subject of the sentence before, and find a sentence's templates by its
+  closing words (the pronoun forms bring the seen templates to tens of
+  thousands). Every split changes: rerun `just gen 42 20000`, `just load`,
+  then retrain.
+- **A richer language, palier 1**: each relation in 9 or 10 seen clauses
+  (was 4 or 5), 30 frames (was 8), eight asides (was one), 16 titles (was
+  8), three or more wordings per question, and descriptions that state and
+  imply no fact ("Varnelle, a town of some renown, ..."): about 200 distinct
+  template words (was about 90). No two relations share their distinctive
+  words, and a frame never repeats a word of its aside. The clauses held out for val and ood are unchanged, still
+  built from seen words. Every split changes: rerun `just gen 42 20000`,
+  `just load`, then retrain.
+- **JSONL v2**: each source carries the template that wrote each of its
+  sentences (`phrasings`), each question its own (`template`): ground truth
+  for diagnosis by wording, never a model input. Readers accept v2 only.
+- `just fit` defaults to `--warmup 4000 --lr 1e-3 --dropout 0.1` (was no
+  warmup, `--lr 3e-4`, no dropout): over three seeds on `val`, these got every
+  Evaluate run off the shape-alone plateau.
+- `just fit-read` keeps the epoch with the best `val_exact` instead of the
+  last: on `val`'s held phrasings the Read core peaks before the end (65.6% at
+  epoch 3, 61.5% at epoch 4 on one seed).
+- `just fit` keeps the epoch with the best `val_accuracy` instead of the
+  lowest `val_loss` (ties go to the lower loss), the score that is reported:
+  on palier 1 an overconfident core's loss rose while it got more right
+  (seed 2: 55.2% at the lowest loss, epoch 1; 71.3% at epoch 6).
+
+### Fixed
+
+- **The delexicaliser's century pattern runs in linear time**: two runs of
+  separators around an optional joining word ("14th and 15th centuries")
+  could share the same characters, so a crafted string backtracked
+  exponentially (CodeQL `py/redos`). Same matches as before, checked on
+  200,000 random strings; the delexicalised text is unchanged.
+- **The core sees the first name of a question that opens on one**: since the
+  comparison wordings that put the names first ("Varnelle or Brask: which was
+  founded earlier?"), the core read that name as an unknown word and the second
+  as the first, in the question and in every excerpt (11% of train and test
+  questions). An opening word the vocabulary lacks now reads as a name when the
+  excerpts write it too; an unseen question word ("When") stays unknown. Data
+  unchanged; models trained before it read those questions differently.
+- **Evaluate data no longer gives the label away by its excerpt count**: a
+  question already enough after its first search is now dug too (a dig that
+  adds nothing new no longer repeats the example), so 6–10 excerpt examples
+  exist on both labels, and balancing now keeps as many
+  enough as not enough within each round, so the excerpt count tells nothing
+  on any shape (val: the 2nd-round share is equal on both labels; 21,310
+  examples kept instead of 20,558). Before, every 2nd-round example of a
+  one-hop question was "not enough", and the 0.0.2 one-hop scores are a little
+  inflated by it (steady A on test: balanced 88.0 on all examples, 85.2 on
+  first-round examples alone). Regenerate `data/evaluate*` and `data/read*`
+  (Read takes the enough examples) to pick it up.
+- `search` refuses a `k` below 1 instead of reading `LIMIT 0` as "nothing
+  found" or failing in SQL; Confront ties a copy to the read source that
+  bears its credited title and says what it repeats, so two sources sharing
+  that title can no longer turn the copy into a second voice (#18).
+- `--max-minutes` no longer starts an epoch that would likely end past the
+  budget (judged on the last epoch's length; the first always runs), where
+  one long epoch could overrun it by far; an epoch is still never cut half-way, so `--resume`
+  goes on exactly. `just fit` reports missing data, and both trainers an
+  unwritable `--out`, with a message instead of a traceback (#19).
+- `just fit` and `just fit-read` refuse an empty train or val split at once,
+  saying how to get data, instead of failing on a division by zero after
+  loading (#12).
+- `just gen` stops with the world and the slot when a question slot finds
+  no question, instead of writing a world with fewer than nine questions
+  (#15). No world of `just gen 42 20000` is affected: its output is
+  unchanged, byte for byte.
+- `--trap-ratio` is documented as what it is, a ceiling: about 23% of
+  answerable retrieve questions get a trap at the default 0.3 (5% of all
+  questions). `just gen` now reports, per split, the worlds, the questions
+  and how many got a trap (#16). The data is unchanged.
+- Training no longer cuts an example longer than the core reads: a cut
+  excerpt could lose the sentence its label or answer rests on. `just fit`
+  and `just fit-read` now refuse such data, and the cores read up to 576
+  tokens (was 320, which cut 1.7% of Evaluate examples on 0.0.2's data and
+  13% on the richer language's). A checkpoint keeps the length it was
+  trained with, and `--resume` keeps it too (#13).
+
 ## [0.0.2] - 2026-11-25
 
 Trained cores take over steps of the method: the Evaluate core judges whether
@@ -187,6 +532,7 @@ sources disagree, ready for the challenge step.
   2.1), security policy, issue and pull request templates, and a test that
   keeps every package on the released version.
 
-[Unreleased]: https://github.com/antikkorps/docta-nm/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/antikkorps/docta-nm/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/antikkorps/docta-nm/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/antikkorps/docta-nm/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/antikkorps/docta-nm/releases/tag/v0.0.1

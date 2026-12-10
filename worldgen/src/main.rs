@@ -2,10 +2,10 @@ use clap::Parser;
 use docta_worldgen::corpus::Options;
 use docta_worldgen::dataset::{Config, write};
 use docta_worldgen::split::Ratios;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// Generates fictional worlds, their sources and questions as JSONL v1.
+/// Generates fictional worlds, their sources and questions as JSONL v3.
 #[derive(Parser)]
 #[command(version)]
 struct Args {
@@ -27,14 +27,40 @@ struct Args {
     /// Maximum reasoning hops per question.
     #[arg(long, default_value_t = 2, value_parser = clap::value_parser!(u8).range(1..=2))]
     max_hops: u8,
-    /// Share of answerable retrieve questions whose fact gets a trap
-    /// (contradiction, false consensus or undecidable).
+    /// Ceiling on the share of answerable retrieve questions whose fact gets
+    /// a trap (contradiction, false consensus or undecidable): one trap per
+    /// true source and none on a fact another question uses, so fewer get one
+    /// (about 23% at 0.3). The real count is reported per split.
     #[arg(long, default_value_t = 0.3, value_parser = parse_ratio)]
     trap_ratio: f64,
+    /// Share of sentences naming a second entity they state nothing about;
+    /// 0 writes none and leaves every other draw of the worlds as it is.
+    #[arg(long, default_value_t = docta_worldgen::mentions::RATE, value_parser = parse_ratio)]
+    mention_rate: f64,
+    /// Share of seen sentences written in a frame shared by several
+    /// predicates; 0 writes none and leaves every other draw as it is.
+    #[arg(long, default_value_t = docta_worldgen::shared_frames::WEIGHT, value_parser = parse_ratio)]
+    frame_weight: f64,
+    /// Share of the seen sentences no frame took written in a common form
+    /// (possessive, "there is", reported forms); 0, the default, writes none
+    /// and leaves every other draw as it is.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    common_weight: f64,
+    /// Share of the seen sentences of true sources opened by an opener
+    /// ("Still,", "In several accounts,"); 0, the default, writes none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    opener_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
     emit_templates: Option<PathBuf>,
+    /// Write `--names` invented names drawn from `--seed`, one per line, to
+    /// this file, then stop: the delexicalised corpus takes its names here.
+    #[arg(long)]
+    emit_names: Option<PathBuf>,
+    /// How many names `--emit-names` writes.
+    #[arg(long, default_value_t = 200_000)]
+    names: usize,
 }
 
 fn parse_ratio(text: &str) -> Result<f64, String> {
@@ -46,16 +72,26 @@ fn parse_ratio(text: &str) -> Result<f64, String> {
     }
 }
 
+/// Writes a side file instead of worlds.
+fn emit(path: &Path, text: &str) -> ExitCode {
+    match std::fs::write(path, text) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> ExitCode {
     let args = Args::parse();
     if let Some(path) = &args.emit_templates {
-        return match std::fs::write(path, docta_worldgen::export::seen_templates_json()) {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(e) => {
-                eprintln!("error: {e}");
-                ExitCode::FAILURE
-            }
-        };
+        return emit(path, &docta_worldgen::export::seen_templates_json());
+    }
+    if let Some(path) = &args.emit_names {
+        let mut text = docta_worldgen::pool::pool(args.seed, args.names).join("\n");
+        text.push('\n');
+        return emit(path, &text);
     }
     let cfg = Config {
         seed: args.seed,
@@ -65,12 +101,22 @@ fn main() -> ExitCode {
             unanswerable_ratio: args.unanswerable_ratio,
             max_hops: args.max_hops,
             trap_ratio: args.trap_ratio,
+            mention_rate: args.mention_rate,
+            frame_weight: args.frame_weight,
+            common_weight: args.common_weight,
+            opener_weight: args.opener_weight,
         },
     };
     match write(&cfg, &args.out) {
         Ok(counts) => {
-            for (split, n) in counts {
-                eprintln!("{}: {n} worlds", split.as_str());
+            for (split, c) in counts {
+                eprintln!(
+                    "{}: {} worlds, {} questions, {} with a trap",
+                    split.as_str(),
+                    c.worlds,
+                    c.questions,
+                    c.traps
+                );
             }
             ExitCode::SUCCESS
         }

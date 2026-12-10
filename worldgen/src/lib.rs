@@ -1,17 +1,26 @@
 //! Procedural generator of fictional worlds, their sources and questions.
 //! Deterministic by construction: no LLM, no OS randomness.
 
+pub mod clauses;
+pub mod common_forms;
 pub mod corpus;
 pub mod dataset;
 pub mod export;
+pub mod frames;
 pub mod grammar;
 pub mod jsonl;
 pub mod liars;
+pub mod mention_draws;
+pub mod mentions;
 pub mod model;
 pub mod names;
+pub mod openers;
 pub mod phrasings;
+pub mod pool;
+pub mod pronouns;
 pub mod questions;
 pub mod seed;
+pub mod shared_frames;
 pub mod sources;
 pub mod split;
 pub mod templates;
