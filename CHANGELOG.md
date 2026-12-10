@@ -11,8 +11,6 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ## [Unreleased]
 
-## [0.0.3] - 2026-12-10
-
 ### Added
 
 - **Hedges in the worlds (`docta-worldgen --hedge-weight`)**: a sentence
@@ -25,6 +23,11 @@ lines under a new version, and its GitHub Release carries the reference scores.
   wording only; off by default, every split byte for byte what it was at 0,
   and no name spells a hedge word when hedges are on. The rules read past a
   hedge to its number.
+
+## [0.0.3] - 2026-12-10
+
+### Added
+
 - **Training on a GPU (`fit --device mps|cuda`)**: the Evaluate core may
   train on the machine's GPU to go faster (a first timing on an M3: 0.41 s
   a step against 1.54 s, over 40 steps; a whole arm is still to be compared).
