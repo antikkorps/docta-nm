@@ -1,3 +1,9 @@
 [workspace]
 members = ["worldgen"]
 resolver = "3"
+
+# The worldgen guards generate thousands of worlds; unoptimised they took
+# about 35 minutes of CI. Optimising the test build cuts a cold `cargo test`
+# from 22m43s to 2m58s on 16 threads (opt-level 1: 3m28s), issue #154.
+[profile.test]
+opt-level = 2

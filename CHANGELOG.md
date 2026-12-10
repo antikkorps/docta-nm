@@ -24,6 +24,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
   and no name spells a hedge word when hedges are on. The rules read past a
   hedge to its number.
 
+### Changed
+
+- **Faster Rust tests**: `cargo test` builds optimised (`[profile.test]
+  opt-level = 2`); a cold run fell from 22m43s to 2m58s on 16 threads
+  (#154).
+
 ## [0.0.3] - 2026-12-10
 
 ### Added
