@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{DEFAULT, corpora_n};
+use common::{DEFAULT, SEED, corpora_n};
 use docta_worldgen::dataset::{Config, write};
 use docta_worldgen::jsonl::lines;
 use docta_worldgen::seed::world_seed;
@@ -25,7 +25,7 @@ fn the_guards_build_the_worlds_just_gen_writes() {
     let built: String = corpora_n(30, &DEFAULT)
         .iter()
         .enumerate()
-        .filter(|(i, _)| assign(world_seed(42, *i as u64), &ratios) == Split::Train)
+        .filter(|(i, _)| assign(world_seed(SEED, *i as u64), &ratios) == Split::Train)
         .flat_map(|(_, c)| lines(c, Split::Train))
         .map(|l| l + "\n")
         .collect();

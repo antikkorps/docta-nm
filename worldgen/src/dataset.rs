@@ -33,17 +33,37 @@ fn path(out: &Path, split: Split, staged: bool) -> PathBuf {
     out.join(format!("{}.jsonl{tail}", split.as_str()))
 }
 
-/// Writes every world to the file of its split; returns what each split holds.
-/// Splits are staged as `.partial` files and replace the previous ones only
-/// once every world is written: a failure or a panic mid-way leaves the last
-/// good dataset whole, never a half-written split beside full ones.
-pub fn write(cfg: &Config, out: &Path) -> io::Result<BTreeMap<Split, Counts>> {
+type Staged = BTreeMap<Split, BufWriter<File>>;
+
+/// One `.partial` file per split: the previous splits stay in place meanwhile.
+fn stage(out: &Path) -> io::Result<Staged> {
     fs::create_dir_all(out)?;
     let mut files = BTreeMap::new();
     for split in Split::ALL {
-        let file = File::create(path(out, split, true))?;
-        files.insert(split, BufWriter::new(file));
+        files.insert(split, BufWriter::new(File::create(path(out, split, true))?));
     }
+    Ok(files)
+}
+
+/// Replaces the previous splits once every world is written. Each split is
+/// always whole; only an interruption between these four renames (a window
+/// of microseconds) could leave splits from two runs side by side.
+fn commit(out: &Path, mut files: Staged) -> io::Result<()> {
+    for file in files.values_mut() {
+        file.flush()?;
+    }
+    drop(files);
+    for split in Split::ALL {
+        fs::rename(path(out, split, true), path(out, split, false))?;
+    }
+    Ok(())
+}
+
+/// Writes every world to the file of its split; returns what each split holds.
+/// Staged, then committed: a failure or a panic mid-way leaves the last good
+/// dataset whole, never a half-written split beside full ones.
+pub fn write(cfg: &Config, out: &Path) -> io::Result<BTreeMap<Split, Counts>> {
+    let mut files = stage(out)?;
     let mut counts: BTreeMap<Split, Counts> =
         Split::ALL.iter().map(|s| (*s, Counts::default())).collect();
     // Depends on the options only: computed once, not per world.
@@ -65,12 +85,6 @@ pub fn write(cfg: &Config, out: &Path) -> io::Result<BTreeMap<Split, Counts>> {
         count.questions += corpus.questions.len() as u64;
         count.traps += corpus.questions.iter().filter(|q| q.trap.is_some()).count() as u64;
     }
-    for file in files.values_mut() {
-        file.flush()?;
-    }
-    drop(files);
-    for split in Split::ALL {
-        fs::rename(path(out, split, true), path(out, split, false))?;
-    }
+    commit(out, files)?;
     Ok(counts)
 }

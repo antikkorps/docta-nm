@@ -37,8 +37,10 @@ fn fnv1a(bytes: &[u8]) -> u64 {
 }
 
 /// Digests of `--seed 42 --worlds 100` with the CLI defaults. A change that
-/// is meant to move the bytes updates these in the same commit and says why;
-/// a new option at its default value must never move them.
+/// is meant to move the bytes updates these (the failure prints all four,
+/// ready to paste) and `world.rs`'s `output_is_pinned` in the same commit,
+/// and says why in the CHANGELOG; a new option at its default value must
+/// never move them.
 const GOLDEN: [(&str, u64); 4] = [
     ("train", 0xe68f_1a46_5148_3c65),
     ("val", 0xbbf2_fe2a_f7f4_e4d7),
@@ -50,10 +52,15 @@ const GOLDEN: [(&str, u64); 4] = [
 fn the_default_splits_match_their_committed_digests() {
     let dir = temp_dir("golden");
     assert!(run(&dir, "100"));
-    for (split, expected) in GOLDEN {
-        let got = fnv1a(read(&dir, split).as_bytes());
-        assert_eq!(got, expected, "{split}.jsonl digest {got:#018x}");
-    }
+    let got: Vec<(&str, u64)> = GOLDEN
+        .iter()
+        .map(|(split, _)| (*split, fnv1a(read(&dir, split).as_bytes())))
+        .collect();
+    let paste: String = got
+        .iter()
+        .map(|(s, h)| format!("    (\"{s}\", {h:#018x}),\n"))
+        .collect();
+    assert_eq!(got, GOLDEN, "the splits moved; new digests:\n{paste}");
 }
 
 #[test]
@@ -73,9 +80,9 @@ fn a_failed_run_leaves_the_previous_splits_untouched() {
     let dir = temp_dir("failed");
     assert!(run(&dir, "20"));
     let before = read(&dir, "train");
-    // Any failure mid-way (an I/O error, the deliberate panic in questions.rs)
-    // must stop before a split is replaced: here the test split cannot be
-    // staged.
+    // Checks the order (stage everything, replace last). A failure mid-way
+    // (an I/O error, the deliberate panic in questions.rs) cannot be injected
+    // without a test hook; it stops before `commit` the same way this does.
     std::fs::create_dir_all(dir.join("test.jsonl.partial")).expect("blocker");
     assert!(!run(&dir, "40"));
     assert_eq!(
