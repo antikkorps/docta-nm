@@ -50,10 +50,10 @@ class CoreReadModel(CoreChainModel):
 
     def compare(self, question: str, options: tuple[str, str], read: list[Hit]) -> Found | None:
         # The option is named again after the question, as the core was trained.
-        values = [self.reader.read(f"{question} {o}", read) for o in options]
-        if any(v is None or not v[0].isdigit() for v in values):
+        a, b = (self.reader.read(f"{question} {o}", read) for o in options)
+        if a is None or b is None or not (a[0].isdigit() and b[0].isdigit()):
             return None
-        (va, sa), (vb, sb) = values
+        (va, sa), (vb, sb) = a, b
         best = winner(question, (options[0], int(va)), (options[1], int(vb)))
         return best, tuple(dict.fromkeys((sa, sb)))
 
@@ -82,7 +82,8 @@ class CoreReadModel(CoreChainModel):
         found = self.reader.read(chain.first_hop, read)
         if found is None:
             return None
-        said = tuple(h for h in bridges(chain, read).get(found[0], ()) if h.source_id == found[1])
+        stating = bridges(chain, tuple(read)).get(found[0], ())
+        said = tuple(h for h in stating if h.source_id == found[1])
         return (found[0], said) if said else None
 
     def digs(self, question: str, evidence: Evidence) -> bool:

@@ -23,6 +23,7 @@ import sys
 from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 from docta_orchestrator.jsonl import read_records
 from docta_orchestrator.search import Hit
@@ -123,7 +124,8 @@ def read_reads(path: Path) -> Iterator[ReadExample]:
                 # Anything but "bridge" would train silently as an answer target.
                 raise ValueError(f"{path}: unknown pointer head {r['head']!r}")
             hits = tuple(Hit(**h) for h in r.pop("excerpts"))
-            yield ReadExample(**{**r, "excerpts": hits, "sources": tuple(r["sources"])})
+            fields: dict[str, Any] = {**r, "excerpts": hits, "sources": tuple(r["sources"])}
+            yield ReadExample(**fields)
 
 
 def main(argv: list[str]) -> int:

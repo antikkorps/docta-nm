@@ -72,7 +72,7 @@ def said(pred: Pred, value: str | None) -> bool:
 
 def human_scores(golds: dict[Key, Gold], runs: dict, hints: dict[Key, dict]) -> dict:
     """runs: variant → (predictions, traces), each keyed like `hints`."""
-    out = {v: variant_scores(golds, runs, hints, v) for v in runs}
+    out: dict[str, object] = {v: variant_scores(golds, runs, hints, v) for v in runs}
     (alone, _), (helped, _), (misled, told) = runs["none"], runs["right"], runs["wrong"]
     failed = [k for k in hints if not right(golds[k], alone[k])]
     out["recovered"] = ratio(sum(right(golds[k], helped[k]) for k in failed), len(failed))

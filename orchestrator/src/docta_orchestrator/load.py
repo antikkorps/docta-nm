@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import psycopg
+from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from docta_orchestrator.jsonl import WorldBatch, group_worlds, read_records
@@ -90,7 +91,10 @@ def _question_row(wid: str, q: dict) -> tuple:
 
 def _copy(cur: psycopg.Cursor, table: str, columns: str, rows: list[tuple]) -> None:
     # COPY streams all rows in one round trip, unlike row-by-row INSERTs.
-    with cur.copy(f"COPY {table} ({columns}) FROM STDIN") as copy:
+    # Composed, not formatted: names are quoted as identifiers, never spliced.
+    names = sql.SQL(", ").join(sql.Identifier(c.strip()) for c in columns.split(","))
+    query = sql.SQL("COPY {} ({}) FROM STDIN").format(sql.Identifier(table), names)
+    with cur.copy(query) as copy:
         for row in rows:
             copy.write_row(row)
 

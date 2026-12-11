@@ -49,7 +49,7 @@ class CoreBridgeModel(CoreReadModel):
         said. A chain cites its link; a one-hop answer, or a link in the
         answer's own source, nothing more."""
         said = answer_sentences(read, found)
-        for name, source in links(question, read):
+        for name, source in links(question, tuple(read)):
             if name != found[0] and any(re.search(rf"\b{re.escape(name)}\b", s) for s in said):
                 return () if source == found[1] else (source,)
         return None
@@ -67,7 +67,7 @@ class CoreBridgeModel(CoreReadModel):
         # The bridge pointer always lands somewhere: only a name a sentence
         # about the subject brings in leads where the question asked (and is
         # what the Evaluate core was taught to judge after a dig).
-        return found if found[0] in revealed(question, read) else None
+        return found if found[0] in revealed(question, tuple(read)) else None
 
     def evaluate(self, framing: Framing, evidence: Evidence) -> Verdict:
         q, read = framing.question, list(evidence)

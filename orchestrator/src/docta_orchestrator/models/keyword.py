@@ -86,10 +86,10 @@ def winner(question: str, a: tuple[str, int], b: tuple[str, int]) -> str:
 
 
 def _choice(question: str, evidence: Evidence, a: str, b: str) -> Found | None:
-    found = [best_sentence(question, evidence, capitalised_words(x), "number") for x in (a, b)]
-    if None in found:
+    fa, fb = (best_sentence(question, evidence, capitalised_words(x), "number") for x in (a, b))
+    if fa is None or fb is None:
         return None
-    (va, sa), (vb, sb) = found
+    (va, sa), (vb, sb) = fa, fb
     return winner(question, (a, int(va)), (b, int(vb))), tuple(dict.fromkeys(sa + sb))
 
 

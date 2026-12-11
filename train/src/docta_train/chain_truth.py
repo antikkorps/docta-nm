@@ -30,6 +30,7 @@ def chain_bridges(records: Iterable[dict]) -> dict[Key, Bridge]:
             for fact in r["facts"]:
                 stating.setdefault(fact, r["source_id"])
         elif r["hops"] == 2 and not r["trap"]:
+            assert world is not None, "a question before its world"
             bridge = link_of(r, world, stating)
             if bridge:
                 found[(r["world_id"], r["question_id"])] = bridge

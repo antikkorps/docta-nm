@@ -42,6 +42,7 @@ test:
     cargo test -q
     uv run ruff check
     uv run ruff format --check
+    uv run ty check orchestrator/src eval/src train/src
     uv run pytest -q
 
 # Run the baseline models (fake, Evaluate rule, dig, Confront rules) on a split (test, or ood for generalisation), then score them
