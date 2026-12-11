@@ -13,6 +13,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **A core does not learn from what it reads, tested**: serving a trained
+  Evaluate or Read core on documents it never saw leaves its checkpoint file,
+  its weights and its later answers byte for byte the same, with no gradient
+  tracked; the same check catches a core that takes a training step on what
+  it reads, and one that only tracks gradients
+  (`train/tests/test_frozen_at_inference.py`). Real text is read at
+  evaluation only; this is what makes "only" checkable.
 - **Hedges in the worlds (`docta-worldgen --hedge-weight`)**: a sentence
   giving a number may give it as near, not exact: "founded in about 1432",
   "a population of roughly 5210" ("about", "around", "approximately",
