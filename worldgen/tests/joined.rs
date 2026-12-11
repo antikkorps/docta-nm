@@ -126,3 +126,33 @@ fn about_a_quarter_of_the_adjacent_pairs_are_joined() {
     let share = joined as f64 / draws as f64;
     assert!((0.2..0.3).contains(&share), "{share:.3} of {draws} pairs");
 }
+
+#[test]
+fn a_pronoun_never_follows_a_join_naming_another_it_could_stand_for() {
+    // "X lives in Y, but Z is enrolled in W. She entered the world in 1918.":
+    // she could be X or Z. The join made one sentence of two subjects, so
+    // the pronoun after it must have one antecedent only, as after a mention.
+    use docta_worldgen::pronouns::Pronoun;
+    for c in corpora_n(300, &ON) {
+        let pronoun = |id: &str| Pronoun::of(c.world.seed, c.world.entity(id).expect("entity"));
+        let subject = |fact: &str| {
+            let f = c.world.facts.iter().find(|f| f.id == fact).expect("fact");
+            f.subj.clone()
+        };
+        for s in true_sources(&c) {
+            for w in s.phrasings.windows(3) {
+                let (a, b, next) = (&w[0], &w[1], &w[2]);
+                let joined_ab = a.joined.as_ref().is_some_and(|j| j.with == b.fact);
+                if !joined_ab || next.template.contains("{s}") {
+                    continue;
+                }
+                let it = subject(&next.fact);
+                let mut others = vec![subject(&a.fact)];
+                others.extend(a.mention.iter().map(|m| m.entity.clone()));
+                for o in others.iter().filter(|o| **o != it) {
+                    assert_ne!(pronoun(o), pronoun(&it), "{}", s.text);
+                }
+            }
+        }
+    }
+}

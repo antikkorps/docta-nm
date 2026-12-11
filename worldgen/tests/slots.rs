@@ -50,9 +50,9 @@ fn a_slot_no_draw_can_fill_stops_generation() {
         mentions: &mentions,
         frames: &frames,
         common: &frames,
-        openers: &docta_worldgen::openers::OpenerDraws::new(1, 0.0),
-        hedges: &docta_worldgen::hedges::HedgeDraws::new(1, 0.0),
-        joins: &docta_worldgen::joined::JoinDraws::new(1, 0.0),
+        openers: &docta_worldgen::openers::draws(1, 0.0),
+        hedges: &docta_worldgen::hedges::draws(1, 0.0),
+        joins: &docta_worldgen::joined::draws(1, 0.0),
     };
     let sources = write(&world, &hidden, writing, &mut rng);
     let opts = Options {

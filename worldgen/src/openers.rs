@@ -14,10 +14,6 @@
 use crate::corpus::Mention;
 use crate::split::Wording;
 use crate::templates::Written;
-use rand::rngs::ChaCha8Rng;
-use rand::seq::IndexedRandom;
-use rand::{RngExt, SeedableRng};
-use std::cell::RefCell;
 use std::sync::OnceLock;
 
 /// The world's stream is 1, mentions' 2, frames' 3, common forms' 4.
@@ -108,29 +104,7 @@ fn opens_on_mention(text: &str) -> bool {
         })
 }
 
-/// The openers' own draws.
-pub struct OpenerDraws {
-    weight: f64,
-    rng: RefCell<ChaCha8Rng>,
-}
-
-impl OpenerDraws {
-    pub fn new(world_seed: u64, weight: f64) -> Self {
-        let mut rng = ChaCha8Rng::seed_from_u64(world_seed);
-        rng.set_stream(STREAM);
-        Self {
-            weight,
-            rng: RefCell::new(rng),
-        }
-    }
-
-    /// An opener for the next sentence of a true source or a false-claim
-    /// origin, or none; seen wording only, so val and ood never draw here.
-    pub fn pick(&self, wording: Wording) -> Option<&'static str> {
-        let mut rng = self.rng.borrow_mut();
-        if wording != Wording::Seen || self.weight <= 0.0 || !rng.random_bool(self.weight) {
-            return None;
-        }
-        OPENERS.choose(&mut *rng).copied()
-    }
+/// The openers' own draws (one for the next sentence of a true source or a false-claim origin).
+pub fn draws(world_seed: u64, weight: f64) -> crate::draws::WeightedDraws {
+    crate::draws::WeightedDraws::new(world_seed, STREAM, weight, &OPENERS)
 }

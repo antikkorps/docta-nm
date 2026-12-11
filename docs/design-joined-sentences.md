@@ -25,7 +25,10 @@ template pairing.
 - Two entities: "{s1} lives in {o1}, while {s2} belongs to {o2}."
 - Joiners: ", and", ", but", ", while", ", whereas", between two adjacent
   sentences of a true source. The second clause loses its capital unless it
-  opens on a name, as behind an opener. "Although ..., ..." and
+  opens on a name, as behind an opener. A pair is not joined when the
+  sentence after it is said by pronoun and the first clause names someone
+  else that pronoun could stand for: as after a mention, a pronoun keeps
+  one antecedent. "Although ..., ..." and
   "Both ... and ..." change the first clause too; they come later. A joiner
   asserts nothing checkable. "But" marks no contrast any fact records, as
   in much real text.
@@ -56,7 +59,9 @@ own:
 - each phrasing gains `joined`: null, or the other fact of its sentence and
   the joiner.
 
-The loader, the scorer's hedge rule and `just templates` read it.
+The loader checks it. No rule or scorer reads it yet: when a rule must read
+past a joiner, it will take the joiners from the seen-templates export, as
+it does the openers and hedges.
 Ground-truth rules apply: `joined` is never a model input.
 
 ## What is measured, beyond the usual criteria

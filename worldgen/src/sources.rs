@@ -43,9 +43,9 @@ pub struct Writing<'a> {
     pub mentions: &'a Draws,
     pub frames: &'a FrameDraws,
     pub common: &'a FrameDraws,
-    pub openers: &'a crate::openers::OpenerDraws,
-    pub hedges: &'a crate::hedges::HedgeDraws,
-    pub joins: &'a crate::joined::JoinDraws,
+    pub openers: &'a crate::draws::WeightedDraws,
+    pub hedges: &'a crate::draws::WeightedDraws,
+    pub joins: &'a crate::draws::WeightedDraws,
 }
 
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
@@ -104,7 +104,9 @@ fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &
         .iter()
         .zip(written)
         .map(|(f, (written, mention))| crate::joined::Unit {
+            named: named(world, &f.subj, &mention),
             fact: f.id.clone(),
+            subject: f.subj.clone(),
             written,
             mention,
         })
@@ -207,6 +209,18 @@ fn sentence<R: Rng>(
 }
 
 /// Whether the name a sentence mentions takes the pronoun `f`'s subject would.
+/// Each entity a sentence names, with its pronoun: the subject, then the
+/// mention if any (crate::joined keeps a later pronoun unambiguous).
+fn named(world: &World, subject: &str, mention: &Option<Mention>) -> Vec<(String, Pronoun)> {
+    let ids = std::iter::once(subject).chain(mention.iter().map(|m| m.entity.as_str()));
+    ids.filter_map(|id| {
+        world
+            .entity(id)
+            .map(|e| (id.to_string(), Pronoun::of(world.seed, e)))
+    })
+    .collect()
+}
+
 fn ambiguous(world: &World, f: &Fact, mention: &Option<Mention>) -> bool {
     let pronoun = |id: &str| world.entity(id).map(|e| Pronoun::of(world.seed, e));
     mention

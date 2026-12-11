@@ -257,9 +257,9 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         FrameDraws::new(world.seed, opts.frame_weight),
     );
     let common = crate::common_forms::draws(world.seed, opts.common_weight);
-    let openers = crate::openers::OpenerDraws::new(world.seed, opts.opener_weight);
-    let hedges = crate::hedges::HedgeDraws::new(world.seed, opts.hedge_weight);
-    let joins = crate::joined::JoinDraws::new(world.seed, opts.joined_weight);
+    let openers = crate::openers::draws(world.seed, opts.opener_weight);
+    let hedges = crate::hedges::draws(world.seed, opts.hedge_weight);
+    let joins = crate::joined::draws(world.seed, opts.joined_weight);
     let writing = Writing {
         wording,
         mentions: &mentions,
