@@ -1,0 +1,103 @@
+# loop-openers: the whole loop with vocabulary step 2 cores (2026-12-11)
+
+Agreed with Franck 2026-12-11 (morning plan). Written before any run.
+
+What runs: on `ood` only (step-openers' ood.jsonl is byte for byte
+step-common's, md5 3d1db15d...; test wording differs and is not the
+comparison), the cores (`run_core`) for pairs K = 1-3: Evaluate openers-e8
+sK (model.pt, kept epoch) with Read read-openers10 sK (model.pt). Same code
+as loop-common (f01e94b, worktree ~/projects/docta-nm-loop on the Ryzen),
+same database docta_vocab, same four ood world chunks, 2 torch threads per
+process. Only change against loop-common: the two cores. Scored by
+`docta_eval` as loop-common.
+
+Three pairs, not five: openers-e8 has three Evaluate seeds. Compared with
+loop-common's pairs 1-3 (same seeds) and with its 5-pair median (61.2).
+
+## Rule, fixed before launch
+Step 2 costs the loop nothing if core_read's median ood accuracy over the 3
+pairs is no more than 3 points under loop-common's 61.2 and its wrong
+abstentions no more than 3 points over 18.4. Then step 2's cores are the
+loop's cores. Otherwise Franck gets the differences per primitive.
+
+## Predictions (mine)
+- Within 3 points of 61.2: 4 in 5 (Evaluate ood 81.8 against 81.1; Read
+  1.35 under on val, inside GPU noise).
+- Median above 61.2: 2 in 5 (ood holds no openers; the gain, if any, is
+  only robustness).
+- Chains still under 20%: 4 in 5 (#144).
+- Wrong abstentions under 18.4: 2 in 5.
+
+## Reading (2026-12-11, 07:25; ood read once)
+
+core_read, median over pairs 1-3 (per pair), against loop-common:
+
+| | loop-common (5 pairs) | loop-common pairs 1-3 | loop-openers pairs 1-3 |
+| --- | --- | --- | --- |
+| ood accuracy | 61.2 | 57.4 61.3 61.5 | **56.5** (56.3 56.5 62.0) |
+| wrong abstentions | 18.4 | 20.4 14.9 18.4 | 18.6 (20.4 18.6 13.4) |
+| citation precision | 78.3 | 78.3 77.4 78.4 | 76.4 |
+| abstention F1 | 74.1 | 73.9 74.1 76.2 | 74.2 |
+| chains | 18.1 | 17.3 18.1 20.1 | 16.8 |
+| retrieve | 81.7 | 76.1 83.3 83.5 | **73.6** (73.6 71.2 81.6) |
+| compare | 80.9 | 78.9 82.6 80.9 | 81.7 |
+
+**Rule not held**: accuracy 4.7 points under 61.2 (limit 3); wrong abstentions
+held (+0.2). Predictions: within 3 points wrong; above 61.2 right (not
+above); chains under 20 right; wrong abstentions under 18.4 wrong.
+
+Observation, not yet a cause: the loss is in retrieve, and follows Read's
+seeds. read-openers10 s1-3 val exact 78.0 73.0 81.6 against read-common10's
+80.6 86.8 82.3; pair 2 (Read 73.0 against 86.8) loses 4.8 points of
+accuracy and 12.1 of retrieve, pair 3 (81.6 against 82.3) gains 0.5.
+Read's median over 10 seeds held its rule; seeds 1-3 are its weak ones.
+
+## Diagnosis on pair 2 (written before the runs)
+
+Same ood chunks and code on the Ryzen:
+(a) loop-common pair 2 (common-e8-w64 s2 + read-common10 s2), the Ryzen
+    against the Mac's 61.3: hardware check, expected within 0.5.
+(b) openers-e8 s2 + read-common10 s2: Evaluate changes alone.
+(c) common-e8-w64 s2 + read-openers10 s2: Read changes alone.
+Expected: (c) carries the loss (near 56.5), (b) near 61.3. If so the cause
+is Read seed variance, not the openers; Franck decides what follows.
+
+## Diagnosis result (2026-12-11, 07:35)
+
+ood, core_read, pair 2 (E = Evaluate, R = Read):
+
+| | accuracy | wrong abst. | retrieve | chains | compare |
+| --- | --- | --- | --- | --- | --- |
+| Mac common E + common R (loop-common) | 61.3 | 14.9 | 83.3 | 18.1 | 82.6 |
+| (a) Ryzen, same | 61.3 | 14.9 | 83.3 | 18.1 | 82.6 |
+| (b) openers E + common R | 59.4 | 18.6 | 81.5 | 15.0 | 81.8 |
+| (c) common E + openers R | 58.4 | 14.9 | 73.2 | 19.8 | 82.4 |
+| openers E + openers R (loop-openers) | 56.5 | 18.6 | 71.2 | 16.8 | 81.7 |
+
+- (a) identical to the Mac, every figure: hardware is not a cause.
+- My prediction was half right: Read carries the retrieve loss (-10.1;
+  -2.9 accuracy), but Evaluate also costs (-1.9 accuracy, +3.7 wrong
+  abstentions, chains -3.1). The two add up (-4.8).
+- Both s2 cores are their arm's weak seeds (Read val 73.0, the lowest but
+  one of 10; Evaluate val 77.8, the lowest of 3). One pair cannot separate
+  seed luck from the openers: pairing seed K with seed K is arbitrary.
+
+## Grid (agreed with Franck 2026-12-11, 07:40; written before launch)
+
+Each arm: Evaluate s1-3 x Read s1-10 = 30 combinations, ood, the Ryzen,
+same code (f01e94b), chunks and database as above. Step 1 arm: common-e8-w64
+x read-common10; step 2 arm: openers-e8 x read-openers10. The diagonal
+(K, K) for K = 1-3 is reused from loop-common (Mac) and loop-openers (Ryzen):
+(a) showed the Ryzen gives the Mac's figures exactly.
+
+Rule: step 2 costs the loop nothing if core_read's median ood accuracy over
+its 30 combinations is no more than 3 points under step 1's (same grid), and
+its median wrong abstentions no more than 3 points over. Then step 2's cores
+are the loop's cores; otherwise Franck gets the differences per primitive
+and per core (median over Read seeds for each Evaluate seed, and the reverse).
+
+Predictions (mine):
+- Rule holds: 3 in 5 (Read's 10-seed median held; the pair-2 loss sat on
+  two weak seeds).
+- Step 2's median within 1 point of step 1's: 2 in 5.
+- Read seed explains more of the spread than Evaluate seed: 3 in 5.
