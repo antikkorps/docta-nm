@@ -50,3 +50,18 @@ verdict (as step 3).
 - Reference loses at least 3 points on joined two-entity examples: 3 in 5.
 - Median val within 2 points of the reference: 3 in 5.
 - Confronting does not degrade: 3 in 5.
+
+## Data check (2026-12-11, 14:40, before launch)
+
+Built on the Ryzen from 1ec0e14 (#161, merged; its tree is dev's), copied to the Mac
+(session scratchpad step-joined), all 8 SHA256SUMS verified. Loaded into docta_joined on the
+Ryzen (20,000 worlds; the confronting check runs there).
+- val and ood: byte for byte step-hedges' once "v4" is relabelled "v3" and the null
+  `joined` fields removed; their Evaluate examples identical to step-hedges'.
+- train and test differ (the joins). Worlds, questions and traps unchanged (test 1,923
+  worlds, 17,307 questions, 909 traps).
+- Evaluate examples: train 199,563 against 197,808, test 27,408 against 27,151. The extra
+  examples are dug ones: with two entities in a joined sentence, `dug_name` brings in another
+  name more often, and a dug example is kept when it adds an excerpt (as the design note says).
+  Labels are ground truth, unchanged in kind.
+- Joined sentences: about 5,500 about two entities in test (counted on 2,000 worlds: 552).
