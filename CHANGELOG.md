@@ -13,6 +13,15 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Joined sentences (`docta-worldgen --joined-weight`)**, vocabulary
+  step 4: two adjacent sentences of a true source written as one, with
+  ", and", ", but", ", while" or ", whereas" ("Varnelle was founded in
+  1432, and it lies at 300 metres."), so the core meets the joining words
+  real text is full of. Each fact keeps its own clause as its template, and
+  `joined` names the other fact and the joiner. Seen wording only, on a
+  stream of its own: off by default, every split byte for byte what it was
+  at 0 (the committed digests). A test undoes every join and finds the texts
+  of a run that joined nothing: no fact added, nothing else moved.
 - **A core does not learn from what it reads, tested**: serving a trained
   Evaluate or Read core on documents it never saw leaves its checkpoint file,
   its weights and its later answers byte for byte the same, with no gradient

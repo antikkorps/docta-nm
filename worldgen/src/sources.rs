@@ -1,7 +1,7 @@
 //! Source documents: the world's facts, minus the withheld ones, spread over
 //! short template-written texts.
 
-use crate::corpus::{Mention, Phrasing, Source};
+use crate::corpus::{Mention, Source};
 use crate::mention_draws::Draws;
 use crate::mentions;
 use crate::model::{Fact, Obj, World};
@@ -43,8 +43,9 @@ pub struct Writing<'a> {
     pub mentions: &'a Draws,
     pub frames: &'a FrameDraws,
     pub common: &'a FrameDraws,
-    pub openers: &'a crate::openers::OpenerDraws,
-    pub hedges: &'a crate::hedges::HedgeDraws,
+    pub openers: &'a crate::draws::WeightedDraws,
+    pub hedges: &'a crate::draws::WeightedDraws,
+    pub joins: &'a crate::draws::WeightedDraws,
 }
 
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
@@ -98,17 +99,19 @@ fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &
             None => (w, m),
         })
         .collect();
-    let text: Vec<&str> = written.iter().map(|(w, _)| w.text.as_str()).collect();
-    let phrasings = facts
+    // Joins come after hedges and openers: each clause is written whole first.
+    let units = facts
         .iter()
-        .zip(&written)
-        .map(|(f, (w, m))| Phrasing {
+        .zip(written)
+        .map(|(f, (written, mention))| crate::joined::Unit {
+            named: named(world, &f.subj, &mention),
             fact: f.id.clone(),
-            template: w.template.clone(),
-            mention: m.clone(),
-            joined: None,
+            subject: f.subj.clone(),
+            written,
+            mention,
         })
         .collect();
+    let (text, phrasings) = crate::joined::join(units, how.joins, how.wording);
     Source {
         id: format!("s{n}"),
         title: templates::title(name(world, &facts[0].subj), rng),
@@ -206,6 +209,18 @@ fn sentence<R: Rng>(
 }
 
 /// Whether the name a sentence mentions takes the pronoun `f`'s subject would.
+/// Each entity a sentence names, with its pronoun: the subject, then the
+/// mention if any (crate::joined keeps a later pronoun unambiguous).
+fn named(world: &World, subject: &str, mention: &Option<Mention>) -> Vec<(String, Pronoun)> {
+    let ids = std::iter::once(subject).chain(mention.iter().map(|m| m.entity.as_str()));
+    ids.filter_map(|id| {
+        world
+            .entity(id)
+            .map(|e| (id.to_string(), Pronoun::of(world.seed, e)))
+    })
+    .collect()
+}
+
 fn ambiguous(world: &World, f: &Fact, mention: &Option<Mention>) -> bool {
     let pronoun = |id: &str| world.entity(id).map(|e| Pronoun::of(world.seed, e));
     mention

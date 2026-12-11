@@ -10,12 +10,7 @@
 //! is left out): the scorer tells a hedged answer by its phrasing. Seen
 //! wording only, on a stream of its own; 0 writes none and moves no draw.
 
-use crate::split::Wording;
 use crate::templates::Written;
-use rand::rngs::ChaCha8Rng;
-use rand::seq::IndexedRandom;
-use rand::{RngExt, SeedableRng};
-use std::cell::RefCell;
 
 /// The world's stream is 1, mentions' 2, frames' 3, common forms' 4, openers' 5.
 const STREAM: u64 = 6;
@@ -75,29 +70,7 @@ fn cased(hedge: &str, opens: bool) -> String {
     }
 }
 
-/// The hedges' own draws.
-pub struct HedgeDraws {
-    weight: f64,
-    rng: RefCell<ChaCha8Rng>,
-}
-
-impl HedgeDraws {
-    pub fn new(world_seed: u64, weight: f64) -> Self {
-        let mut rng = ChaCha8Rng::seed_from_u64(world_seed);
-        rng.set_stream(STREAM);
-        Self {
-            weight,
-            rng: RefCell::new(rng),
-        }
-    }
-
-    /// A hedge for the next sentence giving a number, or none; seen wording
-    /// only, so val and ood never draw here.
-    pub fn pick(&self, wording: Wording) -> Option<&'static str> {
-        let mut rng = self.rng.borrow_mut();
-        if wording != Wording::Seen || self.weight <= 0.0 || !rng.random_bool(self.weight) {
-            return None;
-        }
-        HEDGES.choose(&mut *rng).copied()
-    }
+/// The hedges' own draws (one for the next sentence giving a number).
+pub fn draws(world_seed: u64, weight: f64) -> crate::draws::WeightedDraws {
+    crate::draws::WeightedDraws::new(world_seed, STREAM, weight, &HEDGES)
 }

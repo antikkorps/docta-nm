@@ -38,11 +38,15 @@ pub struct Options {
     /// Share of the seen sentences giving a number that hedge it ("about
     /// 1432", crate::hedges); 0 writes none, and moves no other draw.
     pub hedge_weight: f64,
+    /// Share of the pairs of adjacent seen sentences of true sources written
+    /// as one ("..., and ...", crate::joined); 0 writes none, and moves no
+    /// other draw.
+    pub joined_weight: f64,
 }
 
 /// Words a name never spells in this run: those the common forms, the
-/// openers and the hedges write, when they are written; none otherwise, so a
-/// run with all three at 0 keeps every world it had.
+/// openers, the hedges and the joiners write, when they are written; none
+/// otherwise, so a run with all of them at 0 keeps every world it had.
 pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
     let mut words = crate::common_forms::excluded_names(opts.common_weight).to_vec();
     if opts.opener_weight > 0.0 {
@@ -50,6 +54,9 @@ pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
     }
     if opts.hedge_weight > 0.0 {
         words.extend(crate::hedges::WORDS);
+    }
+    if opts.joined_weight > 0.0 {
+        words.extend(crate::joined::WORDS);
     }
     words
 }
@@ -250,8 +257,9 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         FrameDraws::new(world.seed, opts.frame_weight),
     );
     let common = crate::common_forms::draws(world.seed, opts.common_weight);
-    let openers = crate::openers::OpenerDraws::new(world.seed, opts.opener_weight);
-    let hedges = crate::hedges::HedgeDraws::new(world.seed, opts.hedge_weight);
+    let openers = crate::openers::draws(world.seed, opts.opener_weight);
+    let hedges = crate::hedges::draws(world.seed, opts.hedge_weight);
+    let joins = crate::joined::draws(world.seed, opts.joined_weight);
     let writing = Writing {
         wording,
         mentions: &mentions,
@@ -259,6 +267,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         common: &common,
         openers: &openers,
         hedges: &hedges,
+        joins: &joins,
     };
     let mut srcs = sources::write(&world, &withheld, writing, &mut rng);
     let mut questions =
