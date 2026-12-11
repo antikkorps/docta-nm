@@ -145,3 +145,35 @@ Predictions (mine):
 - A (Read alone) loses at least 3 of the 4.6 retrieve points: 3 in 5 (pair 2: Read alone -10.1).
 - B (Evaluate alone) moves wrong abstentions more than A does: 3 in 5 (pair 2: +3.7 against 0).
 - The two parts roughly add up (within 1.5 points of -4.6): 3 in 5.
+
+## Cross grid reading (2026-12-11, 19:40; ood)
+
+58 runs on the Ryzen, none failed; scored on the Mac (`score-cross.sh`,
+core_read). Medians over Evaluate s1-3 x Read s1-10 (30 cells, (2,2) from
+the pair-2 diagnosis):
+
+| arm | retrieve | accuracy | wrong abstentions | citation precision |
+| --- | --- | --- | --- | --- |
+| step 1 (Evaluate 1, Read 1) | 83.0 | 59.7 | 18.3 | 77.6 |
+| A: Evaluate 1, Read 2 | 77.6 | 57.9 | 18.4 | 75.1 |
+| B: Evaluate 2, Read 1 | 81.3 | 59.6 | 18.6 | 77.5 |
+| step 2 (Evaluate 2, Read 2) | 78.4 | 57.8 | 18.6 | 74.9 |
+
+(Step rows recomputed on the 27 grid cells: 83.0 and 78.6; the reference
+78.4 is the morning's, with the pair cells.)
+
+**Verdict by the rule: Read carries the cost.** A (Read's change alone)
+brings retrieve to 77.6, within 1 point of step 2 (78.4): -5.4 against step
+1, the whole loss and more. B (Evaluate's change alone) costs 1.7, a part
+reported beside it. Accuracy and citation precision follow the same split
+(A at step 2's level, B at step 1's).
+
+Predictions: A loses at least 3 of the 4.6 (3 in 5): right. B moves wrong
+abstentions more than A (3 in 5): right on the letter (+0.3 against +0.1)
+but both sit within noise, so no claim. The parts add up within 1.5 of
+-4.6 (3 in 5): wrong (-5.4 and -1.7 overshoot; step 2's Evaluate partly
+makes up for its Read).
+
+Next (to be agreed): where read-openers10 loses retrieve on ood (sentences
+with an opener against without, answer span position), before step 3's
+loop grid.
