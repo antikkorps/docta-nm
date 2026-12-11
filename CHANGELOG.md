@@ -64,6 +64,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Fixed
 
+- **Three blind spots a type checker found** (`ty`, now a dev tool): the
+  delexicaliser crashed on a non-finite number instead of refusing it; Read's
+  answer could in principle carry no source, which would have reached the
+  citations (now impossible by construction); the `Reader` interface did not
+  declare `bridge`, which core_bridge calls. `ty check` reports 43 remaining
+  diagnostics, invariants the types do not state yet; it joins `just test`
+  once they are fixed.
 - **Serving reads whole excerpts, as training does**: a trained core cut its
   input mid-excerpt at `max_len`, a shape training never shows (it refuses a
   longer example); now it leaves out whole the excerpts that no longer fit,

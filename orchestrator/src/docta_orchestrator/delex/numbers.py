@@ -65,7 +65,11 @@ def scaled(value: Decimal, factor: float) -> Decimal:
     """Scaled and rounded half up to as many decimals as `value` has. Exact
     decimals for the key and the text alike: a float would round 1402.5
     one way in a fact and the other in the sentence that states it."""
-    places = max(-value.as_tuple().exponent, 0)
+    exponent = value.as_tuple().exponent
+    if not isinstance(exponent, int):
+        # NaN and infinities carry a letter here, and no decimals to keep.
+        raise ValueError(f"{value} is not a finite number")
+    places = max(-exponent, 0)
     step = Decimal(1).scaleb(-places)
     return (value * Decimal(str(factor))).quantize(step, rounding=ROUND_HALF_UP)
 

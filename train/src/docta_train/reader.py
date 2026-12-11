@@ -108,16 +108,16 @@ class ReadPredictor:
         self.model.load_state_dict(saved["state"])
         self.model.eval()
 
-    def read(self, question: str, excerpts) -> tuple[str, str | None] | None:
+    def read(self, question: str, excerpts) -> tuple[str, str] | None:
         """The answer copied at the best body word, with its source."""
         return self.point(question, excerpts, bridge=False)
 
-    def bridge(self, question: str, excerpts) -> tuple[str, str | None] | None:
+    def bridge(self, question: str, excerpts) -> tuple[str, str] | None:
         """The name to search next, copied where it is said, with its source."""
         return self.point(question, excerpts, bridge=True)
 
     @torch.no_grad()
-    def point(self, question: str, excerpts, bridge: bool) -> tuple[str, str | None] | None:
+    def point(self, question: str, excerpts, bridge: bool) -> tuple[str, str] | None:
         # Whole excerpts, as training read them: a cut one is a shape never seen,
         # and an answer copied from it would cite a source half-read.
         excerpts = readable(question, excerpts, self.config.max_len)
@@ -128,4 +128,7 @@ class ReadPredictor:
             return None
         scores = self.model(ids, pad, torch.tensor([bridge]))
         at = scores.masked_fill(~allowed, float("-inf")).argmax(1).item()
-        return extract(aligned(question, excerpts), at)
+        word, source = extract(aligned(question, excerpts), at)
+        # Only body words are candidates, and every body word has its source:
+        # said here, so no caller can cite a missing one.
+        return (word, source) if source is not None else None

@@ -16,11 +16,13 @@ from docta_orchestrator.states import Evidence, Framing
 
 from docta_train.core_model import Core, CoreChainModel
 
-Reading = tuple[str, str | None]  # (answer, source id)
+Reading = tuple[str, str]  # (answer, source id)
 
 
 class Reader(Protocol):
     def read(self, question: str, excerpts: list[Hit]) -> Reading | None: ...
+
+    def bridge(self, question: str, excerpts: list[Hit]) -> Reading | None: ...
 
 
 def stated(answer: str) -> bool:
