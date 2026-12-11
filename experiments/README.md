@@ -6,6 +6,11 @@ its `PREDICTIONS.md`. That file is written **before launch**, with:
 - the rule a result must meet, with its limits in numbers;
 - my predictions, each with odds.
 
+Each protocol is committed and pushed to the `protocols` branch before its
+run starts: the commit's timestamp on GitHub shows the rules came before
+the results. One PR a day brings that branch's protocols and readings into
+`dev`.
+
 Readings are appended after the run. They report the rule's verdict, which
 predictions were right, and any diagnosis. Nothing above a reading is edited
 once the run has started. A correction is added as a dated note.
