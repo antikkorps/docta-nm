@@ -8,7 +8,7 @@ use crate::world::generate_excluding;
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Config {
@@ -28,20 +28,29 @@ pub struct Counts {
     pub traps: u64,
 }
 
+fn path(out: &Path, split: Split, staged: bool) -> PathBuf {
+    let tail = if staged { ".partial" } else { "" };
+    out.join(format!("{}.jsonl{tail}", split.as_str()))
+}
+
 /// Writes every world to the file of its split; returns what each split holds.
+/// Splits are staged as `.partial` files and replace the previous ones only
+/// once every world is written: a failure or a panic mid-way leaves the last
+/// good dataset whole, never a half-written split beside full ones.
 pub fn write(cfg: &Config, out: &Path) -> io::Result<BTreeMap<Split, Counts>> {
     fs::create_dir_all(out)?;
     let mut files = BTreeMap::new();
     for split in Split::ALL {
-        let file = File::create(out.join(format!("{}.jsonl", split.as_str())))?;
+        let file = File::create(path(out, split, true))?;
         files.insert(split, BufWriter::new(file));
     }
     let mut counts: BTreeMap<Split, Counts> =
         Split::ALL.iter().map(|s| (*s, Counts::default())).collect();
+    // Depends on the options only: computed once, not per world.
+    let extra = crate::corpus::excluded_names(&cfg.options);
     for i in 0..cfg.worlds {
         let seed = world_seed(cfg.seed, i);
         let split = assign(seed, &cfg.ratios);
-        let extra = crate::corpus::excluded_names(&cfg.options);
         let corpus = build(
             generate_excluding(&format!("w_{i:06}"), seed, &extra),
             split,
@@ -58,6 +67,10 @@ pub fn write(cfg: &Config, out: &Path) -> io::Result<BTreeMap<Split, Counts>> {
     }
     for file in files.values_mut() {
         file.flush()?;
+    }
+    drop(files);
+    for split in Split::ALL {
+        fs::rename(path(out, split, true), path(out, split, false))?;
     }
     Ok(counts)
 }

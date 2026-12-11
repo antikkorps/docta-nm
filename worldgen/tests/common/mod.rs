@@ -9,6 +9,7 @@ pub mod seal;
 use docta_worldgen::corpus::excluded_names;
 use docta_worldgen::corpus::{Corpus, Options, Source, build};
 use docta_worldgen::model::{Fact, Obj};
+use docta_worldgen::seed::world_seed;
 use docta_worldgen::split::Split;
 use docta_worldgen::world::generate_excluding;
 
@@ -66,11 +67,16 @@ pub fn corpora_n(n: u64, opts: &Options) -> Vec<Corpus> {
     corpora_in(Split::Train, n, opts)
 }
 
-/// Worlds 0..n built with `opts` as `split` writes them.
+/// The global seed `just gen` uses: the guards check the worlds it ships.
+pub const SEED: u64 = 42;
+
+/// Worlds 0..n built with `opts` as `split` writes them, each from the seed
+/// `just gen` derives for it (not the raw index).
 pub fn corpora_in(split: Split, n: u64, opts: &Options) -> Vec<Corpus> {
+    let extra = excluded_names(opts);
     (0..n)
         .map(|i| {
-            let world = generate_excluding(&format!("w_{i:06}"), i, &excluded_names(opts));
+            let world = generate_excluding(&format!("w_{i:06}"), world_seed(SEED, i), &extra);
             build(world, split, opts)
         })
         .collect()

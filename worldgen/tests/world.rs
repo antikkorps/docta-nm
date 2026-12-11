@@ -1,12 +1,14 @@
 //! World generation invariants, checked on many seeds.
 
 use docta_worldgen::model::{Kind, Obj, Pred, World};
+use docta_worldgen::seed::world_seed;
 use docta_worldgen::world::generate;
 use std::collections::BTreeSet;
 
+/// The first 200 worlds `just gen` ships (global seed 42), not raw indices.
 fn worlds() -> Vec<World> {
     (0..200)
-        .map(|i| generate(&format!("w_{i:06}"), i))
+        .map(|i| generate(&format!("w_{i:06}"), world_seed(42, i)))
         .collect()
 }
 
