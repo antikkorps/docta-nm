@@ -23,6 +23,7 @@ pub const DEFAULT: Options = Options {
     common_weight: 0.0,
     opener_weight: 0.0,
     hedge_weight: 0.0,
+    joined_weight: 0.0,
 };
 
 /// Worlds without traps.

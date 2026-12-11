@@ -9,6 +9,7 @@ pub mod export;
 pub mod frames;
 pub mod grammar;
 pub mod hedges;
+pub mod joined;
 pub mod jsonl;
 pub mod liars;
 pub mod mention_draws;

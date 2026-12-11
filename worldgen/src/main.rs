@@ -54,6 +54,10 @@ struct Args {
     /// 1432", "roughly 5210"); 0, the default, writes none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     hedge_weight: f64,
+    /// Share of the pairs of adjacent seen sentences of true sources joined
+    /// into one ("..., and ...", "..., while ..."); 0, the default, writes none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    joined_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -110,6 +114,7 @@ fn main() -> ExitCode {
             common_weight: args.common_weight,
             opener_weight: args.opener_weight,
             hedge_weight: args.hedge_weight,
+            joined_weight: args.joined_weight,
         },
     };
     match write(&cfg, &args.out) {

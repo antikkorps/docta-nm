@@ -1,7 +1,7 @@
 //! Source documents: the world's facts, minus the withheld ones, spread over
 //! short template-written texts.
 
-use crate::corpus::{Mention, Phrasing, Source};
+use crate::corpus::{Mention, Source};
 use crate::mention_draws::Draws;
 use crate::mentions;
 use crate::model::{Fact, Obj, World};
@@ -45,6 +45,7 @@ pub struct Writing<'a> {
     pub common: &'a FrameDraws,
     pub openers: &'a crate::openers::OpenerDraws,
     pub hedges: &'a crate::hedges::HedgeDraws,
+    pub joins: &'a crate::joined::JoinDraws,
 }
 
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
@@ -98,17 +99,17 @@ fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &
             None => (w, m),
         })
         .collect();
-    let text: Vec<&str> = written.iter().map(|(w, _)| w.text.as_str()).collect();
-    let phrasings = facts
+    // Joins come after hedges and openers: each clause is written whole first.
+    let units = facts
         .iter()
-        .zip(&written)
-        .map(|(f, (w, m))| Phrasing {
+        .zip(written)
+        .map(|(f, (written, mention))| crate::joined::Unit {
             fact: f.id.clone(),
-            template: w.template.clone(),
-            mention: m.clone(),
-            joined: None,
+            written,
+            mention,
         })
         .collect();
+    let (text, phrasings) = crate::joined::join(units, how.joins, how.wording);
     Source {
         id: format!("s{n}"),
         title: templates::title(name(world, &facts[0].subj), rng),

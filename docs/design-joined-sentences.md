@@ -23,9 +23,12 @@ template pairing.
 
 - One entity: "{s} was founded in {o1}, and it lies at {o2} metres."
 - Two entities: "{s1} lives in {o1}, while {s2} belongs to {o2}."
-- Joiners: ", and", ", but", ", while", "Although ..., ...",
-  "Both ... and ...". A joiner asserts nothing checkable. "But" marks no
-  contrast any fact records, as in much real text.
+- Joiners: ", and", ", but", ", while", ", whereas", between two adjacent
+  sentences of a true source. The second clause loses its capital unless it
+  opens on a name, as behind an opener. "Although ..., ..." and
+  "Both ... and ..." change the first clause too; they come later. A joiner
+  asserts nothing checkable. "But" marks no contrast any fact records, as
+  in much real text.
 - Each clause is a sentence template the worlds already write, in seen
   wording only. `val` and `ood` keep their bytes.
 - The rules of every vocabulary step hold:
@@ -36,9 +39,7 @@ template pairing.
   - the no-reading floors re-measured;
   - the share of inputs over `max_len` measured.
 - Weight 0.25, as steps 1 to 3: the steps stay comparable, and most
-  sentences stay single-fact while binding is tested. Before launch, the
-  joined two-entity sentences in `val` are counted, so the binding criterion
-  has enough of them. A 0.5 arm, measuring the dose, comes only after the
+  sentences stay single-fact while binding is tested. A 0.5 arm, measuring the dose, comes only after the
   step passes.
 - Questions do not change: one change per step. An "and" in a question
   often asks two things, which is a new question type. The wordings where
@@ -65,7 +66,10 @@ full stop (`model.sentence_ids`). That is how it learnt to tie a property to
 the name it is stated for. A sentence about two entities puts both in one
 window, so the Evaluate arm gets a binding criterion of its own: on joined
 two-entity sentences, balanced accuracy within 3 points of single-fact
-sentences of the same families. The core is not changed beforehand. If
+sentences of the same families. It is read on `test`: joins are drawn in
+seen wording only, so `val` and `ood` hold none. Counted before launch, at
+the arm's settings: about 5,500 joined two-entity sentences in `test` on
+20,000 worlds (552 on 2,000), enough for the criterion. The core is not changed beforehand. If
 binding breaks, the diagnosis comes first. A clause boundary for the local
 heads is one candidate, decided then.
 
