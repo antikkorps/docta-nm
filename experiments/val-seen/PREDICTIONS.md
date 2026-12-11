@@ -44,3 +44,43 @@ accuracy. val accuracy is the one each run logged.
 - Step 3's confronting verdict does not change (still within limits): 65 %.
 - Seen accuracy runs above val accuracy on every kept epoch (seen wording
   is easier): 85 %.
+
+## Reading (2026-12-11, 22:45)
+
+Data: seen-openers and seen-hedges, 1,382 new train-split worlds each,
+19,587 Evaluate examples; for both steps the first 20,000 worlds came out
+identical to the step's own train, val, test and ood files. Sweep on the
+Ryzen (`scratchpad/score_seen.py`, three runs killed by OOM at ten in
+parallel and rerun alone), rule applied by `scratchpad/reselect.py`
+(output `scratchpad/val-seen-reselect.out`).
+
+| run | kept epoch | val | seen | floor (1-hop, compare >= 85 on seen) |
+| --- | --- | --- | --- | --- |
+| hedges-e8 s1 | 8 -> 8 | 81.0 | 86.5 | held |
+| hedges-e8 s2 | 8 -> 8 | 82.1 | 84.7 | flagged: guild 84.7 |
+| hedges-e8 s3 | 8 -> 8 | 82.6 | 85.5 | held |
+| hedges-e8 s4 | **6 -> 8** | 80.9 | 85.6 | flagged: seat 83.9 |
+| hedges-e8 s5 | 7 -> 7 | 81.4 | 84.2 | flagged: seat 83.9 |
+| openers-e8 s1 | **5 -> 7** | 83.1 | 87.4 | held |
+| openers-e8 s2 | 7 -> 7 | 77.8 | 85.4 | held |
+| openers-e8 s3 | **6 -> 7** | 81.6 | 84.9 | held |
+| openers-e8 s4 | 6 -> 6 | 78.3 | 83.2 | held (guild 85.0) |
+| openers-e8 s5 | 7 -> 7 | 81.3 | 85.6 | held |
+
+hedges-e8 s4 on seen: city 79.6 at epoch 6, 86.7 at epoch 8: the
+selection fault of experiments/entity-value-drop, caught.
+
+**Flags: hedges-e8 3 seeds of 5, openers-e8 none.** Every flag sits on an
+entity-valued family (guild, seat) and holds at every epoch of its seed: a
+seed fault no epoch choice repairs. On seen wording, hedges-e8 learns
+entity values less reliably than openers-e8: a cost of step 3 the old rule
+could not see.
+
+Predictions: hedges-e8 s4 moved (70 %): right. A seed flagged on guild in
+each arm (60 %): wrong (openers none; hedges' flags are mostly seat).
+Seen above val on every kept epoch (85 %): right. Confronting verdict
+unchanged (65 %): pending, the three moved epochs rerun.
+
+Limit: 1,382 worlds give a noisier family score than test (openers-e8 s4
+guild 85.0 on seen, 79.7 on test). A larger seen set (4,000 worlds) would
+tighten it.
