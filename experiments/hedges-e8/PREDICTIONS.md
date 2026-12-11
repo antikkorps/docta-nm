@@ -110,7 +110,7 @@ epoch 7.
 
 Criteria on s4 / s5, AUC:
 1. val founding comparisons: 0.997 / 0.997 (> 0.9) - held
-2. test comparisons, lowest family: 0.993 birth / 0.995 founded (> 0.95) - held
+2. test comparisons, lowest family: 0.993 birth / 0.995 birth (> 0.95) - held
 3. val height comparisons: 1.000 / 1.000 (>= 0.97) - held
 4. carrier word: compare population 0.98 -> 0.26 / 0.99 -> 0.27 - held
 
