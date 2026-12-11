@@ -97,3 +97,20 @@ numbers only. What holds is a spread of entity-valued families across
 seeds in **both** arms (guild 84.7-91.3), not a cost of step 3. The floor
 flags seeds; it does not compare arms. Step 3's cost on entity values is
 not shown.
+
+### Confronting check on the epochs chosen again (2026-12-11, 23:10)
+
+Rerun for the three moved epochs only (`confront-reselected.sh`; same
+traps, Read read-full sK, code and database): hedges-e8 s4 epoch 8 fooled
+48.8, right 22.6; openers-e8 s1 epoch 7 fooled 56.0, right 35.1; openers-e8
+s3 epoch 7 fooled 63.5, right 29.6. Medians over 5:
+
+| | hedges-e8 | openers-e8 | change | limit |
+| --- | --- | --- | --- | --- |
+| fooled | 58.6 | 60.7 | -2.1 | +3 |
+| right on decidable traps | 26.7 | 29.6 | -2.9 | -3 |
+
+Within limits, as before, and still at the edge on the right share.
+Prediction "verdict unchanged" (65 %): right. Step 3 stays on hold, by
+Franck's choice, until the entity-value spread is understood (subject
+binding test, experiments/subject-binding).
