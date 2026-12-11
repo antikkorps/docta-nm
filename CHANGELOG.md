@@ -13,6 +13,10 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Experiment protocols in the repo (`experiments/`)**: each arm's
+  `PREDICTIONS.md`, written before launch (the change, the rule with its
+  limits, predictions with odds), with its readings appended. They are the
+  record behind the CHANGELOG's numbers; in git they outlive any one disk.
 - **Joined sentences (`docta-worldgen --joined-weight`)**, vocabulary
   step 4: two adjacent sentences of a true source written as one, with
   ", and", ", but", ", while" or ", whereas" ("Varnelle was founded in
