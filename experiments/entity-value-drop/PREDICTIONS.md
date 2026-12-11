@@ -68,3 +68,39 @@ larger in test than in val (that would explain val missing it).
   epoch choice sees it.
 - H0: a per-family check in epoch selection, or more seeds, and a report
   that says the instability is real.
+
+## Reading (2026-12-11, 18:00)
+
+Outputs: `scratchpad/entity-drop-{val,test,test-s4e8}.out`, script
+`scratchpad/diag_entity.py`. Recall on "enough" examples:
+
+| | s4 e6 (kept) | s4 e8 (last) | s3 e8 |
+|---|---|---|---|
+| val city | 93.0 | | 89.8 |
+| val guild | 90.3 | | 91.2 |
+| test city | 67.7 | 92.6 | 97.0 |
+| test guild | 75.1 | 77.2 | 95.7 |
+
+**Verdict by the rule: H0.** No group carries twice the family's gap: the
+largest is the question template "In which city does {s} dwell?" (43.4
+against 29.2), names and decoration spread evenly. My main bet (H3,
+decoration) is refuted; H1 20 %, H2 25 %, H0 20 %: H0 came out.
+
+**What the rule did not foresee, and explains why val missed it:** val
+holds no seen wording at all for these families. Its city and guild
+questions use one held template each ("Which city is the home of {s}?",
+"What is the guild of {s}?") and its sentences held templates ("{o} is the
+home of {s}."), while train and test share three seen question templates
+and their sentence templates. Since 2026-11-23 val measures generalisation
+to new wording only; it never measures what a core does on the wording it
+learnt. Epoch choice is therefore blind to a fault on seen wording.
+
+Two faults, then:
+- city: a selection fault. s4 recovers at its last epoch (92.6), but val
+  preferred epoch 6.
+- guild: a seed fault. s4 stays low at epoch 8 (77.2), like hedges-e8 s2
+  and openers-e8 s1 on guild.
+
+Next, to be decided with Franck: a second val part on seen wording (own
+worlds, so test stays untouched) and a per-family floor in epoch choice;
+then the guild fault read again on more seeds.
