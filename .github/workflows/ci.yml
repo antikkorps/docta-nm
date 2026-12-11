@@ -1,8 +1,16 @@
 name: CI
 
+# A push to a PR branch runs once, through pull_request; main and dev run on
+# push too, as they are what releases are cut from (#21).
 on:
   push:
+    branches: [main, dev]
   pull_request:
+
+# A newer push to the same branch or PR cancels the run it makes obsolete.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 # The job only reads the code: the token gets no write access.
 permissions:
@@ -11,6 +19,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # The job takes about 5 minutes since #155; a hung step must not hold a
+    # runner for GitHub's default 6 hours.
+    timeout-minutes: 30
     services:
       db:
         image: pgvector/pgvector:pg17

@@ -46,6 +46,11 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Changed
 
+- **CI runs once per push and is bounded**: a push to a PR branch no longer
+  runs the job twice (`push` only on `main` and `dev`), a newer push cancels
+  the run it makes obsolete, and a hung step stops after 30 minutes (#21).
+  Dependabot opens grouped monthly version updates into `dev`; security
+  updates are redone from `dev` (CONTRIBUTING.md).
 - **JSONL v4**: each phrasing gains `joined`, the other fact a sentence
   states when it joins two, with its joiner (null for one fact; ground truth,
   never a model input). Always null for now: the generator of joined
