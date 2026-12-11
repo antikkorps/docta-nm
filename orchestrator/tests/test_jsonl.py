@@ -102,3 +102,13 @@ def test_rejects_a_v3_phrasing_without_its_mention(tmp_path):
     path = write_lines(tmp_path / "a.jsonl", [WORLD, source])
     with pytest.raises(ValueError, match=r"a\.jsonl:2.*mention"):
         list(read_records(path))
+
+
+def test_rejects_a_v4_phrasing_without_its_joined(tmp_path):
+    # v4 is v3 plus the other fact a joined sentence states: a v3 line
+    # relabelled v4 must not pass.
+    phrasing = {"fact": "f1", "template": "{s} was founded in {o}.", "mention": None}
+    source = {**SOURCES[0], "phrasings": [phrasing]}
+    path = write_lines(tmp_path / "a.jsonl", [WORLD, source])
+    with pytest.raises(ValueError, match=r"a\.jsonl:2.*joined"):
+        list(read_records(path))

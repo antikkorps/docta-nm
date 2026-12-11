@@ -1,4 +1,4 @@
-"""Reading the generator's JSONL v3 output, the canonical dataset format.
+"""Reading the generator's JSONL v4 output, the canonical dataset format.
 
 Every record is checked as it is read, so any later failure is impossible or
 names the file and line to fix.
@@ -9,7 +9,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SCHEMA = "v3"
+SCHEMA = "v4"
 
 # Fields each record type must carry; `missing` is optional on questions.
 REQUIRED = {
@@ -24,8 +24,9 @@ REQUIRED = {
     ],
 }  # fmt: skip
 NESTED = {"entities": ["id", "kind", "name"], "facts": ["id", "subj", "pred", "obj"]}
-# v3 adds the mention a sentence may carry (None when it names no one else).
-PHRASING = ["fact", "template", "mention"]
+# v3 adds the mention a sentence may carry (None when it names no one else);
+# v4 the other fact a joined sentence states (None for one fact).
+PHRASING = ["fact", "template", "mention", "joined"]
 # Closed vocabularies of question fields (None = no trap, no exit expected).
 ALLOWED = {
     "trap": {None, "contradiction", "false_consensus", "undecidable"},
@@ -60,7 +61,7 @@ def read_records(path: Path) -> Iterator[Located]:
 
 
 def _problem(record: object) -> str | None:
-    """What is wrong with a parsed line, or None if it is a valid v3 record."""
+    """What is wrong with a parsed line, or None if it is a valid v4 record."""
     if not isinstance(record, dict):
         return f"expected a JSON object, got {type(record).__name__}"
     if record.get("schema") != SCHEMA:

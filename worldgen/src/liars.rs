@@ -139,6 +139,7 @@ impl<'a> Claim<'a> {
                 fact: self.fact.id.clone(),
                 template: written.template,
                 mention,
+                joined: None,
             }],
             facts: Vec::new(),
             false_claims: vec![(self.fact.id.clone(), self.wrong.clone())],

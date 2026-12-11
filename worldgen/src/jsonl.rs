@@ -1,6 +1,7 @@
-//! Serialises worlds, sources and questions as JSONL v3, one record per line:
+//! Serialises worlds, sources and questions as JSONL v4, one record per line:
 //! v1 plus the template that wrote each sentence and question (v2), plus the
-//! name a sentence may carry without a fact (v3, crate::mentions).
+//! name a sentence may carry without a fact (v3, crate::mentions), plus the
+//! other fact a joined sentence states (v4, docs/design-joined-sentences.md).
 //! Field order is fixed by the record structs, so output is byte-stable.
 
 use crate::corpus::{Corpus, Question, Source};
@@ -8,7 +9,7 @@ use crate::model::{Entity, Fact, Obj};
 use crate::split::Split;
 use serde::Serialize;
 
-pub const SCHEMA: &str = "v3";
+pub const SCHEMA: &str = "v4";
 
 #[derive(Serialize)]
 struct WorldRecord<'a> {
@@ -66,6 +67,13 @@ struct PhrasingRecord<'a> {
     fact: &'a str,
     template: &'a str,
     mention: Option<MentionRecord<'a>>,
+    joined: Option<JoinedRecord<'a>>,
+}
+
+#[derive(Serialize)]
+struct JoinedRecord<'a> {
+    with: &'a str,
+    joiner: &'a str,
 }
 
 #[derive(Serialize)]
@@ -170,6 +178,10 @@ fn source<'a>(world_id: &'a str, s: &'a Source) -> SourceRecord<'a> {
                     entity: &m.entity,
                     text: &m.text,
                     before: m.before,
+                }),
+                joined: p.joined.as_ref().map(|j| JoinedRecord {
+                    with: &j.with,
+                    joiner: &j.joiner,
                 }),
             })
             .collect(),

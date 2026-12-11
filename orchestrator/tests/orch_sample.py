@@ -1,7 +1,7 @@
-"""A tiny v3 world, shaped like the brief's example, shared by the tests."""
+"""A tiny v4 world, shaped like the brief's example, shared by the tests."""
 
 WORLD = {
-    "schema": "v3",
+    "schema": "v4",
     "type": "world",
     "world_id": "w_test01",
     "seed": 123,
@@ -17,27 +17,31 @@ WORLD = {
 }
 SOURCES = [
     {
-        "schema": "v3",
+        "schema": "v4",
         "type": "source",
         "world_id": "w_test01",
         "source_id": "s1",
         "title": "Chronicle of Varnelle",
         "reliability": 0.9,
         "text": "Varnelle was founded in 1432.",
-        "phrasings": [{"fact": "f1", "template": "{s} was founded in {o}.", "mention": None}],
+        "phrasings": [
+            {"fact": "f1", "template": "{s} was founded in {o}.", "mention": None, "joined": None}
+        ],
         "facts": ["f1"],
         "false_claims": [],
         "copy_of": None,
     },
     {
-        "schema": "v3",
+        "schema": "v4",
         "type": "source",
         "world_id": "w_test01",
         "source_id": "s2",
         "title": "Notes on Orlan Teste",
         "reliability": 0.7,
         "text": "Orlan Teste lives in Varnelle.",
-        "phrasings": [{"fact": "f2", "template": "{s} lives in {o}.", "mention": None}],
+        "phrasings": [
+            {"fact": "f2", "template": "{s} lives in {o}.", "mention": None, "joined": None}
+        ],
         "facts": ["f2"],
         "false_claims": [],
         "copy_of": None,
@@ -45,7 +49,7 @@ SOURCES = [
 ]
 QUESTIONS = [
     {
-        "schema": "v3",
+        "schema": "v4",
         "type": "question",
         "world_id": "w_test01",
         "question_id": "q1",
@@ -61,7 +65,7 @@ QUESTIONS = [
         "expected_exit": None,
     },
     {
-        "schema": "v3",
+        "schema": "v4",
         "type": "question",
         "world_id": "w_test01",
         "question_id": "q2",
