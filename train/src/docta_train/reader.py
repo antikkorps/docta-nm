@@ -12,7 +12,7 @@ from pathlib import Path
 import torch
 from torch import nn
 
-from docta_train.model import Config, CoreEvaluate, pad_batch
+from docta_train.model import Config, CoreEvaluate, pad_batch, whole
 from docta_train.reading import readable
 from docta_train.words import BODY, PAD, SRC, STOP, WORD, Vocab
 
@@ -121,7 +121,8 @@ class ReadPredictor:
         # Whole excerpts, as training read them: a cut one is a shape never seen,
         # and an answer copied from it would cite a source half-read.
         excerpts = readable(question, excerpts, self.config.max_len)
-        ids, pad = pad_batch([self.vocab.encode(question, excerpts)])
+        # A question alone past max_len is refused, as in training.
+        ids, pad = pad_batch(whole([self.vocab.encode(question, excerpts)], self.config.max_len))
         allowed = candidates(ids)
         if not allowed.any():
             return None

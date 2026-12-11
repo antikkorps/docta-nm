@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 from docta_orchestrator.search import Hit
 
-from docta_train.model import Config, CoreEvaluate, pad_batch
+from docta_train.model import Config, CoreEvaluate, pad_batch, whole
 from docta_train.reading import readable
 from docta_train.words import Vocab
 
@@ -33,5 +33,5 @@ class Predictor:
     def prob_enough(self, question: str, excerpts: Iterable[Hit]) -> float:
         # Whole excerpts, as training read them: a cut one is a shape never seen.
         excerpts = readable(question, excerpts, self.config.max_len)
-        batch = pad_batch([self.vocab.encode(question, excerpts)])
+        batch = pad_batch(whole([self.vocab.encode(question, excerpts)], self.config.max_len))
         return torch.sigmoid(self.model(*batch)).item()

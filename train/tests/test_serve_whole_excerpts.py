@@ -3,6 +3,7 @@ the first that no longer fits. Training refuses an example longer than
 max_len, so a cut excerpt is a shape no core ever saw; real articles outgrow
 the input often, invented worlds never did."""
 
+import pytest
 from docta_orchestrator.search import Hit
 from docta_train.reading import read_length
 from test_fit import TINY
@@ -34,3 +35,12 @@ def test_an_excerpt_too_long_alone_leaves_the_core_nothing_to_read(tmp_path):
     reader = read_core(tmp_path)
     assert read_length(Q, [LONG]) > TINY.max_len
     assert reader.read(Q, [LONG]) is None
+
+
+def test_a_question_longer_than_the_input_is_refused_clearly(tmp_path):
+    core, reader = evaluate_core(tmp_path / "e"), read_core(tmp_path / "r")
+    long_question = " ".join(["When was Brask founded?"] * 30)
+    for serve in (lambda: core.prob_enough(long_question, [SHORT]),
+                  lambda: reader.read(long_question, [SHORT])):  # fmt: skip
+        with pytest.raises(ValueError, match="longer than max_len"):
+            serve()
