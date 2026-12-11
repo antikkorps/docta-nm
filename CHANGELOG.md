@@ -342,6 +342,17 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Fixed
 
+- **Determinism checked against committed digests**: the four splits of
+  `--seed 42 --worlds 100` must match digests kept in the repo
+  (`worldgen/tests/determinism.rs`), so a dependency bump or a formatter change
+  that moves one byte fails a test; before, only two runs of one binary were
+  compared. Adding worlds is tested never to move the existing ones.
+- **A failed `just gen` leaves the previous splits whole**: splits are staged
+  as `.partial` files and replace the old ones only once every world is
+  written.
+- **The worldgen guards check the worlds `just gen` ships**: they built world
+  i from the raw seed i, not from the seed derived from 42; every guard holds
+  on the shipped sequence. Found by an outside review.
 - **The delexicaliser's century pattern runs in linear time**: two runs of
   separators around an optional joining word ("14th and 15th centuries")
   could share the same characters, so a crafted string backtracked
