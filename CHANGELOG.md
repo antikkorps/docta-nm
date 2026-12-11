@@ -37,6 +37,16 @@ lines under a new version, and its GitHub Release carries the reference scores.
   opt-level = 2`); a cold run fell from 22m43s to 2m58s on 16 threads
   (#154).
 
+### Fixed
+
+- **Serving reads whole excerpts, as training does**: a trained core cut its
+  input mid-excerpt at `max_len`, a shape training never shows (it refuses a
+  longer example); now it leaves out whole the excerpts that no longer fit,
+  in search order (`readable`), and Read can no longer copy an answer from a
+  source it read half of. No effect on the worlds (no `ood` question of the
+  0.0.3 loop ever reached the limit); it matters for real text. Found by an
+  outside review.
+
 ## [0.0.3] - 2026-12-10
 
 ### Added

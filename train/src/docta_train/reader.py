@@ -13,6 +13,7 @@ import torch
 from torch import nn
 
 from docta_train.model import Config, CoreEvaluate, pad_batch
+from docta_train.reading import readable
 from docta_train.words import BODY, PAD, SRC, STOP, WORD, Vocab
 
 Aligned = list[tuple[str, str | None]]  # (word, source id when in a body)
@@ -117,8 +118,10 @@ class ReadPredictor:
 
     @torch.no_grad()
     def point(self, question: str, excerpts, bridge: bool) -> tuple[str, str | None] | None:
-        excerpts = list(excerpts)
-        ids, pad = pad_batch([self.vocab.encode(question, excerpts)[: self.config.max_len]])
+        # Whole excerpts, as training read them: a cut one is a shape never seen,
+        # and an answer copied from it would cite a source half-read.
+        excerpts = readable(question, excerpts, self.config.max_len)
+        ids, pad = pad_batch([self.vocab.encode(question, excerpts)])
         allowed = candidates(ids)
         if not allowed.any():
             return None
