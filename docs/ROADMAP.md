@@ -3,7 +3,7 @@
 Where the work stands, what comes next, and how to pick it up on another
 machine or in a fresh session. The living spec keeps the vision; this file
 keeps the concrete state. Update it when a chantier moves, not only at
-releases. Last update: 2026-11-28 (evening).
+releases. Last update: 2026-12-11 (after release 0.0.3).
 
 ## How we work
 
@@ -33,11 +33,14 @@ input, determinism, branches and releases) are in `CLAUDE.md` and
 | Chantier | State | Numbers |
 |---|---|---|
 | Measurement chain (phase 0) | Done | `just baseline` |
-| Evaluate core (is what I read enough?) | Overlap flag confirmed (PR #86); full-loop `ood` to measure | `val` median 83.3% (3 seeds, 0.0.2: 76.7%); classifier `ood` median 82.2% (0.0.2: 77.1%) |
-| Read core (where is the answer?) | Trained; default warmup 4000 | `val_exact` median 59.1% over 5 seeds (spread 8 points) |
-| Language paliers | Palier 1 released (0.0.2); palier 2 begun (pronouns) | see `docs/` and the CHANGELOG |
-| Real-text probe | Done; first run 2026-11-28: cores 0%, `keyword` 4–6%; search weighted by rarity (PR #90) | labels: answerable 8% wrong (20% with unsure), natural 8%, redacted 0% |
-| Plan, Confront | Rules only (`keyword`, `majority`, `challenge`) | |
+| Whole loop (`core_read`) | 0.0.3: vocabulary step 1 cores, 5 pairs | `ood` accuracy median 61.2% (0.0.2-era step 4 cores: 56.4%); chains 18.1%; wrong abstentions 18.4% |
+| Evaluate core (is what I read enough?) | Vocabulary step 2 (openers) passed; step 3 (hedges) being read | balanced `val` 82.0%, `ood` 81.8% (step 2, 3 seeds) |
+| Read core (where is the answer?) | Trains on step 2's data (rule held, 10 seeds) | `val_exact` median 79.7% (step 1: 81.0%, inside GPU noise) |
+| Vocabulary steps | 1 (common forms) and 2 (openers) done; 3 (hedges, #142) in progress | next steps chosen from real-text coverage |
+| Real-text probe | Frozen corpora; coverage measured per step | see `docs/` |
+| Plan, Confront | Rules only (`keyword`, `majority`, `challenge`) | traps: fooled 55.6% on `ood` |
+
+The sections below keep the diagnosis history of the Evaluate core.
 
 ### Evaluate on unseen wordings (the current priority)
 
@@ -71,21 +74,23 @@ template pairing, more wordings per relation should make them disappear.
 
 ## Next, in order
 
-1. **Retrain the cores on the current worlds.** The 0.0.2 cores score 6–8%
-   on test of the current `data/*.jsonl` (pronouns since 0.0.2), and the
-   0.0.2 files (schema v1) no longer load. With the overlap flag (seed 3) the
-   full loop already reaches 27.6% on `ood` there against 6.5% (`keyword`
-   46.1%). Done with step 2's data, on 3 seeds.
-2. **Delexicalised training text** (`docs/design-delex.md`): the first
-   real-text run read nothing (unknown words, truncation); real sentences
-   with invented facts, from other domains, then retrain on 3 seeds.
-3. **Palier 2**: two facts per sentence, connectors, more question wordings
-   (the second lever against template pairing), enrich `val`, regenerate,
-   retrain Evaluate then Read on 3 seeds, release 0.0.3 on Franck's go.
-4. **Learned Plan and Confront**: after Evaluate generalises; gains are
-   first on `test`/`val`.
-5. **Human correction beyond chains**: needs a hint that steers a search
-   without supporting an answer.
+1. **Vocabulary step 3, hedges** (#142): read the Evaluate arm (hedges-e8),
+   then the orchestrator and scorer handle "about".
+2. **Whole loop with step 2 cores** (#141): 3 pairs on `ood`, against 0.0.3.
+3. **Real-text coverage on several corpora** (the probe, a legal text, a
+   finance text, a public-domain novel): rank the words frequent across all
+   of them; the next vocabulary steps follow that ranking, shared words
+   first, domain words later and outside the core.
+4. **Source-faithfulness bench, first version**: a real text turned into
+   sources, then edited (a value changed, a provision removed, one added);
+   the core must follow the document. Exploratory first, frozen once it is
+   a measure across steps. Evaluation only, never training.
+5. **What the bench shows comes first**: unknown words (vocabulary),
+   sentence structure (real sentences with invented facts, #143), or chains
+   (#144, the false "enough" after the first hop). False abstentions (#145)
+   are watched at every step.
+6. **`just ask`** (#124), then the local app (#127) and energy per question
+   (#128).
 
 ## Later ideas (not scheduled)
 
@@ -121,10 +126,8 @@ template pairing, more wordings per relation should make them disappear.
 | #21 | CI: double runs, `check.sql`, uv cache | CI |
 | #14 | CI: the training chain end to end on a tiny dataset | CI |
 | #17 | worldgen: document the invariants behind `index`/`expect` | worldgen |
-| #18 | search `k` and Confront's origin map | fixed by #75, to close |
 
-Also pending: `[profile.test]` opt-level for worldgen (a manifest change),
-dependabot (monthly, grouped), three worldgen files over ~200 lines
+Also pending: dependabot (monthly, grouped), three worldgen files over ~200 lines
 (`pronouns.rs`, `grammar.rs`, `traps.rs`).
 
 ## Moving to another machine
