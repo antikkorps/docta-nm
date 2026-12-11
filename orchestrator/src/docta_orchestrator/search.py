@@ -49,6 +49,8 @@ def weights(conn: psycopg.Connection, world_id: str, terms: list[str]) -> list[f
         [world_id, world_id, terms],
         prepare=False,
     ).fetchone()
+    # An aggregate query always returns one row, even over no source.
+    assert rows is not None
     total, counts = rows
     return [idf(total, c) for c in counts]
 

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import torch
 from torch import nn
 
-from docta_train.model import pad_batch
+from docta_train.model import CoreEvaluate, pad_batch
 
 Batch = tuple[Sequence[list[int]], torch.Tensor]  # (token ids, 0/1 labels)
 LOSS = nn.BCEWithLogitsLoss()
@@ -80,7 +80,7 @@ def require(examples: Sequence, split: str) -> None:
 WIDTH_STEP = 64
 
 
-def padded_for(model: nn.Module, sequences: Sequence[list[int]]) -> tuple[torch.Tensor, ...]:
+def padded_for(model: CoreEvaluate, sequences: Sequence[list[int]]) -> tuple[torch.Tensor, ...]:
     """The padded batch, still on the CPU: rounded to WIDTH_STEP when the
     model sits on a GPU, exactly as before on the CPU."""
     if next(model.parameters()).device.type == "cpu":
@@ -88,7 +88,7 @@ def padded_for(model: nn.Module, sequences: Sequence[list[int]]) -> tuple[torch.
     return pad_batch(sequences, WIDTH_STEP, model.config.max_len)
 
 
-def placed(model: nn.Module, sequences: Sequence[list[int]]) -> tuple[torch.Tensor, ...]:
+def placed(model: CoreEvaluate, sequences: Sequence[list[int]]) -> tuple[torch.Tensor, ...]:
     """The padded batch, on the device the model is on: batches are built on
     the CPU whatever trains, so a run differs only by where it computes."""
     device = next(model.parameters()).device
@@ -96,7 +96,7 @@ def placed(model: nn.Module, sequences: Sequence[list[int]]) -> tuple[torch.Tens
 
 
 def run_epoch(
-    model: nn.Module,
+    model: CoreEvaluate,
     optimiser: torch.optim.Optimizer,
     batches: Iterable[Batch],
     warmup: Warmup | None = None,
@@ -141,13 +141,15 @@ def norm_stats(norms: Sequence[float], clip: float) -> dict[str, float]:
     }
 
 
-def train_steps(model: nn.Module, batches: Iterable[Batch], lr: float) -> float:
+def train_steps(model: CoreEvaluate, batches: Iterable[Batch], lr: float) -> float:
     """A fresh AdamW run over `batches`, for tests and quick experiments."""
     return run_epoch(model, torch.optim.AdamW(model.parameters(), lr=lr), batches)
 
 
 @torch.no_grad()
-def judged(model: nn.Module, batches: Iterable[Batch]) -> tuple[float, torch.Tensor, torch.Tensor]:
+def judged(
+    model: CoreEvaluate, batches: Iterable[Batch]
+) -> tuple[float, torch.Tensor, torch.Tensor]:
     """Mean loss, then what the core said and what was true, in batch order."""
     model.eval()
     total, said, truth = 0.0, [], []
@@ -161,7 +163,7 @@ def judged(model: nn.Module, batches: Iterable[Batch]) -> tuple[float, torch.Ten
 
 
 def validate(
-    model: nn.Module, batches: Iterable[Batch], shapes: Sequence[str] | None = None
+    model: CoreEvaluate, batches: Iterable[Batch], shapes: Sequence[str] | None = None
 ) -> dict:
     """Loss, accuracy, and precision/recall of the "enough" class. With the
     question shape of each example, in batch order, accuracy per shape too: it

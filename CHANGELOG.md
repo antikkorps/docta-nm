@@ -46,6 +46,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Changed
 
+- **`just test` type-checks the Python packages** (`ty check`, zero
+  diagnostics): the invariants the code relied on are now stated (Frame runs
+  before any later state, an aggregate query returns a row, a question
+  follows its world), `None` results are checked before use on the real-text
+  paths, `COPY` composes its table and column names as identifiers, and a
+  score path that ends on anything but a number gives None.
 - **CI runs once per push and is bounded**: a push to a PR branch no longer
   runs the job twice (`push` only on `main` and `dev`), a newer push cancels
   the run it makes obsolete, and a hung step stops after 30 minutes (#21).
@@ -70,9 +76,7 @@ lines under a new version, and its GitHub Release carries the reference scores.
   delexicaliser crashed on a non-finite number instead of refusing it; Read's
   answer could in principle carry no source, which would have reached the
   citations (now impossible by construction); the `Reader` interface did not
-  declare `bridge`, which core_bridge calls. `ty check` reports 43 remaining
-  diagnostics, invariants the types do not state yet; it joins `just test`
-  once they are fixed.
+  declare `bridge`, which core_bridge calls.
 - **Serving reads whole excerpts, as training does**: a trained core cut its
   input mid-excerpt at `max_len`, a shape training never shows (it refuses a
   longer example); now it leaves out whole the excerpts that no longer fit,

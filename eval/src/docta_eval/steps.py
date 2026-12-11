@@ -39,11 +39,15 @@ Table = dict[str, dict[str, dict[str, float | None]]]  # step → measure → sp
 
 
 def pick(scores: dict, path: Path_) -> float | None:
+    """The number at `path`, or None when the path stops short or ends on
+    something else than a number."""
+    value: object = scores
     for key in path:
-        if not isinstance(scores, dict) or key not in scores:
+        if not isinstance(value, dict) or key not in value:
             return None
-        scores = scores[key]
-    return scores
+        value = value[key]
+    is_number = isinstance(value, int | float) and not isinstance(value, bool)
+    return float(value) if is_number else None
 
 
 def step_table(by_split: dict[str, dict | None], human: dict[str, dict] | None = None) -> Table:

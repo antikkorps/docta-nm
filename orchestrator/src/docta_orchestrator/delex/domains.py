@@ -99,7 +99,7 @@ def collect(domain: Domain, ask, limit: int) -> list[dict]:
 
 def record(domain: Domain, q: str, rows, extra, related, aliases) -> dict:
     main = years(rows, "year") if "year" in rows[0] else numbers(rows, "quantity")
-    facts = {domain.main_fact: main}
+    facts: dict[str, list] = {domain.main_fact: main}
     facts |= {fact: numbers(found.get(q, []), "value") for fact, found in extra.items()}
     facts[domain.relation[0]] = linked(related)
     names = sorted({r["alias"] for r in aliases})

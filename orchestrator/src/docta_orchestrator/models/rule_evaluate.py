@@ -144,7 +144,9 @@ def read_template(sentence: str, previous: str | None) -> list[Statement]:
     found = []
     for _, pred, template, _ in candidates(sentence):
         m = sentence_pattern(template).fullmatch(sentence)
-        subject = (m["s"] if "{s}" in template else previous) if m else None
+        if m is None:
+            continue
+        subject = m["s"] if "{s}" in template else previous
         if subject:
             found.append((subject, pred, m["o"]))
     return found

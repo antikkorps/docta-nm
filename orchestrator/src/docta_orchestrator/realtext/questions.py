@@ -61,18 +61,27 @@ def asked(e: dict) -> tuple[str, list[int]] | None:
     return None
 
 
+def asked_fact(e: dict) -> tuple[str, list[int]]:
+    """`asked(e)` where the caller already kept only entities that have one."""
+    found = asked(e)
+    if found is None:
+        raise ValueError(f"{e['qid']} has no year fact to ask about")
+    return found
+
+
 def wording(e: dict, subject: str, rng: random.Random) -> tuple[str, bool]:
     """The question for `e`'s year fact about `subject`, and whether seen."""
-    pred = ASKED[(e["kind"], asked(e)[0])]
+    pred = ASKED[(e["kind"], asked_fact(e)[0])]
     if pred is None:
         return RELEASED.format(s=subject), False
     return rng.choice(QUESTIONS[pred]).format(s=subject), True
 
 
 def retrieve(e: dict, index: Index, rng: random.Random) -> list[dict]:
-    if asked(e) is None:
+    found = asked(e)
+    if found is None:
         return []
-    fact, years = asked(e)
+    fact, years = found
     body, seen = wording(e, e["name"], rng)
     stated = index.stated(e["qid"], e["name"], years)
     gap = f"no text states the {NOUN[fact]} of {e['name']}"
@@ -90,9 +99,9 @@ def chains(e: dict, known: dict, index: Index, rng: random.Random) -> list[dict]
         target = targets[0]
         body, _ = wording(target, phrase.format(s=e["name"]), rng)
         hop = index.links((e["qid"], e["label"]), (target["qid"], target["label"]), link)
-        stated = index.stated(target["qid"], target["name"], asked(target)[1]) if hop else None
+        stated = index.stated(target["qid"], target["name"], asked_fact(target)[1]) if hop else None
         gap = f"no text ties {e['name']} to {target['name']} and states its year"
-        out.append(question(body, 2, "chain", stated, asked(target)[1],
+        out.append(question(body, 2, "chain", stated, asked_fact(target)[1],
                             [e["qid"], target["qid"]], False, gap))  # fmt: skip
     return out
 
@@ -104,10 +113,10 @@ def compare(group: list[dict], index: Index, rng: random.Random) -> list[dict]:
     pairs = [(a, b) for a, b in combinations(group, 2) if apart(a, b)]
     out = []
     for a, b in rng.sample(pairs, min(len(group), len(pairs))):
-        first = (a if max(asked(a)[1]) < min(asked(b)[1]) else b)["name"]
+        first = (a if max(asked_fact(a)[1]) < min(asked_fact(b)[1]) else b)["name"]
         seen = a["kind"] == "city"
         template = COMPARISONS["founded_in"] if seen else RELEASED_EARLIER
-        both = all(index.states(x["qid"], x["name"], asked(x)[1]) for x in (a, b))
+        both = all(index.states(x["qid"], x["name"], asked_fact(x)[1]) for x in (a, b))
         gap = f"no text states the year of both {a['name']} and {b['name']}"
         body = template.format(s=a["name"], o=b["name"])
         out.append(question(body, 1, "compare", first if both else None, [first],
@@ -146,6 +155,6 @@ def order_readable(q: dict, entities: dict, index: Index) -> bool:
     first, later = sorted(q["subjects"], key=lambda s: entities[s]["name"] != q["values"][0])
     years = [[int(m.group(1)) for s in index.own.get(x, []) for m in _YEAR.finditer(s)]
              for x in (first, later)]  # fmt: skip
-    known = max(asked(entities[first])[1])
+    known = max(asked_fact(entities[first])[1])
     dated = len(set(years[1])) >= DATED
     return dated and bool(years[0]) and min(years[1]) > known and min(years[0]) <= known

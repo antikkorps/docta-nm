@@ -15,7 +15,7 @@ from pathlib import Path
 from docta_orchestrator.realtext.gold import world
 from docta_orchestrator.realtext.load import sources
 from docta_orchestrator.realtext.probe import read
-from docta_orchestrator.realtext.questions import asked, named
+from docta_orchestrator.realtext.questions import asked_fact, named
 from docta_orchestrator.realtext.redact import apply
 from docta_orchestrator.realtext.stated import MIN_NAME, Index, mentions
 
@@ -82,7 +82,7 @@ def supported(probe: Probe, golds: list[Gold], preds: dict[Key, Pred]) -> dict:
     right = backed = 0
     for g in golds:
         p = preds.get((g.world_id, g.question_id))
-        if p is None or p.abstained or not g.accepts(p.answer):
+        if p is None or p.abstained or p.answer is None or not g.accepts(p.answer):
             continue
         right += 1
         cited = [(sid, probe.texts.get(sid, "")) for sid in sorted(p.cited_sources)]
@@ -96,7 +96,7 @@ def leans_on(q: dict, probe: Probe, answer: str) -> list[tuple[str, list[str]]]:
     comparison, both sides' years; otherwise the year given, on the entity
     it belongs to (a chain's last)."""
     if q["shape"] == "compare":
-        return [(s, [str(v) for v in asked(probe.entities[s])[1]]) for s in q["subjects"]]
+        return [(s, [str(v) for v in asked_fact(probe.entities[s])[1]]) for s in q["subjects"]]
     return [(q["subjects"][-1], [answer])]
 
 

@@ -67,6 +67,13 @@ def run(
     return work.outcome, env.trace
 
 
+def _framed(work: Work) -> Framing:
+    """The framing every later state reads: Frame always runs first (STEPS),
+    so its absence is a broken machine, never a question to answer."""
+    assert work.framing is not None, "a state ran before Frame"
+    return work.framing
+
+
 def _exit(work: Work, why: Exit) -> tuple[State, Work]:
     return State.DONE, replace(work, outcome=Outcome(None, (), None, why))
 
@@ -79,7 +86,7 @@ def _frame(work: Work, env: Env) -> tuple[State, Work]:
 
 
 def _plan(work: Work, env: Env) -> tuple[State, Work]:
-    queries = tuple(env.model.plan(work.framing, _heard(work, env), work.round_))
+    queries = tuple(env.model.plan(_framed(work), _heard(work, env), work.round_))
     env.log(State.PLAN, round=work.round_ + 1, queries=list(queries))
     work = replace(work, queries=queries, round_=work.round_ + 1)
     return (State.CONSULT if queries else State.EVALUATE), work
@@ -116,7 +123,7 @@ def _consult(work: Work, env: Env) -> tuple[State, Work]:
 
 
 def _evaluate(work: Work, env: Env) -> tuple[State, Work]:
-    v = env.model.evaluate(work.framing, work.evidence)
+    v = env.model.evaluate(_framed(work), work.evidence)
     # "Enough" without a single excerpt is not enough: the method never states
     # anything it has not read.
     enough = v.enough and bool(work.evidence)
@@ -131,14 +138,16 @@ def _evaluate(work: Work, env: Env) -> tuple[State, Work]:
 
 
 def _confront(work: Work, env: Env) -> tuple[State, Work]:
-    c = env.model.confront(work.framing, work.evidence)
+    c = env.model.confront(_framed(work), work.evidence)
     env.log(State.CONFRONT, agreements=list(c.agreements), exit=c.exit)
     work = replace(work, confrontation=c)
     return _exit(work, c.exit) if c.exit else (State.CONCLUDE, work)
 
 
 def _conclude(work: Work, env: Env) -> tuple[State, Work]:
-    c = env.model.conclude(work.framing, work.evidence, work.confrontation)
+    # Conclude only follows Confront (STEPS), which always sets it.
+    assert work.confrontation is not None, "Conclude ran before Confront"
+    c = env.model.conclude(_framed(work), work.evidence, work.confrontation)
     consulted = {h.source_id for h in work.evidence}
     # Traceability: a model may only cite what it actually read.
     cited = tuple(s for s in c.cited if s in consulted)

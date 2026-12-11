@@ -27,7 +27,9 @@ def paragraphs(raw: list[dict], new: list[dict], domain: str) -> list[dict]:
     out = []
     for a in sorted(raw, key=lambda a: int(a["qid"][1:])):
         b = by_qid.get(a["qid"])
-        for i, (s, t) in enumerate(zip(a["sections"], b["sections"] if b else [], strict=False)):
+        if b is None:
+            continue  # no rewrite of this article: nothing to pair
+        for i, (s, t) in enumerate(zip(a["sections"], b["sections"], strict=False)):
             for j, (p, q) in enumerate(zip(s["paragraphs"], t["paragraphs"], strict=True)):
                 if len(p) > MIN_CHARS:
                     out.append({"id": f"{domain}-{a['qid']}-{i}-{j}", "domain": domain,
