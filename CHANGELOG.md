@@ -49,7 +49,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
 - **CI runs once per push and is bounded**: a push to a PR branch no longer
   runs the job twice (`push` only on `main` and `dev`), a newer push cancels
   the run it makes obsolete, and a hung step stops after 30 minutes (#21).
-  Dependabot opens grouped monthly version updates into `dev`; security
+  Dependabot opens monthly version updates into `dev`: minor and patch
+  grouped per ecosystem, each major alone, the Postgres image of
+  `docker-compose.yml` included (a test keeps CI's image the same); security
   updates are redone from `dev` (CONTRIBUTING.md).
 - **JSONL v4**: each phrasing gains `joined`, the other fact a sentence
   states when it joins two, with its joiner (null for one fact; ground truth,
