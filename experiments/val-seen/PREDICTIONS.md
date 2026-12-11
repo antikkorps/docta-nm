@@ -84,3 +84,16 @@ unchanged (65 %): pending, the three moved epochs rerun.
 Limit: 1,382 worlds give a noisier family score than test (openers-e8 s4
 guild 85.0 on seen, 79.7 on test). A larger seen set (4,000 worlds) would
 tighten it.
+
+### Correction (2026-12-11, 23:00)
+
+The reading above says hedges-e8 "learns entity values less reliably" from
+3 flags against 0. That overstates it. Medians over 5 seeds on seen, kept
+epochs, hedges-e8 against openers-e8: guild 88.8 / 88.9, seat 90.3 / 90.3,
+city 89.6 / 90.1. The flags sit within a point of the floor (84.7, 83.9,
+83.9 against openers-e8 s4's 85.0), inside the seen set's noise. And hedges
+never touch an entity value: worldgen/src/hedges.rs sets them before
+numbers only. What holds is a spread of entity-valued families across
+seeds in **both** arms (guild 84.7-91.3), not a cost of step 3. The floor
+flags seeds; it does not compare arms. Step 3's cost on entity values is
+not shown.
