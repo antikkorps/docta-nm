@@ -107,3 +107,12 @@ same recipe, data and code (dev 1e19584 worktree), GPU, in the order
 openers s4, hedges s4, openers s5, hedges s5. Then: criteria 1-4 on s4-s5,
 and the confronting check again on 5 seeds, same rule (medians over 5).
 openers-e8 s4-s5 also join the loop grid (Evaluate s1-5 x Read s1-10).
+
+## Seeds 4-5 (2026-12-11, 18:50)
+
+Kept epochs s4 6, s5 7. Carrier word, compare population: 0.95 -> 0.28 /
+0.98 -> 0.31. Confronting check on 5 seeds: see
+experiments/hedges-e8/PREDICTIONS.md (fooled median 60.7, right on
+decidable traps 30.5). Entity-value faults: s4 guild test 79.7, ood 77.9
+(too cautious), val 55.0 (too confident on held wording); s5 seat val 67.2
+only (test 89.3, ood 90.5): see experiments/entity-value-drop.

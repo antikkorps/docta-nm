@@ -102,3 +102,33 @@ same recipe, data and code (dev 1e19584 worktree), GPU, in the order
 openers s4, hedges s4, openers s5, hedges s5. Then: criteria 1-4 on s4-s5,
 and the confronting check again on 5 seeds, same rule (medians over 5).
 openers-e8 s4-s5 also join the loop grid (Evaluate s1-5 x Read s1-10).
+
+## Seeds 4-5 reading (2026-12-11, 18:50; ood read once)
+
+Kept epochs: hedges-e8 s4 epoch 6, s5 epoch 7; openers-e8 s4 epoch 6, s5
+epoch 7.
+
+Criteria on s4 / s5, AUC:
+1. val founding comparisons: 0.997 / 0.997 (> 0.9) - held
+2. test comparisons, lowest family: 0.993 birth / 0.995 founded (> 0.95) - held
+3. val height comparisons: 1.000 / 1.000 (>= 0.97) - held
+4. carrier word: compare population 0.98 -> 0.26 / 0.99 -> 0.27 - held
+
+Confronting check, core_read, 5 seeds:
+
+| | s1 | s2 | s3 | s4 | s5 | median |
+| --- | --- | --- | --- | --- | --- | --- |
+| fooled, hedges-e8 | 43.8 | 58.6 | 60.1 | 58.2 | 61.3 | 58.6 |
+| fooled, openers-e8 | 53.5 | 55.7 | 70.4 | 65.8 | 60.7 | 60.7 |
+| right on decidable traps, hedges-e8 | 24.4 | 26.7 | 29.0 | 27.6 | 32.3 | 27.6 |
+| right on decidable traps, openers-e8 | 32.5 | 26.1 | 30.5 | 28.8 | 30.8 | 30.5 |
+
+Fooled -2.1 (limit +3): held. Right on decidable traps -2.9 (limit -3):
+held, at the edge. **By the rule, over 5 seeds, the confronting check does
+not degrade.** The 3-seed verdict (-3.8) was carried by s1 (-8.1).
+
+Caveat found the same day (experiments/entity-value-drop): val holds no
+seen wording, so the kept epoch is chosen blind to faults on learnt
+wording; hedges-e8 s4 drops on test city (kept epoch 6, recovers at 8) and
+guild. Step 3 is read as passed by its rule, to be confirmed once epochs
+are chosen again with a val on seen wording.
