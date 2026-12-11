@@ -33,6 +33,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Changed
 
+- **JSONL v4**: each phrasing gains `joined`, the other fact a sentence
+  states when it joins two, with its joiner (null for one fact; ground truth,
+  never a model input). Always null for now: the generator of joined
+  sentences comes next (`docs/design-joined-sentences.md`, vocabulary step 4).
+  Apart from the schema label and the new null field, every split is byte
+  for byte what v3 wrote. The reader accepts v4 only: regenerate with
+  `just gen`.
 - **Faster Rust tests**: `cargo test` builds optimised (`[profile.test]
   opt-level = 2`); a cold run fell from 22m43s to 2m58s on 16 threads
   (#154).

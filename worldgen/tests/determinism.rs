@@ -42,10 +42,10 @@ fn fnv1a(bytes: &[u8]) -> u64 {
 /// and says why in the CHANGELOG; a new option at its default value must
 /// never move them.
 const GOLDEN: [(&str, u64); 4] = [
-    ("train", 0xe68f_1a46_5148_3c65),
-    ("val", 0xbbf2_fe2a_f7f4_e4d7),
-    ("test", 0x71e6_e291_5dcf_aabb),
-    ("ood", 0x5280_a8e0_8c11_9e58),
+    ("train", 0xdcbc_102d_c3f0_6caa),
+    ("val", 0x3a25_b722_06f1_453e),
+    ("test", 0x09a8_da83_9a6a_fe37),
+    ("ood", 0x02f5_00b4_c2ee_c70b),
 ];
 
 #[test]

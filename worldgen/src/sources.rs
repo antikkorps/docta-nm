@@ -106,6 +106,7 @@ fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &
             fact: f.id.clone(),
             template: w.template.clone(),
             mention: m.clone(),
+            joined: None,
         })
         .collect();
     Source {

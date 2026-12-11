@@ -104,6 +104,17 @@ pub struct Phrasing {
     /// Ground truth: a second entity the sentence names without stating
     /// anything about it, if any (crate::mentions).
     pub mention: Option<Mention>,
+    /// Ground truth: the other fact this sentence states, if it joins two
+    /// (crate::joined), and the joiner between them; None for one fact.
+    pub joined: Option<Joined>,
+}
+
+/// The other half of a joined sentence: `with` is its fact, `joiner` the
+/// words that join the two clauses (", and", ", while").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Joined {
+    pub with: String,
+    pub joiner: String,
 }
 
 /// A name a sentence carries next to its subject (or its bridge) without a
