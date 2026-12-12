@@ -13,6 +13,17 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Counterfactual pairs for Evaluate (`python -m docta_train.counterfactual`)**:
+  every entity has exactly one fact no source states, so seeing all of a
+  subject's other facts told the cores the asked one was missing, and most
+  learned that count instead of reading (experiments/subject-binding: one
+  unrelated fact removed flipped "not enough" to "enough" on up to 96 % of
+  city questions). For a share of the "enough" training examples, a copy
+  without the asked clause, labelled "not enough", leaves every count as it
+  was. A copy is made only when it still looks like a natural source (no
+  empty excerpt, opening on its title's subject, no pronoun left without
+  its subject); it keeps its round for balancing, and Read never learns
+  from one.
 - **Experiment protocols in the repo (`experiments/`)**: each arm's
   `PREDICTIONS.md`, written before launch (the change, the rule with its
   limits, predictions with odds), with its readings appended. They are the
