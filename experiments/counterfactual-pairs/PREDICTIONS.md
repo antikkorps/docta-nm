@@ -118,3 +118,28 @@ after the other (hedges-e8: 15 minutes for 141,102 examples). Stopped at
 09:13 once s1 and s2 had saved epoch 1, restarted one seed at a time
 (s1 to s5), each resuming from its last epoch (fit --resume), as hedges-e8's
 script did after an interruption. Nothing else changed.
+
+## Added check before reading: truncation cue (2026-12-12, written before it runs)
+
+Seen so far (exploratory, s1-s3 only, not the reading): criteria 1 and 2
+look met. A copy differs from a natural example in one more way: an
+excerpt is one sentence or clause short of the source search returned.
+A core could learn "a source looks cut, so not enough" instead of binding
+the subject, which the swap probe (nothing cut) would not catch.
+
+Check: on seen "enough" 1-hop examples (compare excluded), delete one
+sentence that does not carry the asked fact, never a source's first
+sentence (copies never do it either), never a sentence that also carries a
+required fact. The right answer stays "enough". Two variants: (a) a
+sentence stating another fact of the asked subject; (b) a sentence about
+another entity. Measured: "enough" share as written -> after, per family,
+at each seed's kept epoch, hedges-e8 at its kept epochs as reference
+(it never saw a copy, so its drop is the cue-free baseline).
+Ground truth only picks the sentence; the model reads text as usual.
+
+Rule: the cue is ruled out if, for hedges-cf, the median drop over
+families is at most 5 points above hedges-e8's in both variants, and no
+family of any seed loses more than 15 points.
+Prediction: ruled out, 70 %.
+Script: scratchpad truncation_cue.py (session folder), output in
+subject-binding/truncation-cue-*.out.
