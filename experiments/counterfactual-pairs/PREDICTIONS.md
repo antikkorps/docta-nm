@@ -143,3 +143,24 @@ family of any seed loses more than 15 points.
 Prediction: ruled out, 70 %.
 Script: scratchpad truncation_cue.py (session folder), output in
 subject-binding/truncation-cue-*.out.
+
+## Next if all three criteria hold: confronting check (2026-12-12, written before it runs)
+
+Step 3 (hedges) is on hold for the entity-value spread (val-seen reading).
+If hedges-cf passes, the same confronting check as hedges-e8's is run on it:
+step-hedges test, trap questions only (scratchpad confront-hedges/traps.jsonl,
+unchanged), whole loop (`run_core`, loop worktree f01e94b, database
+docta_hedges; the core code is identical between f01e94b and 9566afc), Read
+core read-full sK, hedges-cf sK at its kept epoch, K = 1-5, scored by
+`docta_eval` on core_read. References already measured: openers-e8 and
+hedges-e8 at their val-seen epochs (fooled 60.7 and 58.6, right on decidable
+traps 30.5 and 26.7, medians).
+Rule (step 3's): against openers-e8, the median fooled share may not rise by
+more than 3 points, the median right share on decidable traps may not fall
+by more than 3 points. Held: step 3 passes with hedges-cf's data and comes
+off hold. Not held: Franck gets the numbers.
+Predictions: fooled within limit 70 %; right on decidable traps within
+limit 55 % (hedges-e8 was at the edge, -2.9; binding should help chains of
+claims a little, not the hedges themselves).
+Runs on the Mac CPU, two at a time, beside joined-cf on mps; not started
+unless the reading below says all three criteria hold.
