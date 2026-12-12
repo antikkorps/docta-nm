@@ -209,3 +209,24 @@ against 10.6-96.9), not on val (82.6-87.1 against 80.9-82.6).
 **All three hold.** hedges-cf's data becomes the base of the next steps;
 the pairs go into the data recipe. The confronting check (section above)
 starts now.
+
+## Confronting check, reading (2026-12-12, 23:25)
+
+Run 23:07-23:18 (confront-cf.sh, outputs scratchpad confront-hedges/hedges-cf-sK-eE).
+
+| | s1 | s2 | s3 | s4 | s5 | median | openers-e8 | hedges-e8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fooled | 38.9 | 64.9 | 34.1 | 60.9 | 49.6 | 49.6 | 60.7 | 58.6 |
+| right on decidable traps | 22.5 | 29.1 | 15.6 | 28.4 | 24.0 | 24.0 | 30.5 | 26.7 |
+| wrong abstentions | 39.9 | 12.6 | 48.9 | 20.2 | 33.1 | 33.1 | 19.7 | 24.9 |
+
+Fooled -11.1 against openers-e8 (limit +3): held. Right on decidable traps
+-6.5 (limit -3): **not held** (-2.7 against hedges-e8). Predictions:
+fooled within limit (70 %) right; right share within limit (55 %) wrong.
+Seen, not yet explained: the seeds split in two. s2 and s4 behave as
+before (fooled 61-65, wrong abstentions 13-20); s1, s3, s5 abstain much
+more (wrong abstentions 33-49), are fooled less (34-50; on undecidable
+traps 33-69 against 94-99 for openers-e8) and right less. The Read core
+(read-full sK) is unchanged, so the change is in Evaluate's "not enough"
+inside the loop, on trap worlds. Step 3 stays on hold; Franck gets the
+numbers, per the rule.
