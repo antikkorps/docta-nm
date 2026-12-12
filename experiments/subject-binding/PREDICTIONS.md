@@ -122,3 +122,41 @@ Against the rule:
 Next, proposed to Franck: a targeted data fix (examples with the asked
 relation stated for another subject, labelled not enough), its rule and
 predictions written here before any run.
+
+## Follow-up (2026-12-12, 09:30): the cause is an elimination shortcut
+
+Written after the reading above, which stands. Natural near misses (the
+asked relation stated for another subject) are already in 85-99 % of
+1-hop examples, entity and numeric families alike (near_miss_stats.py): a
+generator adding more would change little. Yet hedges-e8 s5 rejects
+natural near-miss negatives (city 18 % "enough") and accepts the swap
+(97 %), on the same question templates. Ruled out in turn: the title
+naming the subject, the value (a name absent elsewhere encodes as the
+same <name> token: swapping it changes nothing, to the decimal), the
+excerpt's position, coarse statistics (excerpt count, titles, mentions,
+length: equal between labels). With the swapped sentence and every
+sentence naming the subject removed, s5 still says "enough" on 98 % (city)
+and 99 % (seat).
+
+What separates them: every entity has exactly one fact no source states
+(CLAUDE.md, "No shortcut to abstention"). On an unanswerable question the
+excerpts show all of the subject's other facts (3 of 3 for a person); on an
+answerable one, one other fact is the withheld one (2 of 3). s5 follows that
+count (withheld_cue.py). Causal check (elimination_causal.py): on natural
+"not enough" examples, deleting the sentences of ONE other fact of the
+subject (nothing about the asked fact changes, the answer stays "not
+enough"):
+
+| seed (hedges-e8) | city | guild | seat | numeric 1-hop |
+|---|---|---|---|---|
+| s5 | 18 -> 96 | 16 -> 83 | 22 -> 89 | unmoved |
+| s4 | 20 -> 95 | 14 -> 91 | 19 -> 89 | unmoved |
+| s3 | 16 -> 71 | 17 -> 94 | 15 -> 36 | unmoved |
+| s1 | 14 -> 16 | 15 -> 31 | 14 -> 15 | unmoved |
+
+Each seed's flips match its swap failures, including hedges s3 on guild
+(92.3), which binding alone did not explain. The fault is an elimination
+shortcut the generator offers on entity-valued families: seeing the
+subject's other facts answers "is the asked one stated?" without reading
+which sentence states it. Fixing it is a generator change and a rule of
+CLAUDE.md: Franck's call.
