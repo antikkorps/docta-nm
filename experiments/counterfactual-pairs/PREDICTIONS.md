@@ -164,3 +164,48 @@ limit 55 % (hedges-e8 was at the edge, -2.9; binding should help chains of
 claims a little, not the hedges themselves).
 Runs on the Mac CPU, two at a time, beside joined-cf on mps; not started
 unless the reading below says all three criteria hold.
+
+## Reading (2026-12-12, 23:15)
+
+Kept epochs (val-seen rule, seen scored on the Ryzen): s1 7, s2 8, s3 8,
+s4 6, s5 8. Scripts: elimination_causal.py, subject_swap.py,
+truncation_cue.py, score_seen.py + reselect.py (session scratchpad);
+outputs subject-binding/*-cf-* and *-hedges-cf-s5*, val-seen-cf/.
+
+1. **Elimination check** ("enough" share after one other fact of the
+   subject is removed, natural "not enough"), s1-s5:
+
+| | s1 | s2 | s3 | s4 | s5 | median | hedges-e8 median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| city | 8.3 | 11.9 | 9.9 | 12.8 | 11.9 | 11.9 | 74 |
+| guild | 12.7 | 16.4 | 10.4 | 16.1 | 16.7 | 16.1 | 91 |
+| seat | 4.8 | 8.5 | 9.1 | 9.7 | 9.1 | 9.1 | 38 |
+
+   Limit median 30, no seed above 40: **held** (max 16.7).
+2. **Swap probe** (still "enough"):
+
+| | s1 | s2 | s3 | s4 | s5 | median | hedges-e8 median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| city | 1.6 | 1.4 | 1.4 | 1.3 | 1.0 | 1.4 | 47.4 |
+| guild | 2.4 | 1.5 | 2.0 | 1.5 | 2.4 | 2.0 | 62.4 |
+| seat | 1.3 | 1.3 | 1.6 | 1.9 | 0.6 | 1.3 | 19.6 |
+
+   Limit median 20, no seed above 30: **held**. "Enough" on the written
+   examples stays 89-100 %: the core did not just say "not enough" more.
+3. **No cost**: val at kept epochs 82.6, 84.3, 87.1, 84.9, 84.5 (median
+   84.5; hedges-e8 81.4, +3.1). Numeric 1-hop families on the swap probe at
+   most 6.1 (limit median 10). Seen floor 85 held on every 1-hop and
+   compare family of every seed (lowest 90.0; hedges-e8: s2, s4, s5
+   flagged). **Held.**
+
+Truncation cue: largest drop of any family, any seed, 1.7 points (limit
+15); median drop within 0.5 of hedges-e8's in both variants. **Ruled out.**
+
+Predictions: criterion 1 (70 %) right; criterion 2 (55 %) right;
+criterion 3 (60 %) right; truncation cue ruled out (70 %) right. Seed
+spread halved (50 %): right on the entity families (swap city 1.0-1.6
+against 10.6-96.9), not on val (82.6-87.1 against 80.9-82.6).
+
+**All three hold.** hedges-cf's data becomes the base of the next steps;
+the pairs go into the data recipe. The confronting check (section above)
+starts now.
