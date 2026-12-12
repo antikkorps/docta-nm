@@ -53,13 +53,13 @@ def places(phrasings: list[dict], subject: dict[str, str]) -> dict[str, Place]:
 
 def blocked(said: list[dict], k: int, subject: dict[str, str]) -> bool:
     """Whether removing phrasing `k` leaves an oddity that would tell the
-    label: an empty source, a title (named after the first fact's subject)
-    about no one the source still speaks of, or a pronoun after it with no
-    subject left."""
+    label: an empty source, a source no longer opening on its title's
+    subject (worldgen titles a source after its first fact's subject, which
+    it opens on), or a pronoun after it with no subject left."""
     who = [subject.get(p["fact"]) for p in said]
-    rest = who[:k] + who[k + 1 :]
+    retitled = k == 0 and (len(who) < 2 or who[1] != who[0])
     leaned = k + 1 < len(said) and "{s}" not in said[k + 1]["template"] and who[k + 1] == who[k]
-    return not rest or who[0] not in rest or leaned
+    return retitled or leaned
 
 
 def without(body: str, place: Place) -> str | None:

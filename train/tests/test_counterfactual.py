@@ -169,3 +169,15 @@ def test_the_share_is_drawn_per_example_and_repeatable():
     assert a == b
     assert 70 < len(a) < 130
     assert made(records, examples, share=0.0) == []
+
+
+def test_no_copy_opens_on_someone_else_than_its_title():
+    # A natural source opens on its title's subject: even if that subject
+    # comes back later, a copy opening on another would be a copy's mark.
+    s = source(
+        "s1",
+        "Orlan Teste lives in Varnelle. Varnelle was founded in 1432. "
+        "Orlan Teste was born in 1899.",
+        [LIVES, FOUNDED, BORN],
+    )
+    assert made([WORLD, s, question("q1", ["f1"])], [example("q1", [hit(s)])]) == []

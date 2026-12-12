@@ -29,6 +29,7 @@ from docta_orchestrator.jsonl import read_records
 from docta_orchestrator.search import Hit
 
 from docta_train.evaluate_data import Example, read_examples
+from docta_train.shortcut import CF_ROUND
 
 Taught = tuple[str, str, tuple[str, ...], str]  # (question as read, answer, its sources, head)
 
@@ -96,6 +97,8 @@ def build_read_examples(
         elif r["type"] == "question":
             questions[(r["world_id"], r["question_id"])] = r
     for e in evaluated:
+        if CF_ROUND.search(e.question_id):
+            continue  # a counterfactual copy holds text no source does
         q = questions[(e.world_id, e.question_id)]
         for text, answer, sources, head in taught(q, worlds[e.world_id], e):
             yield ReadExample(
