@@ -20,6 +20,7 @@ from docta_train.evaluate_data import Example
 # word would share a shape (none do today; see worldgen's phrasings.rs).
 NAME = re.compile(r"\b[A-Z][a-z]+\b")
 NUMBER = re.compile(r"\d+")
+CF_ROUND = re.compile(r"#cf([12])$")  # see docta_train.counterfactual
 
 
 def shape(question: str) -> str:
@@ -51,10 +52,16 @@ def balance(examples: Sequence[Example], seed: int) -> list[Example]:
 
 def rounds(examples: Sequence[Example]) -> list[int]:
     """1 for a question's first example, 2 for the one after its dig. Reads
-    the input order, so examples must keep the order build_examples wrote."""
+    the input order, so examples must keep the order build_examples wrote.
+    A counterfactual copy says its source's round in its id (`q7#cf2`):
+    balanced with its own round, its excerpt count tells nothing."""
     seen: set[tuple[str, str]] = set()
     out = []
     for e in examples:
+        copied = CF_ROUND.search(e.question_id)
+        if copied:
+            out.append(int(copied.group(1)))
+            continue
         key = (e.world_id, e.question_id)
         out.append(2 if key in seen else 1)
         seen.add(key)
