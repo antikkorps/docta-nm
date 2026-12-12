@@ -165,7 +165,7 @@ claims a little, not the hedges themselves).
 Runs on the Mac CPU, two at a time, beside joined-cf on mps; not started
 unless the reading below says all three criteria hold.
 
-## Reading (2026-12-12, 23:15)
+## Reading (2026-12-12, 23:07)
 
 Kept epochs (val-seen rule, seen scored on the Ryzen): s1 7, s2 8, s3 8,
 s4 6, s5 8. Scripts: elimination_causal.py, subject_swap.py,
