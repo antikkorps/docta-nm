@@ -107,3 +107,6 @@ wrong; the order of events is right. From file times: subject-binding
 reading pushed about 07:00, follow-up about 07:45, this protocol about
 07:55, first launch about 08:00, its stop and the relaunch on 9566afc
 08:14. Every step still came before the run it governs.
+Exact, from the protocols branch's commit times: subject-binding reading
+07:35, follow-up 07:53, this protocol 08:04, launch note 08:10 (first
+launch just before it), correction and relaunch 08:15.
