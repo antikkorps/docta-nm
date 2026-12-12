@@ -98,3 +98,12 @@ as 100 % of natural ones. Rebuilt: 25,973 copies (24 %); balanced train
 also kept. read_data now skips copies. Relaunched on 9566afc, same lanes.
 Noted for the reading: a copy keeps an excerpt where search found it,
 though the clause that matched the query may be gone (a mild ranking cue).
+
+## Correction of times (2026-12-12, 08:30)
+
+The clock times in the notes above (and in experiments/subject-binding's
+reading and follow-up) were estimated, not read from the clock, and are
+wrong; the order of events is right. From file times: subject-binding
+reading pushed about 07:00, follow-up about 07:45, this protocol about
+07:55, first launch about 08:00, its stop and the relaunch on 9566afc
+08:14. Every step still came before the run it governs.
