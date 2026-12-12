@@ -110,3 +110,11 @@ reading pushed about 07:00, follow-up about 07:45, this protocol about
 Exact, from the protocols branch's commit times: subject-binding reading
 07:35, follow-up 07:53, this protocol 08:04, launch note 08:10 (first
 launch just before it), correction and relaunch 08:15.
+
+## Schedule note (2026-12-12, 09:15)
+
+Two seeds at a time on mps ran at 53.5 minutes an epoch, slower than one
+after the other (hedges-e8: 15 minutes for 141,102 examples). Stopped at
+09:13 once s1 and s2 had saved epoch 1, restarted one seed at a time
+(s1 to s5), each resuming from its last epoch (fit --resume), as hedges-e8's
+script did after an interruption. Nothing else changed.
