@@ -60,6 +60,14 @@ def test_only_what_was_judged_enough_and_holds_no_trap_is_read():
     assert read({**q, "trap": "contradiction"}) == []
 
 
+def test_counterfactual_copies_are_never_read():
+    # Evaluate's copies (docta_train.counterfactual) lack a clause on purpose:
+    # Read would learn from text no source holds.
+    q = question("q3", CHAIN, "chain", "1432", ["f9", "f1"], ["s9", "s1"])
+    copy = Example("w1", "q3#cf1", "train", CHAIN, (S9, S1), False)
+    assert list(build_read_examples([WORLD, q], [copy])) == []
+
+
 def test_a_chain_teaches_the_bridge_on_what_the_first_search_read():
     # The first search rarely reads the second hop: judged not enough, the
     # excerpts still show which name to search next, the core's pointer.
