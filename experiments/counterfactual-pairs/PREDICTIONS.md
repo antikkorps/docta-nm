@@ -66,3 +66,20 @@ back to diagnosis.
   toward "not enough" on val.
 - Seed spread on entity families (seen accuracy, max minus min) at most half
   of hedges-e8's: 50 %.
+
+## Launch note (2026-12-12, 11:50)
+
+Code: counterfactual-pairs 434562f (module + rounds() reading `#cfN`;
+training code otherwise as 1e19584, only type annotations differ), worktree
+docta-nm-cf. step-hedges is schema v3, which the current reader refuses:
+the copies were built by passing its records as plain JSON to
+`counterfactuals()` (scratchpad build_cf_v3.py), which reads only fields v3
+has. val copied, checked byte-identical.
+
+Deviation from the text above, found when building, before training: the
+share 0.5 is the draw; copies that would empty an excerpt, leave a title
+about no one left in its source, or orphan a pronoun are not made (each is
+a shape no natural source has, so it would tell the label). Made: 26,263
+copies of 110,020 "enough" train examples (24 %), not about 50 %. Balanced
+train: 182,802 examples (hedges-e8: 141,102). Two seeds at a time on mps
+(hedges-e8 ran one at a time): lanes s1, s3, s5 and s2, s4.
