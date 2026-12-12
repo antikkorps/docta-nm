@@ -1,0 +1,68 @@
+# Counterfactual pairs: closing the elimination shortcut (2026-12-12, written before the run)
+
+## Why
+
+experiments/subject-binding (follow-up) found the cause of the entity-family
+seed faults: every entity has exactly one fact no source states, so on a
+1-hop question the excerpts show all of the subject's other facts exactly
+when the asked one is missing. Most cores use that count instead of reading
+the asked sentence: deleting ONE unrelated fact of the subject from a
+natural "not enough" example flips it to "enough" (hedges-e8 s5: city 18 ->
+96, guild 16 -> 83, seat 22 -> 89), in every arm (openers-e8, joined-e8);
+only seed 1 resists. Changing which facts are withheld cannot close it: the
+subject's total visible facts equal its other facts plus the label, so
+silencing one count makes the other speak (agreed with Franck, 11:00).
+
+## What changes
+
+Only Evaluate's training examples. A new module writes, for a share of the
+"enough" examples of train, a copy without the clause stating one of the
+question's required facts (picked by a seeded draw), labelled "not enough".
+Everything else in the pair is identical: the subject's other facts, titles,
+mentions, excerpt count. No count can tell the pair apart; only reading
+whether the asked fact is stated can.
+
+- Clause, not sentence: in a joined sentence (step 4) only the asked
+  clause goes, the other is written back as a sentence of its own.
+- A copy that would leave a pronoun without its antecedent is not made (a
+  dangling "She ..." would be a cue of its own).
+- Trap questions are left out (Confront's step).
+- Each copy keeps its source example's round (first search or after a dig):
+  balance groups by round, and a round-2 copy counted as round 1 would tie
+  excerpt count to the label. Question id `<id>#cf<round>`.
+- val, test, ood and the seen sets are untouched.
+- Share 0.5 of "enough" examples: in 1-hop groups, where "enough" is the
+  majority (2 to 1), this about evens the labels, so balancing drops little.
+
+Arm **hedges-cf**: step-hedges data (experiments/val-seen) plus the pairs,
+recipe of hedges-e8 otherwise (same flags, 8 epochs), seeds 1-5; epoch kept
+by the val-seen rule (mean of val and seen accuracy).
+
+## Reading rule, fixed before
+
+Reference: hedges-e8 s1-5 at their val-seen epochs.
+
+1. **Shortcut closed**: elimination check (elimination_causal.py, natural
+   "not enough" with one other fact of the subject removed), share judged
+   "enough": median over seeds 30 or less on each of city, guild, seat, and
+   no seed above 40.
+2. **Binding**: swap probe (subject_swap.py), still-"enough" share on city,
+   guild, seat: median 20 or less, no seed above 30.
+3. **No cost**: val accuracy median at kept epochs no more than 1 point under
+   hedges-e8's; numeric 1-hop families still bind (swap probe 10 or less,
+   median); no seed under the seen floor (85) on any 1-hop or compare family.
+
+All three: hedges-cf's data becomes the base of the next steps (the pairs
+go into the data recipe). 1 and 2 without 3: Franck gets the cost. 1 fails:
+back to diagnosis.
+
+## Predictions (odds)
+
+- Criterion 1 holds: 70 %. The pairs give the count zero value on a third
+  of negatives; a core may still lean on it for the natural ones.
+- Criterion 2 holds: 55 %. Closing the count does not by itself teach the
+  core whose sentence it reads; seed 1 suggests it does once nothing else pays.
+- Criterion 3 holds: 60 %. More negatives of one kind could tip the core
+  toward "not enough" on val.
+- Seed spread on entity families (seen accuracy, max minus min) at most half
+  of hedges-e8's: 50 %.
