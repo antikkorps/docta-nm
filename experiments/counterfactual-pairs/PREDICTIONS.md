@@ -210,7 +210,7 @@ against 10.6-96.9), not on val (82.6-87.1 against 80.9-82.6).
 the pairs go into the data recipe. The confronting check (section above)
 starts now.
 
-## Confronting check, reading (2026-12-12, 23:25)
+## Confronting check, reading (2026-12-12, 23:19)
 
 Run 23:07-23:18 (confront-cf.sh, outputs scratchpad confront-hedges/hedges-cf-sK-eE).
 
