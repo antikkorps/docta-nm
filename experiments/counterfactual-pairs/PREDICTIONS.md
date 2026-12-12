@@ -83,3 +83,18 @@ a shape no natural source has, so it would tell the label). Made: 26,263
 copies of 110,020 "enough" train examples (24 %), not about 50 %. Balanced
 train: 182,802 examples (hedges-e8: 141,102). Two seeds at a time on mps
 (hedges-e8 ran one at a time): lanes s1, s3, s5 and s2, s4.
+
+## Correction (2026-12-12, 12:35), before any reading
+
+A code review (diff and this protocol only) found that a copy could open on
+another subject than its title's: removing a source's first fact left its
+title naming that subject while the text opened on someone else, which no
+natural source does (worldgen titles a source after its first fact's
+subject and opens on it). The first launch (434562f, 20 minutes in) was
+stopped and its output deleted. Fixed in 9566afc (test first), checked on
+the rebuilt data: 100 % of changed excerpts open on their title's subject,
+as 100 % of natural ones. Rebuilt: 25,973 copies (24 %); balanced train
+182,334; 23,427 copies kept by balancing, 93 % with their source question
+also kept. read_data now skips copies. Relaunched on 9566afc, same lanes.
+Noted for the reading: a copy keeps an excerpt where search found it,
+though the clause that matched the query may be gone (a mild ranking cue).
