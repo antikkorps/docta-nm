@@ -230,3 +230,33 @@ traps 33-69 against 94-99 for openers-e8) and right less. The Read core
 (read-full sK) is unchanged, so the change is in Evaluate's "not enough"
 inside the loop, on trap worlds. Step 3 stays on hold; Franck gets the
 numbers, per the rule.
+
+## Confronting check, follow-up: why s1, s3, s5 abstain (2026-12-13, exploratory)
+
+1. Every abstention on traps is Evaluate's round-1 "not enough" (one round
+   in every trace). On contradiction traps hedges-cf says "not enough" 55,
+   71, 39 % (s1, s3, s5) against 8, 13 % (s2, s4) and 1-9 % for hedges-e8
+   s2-s5 and openers-e8 s1; hedges-e8 s1 already did it (39 %).
+2. Causal (scratchpad conflict_probe.py, output subject-binding/
+   conflict-probe.out): on the round-1 excerpts of contradiction and
+   undecidable traps, drop the false-claim sources, or the true-claim ones.
+   With one value left, "enough" comes back to 98-100 % in every core; as
+   seen (two values), hedges-cf s1/s3/s5 say "enough" 24-67 %, s2/s4 87-92 %,
+   hedges-e8 s3/s5 98-100 %, hedges-e8 s1 58 %. The conflict itself drives
+   the "not enough".
+3. Where it comes from: Evaluate's training label. `enough()` labels an
+   unanswerable question "not enough", and undecidable traps are
+   unanswerable: step-hedges train holds 2,854 undecidable examples labelled
+   "not enough" beside 4,437 contradiction examples labelled "enough". Both
+   show two values for the asked fact; they differ only by reliability,
+   which Evaluate never reads. The label is not learnable from the text;
+   the best a core can do is say "enough" about 60 % of the time on a
+   conflict, which is where s1, s3, s5 sit. hedges-e8 mostly ignored it,
+   since the counting shortcut decided first; with the shortcut closed the
+   pairs expose it, they do not create it.
+4. So the cost is in the data's division of labour, not in binding: the
+   loop expects Evaluate to say "the asked fact is stated" and Confront to
+   arbitrate (`unresolved_contradiction` is Confront's exit), but the label
+   asks Evaluate to arbitrate blind. A fix (Evaluate labels an undecidable
+   trap "enough" once both claims are read, Confront keeps the exit) is a
+   design change: Franck's call. Nothing launched on it.
