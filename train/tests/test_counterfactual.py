@@ -210,3 +210,14 @@ def test_no_copy_opens_on_someone_else_than_its_title():
         [LIVES, FOUNDED, BORN],
     )
     assert made([WORLD, s, question("q1", ["f1"])], [example("q1", [hit(s)])]) == []
+
+
+def test_no_trap_copy_keeps_a_value_it_could_not_cut():
+    # worldgen writes a liar's copy with no phrasings: its claim cannot be
+    # placed, so a copy cutting the true source would still state a value
+    # yet say "not enough" under label A.
+    echo = {**source("s5", "According to Atlas s4, Orlan Teste lives in Brask.", [], "s4"),
+            "false_claims": [{"fact": "f1", "obj": "e9"}]}  # fmt: skip
+    trapped = question("q2", ["f1"], trap="false_consensus")
+    e = example("q2", [hit(PLAIN), hit(echo)])
+    assert made([WORLD, PLAIN, LIAR, echo, trapped], [e]) == []

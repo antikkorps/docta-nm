@@ -82,15 +82,19 @@ def without(body: str, place: Place) -> str | None:
 
 def index(records: Iterable[dict]) -> tuple[dict, dict, dict]:
     """(questions by key, places of each fact by source, each trap's asked
-    fact), from a split's records."""
-    worlds, subject, sources, questions, contested = {}, {}, [], {}, {}
+    fact and the sources stating it without a place), from a split's
+    records. worldgen writes a liar's copies with no phrasings."""
+    worlds, subject, sources, questions, contested, stating = {}, {}, [], {}, {}, {}
     for r in records:
         w = r["world_id"]
         if r["type"] == "world":
             worlds[w], subject[w] = r, {f["id"]: f["subj"] for f in r["facts"]}
         elif r["type"] == "source":
             sources.append(r)
-            contested.setdefault(w, set()).update(c["fact"] for c in r.get("false_claims", []))
+            false = [c["fact"] for c in r.get("false_claims", [])]
+            contested.setdefault(w, set()).update(false)
+            for fact in r.get("facts", []) + false:
+                stating.setdefault((w, fact), set()).add(r["source_id"])
         elif r["type"] == "question":
             questions[(w, r["question_id"])] = r
     said: dict[tuple[str, str], dict[str, Place]] = {}
@@ -98,16 +102,19 @@ def index(records: Iterable[dict]) -> tuple[dict, dict, dict]:
         w = s["world_id"]
         for fact, place in places(s["phrasings"], subject.get(w, {})).items():
             said.setdefault((w, fact), {})[s["source_id"]] = place
-    asked = {
-        k: asked_fact(q, worlds[k[0]], contested.get(k[0], set()))
-        for k, q in questions.items()
-        if q.get("trap")
-    }
+    asked = {}
+    for k, q in questions.items():
+        fact = asked_fact(q, worlds[k[0]], contested.get(k[0], set())) if q.get("trap") else None
+        if fact:  # with the sources stating it that no place can cut
+            asked[k] = (fact, stating[(k[0], fact)] - said.get((k[0], fact), {}).keys())
     return questions, said, asked
 
 
-def copy_without(e: Example, where: dict[str, Place]) -> Example | None:
-    """`e` with the fact's clause gone from every excerpt saying it."""
+def copy_without(e: Example, where: dict[str, Place], uncut: Iterable[str] = ()) -> Example | None:
+    """`e` with the fact's clause gone from every excerpt saying it; None if
+    an excerpt comes from a source in `uncut`, which says it with no place."""
+    if any(h.source_id in uncut for h in e.excerpts):
+        return None
     hits, cut = [], False
     for h in e.excerpts:
         if h.source_id in where:
@@ -133,12 +140,13 @@ def counterfactuals(
         rng = random.Random(f"{seed}:{e.world_id}:{e.question_id}:{r}")
         if not e.label or rng.random() >= share:
             continue
-        fact = (
-            asked[(e.world_id, e.question_id)] if q.get("trap") else rng.choice(q["required_facts"])
-        )
-        if fact is None:
-            continue
-        copy = copy_without(e, said.get((e.world_id, fact), {}))
+        if q.get("trap"):
+            if (e.world_id, e.question_id) not in asked:
+                continue
+            fact, uncut = asked[(e.world_id, e.question_id)]
+        else:
+            fact, uncut = rng.choice(q["required_facts"]), set()
+        copy = copy_without(e, said.get((e.world_id, fact), {}), uncut)
         if copy is not None:
             yield dataclasses.replace(copy, question_id=f"{e.question_id}#cf{r}")
 

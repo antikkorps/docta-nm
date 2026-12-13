@@ -48,6 +48,9 @@ def balance(examples: Sequence[Example], seed: int) -> list[Example]:
         yes, no = groups[(c, s, r, True)], groups[(c, s, r, False)]
         n = min(len(yes), len(no))
         rng = random.Random(f"{seed}:{c}:{s}:{r}")
+        if not any(i in twin for i in no):  # as every arm before was drawn
+            kept += rng.sample(yes, n) + rng.sample(no, n)
+            continue
         drawn_no = rng.sample(no, n)
         kept += drawn_yes(yes, [twin[i] for i in drawn_no if i in twin], n, rng) + drawn_no
     return [examples[i] for i in sorted(kept)]
@@ -55,10 +58,7 @@ def balance(examples: Sequence[Example], seed: int) -> list[Example]:
 
 def drawn_yes(yes: list[int], forced: list[int], n: int, rng: random.Random) -> list[int]:
     """`n` of `yes`, the originals of the kept copies among them: a copy
-    teaches only beside its original (experiments/joined-pairs). Without
-    copies, the same draw as before."""
-    if not forced:
-        return rng.sample(yes, n)
+    teaches only beside its original (experiments/joined-pairs)."""
     rest = sorted(set(yes) - set(forced))
     return forced + rng.sample(rest, n - len(forced))
 
