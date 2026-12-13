@@ -98,6 +98,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Fixed
 
+- **Counterfactual pairs stay whole and cover traps** (experiments/joined-pairs):
+  balancing the labels per shape could drop the original of a kept copy
+  (4,187 of 23,604 kept copies in joined-cf, 5,643 under trap label A), and
+  trap questions labelled "enough" had no copy at all. Balancing now keeps
+  each kept copy's original, and a trap's copy loses every value of its
+  asked fact, true or false, and says "not enough".
 - **Three blind spots a type checker found** (`ty`, now a dev tool): the
   delexicaliser crashed on a non-finite number instead of refusing it; Read's
   answer could in principle carry no source, which would have reached the
