@@ -124,3 +124,5 @@ joined-pairs s1-3 at kept epochs. Ground truth only selects the groups.
 Neither holds -> no new arm from this; more diagnosis first. H1 holds ->
 trap-swap protocol (draft, replace each stating excerpt by a same-subject
 source that does not state the fact) to settle with Franck.
+
+Time correction (23:21): the diagnostic plan above was written at 23:20 by the clock, not 23:05.
