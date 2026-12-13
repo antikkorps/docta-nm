@@ -63,3 +63,15 @@ trap labels moved, all "not enough" -> "enough" (train 4,091: undecidable
 175,906 (joined-cf 184,088: balancing follows the moved labels). Training
 started at 10:04, seeds 1-3 one at a time (run-joined-label.sh).
 Meanwhile, on the Ryzen: joined-cf's trap reference (rule and read Confront).
+
+## Reference measured (10:11): joined-cf on step-joined test traps
+
+897 trap worlds; Ryzen, 590e55b, Read read-full sK, joined-cf at kept
+epochs (8, 7, 7). Per seed s1/s2/s3, then median:
+
+| Confront | right on decidable | fooled | undecidable exits | wrong abstentions |
+| --- | --- | --- | --- | --- |
+| rule | 47.2 / 46.0 / 59.8 -> 47.2 | 19.0 / 18.3 / 20.6 -> 19.0 | 42.0 / 42.0 / 65.6 -> 42.0 | 34.1 / 34.4 / 20.3 -> 34.1 |
+| read | 41.7 / 43.7 / 50.5 -> 43.7 | 18.7 / 14.3 / 23.1 -> 18.7 | 48.8 / 51.2 / 65.2 -> 51.2 | 33.5 / 33.8 / 20.2 -> 33.5 |
+
+joined-label's criteria 1-2 are read against these medians, per Confront.
