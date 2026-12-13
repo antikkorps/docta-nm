@@ -99,3 +99,9 @@ pairs, md5 identical). After balance, every kept copy keeps its original:
 seed 1 23,865 of 23,865, seed 2 23,754 of 23,754, seed 3 23,782 of 23,782.
 Training starts once the Mac is free (Franck needs it after joined-label s3);
 read with night-joined-pairs.sh as joined-label was.
+
+## Launch note (2026-12-13, 19:23)
+
+Training started at 19:23 on the Mac (run-joined-pairs.sh, 68d7320, seeds
+1-3 one at a time); reading chain night-joined-pairs.sh. Balanced train
+176,312 (joined-label 175,906: the trap copies and the kept originals).
