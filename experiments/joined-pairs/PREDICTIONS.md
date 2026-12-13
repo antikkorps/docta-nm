@@ -105,3 +105,22 @@ read with night-joined-pairs.sh as joined-label was.
 Training started at 19:23 on the Mac (run-joined-pairs.sh, 68d7320, seeds
 1-3 one at a time); reading chain night-joined-pairs.sh. Balanced train
 176,312 (joined-label 175,906: the trap copies and the kept originals).
+
+## Diagnostic plan (2026-12-13, 23:05, before s2/s3 are read and before any measure)
+
+If criterion 1 fails, before any new arm: where do the extra swap failures of
+label A come from? On the swap probe's examples (1-hop city/guild/seat, seen
+set rebuilt), per example, with joined-cf s1-3 against joined-label s1-3 and
+joined-pairs s1-3 at kept epochs. Ground truth only selects the groups.
+- H1, the predicate stated elsewhere: group the examples by whether, besides
+  the swapped carrier, another excerpt states the same predicate (any entity),
+  as trap examples always do. Prediction: label A's excess "still enough"
+  (label A minus joined-cf, median over seeds) is at least twice as large in
+  the "stated elsewhere" group as in the other.
+- H2, the credited shape: group by whether an excerpt has the shape of a
+  liar's copy ("According to <Title>, ..."), which only trap worlds hold and
+  label A now calls enough. Prediction: excess at least twice as large where
+  that shape is present.
+Neither holds -> no new arm from this; more diagnosis first. H1 holds ->
+trap-swap protocol (draft, replace each stating excerpt by a same-subject
+source that does not state the fact) to settle with Franck.
