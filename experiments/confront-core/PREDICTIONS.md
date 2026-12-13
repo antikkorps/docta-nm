@@ -143,3 +143,17 @@ counting shortcut) takes sources about someone else for claims on the
 asked fact: disputes where there are none (22 exits outside traps against
 4). hedges-cf, which binds (swap probe 1-2 %), loses 0.3 outside traps and
 2.9 on traps against the template rule, with no template.
+
+## Note after the code review (10:52)
+
+Fixed on the branch after these runs (no rerun): when two sources are too
+close to call, `answer` fell back to the Read core's pick; if that pick was
+empty or not a stated value, Evaluate exited `not_found` before Confront
+could exit `unresolved_contradiction`. It now returns one of the claims, so
+Confront is reached. The numbers above (and joined-label's trap check, run
+at 590e55b with its joined-cf reference) predate this fix; they may count a
+few undecidable traps as wrong abstentions that would now exit correctly.
+Open, for Franck: `--confront read` skips chains with `split_chain`, which
+knows only seen link wordings, so on ood a chain may be confronted (rule
+mode is not: `needs()` refuses held-out wordings). Not met in any run so
+far (test traps are one-hop; the non-trap sample has seen wordings only).
