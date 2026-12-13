@@ -84,3 +84,18 @@ a liar's origin is a single sentence (6,625 of 6,625) that cutting would
 empty, and its copies cannot be placed: clause cutting cannot contrast most
 trap examples. So this arm tests the whole pairs (balance) with a token of
 trap pairs; the cause "traps without twins" is not tested by it.
+
+## Confirmation (2026-12-13, 15:58): regression confirmed, launch prepared
+
+joined-label s2 (kept epoch 7, val 85.9, seen 88.5, floor held, lowest
+compare:founded 93.5): swap probe 14.5 / 12.0 / 13.2, above joined-cf's
+highest seed (8.7 / 5.2 / 8.8) on all three families. The rule above
+launches joined-pairs. Elimination 5.6 / 3.1 / 6.2; truncation cue ruled
+out.
+
+Before training: PR #171 merged (dev 3ff88bc, same tree as 68d7320).
+Train data (md5 12489a91...) copied to the Mac; val is joined-label's (no
+pairs, md5 identical). After balance, every kept copy keeps its original:
+seed 1 23,865 of 23,865, seed 2 23,754 of 23,754, seed 3 23,782 of 23,782.
+Training starts once the Mac is free (Franck needs it after joined-label s3);
+read with night-joined-pairs.sh as joined-label was.
