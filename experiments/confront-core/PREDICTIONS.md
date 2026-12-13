@@ -66,3 +66,31 @@ Correction of times (07:44): the two notes above say 07:45 and
 07:50; both were pushed at 07:42 (commit times), and "Franck (07:40)" in
 Why means this morning's message, time not read. Order unchanged: protocol
 07:41, both notes 07:42, runs relaunched 07:43, before any result.
+
+## Reading (2026-12-13, 07:58)
+
+Runs 07:42-07:58 at e24fb48 (session confront-core.sh, outputs scratchpad
+confront-core/). Plain runs reproduce the confronting check's numbers
+(hedges-cf identical seed by seed). Medians over 5 seeds:
+
+| | right on decidable | fooled | undecidable exits | wrong abstentions |
+| --- | --- | --- | --- | --- |
+| hedges-cf, plain | 24.0 | 49.6 | 0.0 | 33.1 |
+| hedges-cf, confront | 48.7 | 18.5 | 47.6 | 33.7 |
+| openers-e8, plain | 29.6 | 60.7 | 0.0 | 19.7 |
+| openers-e8, confront | 59.3 | 23.2 | 66.4 | 20.3 |
+
+Per seed, hedges-cf confronted, right: 42.6, 63.3, 35.5, 59.6, 48.7 (s2,
+s4 at openers-e8's level; s1, s3, s5 below). Non-trap test questions with
+disagreeing claims: 0 of 25,600, so Confront changes nothing outside traps.
+
+1. Step 3's rule, both confronted: fooled -4.7 (held); right on decidable
+   -10.6 (limit -3): **not held**.
+2. Undecidable exits 47.6 (above 25): **held**.
+Predictions: right rises in every seed of both arms (85 %) right (doubles);
+criterion 1 (60 %) wrong; criterion 2 (70 %) right; non-trap under 1 %
+(85 %) right.
+Reading: Confront doubles the right share and cuts fooled by about two
+thirds in both arms. What is left between the arms is the wrong
+abstentions, unchanged by Confront (33.7 against 20.3): Evaluate stopping
+conflicts before Confront on s1, s3, s5, the label of step 3/3.
