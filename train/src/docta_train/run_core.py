@@ -14,6 +14,7 @@ from docta_orchestrator.protocol import VARIANTS, run_on_split
 from docta_orchestrator.search import search
 
 from docta_train.bridge_model import CoreBridgeModel
+from docta_train.confront_core import ConfrontedBridgeModel, ConfrontedReadModel
 from docta_train.core_model import CoreChainModel, CoreEvaluateModel
 from docta_train.predictor import Predictor
 from docta_train.read_model import CoreReadModel
@@ -29,6 +30,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument("--threshold", type=float, default=0.5)
     p.add_argument("--reader", type=Path, default=Path("models/core_read/model.pt"),
                    help="a Read core; when it exists, core_read and core_bridge run")  # fmt: skip
+    p.add_argument("--confront", action="store_true",
+                   help="core_read and core_bridge weigh disagreeing sources")  # fmt: skip
     p.add_argument("--human", type=Path,
                    help="run the human-correction protocol into this directory")  # fmt: skip
     return p.parse_args(argv)
@@ -42,8 +45,9 @@ def build_models(args: argparse.Namespace) -> list:
     models = [CoreEvaluateModel(core, args.threshold), CoreChainModel(core, args.threshold)]
     if args.reader.exists():
         reader = ReadPredictor(args.reader)
-        models += [CoreReadModel(core, reader, args.threshold),
-                   CoreBridgeModel(core, reader, args.threshold)]  # fmt: skip
+        read, bridge = ((ConfrontedReadModel, ConfrontedBridgeModel) if args.confront
+                        else (CoreReadModel, CoreBridgeModel))  # fmt: skip
+        models += [read(core, reader, args.threshold), bridge(core, reader, args.threshold)]
     else:
         # Every core_*.jsonl (or protocol file) is scored: an old run must not
         # pass for this one.
