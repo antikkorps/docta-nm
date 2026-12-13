@@ -57,3 +57,8 @@ Note before launch (07:45): the loop worktree used so far is at f01e94b;
 this branch (38f9a0a) is dev plus Confront. To isolate Confront, both arms
 run again without --confront at 38f9a0a too; the comparison is with and
 without the flag at the same commit (yesterday's runs are kept as context).
+Correction before any result (07:50): dev's reader refuses the v3 traps
+(step-hedges is v3); every run stopped at load, nothing was measured. The
+same commit is applied on the loop commit instead: e24fb48 = f01e94b +
+Confront (cherry-pick of 38f9a0a, tests green there). Plain and confronted
+runs both at e24fb48, so plain should reproduce yesterday's numbers.
