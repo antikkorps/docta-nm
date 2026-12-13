@@ -94,3 +94,26 @@ Reading: Confront doubles the right share and cuts fooled by about two
 thirds in both arms. What is left between the arms is the wrong
 abstentions, unchanged by Confront (33.7 against 20.3): Evaluate stopping
 conflicts before Confront on s1, s3, s5, the label of step 3/3.
+
+## Step 2 of 3: Confront read by the cores (08:48, written before it runs)
+
+Branch confront-in-core-loop 590e55b (on the loop commit: 01d061a):
+`--confront read` reads who says what without templates. For each excerpt
+alone, the Evaluate core judges whether it states the asked fact, and the
+Read core reads its value there; a copy is joined to the title it credits
+(found by shape, "According to <Title>, ..."). Weighing unchanged (`weigh`).
+Retrieve questions only, as the rule.
+
+Measure: same traps, hedges-cf and openers-e8, K = 1-5, same epochs, with
+`--confront read`; against `--confront` (rule) above. Cost outside traps:
+the first 400 test worlds of step-hedges, non-trap questions only, plain
+against `--confront read`, for hedges-cf s2 and openers-e8 s1 (the rule
+touched none; the cores may see a dispute where there is none).
+
+Rule, fixed before:
+1. Right on decidable traps, median per arm, within 5 points of the rule's
+   (48.7, 59.3); undecidable exits median at least 25 in both arms.
+2. Non-trap accuracy (core_read) with read confront at most 1 point under
+   plain, both models.
+Predictions: 1 holds 55 % (the Read core may misread single sources it
+never saw alone); 2 holds 75 %.
