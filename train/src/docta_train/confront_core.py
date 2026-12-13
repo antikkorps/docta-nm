@@ -69,7 +69,11 @@ class ConfrontedBridgeModel(Confronted, CoreBridgeModel):
 class ReadConfronted(Confronted):
     """Who says what, read by the cores instead of templates: the Evaluate
     core judges each source alone (does it state the asked fact?), the Read
-    core reads its value there. Retrieve questions only, as `claims`."""
+    core reads its value there. Retrieve questions only, as `claims`.
+
+    Known limit, accepted (Franck, 2026-12-13): chains are told apart by
+    `split_chain`, which knows only seen link wordings, so an ood chain may be
+    confronted as if it asked one fact. Measured on ood before it is relied on."""
 
     def disputed(self, question: str, evidence: Evidence) -> list[Claim]:
         if compared(question) or split_chain(question):
