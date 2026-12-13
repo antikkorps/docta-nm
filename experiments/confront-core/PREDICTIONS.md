@@ -117,3 +117,29 @@ Rule, fixed before:
    plain, both models.
 Predictions: 1 holds 55 % (the Read core may misread single sources it
 never saw alone); 2 holds 75 %.
+
+### Step 2 reading (09:05)
+
+Runs 08:49-09:04 at 01d061a (session confront-core-read.sh, outputs
+scratchpad confront-core-read/). Medians over 5 seeds, `--confront read`
+(rule in brackets):
+
+| | right on decidable | fooled | undecidable exits | wrong abstentions |
+| --- | --- | --- | --- | --- |
+| hedges-cf | 45.8 (48.7) | 18.7 (18.5) | 50.8 (47.6) | 33.1 (33.7) |
+| openers-e8 | 53.3 (59.3) | 23.7 (23.2) | 55.6 (66.4) | 24.6 (20.3) |
+
+Non-trap sample (3,411 questions), core_read accuracy plain -> read:
+hedges-cf s2 71.2 -> 70.9 (8 answers changed, 4 Confront exits);
+openers-e8 s1 72.8 -> 70.8 (48 answers changed, 22 exits).
+
+1. hedges-cf -2.9 (held), openers-e8 -6.0 (**not held**); undecidable exits
+   above 25 in both (held).
+2. hedges-cf -0.3 (held); openers-e8 -2.0 (**not held**).
+Predictions: 1 holds (55 %) wrong; 2 holds (75 %) wrong.
+Seen, not yet tested: read confront costs where the Evaluate core binds
+badly. It judges each source alone, and openers-e8 (no pairs, the
+counting shortcut) takes sources about someone else for claims on the
+asked fact: disputes where there are none (22 exits outside traps against
+4). hedges-cf, which binds (swap probe 1-2 %), loses 0.3 outside traps and
+2.9 on traps against the template rule, with no template.
