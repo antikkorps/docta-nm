@@ -83,3 +83,40 @@ def test_balance_keeps_as_many_enough_as_not_enough_within_each_round():
     by_round = [(round_of[id(e)], e) for e in kept]
     assert sorted(e.label for r, e in by_round if r == 1) == [False, True]
     assert sorted(e.label for r, e in by_round if r == 2) == [False, True]
+
+
+def test_balance_keeps_a_counterfactual_copy_with_its_original():
+    # A copy teaches only beside its original (experiments/joined-pairs):
+    # sampling the majority label down must not split a pair. Here "enough"
+    # is the majority, so originals are drawn: each kept copy keeps its own.
+    data = [example(i, CHAIN, True) for i in range(10)]
+    data += [Example("w", f"q{i}#cf1", "train", CHAIN, (), False) for i in range(3)]
+    data += [example(20 + i, CHAIN, False) for i in range(2)]
+    for seed in range(20):
+        kept = {e.question_id for e in balance(data, seed)}
+        assert sorted(e.label for e in balance(data, seed)) == [False] * 5 + [True] * 5
+        assert all(c.split("#")[0] in kept for c in kept if "#cf" in c)
+
+
+def test_balance_keeps_pairs_whole_when_copies_are_sampled_down():
+    data = [example(i, CHAIN, True) for i in range(4)]
+    data += [Example("w", f"q{i}#cf1", "train", CHAIN, (), False) for i in range(4)]
+    data += [example(20 + i, CHAIN, False) for i in range(6)]
+    for seed in range(20):
+        kept = balance(data, seed)
+        ids = {e.question_id for e in kept}
+        assert sorted(e.label for e in kept) == [False] * 4 + [True] * 4
+        assert all(c.split("#")[0] in ids for c in ids if "#cf" in c)
+
+
+def test_balance_without_copies_draws_as_it_always_did():
+    # The sample of groups without copies must not move (joined-cf and
+    # every earlier arm were trained on it): enough drawn first, then not.
+    import random
+
+    data = [example(i, CHAIN, i % 3 == 0) for i in range(30)]
+    yes = [i for i, e in enumerate(data) if e.label]
+    no = [i for i, e in enumerate(data) if not e.label]
+    rng = random.Random(f"5:worlds:{shape(CHAIN)}:1")
+    want = sorted(rng.sample(yes, len(yes)) + rng.sample(no, len(yes)))
+    assert balance(data, 5) == [data[i] for i in want]

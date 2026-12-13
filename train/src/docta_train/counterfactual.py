@@ -23,6 +23,7 @@ from docta_orchestrator.jsonl import read_records
 
 from docta_train.evaluate_data import Example, read_examples, write_examples
 from docta_train.shortcut import rounds
+from docta_train.trap_claims import asked_fact
 
 SENTENCE = re.compile(r"(?<=\.) ")
 # Where a fact is said in a source: sentence, clause (None unless joined),
@@ -79,26 +80,41 @@ def without(body: str, place: Place) -> str | None:
     return " ".join(sents[:sent] + [rest] + sents[sent + 1 :])
 
 
-def index(records: Iterable[dict]) -> tuple[dict, dict]:
-    """(questions by key, places of each fact by source), from a split's records."""
-    subject, sources, questions = {}, [], {}
+def index(records: Iterable[dict]) -> tuple[dict, dict, dict]:
+    """(questions by key, places of each fact by source, each trap's asked
+    fact and the sources stating it without a place), from a split's
+    records. worldgen writes a liar's copies with no phrasings."""
+    worlds, subject, sources, questions, contested, stating = {}, {}, [], {}, {}, {}
     for r in records:
+        w = r["world_id"]
         if r["type"] == "world":
-            subject[r["world_id"]] = {f["id"]: f["subj"] for f in r["facts"]}
+            worlds[w], subject[w] = r, {f["id"]: f["subj"] for f in r["facts"]}
         elif r["type"] == "source":
             sources.append(r)
+            false = [c["fact"] for c in r.get("false_claims", [])]
+            contested.setdefault(w, set()).update(false)
+            for fact in r.get("facts", []) + false:
+                stating.setdefault((w, fact), set()).add(r["source_id"])
         elif r["type"] == "question":
-            questions[(r["world_id"], r["question_id"])] = r
+            questions[(w, r["question_id"])] = r
     said: dict[tuple[str, str], dict[str, Place]] = {}
     for s in sources:
         w = s["world_id"]
         for fact, place in places(s["phrasings"], subject.get(w, {})).items():
             said.setdefault((w, fact), {})[s["source_id"]] = place
-    return questions, said
+    asked = {}
+    for k, q in questions.items():
+        fact = asked_fact(q, worlds[k[0]], contested.get(k[0], set())) if q.get("trap") else None
+        if fact:  # with the sources stating it that no place can cut
+            asked[k] = (fact, stating[(k[0], fact)] - said.get((k[0], fact), {}).keys())
+    return questions, said, asked
 
 
-def copy_without(e: Example, where: dict[str, Place]) -> Example | None:
-    """`e` with the fact's clause gone from every excerpt saying it."""
+def copy_without(e: Example, where: dict[str, Place], uncut: Iterable[str] = ()) -> Example | None:
+    """`e` with the fact's clause gone from every excerpt saying it; None if
+    an excerpt comes from a source in `uncut`, which says it with no place."""
+    if any(h.source_id in uncut for h in e.excerpts):
+        return None
     hits, cut = [], False
     for h in e.excerpts:
         if h.source_id in where:
@@ -113,17 +129,24 @@ def copy_without(e: Example, where: dict[str, Place]) -> Example | None:
 def counterfactuals(
     records: Iterable[dict], examples: Iterable[Example], share: float, seed: int
 ) -> Iterator[Example]:
-    """For about `share` of the "enough" examples without a trap, the copy
-    without one required fact's clause; its id says its round (`q7#cf2`)."""
-    questions, said = index(records)
+    """For about `share` of the "enough" examples, the copy without one
+    required fact's clause, or on a trap without every value of its asked
+    fact, true or false (label A: any value read is enough, see
+    trap_claims); its id says its round (`q7#cf2`)."""
+    questions, said, asked = index(records)
     examples = list(examples)
     for e, r in zip(examples, rounds(examples), strict=True):
         q = questions[(e.world_id, e.question_id)]
         rng = random.Random(f"{seed}:{e.world_id}:{e.question_id}:{r}")
-        if not e.label or q.get("trap") or rng.random() >= share:
+        if not e.label or rng.random() >= share:
             continue
-        fact = rng.choice(q["required_facts"])
-        copy = copy_without(e, said.get((e.world_id, fact), {}))
+        if q.get("trap"):
+            if (e.world_id, e.question_id) not in asked:
+                continue
+            fact, uncut = asked[(e.world_id, e.question_id)]
+        else:
+            fact, uncut = rng.choice(q["required_facts"]), set()
+        copy = copy_without(e, said.get((e.world_id, fact), {}), uncut)
         if copy is not None:
             yield dataclasses.replace(copy, question_id=f"{e.question_id}#cf{r}")
 
