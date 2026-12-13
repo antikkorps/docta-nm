@@ -50,3 +50,36 @@ the next vocabulary step.
 
 Script: session folder run-joined-cf.sh, worktree docta-nm-jcf (a7a8747,
 commit-checked), output models/joined-cf/sK. Starts when hedges-cf s5 ends.
+
+## Reading (2026-12-13, 07:17)
+
+Kept epochs (val-seen rule): s1 8, s2 7, s3 7. Outputs: session scratchpad
+subject-binding/*joined-cf*, truncation-cue-joined.out, val-seen-jcf/.
+The truncation script failed on joined sources overnight ("joined": null in
+phrasings); fixed (null read as no join, hedges results unchanged) and
+rerun on joined-cf and joined-e8 this morning.
+
+| | s1 | s2 | s3 | median | joined-e8 median |
+| --- | --- | --- | --- | --- | --- |
+| 1. elimination, city | 19.0 | 18.4 | 19.9 | 19.0 | 50.0 |
+| 1. elimination, guild | 15.3 | 17.3 | 17.7 | 17.3 | 65.0 |
+| 1. elimination, seat | 16.1 | 10.7 | 16.7 | 16.1 | 25.0 |
+| 2. swap, city | 8.7 | 7.4 | 8.7 | 8.7 | 28.6 |
+| 2. swap, guild | 3.5 | 3.5 | 5.2 | 3.5 | 41.0 |
+| 2. swap, seat | 7.1 | 4.9 | 8.8 | 7.1 | 23.4 |
+| val at kept epoch | 83.8 | 84.2 | 83.3 | 83.8 | 81.1 |
+| swap, numeric families (median) | 10.3 | 7.7 | 10.4 | 10.3 | 10.5 |
+
+1. Held (max 19.9, limits 30 / 40).
+2. Held (max 8.8, limits 20 / 30).
+3. val +2.7; seen floor held on every 1-hop and compare family of every
+   seed (joined-e8: s1 and s3 flagged). Numeric binding: the rule says
+   "10 or less, median" without saying which median. Pooled over seeds and
+   families: 9.4, held; median of the per-seed medians: 10.3, just over;
+   per family over seeds, founded 11.6 and members 10.3 are over. joined-e8
+   itself sits at 10.5, so this is not a cost of the pairs, but under the
+   strict reading criterion 3 is not met. Not settled here: Franck's call.
+Truncation cue: largest drop 1.8 (joined-e8 2.9), medians within 0.5.
+Ruled out.
+Predictions: criterion 1 (85 %) right; criterion 2 (80 %) right;
+criterion 3 (70 %) open on the numeric reading; truncation (80 %) right.
