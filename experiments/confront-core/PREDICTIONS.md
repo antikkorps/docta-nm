@@ -62,3 +62,7 @@ Correction before any result (07:50): dev's reader refuses the v3 traps
 same commit is applied on the loop commit instead: e24fb48 = f01e94b +
 Confront (cherry-pick of 38f9a0a, tests green there). Plain and confronted
 runs both at e24fb48, so plain should reproduce yesterday's numbers.
+Correction of times (07:44): the two notes above say 07:45 and
+07:50; both were pushed at 07:42 (commit times), and "Franck (07:40)" in
+Why means this morning's message, time not read. Order unchanged: protocol
+07:41, both notes 07:42, runs relaunched 07:43, before any result.
