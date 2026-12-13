@@ -157,3 +157,6 @@ Open, for Franck: `--confront read` skips chains with `split_chain`, which
 knows only seen link wordings, so on ood a chain may be confronted (rule
 mode is not: `needs()` refuses held-out wordings). Not met in any run so
 far (test traps are one-hop; the non-trap sample has seen wordings only).
+Decision (11:15): Franck accepts the ood chain limit of `--confront
+read`; documented in the code (ReadConfronted), to be measured on ood
+before it is relied on.
