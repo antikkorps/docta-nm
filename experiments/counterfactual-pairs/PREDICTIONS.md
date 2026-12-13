@@ -260,3 +260,18 @@ numbers, per the rule.
    asks Evaluate to arbitrate blind. A fix (Evaluate labels an undecidable
    trap "enough" once both claims are read, Confront keeps the exit) is a
    design change: Franck's call. Nothing launched on it.
+
+## Follow-up: Confront in the core loop (2026-12-13, 07:35, exploratory)
+
+Before changing the undecidable label, checked whether Confront would take
+over. In core_read, Confront is KeywordModel's: it never exits
+`unresolved_contradiction` (exit recall 0 in every run so far). The
+hand-written ChallengeModel (orchestrator models/confront.py) is not wired
+into the core loop; its own Evaluate already says "enough" once the fact is
+stated and leaves the weighing to Confront. Run on hedges-cf s2's round-1
+trap excerpts (scratchpad challenge_on_traces.py): contradiction right 96.8,
+undecidable exits 91.2 (wrong answer 8.8), false consensus right 73.0
+(wrong 23.0). It reads claims with the seen templates, so ood would not get
+this for free. Changing the label alone would send undecidable traps to a
+Confront that answers them: fooled would rise. The label change needs a
+Confront in the core loop first. Franck's call; nothing launched.
