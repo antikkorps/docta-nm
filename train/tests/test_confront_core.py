@@ -100,3 +100,20 @@ def test_read_confront_joins_a_copy_to_the_origin_it_credits():
     # A reliable copy of a weak origin weighs as its origin: the truth wins.
     outcome = ask_read((COPY, UNSEEN_FALSE, UNSEEN_TRUE))
     assert outcome.answer == "1432"
+
+
+@dataclass
+class Blind:
+    """A Read core that reads nothing usable."""
+
+    def read(self, question, excerpts):
+        return None
+
+    def bridge(self, question, excerpts):
+        return None
+
+
+def test_too_close_to_call_reaches_confront_even_when_the_reader_reads_nothing():
+    for model in (ConfrontedReadModel, ConfrontedBridgeModel):
+        outcome = run(QUESTION, model(Core(), Blind()), lambda q: [TRUE, CLOSE])[0]
+        assert outcome.exit == Exit.CONTRADICTION

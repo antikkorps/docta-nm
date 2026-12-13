@@ -49,12 +49,14 @@ class Confronted(CoreReadModel):
 
     def answer(self, framing: Framing, evidence: Evidence) -> Found | None:
         found = self.disputed(framing.question, evidence)
-        settled = weigh(found) if found else None
+        if not found:
+            return super().answer(framing, evidence)
+        settled = weigh(found)
         if settled:
             return settled.value, settled.cited
-        # Too close to call: the Read core's answer lets Evaluate pass, and
-        # Confront exits before anything is concluded.
-        return super().answer(framing, evidence)
+        # Too close to call: any claim lets Evaluate pass (it asks for something
+        # to state), and Confront exits before anything is concluded.
+        return found[0].value, (found[0].source_id,)
 
 
 ConfrontedReadModel = Confronted
