@@ -26,6 +26,7 @@ from docta_orchestrator.search import Hit, search
 
 from docta_train.chain_truth import Bridge, Key, chain_bridges
 from docta_train.reading import MAX_LEN, readable
+from docta_train.trap_claims import with_claims
 
 
 @dataclass(frozen=True)
@@ -43,6 +44,8 @@ def enough(question: dict, hits: Iterable[Hit]) -> bool:
     groups instead: any passage of each group will do, as several passages
     may state the same value."""
     read = {h.source_id for h in hits}
+    if "claim_sources" in question:  # a trap: any value for its fact (trap_claims)
+        return bool(read & set(question["claim_sources"]))
     if not question["answerable"]:
         return False
     if "required_groups" in question:
@@ -142,6 +145,7 @@ def write_worlds(conn: psycopg.Connection, paths: list[Path], out: Path, max_len
     for path in paths:
         bridges = chain_bridges(r for _, r in read_records(path))
         questions = (r for _, r in read_records(path) if r["type"] == "question")
+        questions = with_claims((r for _, r in read_records(path)), questions)
         search_for = lambda wid: lambda q: search(conn, wid, q)  # noqa: E731
         examples = build_examples(questions, search_for, path.stem, bridges, max_len=max_len)
         n = write_examples(examples, out / f"{path.stem}.jsonl")

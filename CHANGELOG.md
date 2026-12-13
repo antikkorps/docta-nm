@@ -13,6 +13,21 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Confront in the core loop (`run_core --confront [rule|read]`)**: core_read
+  and core_bridge had keyword's Confront, which never exits, so a trained
+  core could only abstain or answer on conflicting sources. When the excerpts
+  state more than one value for the asked fact, code now weighs the sources
+  by reliability (copies join their origin) and settles on one or exits
+  `unresolved_contradiction`. `rule` reads who says what with the seen
+  templates; `read` with the cores (the Evaluate core judges each source
+  alone, the Read core reads its value), so unseen wordings are not a wall.
+  On step-hedges test traps (5 seeds, experiments/confront-core) the right
+  share on decidable traps doubles (hedges-cf 24.0 -> 48.7 with `rule`,
+  45.8 with `read`) and the fooled share falls by about two thirds; no
+  non-trap question changes with `rule`.
+- **Evaluate's label on trap questions**: "enough" once any value for the
+  asked fact was read, true or false. Telling the true one from a false one
+  takes reliability, which Evaluate never reads; Confront weighs it.
 - **Counterfactual pairs for Evaluate (`python -m docta_train.counterfactual`)**:
   every entity has exactly one fact no source states, so seeing all of a
   subject's other facts told the cores the asked one was missing, and most
