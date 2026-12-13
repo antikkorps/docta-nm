@@ -52,3 +52,8 @@ their excerpts (no model; should be near 0, else Confront touches them).
   through, openers-e8 and hedges-cf s2/s4, so the gap may stay)
 - criterion 2 holds: 70 %
 - non-trap questions with disagreeing claims under 1 %: 85 %
+
+Note before launch (07:45): the loop worktree used so far is at f01e94b;
+this branch (38f9a0a) is dev plus Confront. To isolate Confront, both arms
+run again without --confront at 38f9a0a too; the comparison is with and
+without the flag at the same commit (yesterday's runs are kept as context).
