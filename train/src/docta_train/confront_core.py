@@ -34,8 +34,9 @@ def credited(hit: Hit) -> str | None:
     return title.group() if title and title.group() != hit.title else None
 
 
-class Confronted:
-    """Mixed in before a core model: Confront weighs, Conclude follows it."""
+class Confronted(CoreReadModel):
+    """core_read whose Confront weighs and whose Conclude follows it; listed
+    first beside core_bridge, it gives that model the same Confront."""
 
     def disputed(self, question: str, evidence: Evidence) -> list[Claim]:
         return disputed(question, evidence)
@@ -53,11 +54,10 @@ class Confronted:
             return settled.value, settled.cited
         # Too close to call: the Read core's answer lets Evaluate pass, and
         # Confront exits before anything is concluded.
-        return super().answer(framing, evidence)  # type: ignore[misc]
+        return super().answer(framing, evidence)
 
 
-class ConfrontedReadModel(Confronted, CoreReadModel):
-    pass
+ConfrontedReadModel = Confronted
 
 
 class ConfrontedBridgeModel(Confronted, CoreBridgeModel):
@@ -84,8 +84,7 @@ class ReadConfronted(Confronted):
         return found if len({c.value for c in found}) > 1 else []
 
 
-class ReadConfrontedModel(ReadConfronted, CoreReadModel):
-    pass
+ReadConfrontedModel = ReadConfronted
 
 
 class ReadConfrontedBridgeModel(ReadConfronted, CoreBridgeModel):
