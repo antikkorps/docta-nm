@@ -75,3 +75,18 @@ epochs (8, 7, 7). Per seed s1/s2/s3, then median:
 | read | 41.7 / 43.7 / 50.5 -> 43.7 | 18.7 / 14.3 / 23.1 -> 18.7 | 48.8 / 51.2 / 65.2 -> 51.2 | 33.5 / 33.8 / 20.2 -> 33.5 |
 
 joined-label's criteria 1-2 are read against these medians, per Confront.
+
+## Note (2026-12-13, 15:02): reading scripts, s1
+
+The swap probe and truncation cue stopped on s1: under label A, undecidable
+traps are "enough" examples with no required fact, and both scripts took
+the first required fact of every "enough" example. They now skip those
+examples (271 in the swap probe), which is the population joined-cf was
+read on, and were rerun on s1; s2 and s3 use them as fixed. The elimination
+check reads "not enough" examples only and was not affected; its population
+shrinks with the moved labels (e.g. 1hop:birth n=270, joined-cf 291).
+
+s1 (epoch 8, val 86.3, seen 88.7, floor held): swap probe 16.0 / 11.2 /
+13.2, inside criterion 3 (median 20) but above joined-cf's three seeds on
+city, guild and seat. Follow-up in experiments/joined-pairs, with the rule
+deciding on s2 before it is read.

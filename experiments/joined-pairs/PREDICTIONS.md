@@ -1,0 +1,68 @@
+# joined-pairs: counterfactual pairs kept whole and made on traps (2026-12-13, 15:02, written before s2 is read and before any data is built)
+
+## Why
+
+joined-label s1 (kept epoch 8): swap probe 16.0 / 11.2 / 13.2 on city /
+guild / seat, against joined-cf's seeds 7.4-8.7 / 3.5-5.2 / 4.9-8.8. Inside
+joined-label's criterion 3 limits (median 20), but out of joined-cf's seed
+range on all three families: the core says "enough" more often when the
+subject is swapped. Elimination check went the other way (8.2 / 2.4 / 6.8,
+joined-cf s1 19.0 / 15.3 / ...; populations differ, trap "not enough"
+examples left it). Franck: if s2 confirms, we correct.
+
+Diagnosis so far (scratchpad diagnostics, ground truth only selects):
+- ruled out: trap sentences that state a value without naming the subject.
+  On step-joined train, 1-hop "enough" examples, a stating sentence names the
+  subject in 99.8 % of undecidable traps, 99.8 % of contradictions, 90.2 %
+  of false consensus, 94.7 % of plain questions.
+- measured: balancing per shape drops originals of kept copies. Of 23,604
+  kept copies (seed 1), 4,187 lose their original in joined-cf, 5,643 in
+  joined-label: the 4,091 trap labels moved to "enough" in shapes where
+  "enough" was already the majority, so plain "enough" examples were sampled
+  down further.
+- not measured: under label A, trap "enough" examples (4,091 more) have no
+  copy, so nothing contrasts them with the same text minus the claim.
+
+## Confirmation rule (for joined-label s2, fixed now)
+
+The regression is confirmed if joined-label s2's swap probe is above
+joined-cf's highest seed (8.7 / 5.2 / 8.8) on at least two of city, guild,
+seat. If not, joined-pairs is not launched and this file says so.
+
+## What changes
+
+Branch pairs-kept-whole, 918c371 (from dev fcd598a):
+- `balance()` keeps the original of each kept copy; the "not enough" draw is
+  unchanged, the "enough" draw takes those originals then fills at random;
+  groups without copies draw as before.
+- `counterfactuals()` copies trap examples too: the copy loses every value
+  of the asked fact, true or false (trap_claims.asked_fact), and says "not
+  enough". Plain examples keep the same draws.
+
+Data: joined-label's Evaluate examples as rebuilt at ce93719 (Ryzen), then
+counterfactual pairs at 918c371 (share 0.5, seed 0). Checked before
+training: the plain copies identical to joined-label's 26,155; trap copies
+counted; after balance (seeds 1-3) no kept copy without its original.
+Arm **joined-pairs**: joined-cf's recipe at 918c371, seeds 1-3; epoch kept
+by the val-seen rule on the rebuilt seen set. Both changes go in together:
+the arm says whether the pair fixes bring binding back, not which one does.
+
+## Reading rule, fixed before
+
+Reference: joined-label s1-3 and joined-cf s1-3, at kept epochs.
+1. Binding back: swap probe median at or below joined-cf's highest seed
+   (8.7 / 5.2 / 8.8) on at least two of city, guild, seat.
+2. Traps kept: with rule and read Confront, wrong abstentions and right on
+   decidable within 3 points of joined-label's medians; fooled no more than
+   3 points above.
+3. Nothing else lost: elimination check medians no more than 3 points above
+   joined-label's; seen floor 85 held on every 1-hop and compare family;
+   truncation cue ruled out as before.
+
+## Predictions (odds)
+
+- criterion 1: 55 % (the measured cause is small: 7.5 % fewer whole pairs;
+  the unmeasured one, traps without twins, may weigh more or not at all)
+- criterion 2: 75 % (trap copies teach "not enough" only when no value was
+  read, which label A already says)
+- criterion 3: 80 %
