@@ -1,0 +1,54 @@
+# Confront in the core loop (2026-12-13, 07:41, written before it runs)
+
+## Why
+
+experiments/counterfactual-pairs, follow-ups: step 3's confronting check
+fails on hedges-cf (right on decidable traps -6.5 against openers-e8)
+because Evaluate is asked to arbitrate conflicts it cannot see (undecidable
+traps labelled "not enough"), and core_read's Confront is keyword's, which
+never exits. The hand-written challenge rule, on the same round-1 excerpts,
+would get contradiction traps right 96.8 %, exit undecidable ones 91.2 %.
+Franck (07:40): put a real Confront in the core loop, first the challenge
+rule as is, then Read reading the claims instead of templates, then the
+undecidable label.
+
+## What changes (step 1 of 3)
+
+Branch confront-in-core-loop: `run_core --confront` runs core_read and
+core_bridge with `confront_core.Confronted`: when the excerpts state more
+than one value for the asked fact (`claims`, seen templates), code weighs
+the sources (`weigh`: copies join their origin, reliability, too close
+within 0.05) and Conclude answers the settled value, or Confront exits
+`unresolved_contradiction`. Agreeing excerpts leave the Read core's answer
+as before. Evaluate cores unchanged (no retraining). The challenge rule's
+"copies alone are hearsay" doubt is not carried over (Evaluate's job).
+
+## Measure
+
+Same traps as the confronting check (scratchpad confront-hedges/traps.jsonl,
+step-hedges test), same database and Read cores (read-full sK), loop at this
+branch. With --confront: hedges-cf sK at kept epochs (7, 8, 8, 6, 8) and
+openers-e8 sK at val-seen epochs (s1 e7, s3 e7, others model.pt), K = 1-5.
+Without --confront: the runs already made (counterfactual-pairs).
+ood is not read here (read once; this is step 1 of 3, and the template
+reading is known not to carry to ood wordings).
+Also: on test's non-trap questions, how many have disagreeing claims in
+their excerpts (no model; should be near 0, else Confront touches them).
+
+## Reading rule, fixed before
+
+1. Step 3's rule, both arms confronted: hedges-cf against openers-e8,
+   fooled median may not rise more than 3 points, right on decidable traps
+   median may not fall more than 3 points. Held: step 3 passes with Confront
+   in the loop (the label change of step 3/3 is still to come).
+2. Confront acts: undecidable traps exiting `unresolved_contradiction`,
+   median over hedges-cf seeds, above 25 % (0 today). Evaluate still stops
+   many conflicts before Confront on s1, s3, s5, so not near the rule's 91 %.
+
+## Predictions (odds)
+
+- right on decidable traps rises in every seed of both arms: 85 %
+- criterion 1 holds: 60 % (Confront lifts the arm that lets more conflicts
+  through, openers-e8 and hedges-cf s2/s4, so the gap may stay)
+- criterion 2 holds: 70 %
+- non-trap questions with disagreeing claims under 1 %: 85 %
