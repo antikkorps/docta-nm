@@ -52,3 +52,14 @@ and 2 above) are not both met by joined-label as trained here.
 Recorded as his; the reading reports it beside the odds above. With the
 rule (templates) and read (cores) Confront both measured, as in
 confront-core step 2.
+
+## Launch note (10:04)
+
+Data rebuilt at ce93719 on the Ryzen (10:00). Checked against step-joined's
+examples line by line: every field identical except the label, and only
+trap labels moved, all "not enough" -> "enough" (train 4,091: undecidable
+2,882, false consensus 1,121, contradiction 88; val 508; test 582; seen
+377). Pairs: 26,155 copies, identical to joined-cf's. Balanced train
+175,906 (joined-cf 184,088: balancing follows the moved labels). Training
+started at 10:04, seeds 1-3 one at a time (run-joined-label.sh).
+Meanwhile, on the Ryzen: joined-cf's trap reference (rule and read Confront).
