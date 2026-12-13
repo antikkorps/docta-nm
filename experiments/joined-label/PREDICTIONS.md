@@ -44,3 +44,11 @@ val accuracy is not compared (its trap labels changed); reported only.
 - criterion 2: 65 % (a core that says "enough" on any claim also lets
   lone false claims through: fooled may rise where search missed the truth)
 - criterion 3: 80 %
+
+## Added prediction (09:07, before the data is built and before training)
+
+Franck: Confront fails at this first training, i.e. the trap criteria (1
+and 2 above) are not both met by joined-label as trained here.
+Recorded as his; the reading reports it beside the odds above. With the
+rule (templates) and read (cores) Confront both measured, as in
+confront-core step 2.
