@@ -31,7 +31,7 @@ seat. If not, joined-pairs is not launched and this file says so.
 
 ## What changes
 
-Branch pairs-kept-whole, 918c371 (from dev fcd598a):
+Branch pairs-kept-whole, 68d7320 (from dev fcd598a; see the 15:07 note):
 - `balance()` keeps the original of each kept copy; the "not enough" draw is
   unchanged, the "enough" draw takes those originals then fills at random;
   groups without copies draw as before.
@@ -40,10 +40,10 @@ Branch pairs-kept-whole, 918c371 (from dev fcd598a):
   enough". Plain examples keep the same draws.
 
 Data: joined-label's Evaluate examples as rebuilt at ce93719 (Ryzen), then
-counterfactual pairs at 918c371 (share 0.5, seed 0). Checked before
+counterfactual pairs at 68d7320 (share 0.5, seed 0). Checked before
 training: the plain copies identical to joined-label's 26,155; trap copies
 counted; after balance (seeds 1-3) no kept copy without its original.
-Arm **joined-pairs**: joined-cf's recipe at 918c371, seeds 1-3; epoch kept
+Arm **joined-pairs**: joined-cf's recipe at 68d7320, seeds 1-3; epoch kept
 by the val-seen rule on the rebuilt seen set. Both changes go in together:
 the arm says whether the pair fixes bring binding back, not which one does.
 
@@ -66,3 +66,21 @@ Reference: joined-label s1-3 and joined-cf s1-3, at kept epochs.
 - criterion 2: 75 % (trap copies teach "not enough" only when no value was
   read, which label A already says)
 - criterion 3: 80 %
+
+## Note (2026-12-13, 15:07): code review, and what the trap pairs can reach
+
+The review of the diff found two defects, both fixed in TDD (68d7320):
+- worldgen writes a liar's copies with no phrasings (7,682 of 7,682 on
+  step-joined train), so a trap copy could cut the true source and keep a
+  copy's false value while saying "not enough". A trap example reading a
+  source that states the fact with no place now gets no copy.
+- balance drew "not enough" first in every group, so groups without copies
+  no longer drew as before; they now do, and only groups with copies change.
+
+Data built at 68d7320 on the Ryzen (~/joined-pairs): 26,358 copies, of which
+the 26,155 plain ones are byte-identical to joined-label's and 203 are trap
+copies (false consensus 89, contradiction 65, undecidable 49). Few, because
+a liar's origin is a single sentence (6,625 of 6,625) that cutting would
+empty, and its copies cannot be placed: clause cutting cannot contrast most
+trap examples. So this arm tests the whole pairs (balance) with a token of
+trap pairs; the cause "traps without twins" is not tested by it.
