@@ -37,17 +37,45 @@ def balance(examples: Sequence[Example], seed: int) -> list[Example]:
     a single label go, since their label is the shape. Corpora apart, or a
     shape both share would tie the label to the corpus; rounds apart, or the
     excerpt count a dig adds would tell the label. One draw per group, so
-    adding a corpus leaves the other's sample as it was. Order is kept."""
+    adding a corpus leaves the other's sample as it was. A counterfactual
+    copy kept keeps its original. Order is kept."""
     groups: dict[tuple[str, str, int, bool], list[int]] = defaultdict(list)
     for i, (e, r) in enumerate(zip(examples, rounds(examples), strict=True)):
         groups[(corpus(e), shape(e.question), r, e.label)].append(i)
+    twin = originals(examples)
     kept: list[int] = []
     for c, s, r in sorted({(c, s, r) for c, s, r, _ in groups}):
         yes, no = groups[(c, s, r, True)], groups[(c, s, r, False)]
         n = min(len(yes), len(no))
         rng = random.Random(f"{seed}:{c}:{s}:{r}")
-        kept += rng.sample(yes, n) + rng.sample(no, n)
+        drawn_no = rng.sample(no, n)
+        kept += drawn_yes(yes, [twin[i] for i in drawn_no if i in twin], n, rng) + drawn_no
     return [examples[i] for i in sorted(kept)]
+
+
+def drawn_yes(yes: list[int], forced: list[int], n: int, rng: random.Random) -> list[int]:
+    """`n` of `yes`, the originals of the kept copies among them: a copy
+    teaches only beside its original (experiments/joined-pairs). Without
+    copies, the same draw as before."""
+    if not forced:
+        return rng.sample(yes, n)
+    rest = sorted(set(yes) - set(forced))
+    return forced + rng.sample(rest, n - len(forced))
+
+
+def originals(examples: Sequence[Example]) -> dict[int, int]:
+    """Index of each counterfactual copy (`q7#cf2`) -> index of its original,
+    the same question in the same round."""
+    at = {
+        (e.world_id, e.question_id, r): i
+        for i, (e, r) in enumerate(zip(examples, rounds(examples), strict=True))
+    }
+    out = {}
+    for (w, q, r), i in at.items():
+        base, sep, _ = q.partition("#cf")
+        if sep and (w, base, r) in at:
+            out[i] = at[(w, base, r)]
+    return out
 
 
 def rounds(examples: Sequence[Example]) -> list[int]:
