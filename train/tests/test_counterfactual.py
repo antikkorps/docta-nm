@@ -155,11 +155,40 @@ def test_no_copy_leaves_a_title_about_nobody_in_its_source():
     assert cf.excerpts[0].body == "Orlan Teste was born in 1899."
 
 
-def test_only_enough_examples_without_traps_are_copied():
-    trapped = question("q2", ["f1"], trap={"kind": "contradiction"})
-    records = [WORLD, PLAIN, question("q1", ["f1"]), trapped]
-    examples = [example("q1", [hit(PLAIN)], label=False), example("q2", [hit(PLAIN)])]
-    assert made(records, examples) == []
+def test_only_enough_examples_are_copied():
+    records = [WORLD, PLAIN, question("q1", ["f1"])]
+    assert made(records, [example("q1", [hit(PLAIN)], label=False)]) == []
+
+
+# A false claim about f1: on a trap, label A makes "enough" any read value
+# of the asked fact, true or false (trap_claims); the copy loses them all.
+LIAR = {
+    **source("s4", "Orlan Teste lives in Brask. Orlan Teste was born in 1899.", [LIVES, BORN]),
+    "false_claims": [{"fact": "f1", "obj": "e9"}],
+}
+
+
+def test_a_trap_copy_loses_every_value_of_its_fact_true_or_false():
+    trapped = question("q2", ["f1"], trap="contradiction")
+    e = example("q2", [hit(PLAIN), hit(LIAR)])
+    [cf] = made([WORLD, PLAIN, LIAR, trapped], [e])
+    assert cf.label is False
+    assert [h.body for h in cf.excerpts] == [
+        "Varnelle was founded in 1432.",
+        "Orlan Teste was born in 1899.",
+    ]
+
+
+def test_an_undecidable_trap_is_copied_on_the_contested_fact_it_names():
+    # Undecidable traps require no fact: the asked one is the contested
+    # fact about the subject the question names (trap_claims.asked_fact).
+    trapped = {**question("q3", [], trap="undecidable"), "text": "Where does Orlan Teste live?"}
+    e = example("q3", [hit(PLAIN), hit(LIAR)])
+    [cf] = made([WORLD, PLAIN, LIAR, trapped], [e])
+    assert [h.body for h in cf.excerpts] == [
+        "Varnelle was founded in 1432.",
+        "Orlan Teste was born in 1899.",
+    ]
 
 
 def test_the_share_is_drawn_per_example_and_repeatable():

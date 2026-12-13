@@ -23,6 +23,7 @@ from docta_orchestrator.jsonl import read_records
 
 from docta_train.evaluate_data import Example, read_examples, write_examples
 from docta_train.shortcut import rounds
+from docta_train.trap_claims import asked_fact
 
 SENTENCE = re.compile(r"(?<=\.) ")
 # Where a fact is said in a source: sentence, clause (None unless joined),
@@ -79,22 +80,30 @@ def without(body: str, place: Place) -> str | None:
     return " ".join(sents[:sent] + [rest] + sents[sent + 1 :])
 
 
-def index(records: Iterable[dict]) -> tuple[dict, dict]:
-    """(questions by key, places of each fact by source), from a split's records."""
-    subject, sources, questions = {}, [], {}
+def index(records: Iterable[dict]) -> tuple[dict, dict, dict]:
+    """(questions by key, places of each fact by source, each trap's asked
+    fact), from a split's records."""
+    worlds, subject, sources, questions, contested = {}, {}, [], {}, {}
     for r in records:
+        w = r["world_id"]
         if r["type"] == "world":
-            subject[r["world_id"]] = {f["id"]: f["subj"] for f in r["facts"]}
+            worlds[w], subject[w] = r, {f["id"]: f["subj"] for f in r["facts"]}
         elif r["type"] == "source":
             sources.append(r)
+            contested.setdefault(w, set()).update(c["fact"] for c in r.get("false_claims", []))
         elif r["type"] == "question":
-            questions[(r["world_id"], r["question_id"])] = r
+            questions[(w, r["question_id"])] = r
     said: dict[tuple[str, str], dict[str, Place]] = {}
     for s in sources:
         w = s["world_id"]
         for fact, place in places(s["phrasings"], subject.get(w, {})).items():
             said.setdefault((w, fact), {})[s["source_id"]] = place
-    return questions, said
+    asked = {
+        k: asked_fact(q, worlds[k[0]], contested.get(k[0], set()))
+        for k, q in questions.items()
+        if q.get("trap")
+    }
+    return questions, said, asked
 
 
 def copy_without(e: Example, where: dict[str, Place]) -> Example | None:
@@ -113,16 +122,22 @@ def copy_without(e: Example, where: dict[str, Place]) -> Example | None:
 def counterfactuals(
     records: Iterable[dict], examples: Iterable[Example], share: float, seed: int
 ) -> Iterator[Example]:
-    """For about `share` of the "enough" examples without a trap, the copy
-    without one required fact's clause; its id says its round (`q7#cf2`)."""
-    questions, said = index(records)
+    """For about `share` of the "enough" examples, the copy without one
+    required fact's clause, or on a trap without every value of its asked
+    fact, true or false (label A: any value read is enough, see
+    trap_claims); its id says its round (`q7#cf2`)."""
+    questions, said, asked = index(records)
     examples = list(examples)
     for e, r in zip(examples, rounds(examples), strict=True):
         q = questions[(e.world_id, e.question_id)]
         rng = random.Random(f"{seed}:{e.world_id}:{e.question_id}:{r}")
-        if not e.label or q.get("trap") or rng.random() >= share:
+        if not e.label or rng.random() >= share:
             continue
-        fact = rng.choice(q["required_facts"])
+        fact = (
+            asked[(e.world_id, e.question_id)] if q.get("trap") else rng.choice(q["required_facts"])
+        )
+        if fact is None:
+            continue
         copy = copy_without(e, said.get((e.world_id, fact), {}))
         if copy is not None:
             yield dataclasses.replace(copy, question_id=f"{e.question_id}#cf{r}")
