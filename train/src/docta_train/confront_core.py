@@ -10,12 +10,14 @@ wordings fall back to the Read core unconfronted. Agreeing sources leave the
 Read core's answer untouched.
 """
 
-from docta_orchestrator.models.confront import Claim, claims, weigh
-from docta_orchestrator.models.keyword import Found
+from docta_orchestrator.models.confront import CREDIT, TITLE, Claim, claims, weigh
+from docta_orchestrator.models.decompose import split_chain
+from docta_orchestrator.models.keyword import Found, compared
+from docta_orchestrator.search import Hit
 from docta_orchestrator.states import Confrontation, Evidence, Exit, Framing
 
 from docta_train.bridge_model import CoreBridgeModel
-from docta_train.read_model import CoreReadModel
+from docta_train.read_model import CoreReadModel, stated
 
 
 def disputed(question: str, evidence: Evidence) -> list[Claim]:
@@ -24,17 +26,28 @@ def disputed(question: str, evidence: Evidence) -> list[Claim]:
     return found if len({c.value for c in found}) > 1 else []
 
 
+def credited(hit: Hit) -> str | None:
+    """The title a source repeats ("According to Notes on Varnelle, …"),
+    found by its shape, not by a sentence template: ood wordings keep it."""
+    split = CREDIT.search(hit.body)
+    title = TITLE.search(hit.body[: split.start()]) if split else None
+    return title.group() if title and title.group() != hit.title else None
+
+
 class Confronted:
     """Mixed in before a core model: Confront weighs, Conclude follows it."""
 
+    def disputed(self, question: str, evidence: Evidence) -> list[Claim]:
+        return disputed(question, evidence)
+
     def confront(self, framing: Framing, evidence: Evidence) -> Confrontation:
-        found = disputed(framing.question, evidence)
+        found = self.disputed(framing.question, evidence)
         if found and weigh(found) is None:
             return Confrontation(exit=Exit.CONTRADICTION)
         return Confrontation()
 
     def answer(self, framing: Framing, evidence: Evidence) -> Found | None:
-        found = disputed(framing.question, evidence)
+        found = self.disputed(framing.question, evidence)
         settled = weigh(found) if found else None
         if settled:
             return settled.value, settled.cited
@@ -48,4 +61,32 @@ class ConfrontedReadModel(Confronted, CoreReadModel):
 
 
 class ConfrontedBridgeModel(Confronted, CoreBridgeModel):
+    pass
+
+
+class ReadConfronted(Confronted):
+    """Who says what, read by the cores instead of templates: the Evaluate
+    core judges each source alone (does it state the asked fact?), the Read
+    core reads its value there. Retrieve questions only, as `claims`."""
+
+    def disputed(self, question: str, evidence: Evidence) -> list[Claim]:
+        if compared(question) or split_chain(question):
+            return []
+        found = []
+        for hit in evidence:
+            if self.core.prob_enough(question, [hit]) < self.threshold:
+                continue
+            read = self.reader.read(question, [hit])
+            if read and stated(read[0]):
+                found.append(
+                    Claim(read[0], hit.source_id, hit.title, hit.reliability, credited(hit))
+                )
+        return found if len({c.value for c in found}) > 1 else []
+
+
+class ReadConfrontedModel(ReadConfronted, CoreReadModel):
+    pass
+
+
+class ReadConfrontedBridgeModel(ReadConfronted, CoreBridgeModel):
     pass

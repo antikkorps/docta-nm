@@ -55,3 +55,48 @@ def test_without_a_disagreement_the_reader_answers():
 
 def test_the_bridge_model_confronts_too():
     assert ask((TRUE, CLOSE), ConfrontedBridgeModel).exit == Exit.CONTRADICTION
+
+
+# Read confront: the Read core reads each source's value, the Evaluate core
+# says whether that source states the asked fact at all; no template.
+from docta_train.confront_core import ReadConfrontedModel  # noqa: E402
+
+UNSEEN_TRUE = Hit(
+    "s5", "Annals of Varnelle", "Varnelle, by every account we hold, dates from 1432.", 0.9
+)
+UNSEEN_FALSE = Hit("s6", "Notes on Varnelle", "Varnelle, so a few insist, dates from 1510.", 0.6)
+UNSEEN_CLOSE = Hit("s7", "Notes on Varnelle", "Varnelle, so a few insist, dates from 1510.", 0.88)
+COPY = Hit(
+    "s8", "Letters on Varnelle", "According to Notes on Varnelle, Varnelle dates from 1510.", 0.95
+)
+
+
+@dataclass
+class Judge:
+    """A source states the asked fact when it names Varnelle."""
+
+    def prob_enough(self, question, excerpts):
+        return 0.9 if any("Varnelle" in h.body for h in excerpts) else 0.1
+
+
+def ask_read(hits):
+    return run(QUESTION, ReadConfrontedModel(Judge(), Reader()), lambda q: list(hits))[0]
+
+
+def test_read_confront_weighs_wordings_no_template_knows():
+    outcome = ask_read((UNSEEN_FALSE, UNSEEN_TRUE))
+    assert (outcome.answer, outcome.cited, outcome.exit) == ("1432", ("s5",), None)
+    assert ask_read((UNSEEN_TRUE, UNSEEN_CLOSE)).exit == Exit.CONTRADICTION
+
+
+def test_read_confront_ignores_sources_that_do_not_state_the_fact():
+    outcome = ask_read((OTHER, UNSEEN_TRUE))
+    assert (
+        outcome.answer == "1610"
+    )  # Brask's year is no claim on Varnelle: the reader's pick stands
+
+
+def test_read_confront_joins_a_copy_to_the_origin_it_credits():
+    # A reliable copy of a weak origin weighs as its origin: the truth wins.
+    outcome = ask_read((COPY, UNSEEN_FALSE, UNSEEN_TRUE))
+    assert outcome.answer == "1432"

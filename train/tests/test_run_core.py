@@ -20,17 +20,18 @@ def test_a_read_core_brings_core_read_and_core_bridge(tmp_path, monkeypatch):
 
 
 def test_confront_weighs_disagreements_in_the_read_models(tmp_path, monkeypatch):
-    from docta_train.confront_core import Confronted
+    from docta_train.confront_core import Confronted, ReadConfronted
 
     monkeypatch.setattr(run_core, "Predictor", lambda path: object())
     monkeypatch.setattr(run_core, "ReadPredictor", lambda path: object())
     (tmp_path / "read.pt").touch()
-    for extra, confronted in (([], False), (["--confront"], True)):
+    for extra, confronted in (([], False), (["--confront"], True), (["--confront", "read"], True)):
         reader = ["--reader", str(tmp_path / "read.pt")]
         args = run_core.parse_args(["data/test.jsonl", *reader, *extra])
         read_models = run_core.build_models(args)[2:]
         assert [m.name for m in read_models] == ["core_read", "core_bridge"]
         assert all(isinstance(m, Confronted) == confronted for m in read_models)
+        assert all(isinstance(m, ReadConfronted) == ("read" in extra) for m in read_models)
 
 
 def test_without_a_read_core_its_models_old_predictions_go(tmp_path, monkeypatch):
