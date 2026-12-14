@@ -121,3 +121,23 @@ joined clause; clause mate about the same subject 6,434, another subject
 (7.5 %) have both clauses asked. A sentence almost never teaches its two
 clauses against each other: nothing in the data makes the asked subject or
 predicate the only way to pick the clause.
+
+## Reading (12:20)
+
+Seeds 1-5 done 12:18; best val exactness 74.4 / 80.3 / 83.6 / 80.0 / 78.4.
+read_errors.py on the seen-joined set, medians over s1-5, error rate in a
+sentence of its own -> in a joined sentence: birth 0.8 -> 21.2, city 0.0 ->
+25.7, elevation 0.9 -> 11.6, founded 0.0 -> 35.9, guild 0.0 -> 24.2, height
+0.5 -> 11.5, members 0.0 -> 16.7, population 0.0 -> 24.3, seat 1.4 -> 35.0
+(read-full: 31.2-73.3 joined). Seeds on joined sentences spread widely
+(guild 2.3 to 47.7, s2 best on every family).
+
+1. **Not held**: 0 families of 9 within 2x (single sentences fell to about
+   0, so the rule asked for about 0 on joined ones).
+2. **Held**: single-sentence median 0.0 against read-full's 6.2.
+3. **Held**: lowest val 74.4.
+
+Odds: criterion 1 (75 %) wrong; 2 (70 %) right; 3 (80 %) right.
+Not the loop's Read. Cause diagnosed (P refuted, Q, R above: no seed picks
+the clause by predicate, one in five by subject; s5 same 25.6 / other 34.1);
+the fix is experiments/read-twins, launched 12:19.
