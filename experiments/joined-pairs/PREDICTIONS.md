@@ -126,3 +126,51 @@ trap-swap protocol (draft, replace each stating excerpt by a same-subject
 source that does not state the fact) to settle with Franck.
 
 Time correction (23:21): the diagnostic plan above was written at 23:20 by the clock, not 23:05.
+
+## Reading (2026-12-14, 07:10)
+
+Kept epochs 8, 8, 8 (val 85.8 / 86.6 / 85.8, reported only). Trap check on
+the Ryzen at 590e55b, 04:23-04:27, as joined-label's.
+
+1. Swap probe city/guild/seat, s1/s2/s3: 14.4/15.0/13.3, 12.0/12.7/11.6,
+   11.3/10.9/11.6 -> medians 14.4 / 12.0 / 11.3, none at or below joined-cf's
+   highest seed. **Not held.**
+2. Traps, median (joined-label beside): rule wrong abstentions 2.3 (2.1),
+   right on decidable 68.4 (68.6), fooled 27.5 (27.6); read wrong
+   abstentions 3.2 (3.0), right 72.7 (72.5), fooled 13.8 (14.3). **Held.**
+3. Elimination 5.2 / 3.1 / 5.5 (joined-label 7.8 / 3.1 / 6.2); seen floor
+   held on every seed (lowest 93.3, s1 1hop:seat); truncation cue ruled
+   out. **Held.** Numeric binding, as written: 14.6 (joined-label 14.3).
+
+Odds: criterion 1 (55 %) wrong; 2 (75 %) right; 3 (80 %) right.
+
+## Diagnostic (2026-12-14, 07:10), as planned at 23:20
+
+Swap probe per example, 1-hop city/guild/seat (1,496 examples), nine
+checkpoints (joined-cf, joined-label, joined-pairs s1-3 at kept epochs);
+scratchpad swap_groups.py. Excess = label A arm minus joined-cf, medians.
+- H1 (another excerpt states the asked predicate): excess 4.8 where it does
+  (1,178 examples), 16.0 where it does not (318). Predicted the reverse.
+  **H1 refuted.**
+- H2 (an excerpt has a liar copy's credited shape, by `credited`'s rule; the
+  first grouping used `CREDIT` alone, which matches any comma, and put every
+  example in one group: discarded): excess 71.0 where present (159
+  examples: joined-cf 3.8, joined-label 74.8, joined-pairs 74.8), -0.1 where
+  absent (1,337). **H2 held.**
+
+Why: 116 of the 159 are false-consensus trap questions where, after the
+swap, a liar's copy still states the asked fact for the asked subject. The
+probe swaps the name only in sentences with phrasings, and worldgen writes
+copies without phrasings. Under label A "enough" is then the right label (a
+value was read); under joined-cf's label it was not. The regression is the
+probe's, not the core's binding.
+
+Swap probe on non-trap questions only (city 509, guild 443, seat 257),
+medians: joined-cf 9.2 / 4.1 / 6.6; joined-label 8.4 / 4.3 / 8.2;
+joined-pairs 6.9 / 4.1 / 6.2. Numeric 1-hop families, non-trap, median of
+per-seed medians: joined-cf 9.05, joined-label 7.65, joined-pairs 8.2.
+Label A costs no binding. joined-cf's numeric 10.3 (its criterion 3) was
+inflated the same way; that decision stands as taken, recorded here only.
+
+Consequences: the trap-swap draft is not needed and is dropped. From now
+on the swap probe is reported on non-trap questions (trap questions apart).
