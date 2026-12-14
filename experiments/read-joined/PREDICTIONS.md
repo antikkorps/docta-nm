@@ -1,0 +1,42 @@
+# read-joined: the Read core on step-joined's data (2026-12-14, written before the data is built)
+
+## Why
+
+experiments/read-weak-families: read-full, the Read core of every loop
+measure since 2026-12-08, was trained on data/read (2026-12-02), which holds
+no joined sentence. Its errors are 5 to 21 times higher when the answer sits
+in a joined sentence (founded 4.0 -> 65.9 %, seat 13.6 -> 73.3 %). Read was
+retrained at vocabulary step 2 (read-openers10, rule held) but the loop kept
+read-full after loop-openers (Read carried an ood retrieve loss); steps 3-4
+never retrained Read.
+
+## What changes
+
+Data: `read_data` on step-joined train and val, `--evaluate` step-joined's
+Evaluate examples (traps are left out by read_data), dev 3ff88bc, explicit
+paths. Recipe: read-openers10's (`fit_read --overlap --epochs 3`, lr 1e-3,
+warmup 4000, dropout 0.1), seeds 1-5, GPU (Mac), about 56 min a seed.
+Five seeds, not ten: the effect read here is 5-20x, far above the ~4-point
+GPU noise on Read's median.
+
+## Rule, fixed before launch
+
+Measured as in read-weak-families (read_errors.py, seen-joined set rebuilt,
+non-trap 1-hop retrieve "enough" examples, medians over seeds), against
+read-full s1-5:
+1. Joined sentences learnt: on at least 7 of 9 families, the error rate in
+   joined sentences is at most twice the rate in single sentences.
+2. Nothing lost: single-sentence error rate, median over the 9 families, no
+   more than 2 points above read-full's (8.7 / 11.1 / 13.6 ... per family,
+   median 6.2).
+3. No seed under 60 % val exactness (its own val).
+All held -> read-joined is the loop's Read on test and real text; whether
+it also replaces read-full on ood is a separate reading (loop-openers showed
+a Read change can cost retrieve there), proposed to Franck after this one.
+
+## Predictions (odds)
+
+- criterion 1: 75 % (Evaluate learnt the joins at step 4; Read points at a
+  span, and the other clause offers a same-kind decoy)
+- criterion 2: 70 %
+- criterion 3: 80 %

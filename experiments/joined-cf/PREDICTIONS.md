@@ -83,3 +83,14 @@ Truncation cue: largest drop 1.8 (joined-e8 2.9), medians within 0.5.
 Ruled out.
 Predictions: criterion 1 (85 %) right; criterion 2 (80 %) right;
 criterion 3 (70 %) open on the numeric reading; truncation (80 %) right.
+
+## Decision (2026-12-13, Franck): criterion 3, strict reading
+
+Criterion 3 is not met under the strict reading (median of the per-seed
+medians, 10.3 > 10). The pooled reading (9.4) is not adopted after the
+fact. joined-cf stays the base: its numeric binding does not regress
+against joined-e8 (10.5), the miss is a ceiling not reached, and criteria
+1-2 hold by a wide margin (swap divided by 5 to 10). Numeric binding is
+reported beside the criteria in later arms (joined-pairs), not turned into
+a criterion after the fact. From now on, a limit on a median says which
+median (per seed, then over seeds; or pooled).
