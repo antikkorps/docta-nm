@@ -116,6 +116,10 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Fixed
 
+- **The hand-check sample lists years only**: an absence's "sentences with a
+  year" took any three or four digits, so "1,000 homes" showed as a year
+  (found by hand on 2026-12-14). It now uses the year pattern the labels
+  read; the labels themselves never took a thousands group.
 - **Counterfactual pairs stay whole and cover traps** (experiments/joined-pairs):
   balancing the labels per shape could drop the original of a kept copy
   (4,187 of 23,604 kept copies in joined-cf, 5,643 under trap label A), and
