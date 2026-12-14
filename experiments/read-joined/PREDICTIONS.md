@@ -70,3 +70,9 @@ Hypothesis P: they read by clause position, not by subject: on s1 and s3
 the joined error rate is at least twice as high for one clause (first or
 second, the asked fact's) as for the other; on s2 the two are within 2x.
 Diagnostic only, on read_errors' set; it decides nothing by itself.
+
+P measured (10:57, read_clause.py, 1-hop retrieve whose asked fact sits in a
+joined clause): first clause -> second clause error rate s1 38.9 -> 38.0,
+s2 6.8 -> 12.5, s3 23.4 -> 20.6 (read-full s1 55.4 -> 53.3); no joiner
+stands out (s1 32-43 % for all four). **P refuted**: weak seeds fail on
+both clauses alike, not by position.
