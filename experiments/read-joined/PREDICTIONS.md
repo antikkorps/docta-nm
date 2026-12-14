@@ -105,3 +105,11 @@ pick a clause. Where the other clause is about another subject, the subject
 tells the clauses apart; where it is about the same subject, only the
 predicate can. R: joined errors at least twice as high when the clause mate
 has the same subject, on every seed.
+
+R measured (11:00): joined error rate, clause mate about the same subject
+(215 examples) / another subject (733): s1 33.0 / 40.0, s2 29.8 / 4.0,
+s3 24.7 / 21.1 (read-full s1 35.8 / 59.8). **R held on s2 only, refuted on
+s1 and s3.** Reading: two skills. Telling the clauses apart by subject is
+learnt by s2 alone (4 % errors), not by s1 or s3. Telling them apart by
+predicate is learnt by no seed (25-33 %, read-full 36 %). The joined data
+raised the odds of the first; nothing in it forces either.
