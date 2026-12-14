@@ -50,3 +50,5 @@ separate reading, as for read-joined).
   between question and sentence, which the core must still map)
 - criterion 2: 80 %
 - criterion 3: 65 % (chains need the bridge's clause in joined sentences)
+
+Agreed by Franck (12:00), as written.
