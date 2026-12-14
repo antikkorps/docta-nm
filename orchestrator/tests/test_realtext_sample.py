@@ -5,7 +5,7 @@ wrong."""
 import json
 
 from docta_orchestrator.realtext import probe
-from docta_orchestrator.realtext.sample import KINDS, sample
+from docta_orchestrator.realtext.sample import KINDS, nearby, sample
 from docta_orchestrator.realtext.stated import Index
 from test_realtext_questions import ARTICLES, CITIES, article
 
@@ -118,3 +118,8 @@ def test_the_order_domains_are_given_in_does_not_change_the_draw(tmp_path):
     a.mkdir(), b.mkdir()
     prepared(a), prepared(b)
     assert sample([a, b], per_kind=2, seed=5) == sample([b, a], per_kind=2, seed=5)
+
+
+def test_years_nearby_are_years_never_a_thousands_group():
+    index = Index([article("Q2", "Brask has 1,000 homes.", "Brask grew after 1850.")])
+    assert nearby(["Q2"], index) == [["Q2", "Brask grew after 1850."]]

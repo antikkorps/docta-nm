@@ -13,19 +13,15 @@ size. Ground truth throughout: for the person checking, never a model.
 import argparse
 import json
 import random
-import re
 import sys
 from pathlib import Path
 
 from docta_orchestrator.realtext.probe import read
 from docta_orchestrator.realtext.questions import CHAINS, asked, named
 from docta_orchestrator.realtext.redact import apply
-from docta_orchestrator.realtext.stated import Index
+from docta_orchestrator.realtext.stated import YEAR, Index
 
 KINDS = ("answerable", "natural", "redacted")
-# Any number of three or four digits: an absence is checked against every
-# year its article could hold, not a handful.
-_NUMBER = re.compile(r"\b\d{3,4}\b")
 
 
 def sample(domains: list[Path], per_kind: int = 50, seed: int = 0) -> list[dict]:
@@ -87,7 +83,10 @@ def link_of(q: dict, entities: dict, index: Index) -> list[tuple[str, str]]:
 
 
 def nearby(holders: list[str], index: Index) -> list[list[str]]:
-    return [[q, s] for q in holders for s in index.own.get(q, []) if _NUMBER.search(s)]
+    """Every sentence of the holders' articles with a year in it, as the
+    labels read years: an absence is checked against all of them, never a
+    thousands group ("1,000 homes")."""
+    return [[q, s] for q in holders for s in index.own.get(q, []) if YEAR.search(s)]
 
 
 def main(argv: list[str]) -> int:
