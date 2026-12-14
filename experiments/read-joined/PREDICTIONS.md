@@ -76,3 +76,16 @@ joined clause): first clause -> second clause error rate s1 38.9 -> 38.0,
 s2 6.8 -> 12.5, s3 23.4 -> 20.6 (read-full s1 55.4 -> 53.3); no joiner
 stands out (s1 32-43 % for all four). **P refuted**: weak seeds fail on
 both clauses alike, not by position.
+
+## Hypothesis Q, written before measuring it (10:57)
+
+Samples of s1 errors (founded, city): a founding question answered with a
+height (190) or a population (233432) from the sentence that names the
+subject; a home question answered with the other clause's name. Single
+sentences hold one value, so "the value in the sentence naming the
+subject" is always right there (0-1.4 % errors); a joined sentence holds
+two. Q: weak seeds read the subject, not the asked predicate. Measured on
+joined-sentence errors: on s1 and s3, at least 70 % of wrong answers are a
+value of another predicate than the asked one (or no fact's value), and at
+least half come from the sentence holding the right answer; on s2 the
+first share is lower by at least 20 points.
