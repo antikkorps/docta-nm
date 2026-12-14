@@ -40,3 +40,5 @@ a Read change can cost retrieve there), proposed to Franck after this one.
   span, and the other clause offers a same-kind decoy)
 - criterion 2: 70 %
 - criterion 3: 80 %
+
+Data note (08:17): the Ryzen went offline during the copy; built on the Mac from step-joined worlds (sizes checked: train 227,111,466, val 33,380,431 bytes) with `--evaluate` joined-label's rebuilt examples (non-trap lines identical to step-joined's, checked 2026-12-13; read_data leaves traps out), dev 8cc8332 (same train code as 3ff88bc).
