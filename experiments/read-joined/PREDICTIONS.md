@@ -57,3 +57,16 @@ medians over pairs s1-3, read-full sK -> read-joined s1: accuracy 63.8 ->
 75.0; justified 59.7 -> 74.5; chain 51.1 -> 67.6; compare 62.6 -> 73.8;
 retrieve 75.6 -> 84.4; wrong abstentions 20.1 -> 16.0; traps right on
 decidable 72.7 -> 76.3, fooled 13.8 -> 14.1. One Read seed: decides nothing.
+
+## Seed spread, hypothesis written before measuring (10:56)
+
+Joined-sentence errors per family: s1 26-57 %, s2 0-18 %, s3 9-36 %
+(single sentences 0-1.4 % on all three). Franck: the spread says the main
+problem is not fixed. Errors by the fact the copied value belongs to: weak
+seeds (s1, s3) copy another subject's fact or a non-value name (61 / 55 %
+of errors), the good seed (s2) mostly the asked subject's other fact
+(63 %). So weak seeds do not bind the value to the asked subject.
+Hypothesis P: they read by clause position, not by subject: on s1 and s3
+the joined error rate is at least twice as high for one clause (first or
+second, the asked fact's) as for the other; on s2 the two are within 2x.
+Diagnostic only, on read_errors' set; it decides nothing by itself.
