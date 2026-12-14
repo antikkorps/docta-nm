@@ -31,6 +31,8 @@ class Worlds:
     # Per source, each fact it states -> its clause mate (None: a sentence of its own).
     stated: dict[tuple[str, str], dict[str, str | None]] = field(default_factory=dict)
     templates: dict[str, list[str]] = field(default_factory=lambda: defaultdict(list))
+    # Per source, the facts it claims falsely (liar origins and their copies).
+    lied: dict[tuple[str, str], set[str]] = field(default_factory=dict)
 
 
 def index(records: Iterable[dict]) -> Worlds:
@@ -41,8 +43,10 @@ def index(records: Iterable[dict]) -> Worlds:
             split[w] = r["split"]
             worlds.names.update({(w, e["id"]): e["name"] for e in r["entities"]})
             worlds.facts.update({(w, f["id"]): f for f in r["facts"]})
-        elif r["type"] == "source" and r["copy_of"] is None:
-            worlds.stated[w, r["source_id"]] = states(r)
+        elif r["type"] == "source":
+            worlds.lied[w, r["source_id"]] = {c["fact"] for c in r["false_claims"]}
+            if r["copy_of"] is None:
+                worlds.stated[w, r["source_id"]] = states(r)
         elif r["type"] == "question":
             questions.append(r)
     for q in questions:
@@ -99,7 +103,8 @@ def mate_of(worlds: Worlds, e: ReadExample, fact: str) -> str | None:
 def twin(worlds: Worlds, e: ReadExample) -> ReadExample | None:
     fact = answer_fact(worlds, e) if e.split == "train" and e.head == "answer" else None
     mate = fact and mate_of(worlds, e, fact)
-    if not mate:
+    # A liar in the excerpts makes the mate a trap: weighing it is Confront's step.
+    if not mate or any(mate in worlds.lied.get((e.world_id, h.source_id), ()) for h in e.excerpts):
         return None
     f = worlds.facts[e.world_id, mate]
     templates = worlds.templates.get(f["pred"])

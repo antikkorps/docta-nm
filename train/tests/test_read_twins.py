@@ -151,3 +151,11 @@ def test_read_data_writes_twins_only_when_asked(tmp_path):
         assert main([str(split), "--evaluate", str(tmp_path / "evaluate"), "--out", str(out),
                      *flag]) == 0  # fmt: skip
         assert len(list(read_reads(out / "train.jsonl"))) == n
+
+
+def test_no_twin_when_an_excerpt_falsely_claims_the_mate():
+    # Weighing a liar is Confront's step: Read is never taught on a trap.
+    liar = source("s8", "Varnelle counts 9100 people.", [], [])
+    liar["false_claims"] = [{"fact": "f2", "obj": 9100}]
+    e = example("In what year was Varnelle founded?", "1432", ("s1",), [hit(S_SAME), hit(liar)])
+    assert twins_of(e, [*RECORDS, liar]) == []
