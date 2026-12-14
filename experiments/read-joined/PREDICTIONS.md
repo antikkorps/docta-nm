@@ -42,3 +42,12 @@ a Read change can cost retrieve there), proposed to Franck after this one.
 - criterion 3: 80 %
 
 Data note (08:17): the Ryzen went offline during the copy; built on the Mac from step-joined worlds (sizes checked: train 227,111,466, val 33,380,431 bytes) with `--evaluate` joined-label's rebuilt examples (non-trap lines identical to step-joined's, checked 2026-12-13; read_data leaves traps out), dev 8cc8332 (same train code as 3ff88bc).
+
+## Exploratory loop on test (09:34), not part of the reading
+
+Agreed with Franck while seeds 2-5 train: the whole loop on step-joined
+test (1,923 worlds, all questions), Ryzen, dev 3ff88bc (core code identical
+to 8cc8332), joined-pairs s1-3 epoch 8 with `--confront read`, Read
+read-full sK against read-joined s1 (the only seed trained). Six runs. It
+decides nothing: it shows how much of Read's joined-sentence gain reaches
+the loop's answers, for the reading's discussion only. ood untouched.
