@@ -174,3 +174,5 @@ inflated the same way; that decision stands as taken, recorded here only.
 
 Consequences: the trap-swap draft is not needed and is dropped. From now
 on the swap probe is reported on non-trap questions (trap questions apart).
+
+Time correction (06:41): the reading and diagnostic above were written at 06:41 by the clock, not 07:10.
