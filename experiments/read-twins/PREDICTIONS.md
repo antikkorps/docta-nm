@@ -63,3 +63,38 @@ twins; val byte-identical to read-joined's. Every twin's target is in its
 sources. Twins follow their originals: each Evaluate round and each compare
 option of a joined answer gets one, as originals do. Training at dev
 8cc8332 (fit_read unchanged), chained after read-joined s5 (run-read-twins.sh).
+
+## Reading (17:20)
+
+All five seeds trained (s1 13:17 … s5 17:09), each measured on the Ryzen
+with read_errors and read_pred, the loop on s1–3 (loop-test-read.sh).
+
+| seed | joined errors | same-subject mate | other-subject mate | single median / max | best val |
+|---|---|---|---|---|---|
+| s1 | 19 (2.0 %) | 0.0 | 2.6 | 0.4 / 1.7 | 82.5 |
+| s2 | 41 (4.3 %) | 6.5 | 3.7 | 0.0 / 0.5 | 78.4 |
+| s3 | 4 (0.4 %) | 0.0 | 0.5 | 0.2 / 0.9 | 82.4 |
+| s4 | 27 (2.8 %) | 4.7 | 2.3 | 0.0 / 0.9 | 79.2 |
+| s5 | 25 (2.6 %) | 4.7 | 2.0 | 0.0 / 0.9 | 76.9 |
+
+read-joined, same measures: joined 38.4 / 9.8 / 21.9 / 19.6 / 32.2 %;
+single median over families 0.0 (s2), 0.0, 0.2, 0.9 (s5).
+
+Loop on step-joined test (core_read, joined-pairs sK epoch 8, --confront read):
+
+| | accuracy | justified | chain | traps fooled |
+|---|---|---|---|---|
+| read-joined s1 / s2 / s3 | 74.7 / 80.6 / 77.5 | 74.2 / 80.3 / 77.0 | 67.6 / 75.3 / 69.5 | |
+| read-twins s1 / s2 / s3 | 81.7 / 82.2 / 82.1 | 81.3 / 81.9 / 81.8 | 77.3 / 77.9 / 76.8 | 14.1 / 12.4 / 14.9 % |
+
+1. **Held.** Same-subject mate median 4.7 % (≤ 10), other-subject 2.3 %
+   (≤ 5), worst seed 4.3 % overall (≤ 15). Joined errors fall 5 to 50-fold
+   by seed, and the seed spread closes (0.4–4.3 against 9.8–38.4).
+2. **Held.** Single-sentence median over families 0.0–0.4 by seed, within
+   read-joined's 0.0–0.9; lowest best val 76.9 (≥ 60).
+3. **Held.** Accuracy median 82.1 against 77.5 (+4.6); chain median 77.3
+   against 69.5 (+7.8, rule +2).
+
+All three held, as were the odds (55 / 80 / 65 %): read-twins is the loop's
+Read on test and real text. Its `ood` reading is a separate protocol, to
+write before it runs.
