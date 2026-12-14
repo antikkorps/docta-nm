@@ -52,3 +52,14 @@ separate reading, as for read-joined).
 - criterion 3: 65 % (chains need the bridge's clause in joined sentences)
 
 Agreed by Franck (12:00), as written.
+
+## Data and launch note (12:01)
+
+Code: branch read-twins 4c5412f (read_data --twins). The review found twins
+whose excerpts held a liar claiming the mate's fact (135, 0.5 %): a trap
+taught to Read through a side door; fixed in TDD (no twin then). Data:
+167,219 train examples = read-joined's 139,225 unchanged (cmp) + 27,994
+twins; val byte-identical to read-joined's. Every twin's target is in its
+sources. Twins follow their originals: each Evaluate round and each compare
+option of a joined answer gets one, as originals do. Training at dev
+8cc8332 (fit_read unchanged), chained after read-joined s5 (run-read-twins.sh).
