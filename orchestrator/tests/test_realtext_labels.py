@@ -70,10 +70,10 @@ def test_only_a_natural_absence_with_a_well_dated_later_side_is_dropped():
 
 
 def test_a_year_before_a_comma_counts_and_a_thousands_group_does_not():
-    from docta_orchestrator.realtext.questions import _YEAR
+    from docta_orchestrator.realtext.stated import YEAR
 
     found = [
         m.group(1)
-        for m in _YEAR.finditer("In 1994, a town of 1,234 grew; by the 1980s, 2,019 lived.")
+        for m in YEAR.finditer("In 1994, a town of 1,234 grew; by the 1980s, 2,019 lived.")
     ]
     assert found == ["1994", "1980"]

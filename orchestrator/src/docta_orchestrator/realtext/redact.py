@@ -28,7 +28,10 @@ def redact(entities: list[dict], articles: list[dict], share: float, seed: int) 
     out = []
     for e in sorted(chosen, key=lambda e: e["qid"]):
         fact, years = asked_fact(e)
-        cut = dict.fromkeys(index.stating(e["qid"], e["name"], years))
+        # Every sentence dating the event goes too, or one left ("incorporated
+        # in 1801") would give the reader another year to answer with.
+        cut = dict.fromkeys([*index.stating(e["qid"], e["name"], years),
+                             *index.dating(e["qid"], e["kind"])])  # fmt: skip
         out += [{"schema": SCHEMA, "type": "redaction", "subject": e["qid"],
                  "fact": fact, "article": q, "sentence": s} for q, s in cut]  # fmt: skip
     return out

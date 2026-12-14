@@ -45,12 +45,14 @@ def main(argv: list[str]) -> int:
 
 
 def fair(questions: list[dict], entities: list[dict], texts: list[dict]) -> list[dict]:
-    """Without the comparisons naturally lacking an answer whose order a
-    reader can tell from other dates: the hand check marked such ones wrong,
-    and no redacted one."""
+    """Without the questions the texts date otherwise than the key with
+    several years (`unfair`), and the comparisons naturally lacking an
+    answer whose order a reader can tell from other dates: the hand check
+    marked such ones wrong, and no redacted one."""
     known, index = {e["qid"]: e for e in named(entities)}, Index(texts)
-    unfair = lambda q: q["shape"] == "compare" and q.get("unanswerable") == "natural"  # noqa: E731
-    return [q for q in questions if not (unfair(q) and order_readable(q, known, index))]
+    absent = lambda q: q["shape"] == "compare" and q.get("unanswerable") == "natural"  # noqa: E731
+    return [q for q in questions
+            if not (q["unfair"] or absent(q) and order_readable(q, known, index))]  # fmt: skip
 
 
 def balanced(questions: list[dict], share: float, seed: int) -> list[dict]:

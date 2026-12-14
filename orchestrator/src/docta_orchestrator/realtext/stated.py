@@ -24,6 +24,33 @@ LINK_WORDS = {"born_in": ("born",), "designed_by": ("design", "creat", "develop"
 # Which of a link's two entities is the person: an article may name them by
 # surname alone ("Kemeny and Kurtz").
 PERSON = {"born_in": 0, "designed_by": 1}
+# A year, or a decade ("the early 1980s" dates from 1980), never part of a
+# bigger number (a population of 1,234); a comma after it is fine ("in 1994, a").
+YEAR = re.compile(r"(?<![\d.])(?<!\d,)(1\d{3}|20[0-2]\d)s?(?!\d|,\d)")
+# Words that date the asked event, by kind of subject. Broad on purpose: a
+# question is called naturally absent only when nothing in the article dates
+# the event at all (the hand check found absences whose article said
+# "established in 1854" where the key says 1853).
+DATE_WORDS = {
+    "city": ("found", "establish", "settl", "incorporat", "laid out", "platted", "charter"),
+    "language": ("releas", "appear", "creat", "develop", "design", "introduc", "publish",
+                 "announc", "invent", "conceiv", "began"),
+    "person": ("born",),
+}  # fmt: skip
+# A lifespan opening a biography: "(May 31, 1926 – December 26, 1992)".
+_LIFESPAN = re.compile(r"\([^()]*?\b(1\d{3}|20[0-2]\d)\b[^()]*?[–-]")
+
+
+def years_dating(sentence: str, kind: str, opening: bool) -> set[str]:
+    """The years a sentence dates an event of this kind of subject with. A
+    lifespan counts only in a biography's opening sentence: elsewhere a
+    bracketed range is a degree or a post ("(1978–1982)")."""
+    years = set()
+    if any(w in sentence.lower() for w in DATE_WORDS[kind]):
+        years |= {m.group(1) for m in YEAR.finditer(sentence)}
+    if kind == "person" and opening:
+        years |= {m.group(1) for m in _LIFESPAN.finditer(sentence)}
+    return years
 
 
 def paragraphs(article: dict) -> Iterable[str]:
@@ -86,6 +113,24 @@ class Index:
 
     def states(self, qid: str, label: str, values: Iterable) -> bool:
         return self.stated(qid, label, values) is not None
+
+    def dating(self, qid: str, kind: str, names: Iterable[str] = ()) -> list[tuple[str, str]]:
+        """Every (article, sentence) of the subject's own article that dates
+        its event: a dating word with a year, or a biography's lifespan;
+        with `names`, only the sentences naming one of them."""
+        return [(qid, s) for s, _ in self._dating(qid, kind, list(names))]
+
+    def dated(self, qid: str, kind: str, names: Iterable[str] = ()) -> list[str]:
+        """The distinct years the subject's own article dates its event with."""
+        return sorted({y for _, years in self._dating(qid, kind, list(names)) for y in years})
+
+    def _dating(self, qid: str, kind: str, names: list[str]) -> list[tuple[str, set[str]]]:
+        out = []
+        for i, sentence in enumerate(self.own.get(qid, [])):
+            years = years_dating(sentence, kind, opening=i == 0)
+            if years and (not names or any(mentions(sentence, n) for n in names)):
+                out.append((sentence, years))
+        return out
 
     def linking(self, a: tuple[str, str], b: tuple[str, str], link: str) -> list[tuple[str, str]]:
         """Every (article, sentence) in either article of two entities (qid,

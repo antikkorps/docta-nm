@@ -10,13 +10,12 @@ the texts (see stated.py), never assumed from the key.
 """
 
 import random
-import re
 from collections import Counter
 from itertools import combinations
 
 from docta_orchestrator.models.templates import COMPARISONS, QUESTIONS
 from docta_orchestrator.realtext.entities import SCHEMA
-from docta_orchestrator.realtext.stated import Index
+from docta_orchestrator.realtext.stated import YEAR, Index, variants
 
 # (kind, fact) → seen question predicate, or None for a new wording below.
 ASKED = {("city", "inception"): "founded_in", ("person", "birth_year"): "born_in",
@@ -26,10 +25,8 @@ RELEASED_EARLIER = "Which was released earlier, {s} or {o}?"
 # The first hop of a chain: the link, the entity it leads to, its wording.
 CHAINS = {"born_in": "the city where {s} was born", "designed_by": "the designer of {s}"}
 NOUN = {"inception": "founding or release year", "birth_year": "birth year"}
-# A year, or a decade ("the early 1980s" dates from 1980), never part of a
-# bigger number (a population of 1,234); a comma after it is fine ("in 1994, a").
 DATED = 3  # distinct years the later article needs to bound its start
-_YEAR = re.compile(r"(?<![\d.])(?<!\d,)(1\d{3}|20[0-2]\d)s?(?!\d|,\d)")
+UNFAIR = (None, "unfair")
 
 
 def build(entities: list[dict], articles: list[dict], seed: int = 0) -> list[dict]:
@@ -82,10 +79,29 @@ def retrieve(e: dict, index: Index, rng: random.Random) -> list[dict]:
     if found is None:
         return []
     fact, years = found
+    said = judged(index, e)
     body, seen = wording(e, e["name"], rng)
-    stated = index.stated(e["qid"], e["name"], years)
     gap = f"no text states the {NOUN[fact]} of {e['name']}"
-    return [question(body, 1, "retrieve", stated, years, [e["qid"]], seen, gap)]
+    return [question(body, 1, "retrieve", said, years, [e["qid"]], seen, gap)]
+
+
+def judged(index: Index, e: dict) -> tuple[str | None, str | None]:
+    """The answer the texts give for `e`'s year and where it comes from: the
+    key's value where stated, else the one year the article dates the event
+    with ("text"). (None, None) is a natural absence: nothing dates it.
+    UNFAIR: several years date it and none is the key's, so neither an
+    answer nor an absence would be fair; the probe drops it after tagging."""
+    stated = index.stated(e["qid"], e["name"], asked_fact(e)[1])
+    if stated is not None:
+        return stated, "key"
+    dated = index.dated(e["qid"], e["kind"])
+    if not dated:
+        return None, None
+    # The article's year becomes the answer only from a sentence naming the
+    # subject ("A school was founded in 1900" dates something else).
+    names = variants(e["name"]) if e["kind"] == "person" else [e["name"]]
+    named_years = index.dated(e["qid"], e["kind"], names)
+    return (dated[0], "text") if named_years == dated and len(dated) == 1 else UNFAIR
 
 
 def chains(e: dict, known: dict, index: Index, rng: random.Random) -> list[dict]:
@@ -99,9 +115,9 @@ def chains(e: dict, known: dict, index: Index, rng: random.Random) -> list[dict]
         target = targets[0]
         body, _ = wording(target, phrase.format(s=e["name"]), rng)
         hop = index.links((e["qid"], e["label"]), (target["qid"], target["label"]), link)
-        stated = index.stated(target["qid"], target["name"], asked_fact(target)[1]) if hop else None
+        said = judged(index, target) if hop else (None, None)
         gap = f"no text ties {e['name']} to {target['name']} and states its year"
-        out.append(question(body, 2, "chain", stated, asked_fact(target)[1],
+        out.append(question(body, 2, "chain", said, asked_fact(target)[1],
                             [e["qid"], target["qid"]], False, gap))  # fmt: skip
     return out
 
@@ -116,10 +132,13 @@ def compare(group: list[dict], index: Index, rng: random.Random) -> list[dict]:
         first = (a if max(asked_fact(a)[1]) < min(asked_fact(b)[1]) else b)["name"]
         seen = a["kind"] == "city"
         template = COMPARISONS["founded_in"] if seen else RELEASED_EARLIER
-        both = all(index.states(x["qid"], x["name"], asked_fact(x)[1]) for x in (a, b))
+        unstated = [x for x in (a, b) if not index.states(x["qid"], x["name"], asked_fact(x)[1])]
         gap = f"no text states the year of both {a['name']} and {b['name']}"
         body = template.format(s=a["name"], o=b["name"])
-        out.append(question(body, 1, "compare", first if both else None, [first],
+        # A year the text gives otherwise than the key makes the order unsure.
+        dated = any(index.dated(x["qid"], x["kind"]) for x in unstated)
+        said = UNFAIR if dated else (None, None) if unstated else (first, "key")
+        out.append(question(body, 1, "compare", said, [first],
                             [a["qid"], b["qid"]], seen, gap))  # fmt: skip
     return out
 
@@ -129,16 +148,19 @@ def apart(a: dict, b: dict) -> bool:
     return bool(ya and yb) and (max(ya[1]) < min(yb[1]) or max(yb[1]) < min(ya[1]))
 
 
-def question(body, hops, primitive, stated, values, subjects, seen, gap) -> dict:
-    """One record; `stated` is the answer the texts give, or None. An
+def question(body, hops, primitive, said, values, subjects, seen, gap) -> dict:
+    """One record; `said` is the answer the texts give, or None, and where it
+    comes from (the key's value or the article's own year). An
     unanswerable question exports spot_missing, as in the worlds, and keeps
     the key's value in `missing` for the hand check; `shape` keeps what it
     asks either way, for scores by shape."""
+    stated, source = said
     values, answerable = [str(v) for v in values], stated is not None
     return {
         "body": body, "hops": hops, "shape": primitive,
         "primitive": primitive if answerable else "spot_missing",
         "answerable": answerable, "answer": stated,
+        "answer_from": source if answerable else None, "unfair": source == "unfair",
         "values": values, "multi_valued": len(values) > 1, "subjects": subjects,
         "wording": "seen" if seen else "new",
         "unanswerable": None if answerable else "natural",
@@ -153,7 +175,7 @@ def order_readable(q: dict, entities: dict, index: Index) -> bool:
     then (Newsqueak "early 1980s" against an AMOS article dated from 1990
     on). One late date says nothing of where an entity starts."""
     first, later = sorted(q["subjects"], key=lambda s: entities[s]["name"] != q["values"][0])
-    years = [[int(m.group(1)) for s in index.own.get(x, []) for m in _YEAR.finditer(s)]
+    years = [[int(m.group(1)) for s in index.own.get(x, []) for m in YEAR.finditer(s)]
              for x in (first, later)]  # fmt: skip
     known = max(asked_fact(entities[first])[1])
     dated = len(set(years[1])) >= DATED

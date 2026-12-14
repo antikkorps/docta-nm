@@ -113,3 +113,10 @@ def test_half_a_question_rounds_up_not_to_even():
     pool = [fake("retrieve", True, 0), fake("retrieve", False, 1), fake("retrieve", False, 2)]
     kept = balanced(pool, share=1 / 3, seed=0)
     assert sorted(q["answerable"] for q in kept) == [False, True]
+
+
+def test_a_cut_takes_every_sentence_dating_the_event_not_only_the_keys_year():
+    texts = [article("Q1", "Varna was founded in 1749.", "It was incorporated in 1801.",
+                     "It lies on a river.")]  # fmt: skip
+    cut = {c["sentence"] for c in redact([city("Q1", "Varna", [1749])], texts, 0.99, seed=0)}
+    assert cut == {"Varna was founded in 1749.", "It was incorporated in 1801."}
