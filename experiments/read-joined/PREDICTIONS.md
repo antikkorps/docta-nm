@@ -99,3 +99,9 @@ refuted**: every seed fails the same way, the other clause of the right
 sentence; seeds differ in how often, not in how. read-joined learnt to
 find the subject's sentence (55 -> 91-96 % of errors stay in it), not to
 pick the clause by what is asked.
+
+Hypothesis R, before measuring (10:59): the subject is what read-joined uses to
+pick a clause. Where the other clause is about another subject, the subject
+tells the clauses apart; where it is about the same subject, only the
+predicate can. R: joined errors at least twice as high when the clause mate
+has the same subject, on every seed.
