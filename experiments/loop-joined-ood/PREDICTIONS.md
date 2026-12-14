@@ -51,7 +51,7 @@ Agreed by Franck (07:26), as written.
 
 Started 07:26 on the Ryzen (ood-joined-ryzen.sh, worktree ~/projects/docta-nm-ood at 3ff88bc, 12 runs in parallel, 1 torch thread each). ood.jsonl md5 fe1dcceb63ef...
 
-## Reading (09:25)
+## Reading (09:21)
 
 All 12 runs done at 09:18 (the Ryzen lost the network, not the runs).
 core_read, medians over s1-3 (per seed in brackets).
