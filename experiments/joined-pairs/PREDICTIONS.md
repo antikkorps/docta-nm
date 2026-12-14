@@ -176,3 +176,13 @@ Consequences: the trap-swap draft is not needed and is dropped. From now
 on the swap probe is reported on non-trap questions (trap questions apart).
 
 Time correction (06:41): the reading and diagnostic above were written at 06:41 by the clock, not 07:10.
+
+## Seeds 4 and 5 (2026-12-14, 21:19)
+
+Franck's rule from today: every core of the loop on 5 seeds, so noise can be told
+from trends. joined-pairs had s1–3. s4 and s5 are trained now with the same
+recipe, commit (68d7320) and data: evaluate/train.jsonl sha256 fef40f8f,
+val 885f1d83, both untouched since 15:58 on 12-13, before s1. On the Mac GPU,
+one seed after the other, the kept epoch chosen as for s1–3. They complete
+the loop's Evaluate for the 5-seed real-text and `ood` readings to come.
+No new rule: this arm's reading stands on s1–3.
