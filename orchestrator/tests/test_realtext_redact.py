@@ -120,3 +120,21 @@ def test_a_cut_takes_every_sentence_dating_the_event_not_only_the_keys_year():
                      "It lies on a river.")]  # fmt: skip
     cut = {c["sentence"] for c in redact([city("Q1", "Varna", [1749])], texts, 0.99, seed=0)}
     assert cut == {"Varna was founded in 1749.", "It was incorporated in 1801."}
+
+
+def test_a_cut_opening_leaves_no_other_bracket_to_read_as_a_lifespan():
+    ents = [{"kind": "person", "qid": "P1", "label": "Jef Snor", "title": "Jef Snor",
+             "facts": {"birth_year": [1955]}}]  # fmt: skip
+    arts = [article("P1", "Jef Snor (May 1, 1955 – 2001) was an engineer.",
+                    "Snor taught at Lund (1978–1982).")]  # fmt: skip
+    cut = redact(ents, arts, 0.99, seed=0)
+    after = build(ents, apply(arts, cut), seed=0)[0]
+    assert not after["answerable"] and not after["unfair"]
+
+
+def test_the_share_counts_only_natural_absences_not_years_the_text_gives():
+    ents = [city("Q5", "Gaines", [1853]), city("Q1", "Varna", [1749]), city("Q2", "Brask", [1802])]
+    arts = [article("Q5", "Gaines was established in 1854."),
+            article("Q1", "Varna was founded in 1749."),
+            article("Q2", "Brask was founded in 1802.")]  # fmt: skip
+    assert redact(ents, arts, 1 / 3, seed=0)  # Gaines answers 1854: one cut is still owed

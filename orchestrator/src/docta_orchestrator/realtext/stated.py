@@ -37,18 +37,18 @@ DATE_WORDS = {
                  "announc", "invent", "conceiv", "began"),
     "person": ("born",),
 }  # fmt: skip
-# A lifespan opening a biography: "(May 31, 1926 – December 26, 1992)".
-_LIFESPAN = re.compile(r"\([^()]*?\b(1\d{3}|20[0-2]\d)\b[^()]*?[–-]")
+# A lifespan right after a name that opens the sentence, as a biography
+# does: "John Kemeny (born ...; May 31, 1926 – December 26, 1992) was". A
+# bracket after other words is a degree or a post: "taught at Lund (1978–1982)".
+_LIFESPAN = re.compile(r"^(?:[A-Z][^\s()]*\s+){1,6}\([^()]*?\b(1\d{3}|20[0-2]\d)\b[^()]*?[–-]")
 
 
-def years_dating(sentence: str, kind: str, opening: bool) -> set[str]:
-    """The years a sentence dates an event of this kind of subject with. A
-    lifespan counts only in a biography's opening sentence: elsewhere a
-    bracketed range is a degree or a post ("(1978–1982)")."""
+def years_dating(sentence: str, kind: str) -> set[str]:
+    """The years a sentence dates an event of this kind of subject with."""
     years = set()
     if any(w in sentence.lower() for w in DATE_WORDS[kind]):
         years |= {m.group(1) for m in YEAR.finditer(sentence)}
-    if kind == "person" and opening:
+    if kind == "person":
         years |= {m.group(1) for m in _LIFESPAN.finditer(sentence)}
     return years
 
@@ -126,8 +126,8 @@ class Index:
 
     def _dating(self, qid: str, kind: str, names: list[str]) -> list[tuple[str, set[str]]]:
         out = []
-        for i, sentence in enumerate(self.own.get(qid, [])):
-            years = years_dating(sentence, kind, opening=i == 0)
+        for sentence in self.own.get(qid, []):
+            years = years_dating(sentence, kind)
             if years and (not names or any(mentions(sentence, n) for n in names)):
                 out.append((sentence, years))
         return out
