@@ -113,3 +113,11 @@ s1 and s3.** Reading: two skills. Telling the clauses apart by subject is
 learnt by s2 alone (4 % errors), not by s1 or s3. Telling them apart by
 predicate is learnt by no seed (25-33 %, read-full 36 %). The joined data
 raised the odds of the first; nothing in it forces either.
+
+Read's training data, counted (11:45, read_data_joins.py on read-step-joined
+train): 125,915 answer examples, 28,420 (22.6 %) with the answer only in a
+joined clause; clause mate about the same subject 6,434, another subject
+21,986. Those examples point into 13,663 joined sentences, of which 1,031
+(7.5 %) have both clauses asked. A sentence almost never teaches its two
+clauses against each other: nothing in the data makes the asked subject or
+predicate the only way to pick the clause.
