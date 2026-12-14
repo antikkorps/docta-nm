@@ -89,3 +89,13 @@ joined-sentence errors: on s1 and s3, at least 70 % of wrong answers are a
 value of another predicate than the asked one (or no fact's value), and at
 least half come from the sentence holding the right answer; on s2 the
 first share is lower by at least 20 points.
+
+Q measured (10:58, read_pred.py, 948 examples whose asked fact sits in a
+joined clause). Wrong answers that are another predicate's value or no
+fact's value: s1 87.1 %, s2 93.6 %, s3 87.5 % (read-full s1 87.8 %); from
+the right answer's sentence: s1 95.9, s2 93.5, s3 90.9 (read-full 55.0).
+Errors 364 / 93 / 208 (read-full 515). **First half held, second half
+refuted**: every seed fails the same way, the other clause of the right
+sentence; seeds differ in how often, not in how. read-joined learnt to
+find the subject's sentence (55 -> 91-96 % of errors stay in it), not to
+pick the clause by what is asked.
