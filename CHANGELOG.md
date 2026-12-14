@@ -13,6 +13,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Read twins (`read_data --twins`)**: the Read core never learnt to pick
+  the clause of a joined sentence by what is asked ("X ..., while Y ...":
+  it copies the other clause's value 87-94 % of the time it errs,
+  experiments/read-joined). Each train answer stated only in a joined clause
+  now gets a twin on the same excerpts asking the clause mate, from train
+  retrieve templates; no twin when an excerpt falsely claims the mate.
+  Val and ood untouched. Measured in experiments/read-twins.
 - **Confront in the core loop (`run_core --confront [rule|read]`)**: core_read
   and core_bridge had keyword's Confront, which never exits, so a trained
   core could only abstain or answer on conflicting sources. When the excerpts

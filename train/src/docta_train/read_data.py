@@ -29,6 +29,7 @@ from docta_orchestrator.jsonl import read_records
 from docta_orchestrator.search import Hit
 
 from docta_train.evaluate_data import Example, read_examples
+from docta_train.read_twins import with_twins
 from docta_train.shortcut import CF_ROUND
 
 Taught = tuple[str, str, tuple[str, ...], str]  # (question as read, answer, its sources, head)
@@ -136,14 +137,18 @@ def main(argv: list[str]) -> int:
     parser.add_argument("splits", type=Path, nargs="+", help="e.g. data/train.jsonl")
     parser.add_argument("--evaluate", type=Path, default=Path("data/evaluate"))
     parser.add_argument("--out", type=Path, default=Path("data/read"))
+    parser.add_argument(
+        "--twins", action="store_true", help="add read twins to train (experiments/read-twins)"
+    )
     args = parser.parse_args(argv)
     try:
         for path in args.splits:
             records = (r for _, r in read_records(path))
             evaluated = read_examples(args.evaluate / f"{path.stem}.jsonl")
-            n = write_reads(
-                build_read_examples(records, evaluated), args.out / f"{path.stem}.jsonl"
-            )
+            examples = build_read_examples(records, evaluated)
+            if args.twins:
+                examples = with_twins((r for _, r in read_records(path)), examples)
+            n = write_reads(examples, args.out / f"{path.stem}.jsonl")
             print(f"{path.stem}: {n} examples", file=sys.stderr)
     except (OSError, ValueError, KeyError) as e:
         print(f"error: {e}", file=sys.stderr)
