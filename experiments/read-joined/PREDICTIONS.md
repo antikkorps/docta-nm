@@ -51,3 +51,9 @@ to 8cc8332), joined-pairs s1-3 epoch 8 with `--confront read`, Read
 read-full sK against read-joined s1 (the only seed trained). Six runs. It
 decides nothing: it shows how much of Read's joined-sentence gain reaches
 the loop's answers, for the reading's discussion only. ood untouched.
+
+Exploratory result (10:29, core_read; core_bridge still running, not needed),
+medians over pairs s1-3, read-full sK -> read-joined s1: accuracy 63.8 ->
+75.0; justified 59.7 -> 74.5; chain 51.1 -> 67.6; compare 62.6 -> 73.8;
+retrieve 75.6 -> 84.4; wrong abstentions 20.1 -> 16.0; traps right on
+decidable 72.7 -> 76.3, fooled 13.8 -> 14.1. One Read seed: decides nothing.
