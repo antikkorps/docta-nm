@@ -64,7 +64,7 @@ sources. Twins follow their originals: each Evaluate round and each compare
 option of a joined answer gets one, as originals do. Training at dev
 8cc8332 (fit_read unchanged), chained after read-joined s5 (run-read-twins.sh).
 
-## Reading (17:20)
+## Reading (17:11)
 
 All five seeds trained (s1 13:17 … s5 17:09), each measured on the Ryzen
 with read_errors and read_pred, the loop on s1–3 (loop-test-read.sh).
