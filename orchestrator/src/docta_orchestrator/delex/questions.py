@@ -107,9 +107,14 @@ def retrieve(e: dict, spec: tuple, index: Index, rng: random.Random) -> dict | N
         return None
     body = rng.choice(QUESTIONS[seen]) if seen else new
     gap = f"no text states the {fact.replace('_', ' ')} of {e['name']}"
-    q = question(body.format(s=e["name"]), 1, "retrieve", stated(index, e, fact),
+    q = question(body.format(s=e["name"]), 1, "retrieve", by_key(stated(index, e, fact)),
                  keyed(e, fact), [e["qid"]], bool(seen), gap)  # fmt: skip
     return q | {"fact": fact}
+
+
+def by_key(answer: str | None) -> tuple[str | None, str | None]:
+    """The delexicalised probe judges on the key's values only."""
+    return answer, "key" if answer is not None else None
 
 
 def apart(a: dict, b: dict, fact: str) -> bool:
@@ -131,7 +136,7 @@ def compare(group: list[dict], index: Index, rng: random.Random) -> list[dict]:
         both = all(stated(index, x, fact) for x in (a, b))
         gap = f"no text states the {fact.replace('_', ' ')} of both {a['name']} and {b['name']}"
         q = question(wording.format(s=a["name"], o=b["name"]), 1, "compare",
-                     winner["name"] if both else None, [winner["name"]],
+                     by_key(winner["name"] if both else None), [winner["name"]],
                      [a["qid"], b["qid"]], seen, gap)  # fmt: skip
         out.append(q | {"fact": fact})
     return out
