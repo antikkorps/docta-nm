@@ -46,3 +46,7 @@ Franck gets the differences per primitive and per trap kind.
 - criterion 3: 75 %
 
 Agreed by Franck (07:26), as written.
+
+## Launch note (07:27)
+
+Started 07:26 on the Ryzen (ood-joined-ryzen.sh, worktree ~/projects/docta-nm-ood at 3ff88bc, 12 runs in parallel, 1 torch thread each). ood.jsonl md5 fe1dcceb63ef...
