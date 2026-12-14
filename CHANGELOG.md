@@ -79,6 +79,17 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Changed
 
+- **Real-text absences judged on the article's own dates**: the hand check
+  of 150 labels (`realtext.sample`) found 13 of 50 natural absences wrong,
+  nearly all where the article dates the event with another year than the
+  Wikidata key ("established in 1854", key 1853). A question is now naturally
+  absent only when nothing in the subject's article dates the event; one
+  year in a sentence naming the subject becomes the answer (`answer_from:
+  "text"`); several, none the key's, drop the question (`unfair`). A cut
+  takes every sentence dating the event, so a redacted fact leaves no other
+  year to read, and the share cut counts only true absences. On the checked
+  sample, wrong natural absences fall from 26 % to 15 %; no answerable or
+  redacted label turns wrong.
 - **`just test` type-checks the Python packages** (`ty check`, zero
   diagnostics): the invariants the code relied on are now stated (Frame runs
   before any later state, an aggregate query returns a row, a question

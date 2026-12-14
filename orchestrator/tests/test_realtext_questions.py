@@ -127,3 +127,53 @@ def test_a_chain_link_needs_a_sentence_that_says_it():
 def test_the_answer_given_is_a_value_the_texts_state():
     tolm = next(q for q in build(CITIES, ARTICLES, seed=0) if q["subjects"] == ["Q3"])
     assert tolm["answer"] == "1750"  # the key also has 1749, which no text states
+
+
+# The hand check (2026-12-14) found 13 of 50 natural absences wrong: the
+# article gives the event another year than the key (Gainesville "established
+# in 1854", key 1853). The document is the source, so its year is the answer.
+OFF_KEY = [city("Q5", "Gaines", [1853]), city("Q6", "Orvel", [1700])]
+OFF_ARTICLES = [
+    article("Q5", "Gaines was established in 1854 and named after a general."),
+    article("Q6", "Orvel was settled in 1702.", "It was incorporated in 1755."),
+]
+
+
+def test_a_year_the_article_dates_the_event_with_is_the_answer_not_an_absence():
+    gaines = next(q for q in build(OFF_KEY, OFF_ARTICLES, seed=0) if q["subjects"] == ["Q5"]
+                  and q["hops"] == 1 and " or " not in q["body"])  # fmt: skip
+    assert (gaines["answerable"], gaines["answer"]) == (True, "1854")
+    assert gaines["answer_from"] == "text" and gaines["values"] == ["1853"]
+
+
+def test_an_article_dating_the_event_with_several_years_is_flagged_unfair():
+    orvel = next(q for q in build(OFF_KEY, OFF_ARTICLES, seed=0) if q["subjects"] == ["Q6"])
+    # settled 1702, incorporated 1755, key 1700: no fair answer, no absence
+    assert orvel["unfair"] and not orvel["answerable"]
+    gaines = next(q for q in build(OFF_KEY, OFF_ARTICLES, seed=0) if q["subjects"] == ["Q5"])
+    assert not gaines["unfair"]
+
+
+def test_a_year_from_the_key_is_tagged_as_such_and_absence_needs_no_dated_event():
+    questions = build(CITIES, ARTICLES, seed=0)
+    varna = next(q for q in questions if q["subjects"] == ["Q1"])
+    brask = next(q for q in questions if q["subjects"] == ["Q2"])
+    assert varna["answer_from"] == "key" and brask["answer_from"] is None
+    assert brask["unanswerable"] == "natural"  # "a town on a hill": nothing dated
+
+
+def test_dated_reads_only_sentences_that_name_the_event():
+    index = Index([article("Q7", "Lirr was founded in 1810.", "In 1900 a mill burned."),
+                   article("P7", "Ada Pel (May 31, 1926 - 1992) was a poet.")])  # fmt: skip
+    assert index.dated("Q7", "city") == ["1810"]
+    assert index.dated("P7", "person") == ["1926"]
+
+
+def test_only_a_sentence_naming_the_subject_gives_its_year_as_the_answer():
+    ents = [person("P8", "Jef Snor", [1955]), city("Q8", "Mirl", [1700])]
+    arts = [article("P8", "Jef Snor is an engineer.", "He studied physics (1978–1982)."),
+            article("Q8", "Mirl lies on a river.", "A school was founded in 1900.")]  # fmt: skip
+    index = Index(arts)
+    assert index.dated("P8", "person") == []  # a range of study is no lifespan
+    mirl = next(q for q in build(ents, arts, seed=0) if q["subjects"] == ["Q8"])
+    assert mirl["unfair"]  # 1900 dates something, unnamed: neither answer nor absence
