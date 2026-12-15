@@ -13,6 +13,14 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **`just retrain-all`**: one command rebuilds the data from
+  `recipes/loop.toml`, checks it byte for byte against `recipes/loop.sums`,
+  smoke-trains each core, trains Evaluate and Read on every seed (5), runs
+  the loop on test and val, and prints each measure as median (range). No
+  change ships without it. A failing data step stops the run. A failing
+  seed only skips its own later steps. A stalled step (no log, no CPU) is
+  reported, then stopped. Rerunning resumes, and is refused under another
+  commit or recipe. Alerts go to a Mac notification and `alerts.log`.
 - **Read twins (`read_data --twins`)**: the Read core never learnt to pick
   the clause of a joined sentence by what is asked ("X ..., while Y ...":
   it copies the other clause's value 87-94 % of the time it errs,

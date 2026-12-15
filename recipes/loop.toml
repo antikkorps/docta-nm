@@ -1,0 +1,30 @@
+# The loop of record: every step that builds its data, trains its cores and
+# measures it. `just retrain-all` runs it whole; a change to any of this goes
+# through a PR, so what the loop is made of is always written down.
+
+name = "loop-of-record"
+seeds = [1, 2, 3, 4, 5]
+
+[worldgen]
+args = ["--seed", "42", "--worlds", "20000", "--split-ratio", "0.7,0.1,0.1,0.1",
+        "--unanswerable-ratio", "0.33", "--max-hops", "2", "--mention-rate", "0",
+        "--frame-weight", "0.25", "--common-weight", "0.25", "--opener-weight", "0.25",
+        "--hedge-weight", "0.25", "--joined-weight", "0.25"]
+
+# Evaluate: label-A examples, then counterfactual pairs on train (joined-pairs).
+[evaluate]
+pairs = ["--share", "0.5", "--seed", "0"]
+fit = ["--epochs", "8", "--threads", "2", "--overlap", "--keep-epochs", "--clip", "1.0",
+       "--decay", "--name-runs", "--dropout", "0.2", "--weight-decay", "0.1"]
+device = "mps"
+kept_epoch = 8
+
+# Read: the examples Evaluate judged enough, plus clause-mate twins (read-twins).
+[read]
+data = ["--twins"]
+fit = ["--overlap", "--epochs", "3", "--threads", "2"]
+device = "mps"
+
+[loop]
+splits = ["test", "val"]
+args = ["--confront", "read"]
