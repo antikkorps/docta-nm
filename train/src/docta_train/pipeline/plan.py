@@ -63,7 +63,9 @@ def _data(recipe: Recipe, root: Path, recipe_path: Path) -> list[Step]:
 def _short(args: tuple[str, ...]) -> tuple[str, ...]:
     """The same training for one epoch on a few hundred examples."""
     i = args.index("--epochs") + 1
-    return (*args[:i], "1", *args[i + 1 :], "--max-train", "512")
+    # No warmup: a few steps could never clear the recipe's thousands, and
+    # --decay refuses a run that ends inside its warmup.
+    return (*args[:i], "1", *args[i + 1 :], "--max-train", "512", "--warmup", "0")
 
 
 def _smoke(recipe: Recipe, root: Path) -> Step:
