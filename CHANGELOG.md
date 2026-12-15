@@ -13,6 +13,16 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Six seen wordings per chain link** (worldgen): `based_in`, `lives_in` and
+  `member_of` each had one seen wording, against three for every question.
+  On test, where links are worded as in training, the loop answered 77 % of
+  chains. On val and ood, where they are worded otherwise, it answered
+  20 % and 9-13 % (experiments/link-wordings). Five new wordings per link:
+  - none takes a held-out shape or borrows a held-out word
+    (`worldgen/tests/link_wordings.rs`);
+  - they are drawn from their own stream, so val and ood stay byte-identical
+    and only chain questions change in train and test;
+  - rules read every seen link.
 - **`just retrain-all`**: one command rebuilds the data from
   `recipes/loop.toml`, checks it byte for byte against `recipes/loop.sums`,
   smoke-trains each core, trains Evaluate and Read on every seed (5), runs
