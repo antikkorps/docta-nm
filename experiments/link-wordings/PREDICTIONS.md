@@ -16,19 +16,30 @@ Plan never searches the bridge, and that Read binds the wrong entity.
 ## What changes
 
 - Each link gets **5 new seen phrasings**, written by hand, 6 in all.
-- None of them shares a content word with its link's `val` or `ood`
-  held-out phrasing. A worldgen test guards this.
+- A seen phrasing never takes the shape of a held-out one, and never borrows
+  its content words. A worldgen test guards both:
+  - the ood shape is a reduced relative: "the city {s} resides in";
+  - the val shape puts the subject after a verb: "the city that is home to
+    {s}";
+  - in a seen phrasing, {s} comes right after "where", "which" or "that".
 - The link phrasing is drawn from **an RNG stream of its own**, derived
   from the world seed. Every other byte of the data stays the same: non-chain
   records are identical to the data of record, which is checked before
   training.
-- `just templates` refreshes the seen phrasings the rules read.
+- \`just templates\` refreshes the seen phrasings the rules read.
 
-| link | val held-out | ood held-out | seen (1 now + 5 new) |
+| link | ood held-out | val held-out | seen (1 now + 5 new) |
 |---|---|---|---|
-| based_in | the city {s} keeps its seat in | the city that holds the seat of {s} | the city where {s} is based; the city where {s} has its headquarters; the city in which {s} is based; the city {s} operates from; the city that hosts {s}; the city {s} is located in |
-| lives_in | the city {s} resides in | the city that is home to {s} | the city where {s} lives; the city in which {s} lives; the city {s} lives in; the city where {s} dwells; the city that {s} inhabits; the city {s} settled in |
-| member_of | the guild {s} is a member of | the guild that has {s} as a member | the guild that {s} belongs to; the guild {s} belongs to; the guild to which {s} belongs; the guild {s} joined; the guild that counts {s} among its ranks; the guild in which {s} is enrolled |
+| based_in | the city {s} keeps its seat in | the city that holds the seat of {s} | the city where {s} is based; the city where {s} has its headquarters; the city in which {s} is based; the city that {s} operates from; the city from which {s} operates; the city where {s} is located |
+| lives_in | the city {s} resides in | the city that is home to {s} | the city where {s} lives; the city in which {s} lives; the city where {s} dwells; the city that {s} inhabits; the city that {s} lives in; the city where {s} has settled |
+| member_of | the guild {s} is a member of | the guild that has {s} as a member | the guild that {s} belongs to; the guild to which {s} belongs; the guild that {s} joined; the guild in which {s} is enrolled; the guild that {s} serves; the guild in which {s} takes part |
+
+Correction (09:43, before any data or run): the first table had the
+ood and val columns swapped. Four of its proposed seen phrasings also took a
+held-out shape: "the city {s} lives in" and "the guild {s} belongs to"
+took ood's, and "the city that hosts {s}" and "the guild that counts {s}
+among its ranks" took val's. They would have made \`val\` and \`ood\` easier
+without testing anything. They are replaced above.
 
 ## Runs
 
