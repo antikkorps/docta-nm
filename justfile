@@ -77,6 +77,11 @@ human split="test":
 steps *args:
     uv run python -m docta_eval.steps "$@"
 
+# Rebuild the data, check it against recipes/loop.sums, train every core of the loop on every seed, measure the loop (a night and a day; rerun to resume)
+[positional-arguments]
+retrain-all *args:
+    uv run python -m docta_train.pipeline recipes/loop.toml "$@"
+
 # Run the trained cores on a split (core_read too once `just fit-read` ran), then score them next to the baselines
 core split="test":
     uv run python -m docta_train.run_core data/{{split}}.jsonl --out predictions/{{split}} --traces data/traces/{{split}}
