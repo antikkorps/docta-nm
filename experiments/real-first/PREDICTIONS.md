@@ -1,6 +1,6 @@
 # real-first: the loop on real text, first reading
 
-Written 2026-12-14 21:21, before any run. To be agreed with Franck before launch.
+Written 2026-12-14 21:21, before any run. Agreed with Franck 2026-12-15 06:31.
 
 ## Why
 
@@ -16,8 +16,8 @@ are written down so that a surprise is visible.
   questions, languages 364). The frozen corpora match SHA256SUMS. Loaded
   with `realtext.load`. The cores are frozen at inference: never trained or
   tuned on real text.
-- Loop of record, 5 seeds (K = 1–5): Evaluate joined-pairs sK (the kept
-  epoch), Read read-twins sK, `--confront read`. Next to it, `keyword` and
+- Loop of record, 5 seeds (K = 1–5): Evaluate joined-pairs sK epoch 8 for
+  every seed (the rule fixed on `ood`; no epoch picked per seed), Read read-twins sK, `--confront read`. Next to it, `keyword` and
   `rule_evaluate`.
 - Checkpoint hashes are recorded next to the scores.
 - Reported per domain: accuracy and justified accuracy on answerable
@@ -41,3 +41,10 @@ are written down so that a surprise is visible.
 
 No pass/fail rule: this reading sets the baseline that later steps (chains,
 vocabulary) will be judged against on real text.
+
+## Launch note 2026-12-15 06:31
+
+On the Mac CPU at commit ecd7b17 (dev, after #177), in a worktree of its own.
+The 5 seeds of one domain run in parallel, one thread each. The corpora
+match SHA256SUMS. Script: `run-real-first.sh`. It logs the checkpoint
+sha256 to `hashes.txt`.
