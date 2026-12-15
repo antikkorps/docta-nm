@@ -191,6 +191,6 @@ Seeds 4 and 5 done (2026-12-15 07:28). Val accuracy by epoch:
 - s4: 67.9, 68.9, 75.2, 82.7, 79.8, 83.1, 84.6, 84.1
 - s5: 68.8, 73.4, 83.3, 84.8, 85.9, 85.4, 85.9, 85.6
 
-Both took off as s1–3 did and end within their range (85.8–86.6 at
-epoch 8, s3 lowest). Epoch 8 is kept for every seed (agreed with Franck
+Both took off as s1–3 did. At epoch 8 they end a little below s1–3
+(84.1 and 85.6, against 85.8–86.6). Their best epochs are 84.6 and 85.9. Epoch 8 is kept for every seed (agreed with Franck
 for real-first: no epoch picked per seed).
