@@ -1,0 +1,77 @@
+"""The retrain-all plan: the recipe of record read, and every step it implies."""
+
+from pathlib import Path
+
+import pytest
+from docta_train.pipeline.plan import plan
+from docta_train.pipeline.recipe import RecipeError, load
+
+RECIPE = Path(__file__).parents[2] / "recipes" / "loop.toml"
+
+
+def steps(tmp_path):
+    return plan(load(RECIPE), tmp_path)
+
+
+def test_the_recipe_of_record_loads():
+    recipe = load(RECIPE)
+    assert recipe.seeds == (1, 2, 3, 4, 5)
+    assert recipe.evaluate.kept_epoch == 8
+
+
+def test_an_unknown_key_is_refused(tmp_path):
+    bad = tmp_path / "bad.toml"
+    bad.write_text(RECIPE.read_text() + '\n[extra]\nx = "y"\n')
+    with pytest.raises(RecipeError, match="extra"):
+        load(bad)
+
+
+def test_data_comes_first_and_is_shared(tmp_path):
+    names = [s.name for s in steps(tmp_path)]
+    data = ["worldgen", "load", "evaluate-data", "pairs", "read-data", "sums", "smoke"]
+    assert names[: len(data)] == data
+    assert all(s.seed is None for s in steps(tmp_path)[: len(data)])
+
+
+def test_every_core_is_trained_on_every_seed(tmp_path):
+    names = {s.name for s in steps(tmp_path)}
+    for k in (1, 2, 3, 4, 5):
+        assert {f"evaluate-s{k}", f"read-s{k}", f"loop-test-s{k}", f"loop-val-s{k}"} <= names
+
+
+def test_cores_train_before_any_loop_runs(tmp_path):
+    names = [s.name for s in steps(tmp_path)]
+    last_fit = max(i for i, n in enumerate(names) if n.startswith(("evaluate-s", "read-s")))
+    first_loop = min(i for i, n in enumerate(names) if n.startswith("loop-"))
+    assert last_fit < first_loop
+
+
+def test_a_fit_carries_the_recipe_and_its_seed(tmp_path):
+    fit = next(s for s in steps(tmp_path) if s.name == "evaluate-s3")
+    argv = " ".join(fit.argv)
+    assert "docta_train.fit " in argv + " "
+    assert "--seed 3" in argv and "--device mps" in argv and "--name-runs" in argv
+    assert str(tmp_path / "data" / "pairs") in argv
+
+
+def test_a_loop_uses_its_seeds_cores_at_the_kept_epoch(tmp_path):
+    loop = next(s for s in steps(tmp_path) if s.name == "loop-test-s2")
+    argv = " ".join(loop.argv)
+    assert str(tmp_path / "models" / "evaluate" / "s2" / "epoch-8.pt") in argv
+    assert str(tmp_path / "models" / "read" / "s2" / "model.pt") in argv
+    assert "--confront read" in argv
+    assert loop.needs == ("evaluate-s2", "read-s2")
+
+
+def test_each_step_has_its_own_marker_and_log(tmp_path):
+    all_steps = steps(tmp_path)
+    assert len({s.done for s in all_steps}) == len(all_steps)
+    assert len({s.log for s in all_steps}) == len(all_steps)
+
+
+def test_a_smoke_train_of_each_core_runs_before_the_long_fits(tmp_path):
+    smoke = next(s for s in steps(tmp_path) if s.name == "smoke")
+    mods = [c[c.index("-m") + 1] for c in smoke.commands]
+    assert mods == ["docta_train.fit", "docta_train.fit_read"]
+    for c in smoke.commands:
+        assert "--max-train" in c and c[c.index("--epochs") + 1] == "1"
