@@ -48,3 +48,39 @@ On the Mac CPU at commit ecd7b17 (dev, after #177), in a worktree of its own.
 The 5 seeds of one domain run in parallel, one thread each. The corpora
 match SHA256SUMS. Script: `run-real-first.sh`. It logs the checkpoint
 sha256 to `hashes.txt`.
+
+## Reading 2026-12-15 07:28
+
+The run went from 06:31 to 07:24 with no failure. Each core figure is the
+median over 5 seeds, with the range in brackets. Justified accuracy shows
+"—" on real text, because a paragraph carries no fact ids. Prediction 2 is
+therefore read on plain accuracy.
+
+| | cities | languages |
+|---|---|---|
+| core accuracy | 5.7 (4.0–8.1) | 2.1 (1.2–4.9) |
+| core retrieve accuracy | 3.9 (2.9–6.1) | 1.9 (0.6–5.8) |
+| core chain accuracy | 0.0 (all seeds) | 0.0 (all seeds) |
+| core abstention F1 | 0.47 (0.40–0.52) | 0.43 (0.39–0.52) |
+| core abstention precision | 0.33–0.36 | 0.31–0.36 |
+| core wrong abstentions | 74 % (50–85) | 63 % (44–94) |
+| keyword accuracy / retrieve | 6.9 / 7.4 | 3.3 / 3.2 |
+| keyword abstention F1 | 0.25 | 0.45 |
+| always_abstain abstention F1 | 0.50 | 0.50 |
+
+1. **Failed.** The core's F1 is above keyword's on cities (0.47 against
+   0.25), but below it on languages (0.43 against 0.45).
+2. **Failed.** On cities retrieve the core scores 3.9 against 7.4.
+3. **Held.** Chains are at 0 % for every seed.
+4. **Held.** The accuracy range on cities is 4.1 points, against 0.5 on
+   test (81.7–82.2, read-twins 3 seeds). Wrong abstentions range 50–85 %.
+5. **Held.** Languages score below cities, 2.1 against 5.7.
+
+Main finding: **abstention carries no signal on real text.** Its precision
+sits at the share of unanswerable questions (0.33) for every seed. The core
+abstains just as often on answerable questions as on the others. Seeds
+differ only in how much they abstain, and that alone moves F1. Natural and
+redacted absences get the same recall. The core does not see, in real
+text, what makes a question answerable.
+
+This is the baseline that chains and vocabulary will be judged against.
