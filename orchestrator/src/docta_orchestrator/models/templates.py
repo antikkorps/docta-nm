@@ -21,7 +21,7 @@ COMPARISON_WORDINGS: dict[str, list[str]] = _SEEN["comparisons"]
 COMPARISONS: dict[str, str] = {p: w[0] for p, w in COMPARISON_WORDINGS.items()}
 # The first hop of a chain: only predicates whose object is an entity can lead
 # to a second fact ("the city where X lives" → that city's founding year).
-CHAIN_LINKS: dict[str, str] = _SEEN["chain_links"]
+CHAIN_LINKS: dict[str, list[str]] = _SEEN["chain_links"]
 # Seen wordings that name a second entity next to a sentence's subject or
 # bridge, stating nothing about it; `{m}` is that name.
 MENTIONS: dict[str, list[str]] = _SEEN["mentions"]

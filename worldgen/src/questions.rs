@@ -30,6 +30,10 @@ const MAX_ATTEMPTS: usize = 1000;
 // Ctx asks comparisons.
 const COMPARISON_WORDING: u64 = 0x636f_6d70_6172_6531;
 
+// The same for chain links' seen wording (experiments/link-wordings): only
+// chain questions change, every other draw stays as it was.
+const LINK_WORDING: u64 = 0x6c69_6e6b_776f_7264;
+
 /// A drawn question before numbering: its text, answer and the facts it rests on.
 struct Draft<'a> {
     shape: Primitive,
@@ -113,6 +117,8 @@ struct Ctx<'a> {
     source_of: BTreeMap<&'a str, &'a str>,
     // Draws compare's seen wording; a RefCell, as drafts are drawn through &self.
     picks: RefCell<ChaCha8Rng>,
+    // Draws a chain link's seen wording, apart from the main stream too.
+    links: RefCell<ChaCha8Rng>,
 }
 
 impl<'a> Ctx<'a> {
@@ -132,6 +138,7 @@ impl<'a> Ctx<'a> {
             wording,
             source_of,
             picks: RefCell::new(ChaCha8Rng::seed_from_u64(world.seed ^ COMPARISON_WORDING)),
+            links: RefCell::new(ChaCha8Rng::seed_from_u64(world.seed ^ LINK_WORDING)),
         }
     }
 
@@ -178,7 +185,8 @@ impl<'a> Ctx<'a> {
                 && (self.wording == Wording::OodHeld
                     || !HELD_OUT_CHAINS.contains(&(a.pred, b.pred)))
         })?;
-        let via = templates::link(a.pred, name(self.world, &a.subj), self.wording);
+        let subj = name(self.world, &a.subj);
+        let via = templates::link(a.pred, subj, self.wording, &mut *self.links.borrow_mut());
         let text = templates::question(b.pred, &via, self.wording, rng);
         Some(Draft {
             shape: Primitive::Chain,

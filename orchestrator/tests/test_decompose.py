@@ -44,3 +44,15 @@ def test_a_bridge_comes_with_its_sentence_not_the_rest_of_its_source():
     found = bridges(chain, (both,))
     assert [h.body for h in found["Amber"]] == ["Orlan Teste is a member of Amber."]
     assert found["Amber"][0].source_id == "s4"
+
+
+def test_every_seen_link_wording_splits():
+    # experiments/link-wordings: six seen wordings per link, all read by the rules.
+    from docta_orchestrator.models.templates import CHAIN_LINKS
+
+    for link, wordings in CHAIN_LINKS.items():
+        assert len(wordings) == 6, link
+        for w in wordings:
+            q = "In what year was " + w.replace("{s}", "Orlan Teste") + " founded?"
+            chain = split_chain(q)
+            assert chain is not None and chain.link == link and chain.subject == "Orlan Teste", q

@@ -134,7 +134,8 @@ def seen_questions():
     from docta_orchestrator.models.templates import CHAIN_LINKS, COMPARISON_WORDINGS, QUESTIONS
 
     one = [t for ts in QUESTIONS.values() for t in ts]
-    chains = [t.replace("{s}", link) for t in one if "{s}" in t for link in CHAIN_LINKS.values()]
+    links = [w for ws in CHAIN_LINKS.values() for w in ws]
+    chains = [t.replace("{s}", link) for t in one if "{s}" in t for link in links]
     two = [w for ws in COMPARISON_WORDINGS.values() for w in ws]
     return one + chains + two
 

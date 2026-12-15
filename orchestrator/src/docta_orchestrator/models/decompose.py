@@ -46,12 +46,13 @@ class Chain:
 
 
 def split_chain(question: str) -> Chain | None:
-    for link, description in CHAIN_LINKS.items():
-        pattern = re.escape(description).replace(re.escape("{s}"), f"(?P<s>{NAME})")
-        m = re.search(pattern, question)
-        if m:
-            outer = question[: m.start()] + BRIDGE + question[m.end() :]
-            return Chain(link, m.group("s"), outer)
+    for link, descriptions in CHAIN_LINKS.items():
+        for description in descriptions:
+            pattern = re.escape(description).replace(re.escape("{s}"), f"(?P<s>{NAME})")
+            m = re.search(pattern, question)
+            if m:
+                outer = question[: m.start()] + BRIDGE + question[m.end() :]
+                return Chain(link, m.group("s"), outer)
     return None
 
 

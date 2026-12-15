@@ -4,9 +4,30 @@
     "As {t} reports, {x}"
   ],
   "chain_links": {
-    "based_in": "the city where {s} is based",
-    "lives_in": "the city where {s} lives",
-    "member_of": "the guild that {s} belongs to"
+    "based_in": [
+      "the city where {s} is based",
+      "the city where {s} has its headquarters",
+      "the city in which {s} is based",
+      "the city that {s} operates from",
+      "the city from which {s} operates",
+      "the city where {s} is located"
+    ],
+    "lives_in": [
+      "the city where {s} lives",
+      "the city in which {s} lives",
+      "the city where {s} dwells",
+      "the city that {s} inhabits",
+      "the city that {s} lives in",
+      "the city where {s} has settled"
+    ],
+    "member_of": [
+      "the guild that {s} belongs to",
+      "the guild to which {s} belongs",
+      "the guild that {s} joined",
+      "the guild in which {s} is enrolled",
+      "the guild that {s} serves",
+      "the guild in which {s} takes part"
+    ]
   },
   "comparisons": {
     "born_in": [
