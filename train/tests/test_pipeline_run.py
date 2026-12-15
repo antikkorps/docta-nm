@@ -87,10 +87,11 @@ def test_a_failed_fit_is_tried_again_from_its_checkpoint(tmp_path):
 
 def test_a_silent_but_busy_step_is_not_stalled(tmp_path):
     # A fit logs once an epoch: silence with the CPU working is not a stall.
+    # Linux's ps counts CPU time in whole seconds, so the windows span several.
     alerts = []
-    busy = step(tmp_path, "evaluate-s1", "import time\nt=time.time()\nwhile time.time()-t<2: pass",
-                seed=1)  # fmt: skip
-    report = runner(alerts, stall=0.5, kill_after=1.0).run([busy])
+    code = "import time\nt=time.time()\nwhile time.time()-t<5: pass"
+    busy = step(tmp_path, "evaluate-s1", code, seed=1)
+    report = Runner(notify=alerts.append, poll=0.2, stall=2.5, kill_after=4.0).run([busy])
     assert report.failed == [] and not any("stalled" in a for a in alerts)
 
 
