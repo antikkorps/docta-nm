@@ -75,3 +75,11 @@ def test_a_smoke_train_of_each_core_runs_before_the_long_fits(tmp_path):
     assert mods == ["docta_train.fit", "docta_train.fit_read"]
     for c in smoke.commands:
         assert "--max-train" in c and c[c.index("--epochs") + 1] == "1"
+
+
+def test_every_step_names_what_it_must_leave(tmp_path):
+    by = {s.name: s for s in steps(tmp_path)}
+    assert all(s.outputs for s in by.values())
+    assert tmp_path / "models" / "evaluate" / "s3" / "epoch-8.pt" in by["evaluate-s3"].outputs
+    assert tmp_path / "models" / "read" / "s3" / "model.pt" in by["read-s3"].outputs
+    assert tmp_path / "loop" / "val" / "s3" / "scores.json" in by["loop-val-s3"].outputs

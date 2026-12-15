@@ -43,8 +43,11 @@ def reach(url: str) -> str | None:
             found = conn.execute("select 1 from pg_database where datname = %s", (name,)).fetchone()
             if not found:
                 conn.execute(sql.SQL("create database {}").format(sql.Identifier(name)))
-        if not found:
-            with psycopg.connect(url, autocommit=True) as conn:
+        with psycopg.connect(url, autocommit=True) as conn:
+            # Checked by its tables, not by the database: a schema that failed
+            # half-way is applied again.
+            ready = conn.execute("select to_regclass('public.questions')").fetchone()
+            if ready is None or ready[0] is None:
                 # Our own schema file (a CODEOWNERS path), not outside input.
                 conn.execute(cast(LiteralString, Path("db/schema.sql").read_text()))
     except psycopg.Error as e:

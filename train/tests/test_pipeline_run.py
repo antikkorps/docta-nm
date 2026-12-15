@@ -83,3 +83,46 @@ def test_a_failed_fit_is_tried_again_from_its_checkpoint(tmp_path):
     fit = step(tmp_path, "evaluate-s1", code, seed=1, resume=tmp_path / "ckpt")
     report = runner([], tries=2).run([fit])
     assert report.failed == [] and fit.done.exists()
+
+
+def test_a_silent_but_busy_step_is_not_stalled(tmp_path):
+    # A fit logs once an epoch: silence with the CPU working is not a stall.
+    alerts = []
+    busy = step(tmp_path, "evaluate-s1", "import time\nt=time.time()\nwhile time.time()-t<2: pass",
+                seed=1)  # fmt: skip
+    report = runner(alerts, stall=0.5, kill_after=1.0).run([busy])
+    assert report.failed == [] and not any("stalled" in a for a in alerts)
+
+
+def test_stopping_a_step_stops_the_processes_it_started(tmp_path):
+    pid = tmp_path / "pid"
+    code = (f"import subprocess,time; p=subprocess.Popen(['sleep','30']); "
+            f"open({str(pid)!r},'w').write(str(p.pid)); time.sleep(30)")  # fmt: skip
+    quiet = step(tmp_path, "evaluate-s1", code, seed=1)
+    runner([], stall=0.3, kill_after=0.8, tries=1).run([quiet])
+    import os
+    import time
+
+    time.sleep(0.2)
+    child = int(pid.read_text())
+    try:
+        os.kill(child, 0)
+        alive = True
+    except ProcessLookupError:
+        alive = False
+    assert not alive
+
+
+def test_a_step_that_exits_cleanly_without_its_outputs_fails(tmp_path):
+    ok = step(tmp_path, "evaluate-s1", "pass", seed=1)
+    ok = Step(ok.name, ok.commands, ok.done, ok.log, 1, outputs=(tmp_path / "epoch-8.pt",))
+    report = runner([], tries=1).run([ok])
+    assert report.failed == ["evaluate-s1"] and not ok.done.exists()
+
+
+def test_any_step_is_tried_again(tmp_path):
+    flag = tmp_path / "flag"
+    code = f"import os,sys; p={str(flag)!r}\nif not os.path.exists(p): open(p,'w'); sys.exit(1)"
+    read = step(tmp_path, "read-s1", code, seed=1)
+    report = runner([], tries=2).run([read])
+    assert report.failed == [] and read.done.exists()

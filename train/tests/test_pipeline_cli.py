@@ -30,3 +30,13 @@ def test_a_dry_run_lists_every_step_and_runs_none(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "worldgen" in out and "evaluate-s5" in out and "loop-val-s5" in out
     assert not (tmp_path / "done").exists()
+
+
+def test_resuming_under_another_commit_or_recipe_is_refused(tmp_path):
+    from docta_train.pipeline.__main__ import same_run
+
+    first = {"commit": "aaa", "recipe_sha256": "r1"}
+    assert same_run(tmp_path, first) is None  # first run: recorded
+    assert same_run(tmp_path, first) is None  # same run: resumes
+    changed = same_run(tmp_path, {"commit": "bbb", "recipe_sha256": "r1"})
+    assert changed is not None and "aaa" in changed

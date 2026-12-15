@@ -23,6 +23,7 @@ class Step:
     seed: int | None = None
     needs: tuple[str, ...] = ()
     resume: Path | None = None  # a fit's output folder, resumed from its last.pt
+    outputs: tuple[Path, ...] = ()  # an exit code of 0 without these is a failure
 
     @property
     def argv(self) -> tuple[str, ...]:
@@ -43,13 +44,18 @@ def _data(recipe: Recipe, root: Path, recipe_path: Path) -> list[Step]:
     copy_val = ("cp", str(label / "val.jsonl"), str(d / "pairs" / "val.jsonl"))
     read = (*PY, "docta_train.read_data", w[0], w[1], "--evaluate", str(label),
             "--out", str(twins), *recipe.read.data)  # fmt: skip
+    worlds = tuple(Path(x) for x in w)
+    two = ("train.jsonl", "val.jsonl")
     return [
-        _step(root, "worldgen", (*gen, *recipe.worldgen, "--out", str(d / "worlds"))),
-        _step(root, "load", (*PY, "docta_orchestrator.load", "--prune", *w)),
-        _step(root, "evaluate-data", (*PY, "docta_train.evaluate_data", *w, "--out", str(label))),
-        _step(root, "pairs", pairs, copy_val),
-        _step(root, "read-data", read),
-        _step(root, "sums", (*PY, "docta_train.pipeline.sums", str(d), str(sums))),
+        _step(root, "worldgen", (*gen, *recipe.worldgen, "--out", str(d / "worlds")),
+              outputs=worlds),
+        _step(root, "load", (*PY, "docta_orchestrator.load", "--prune", *w), outputs=worlds),
+        _step(root, "evaluate-data", (*PY, "docta_train.evaluate_data", *w, "--out", str(label)),
+              outputs=tuple(label / f for f in two)),
+        _step(root, "pairs", pairs, copy_val, outputs=tuple(d / "pairs" / f for f in two)),
+        _step(root, "read-data", read, outputs=tuple(twins / f for f in two)),
+        _step(root, "sums", (*PY, "docta_train.pipeline.sums", str(d), str(sums)),
+              outputs=(sums,)),
         _smoke(recipe, root),
     ]  # fmt: skip
 
@@ -88,7 +94,8 @@ def _smoke(recipe: Recipe, root: Path) -> Step:
         recipe.read.device,
         *_short(recipe.read.fit),
     )
-    return _step(root, "smoke", evaluate, read)  # fmt: skip
+    done = (out / "evaluate" / "last.pt", out / "read" / "model.pt")
+    return _step(root, "smoke", evaluate, read, outputs=done)
 
 
 def _fits(recipe: Recipe, root: Path, k: int) -> list[Step]:
@@ -100,8 +107,15 @@ def _fits(recipe: Recipe, root: Path, k: int) -> list[Step]:
     read = (*PY, "docta_train.fit_read", "--data", str(d / "twins"), "--out", str(rd), *seed,
             "--device", recipe.read.device, *recipe.read.fit)  # fmt: skip
     return [
-        _step(root, f"evaluate-s{k}", evaluate, seed=k, resume=ev),
-        _step(root, f"read-s{k}", read, seed=k),
+        _step(
+            root,
+            f"evaluate-s{k}",
+            evaluate,
+            seed=k,
+            resume=ev,
+            outputs=(ev / f"epoch-{recipe.evaluate.kept_epoch}.pt",),
+        ),
+        _step(root, f"read-s{k}", read, seed=k, outputs=(rd / "model.pt",)),
     ]
 
 
@@ -115,8 +129,9 @@ def _loop(recipe: Recipe, root: Path, k: int, split: str) -> Step:
            *recipe.loop.args, "--out", str(out), "--traces", str(traces))  # fmt: skip
     score = (*PY, "docta_eval", gold, *(str(out / f"{c}.jsonl") for c in CORES),
              "--traces", str(traces), "--json", str(out / "scores.json"))  # fmt: skip
-    return _step(root, f"loop-{split}-s{k}", run, score, seed=k,
-                 needs=(f"evaluate-s{k}", f"read-s{k}"))  # fmt: skip
+    needs = (f"evaluate-s{k}", f"read-s{k}")
+    return _step(root, f"loop-{split}-s{k}", run, score, seed=k, needs=needs,
+                 outputs=(out / "scores.json",))  # fmt: skip
 
 
 def plan(recipe: Recipe, root: Path, recipe_path: Path = Path("recipes/loop.toml")) -> list[Step]:
