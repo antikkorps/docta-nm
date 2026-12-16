@@ -92,5 +92,12 @@ and without the new forms (5 seeds, core_read, medians).
 
 ## What it decides
 
-The step goes in if predictions 1 and 3 hold. Whether link-wordings (PR
-#180) goes in is decided on the two runs together.
+The step goes in if predictions 1 and 3 hold.
+
+Link-wordings (PR #180), agreed with Franck 2026-12-16 after its reading and
+before this run: it stays a draft until this run is read, and goes in if, on
+this run's plain part, val chains for core_read are again above the old
+reference (19.6 %; link-wordings gave 23.3 %) and unanswerable chains answered
+do not exceed link-wordings' 31.1 %. If the gain is gone, or the wrong answers
+rise again, it does not go in and the chain work is taken up another way.
+Franck decides on the two runs side by side.
