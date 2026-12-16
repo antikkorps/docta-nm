@@ -3,7 +3,7 @@
 Where the work stands, what comes next, and how to pick it up on another
 machine or in a fresh session. The living spec keeps the vision; this file
 keeps the concrete state. Update it when a chantier moves, not only at
-releases. Last update: 2026-12-11 (after release 0.0.3).
+releases. Last update: 2026-12-16 (dates and verbal forms tour running).
 
 ## How we work
 
@@ -33,12 +33,13 @@ input, determinism, branches and releases) are in `CLAUDE.md` and
 | Chantier | State | Numbers |
 |---|---|---|
 | Measurement chain (phase 0) | Done | `just baseline` |
-| Whole loop (`core_read`) | 0.0.3: vocabulary step 1 cores, 5 pairs | `ood` accuracy median 61.2% (0.0.2-era step 4 cores: 56.4%); chains 18.1%; wrong abstentions 18.4% |
-| Evaluate core (is what I read enough?) | Vocabulary step 2 (openers) passed; step 3 (hedges) being read | balanced `val` 82.0%, `ood` 81.8% (step 2, 3 seeds) |
-| Read core (where is the answer?) | Trains on step 2's data (rule held, 10 seeds) | `val_exact` median 79.7% (step 1: 81.0%, inside GPU noise) |
-| Vocabulary steps | 1 (common forms) and 2 (openers) done; 3 (hedges, #142) in progress | next steps chosen from real-text coverage |
-| Real-text probe | Frozen corpora; coverage measured per step | see `docs/` |
-| Plan, Confront | Rules only (`keyword`, `majority`, `challenge`) | traps: fooled 55.6% on `ood` |
+| Whole chain retrained per change | Done: `just retrain-all` rebuilds the data, trains every core on 5 seeds and runs the loop (`recipes/loop.toml`) | a tour takes about a day on the M3 |
+| Whole loop (`core_read`) | Link wordings tour read (PR #180, draft) | medians of 5 seeds: `val` retrieve 85.6%, compare 77.8%, chains 23.3%; `test` chains 77.0% |
+| Chains | Seen wordings read; unseen wordings are the gap | `core_bridge` on `val` chains: 45.2% |
+| Vocabulary steps | Common forms, openers, hedges, joined sentences done; link wordings read; verbal forms and full dates in the running tour | rules and predictions in `experiments/` (branch `protocols`) |
+| Real-text probe | Diagnosed per stage on cities and languages | search misses the supporting passage on 46% and 60% of questions; 78% of supporting sentences on cities hold a full date, which the cores could not read: hence the dates step |
+| Plan, Confront | Rules for Plan; Read fills Confront in the loop of record | — |
+| API and its events | Designed (`docs/design-api.md`) | no code yet |
 
 The sections below keep the diagnosis history of the Evaluate core.
 
@@ -74,36 +75,61 @@ template pairing, more wordings per relation should make them disappear.
 
 ## Next, in order
 
-1. **Vocabulary step 3, hedges** (#142): read the Evaluate arm (hedges-e8),
-   then the orchestrator and scorer handle "about".
-2. **Whole loop with step 2 cores** (#141): 3 pairs on `ood`, against 0.0.3.
-3. **Real-text coverage on several corpora** (the probe, a legal text, a
-   finance text, a public-domain novel): rank the words frequent across all
-   of them; the next vocabulary steps follow that ranking, shared words
-   first, domain words later and outside the core.
-4. **Source-faithfulness bench, first version**: a real text turned into
+Vocabulary and sentence structure come first: every other item waits for a
+free machine or a free day, never the other way round.
+
+**Language (the priority)**
+
+1. **Dates and verbal forms tour**: read it against the reference (the
+   earlier cores on the same data), in three parts (dated, verbal, plain).
+   The rule written before the run decides the step and PR #180.
+2. **Real text after each tour**: the tour's cores on cities and languages,
+   stage by stage (search, then reading), next to the previous tour.
+3. **Search with the subject's name**: a small orchestrator change; on real
+   text it lifts the supporting passage into the excerpts far more often.
+4. **Next steps, driven by real text**: questions on the month and the day
+   and comparing full dates; a `val` founding wording that can carry a date;
+   negation; then the words and structures the coverage ranks highest. Each
+   step follows the same path: calibrate the measure on existing cores, run
+   a tour on 5 seeds, read it in parts.
+5. **Source-faithfulness bench, first version**: a real text turned into
    sources, then edited (a value changed, a provision removed, one added);
-   the core must follow the document. Exploratory first, frozen once it is
-   a measure across steps. Evaluation only, never training.
-5. **What the bench shows comes first**: unknown words (vocabulary),
-   sentence structure (real sentences with invented facts, #143), or chains
-   (#144, the false "enough" after the first hop). False abstentions (#145)
-   are watched at every step.
-6. **`just ask`** (#124), then the local app (#127) and energy per question
-   (#128).
-7. **Rust serving runtime**, after the vocabulary tours: what ships to a
-   user (the loop, the cores' forward pass, the search) as one small binary
-   with an embedded index. Training stays in Python on our machines. Today
-   the cores weigh about 5 MB and the Python runtime that serves them about
-   1 GB, so frugality is won on the runtime. The API contract comes first:
-   the demo page and the tools talk to the API, so the engine behind it can
-   change. It goes in on a measure: the same answers as the Python loop on
-   `test`, then disk, RAM, start-up time and energy per question side by
-   side. Three options are measured, not two: today's runtime, the same
-   loop serving the cores through a light inference engine instead of
-   PyTorch, and the Rust binary. The middle one is judged on its weight and
-   on whether it is viable (same answers, a maintained dependency, said and
-   justified before it is added).
+   the core must follow the document. Evaluation only, never training.
+
+**Product (in parallel, small PRs)**
+
+6. **API v0** (`docs/design-api.md`): the loop hands out its events (#125),
+   `just ask` (#124) is the first client, then the HTTP binding and the
+   conformance set.
+7. **Document connection, first slice**: a local folder (text, Markdown, PDF
+   with a text layer) turned into sources, with a report of what was read
+   and what was not.
+8. **Add-ons**: a contract per kind (source packs, deterministic tools,
+   lexicons), a manifest and a conformance test; first a source pack, then a
+   date-gap tool. See Plugins and Embedded tools below.
+9. **Clarifying question**: Frame learns to spot an ambiguous request and
+   asks back (the contract is in `docs/design-api.md`).
+10. **Demo page** on the API (#127), throwaway, with energy per question
+    (#128).
+11. **Rust serving runtime**, after the vocabulary tours: what ships to a
+    user (the loop, the cores' forward pass, the search) as one small binary
+    with an embedded index. Training stays in Python on our machines. Today
+    the cores weigh about 5 MB, PyTorch about 600 MB and the Postgres image
+    about 680 MB, so frugality is won on the runtime. It goes in on a
+    measure: the same answers as the Python loop on `test`, then disk, RAM,
+    start-up time and energy per question side by side. Three options are
+    measured, not two: today's runtime, the same loop serving the cores
+    through a light inference engine instead of PyTorch, and the Rust
+    binary. The middle one is judged on its weight and on whether it is
+    viable (same answers, a maintained dependency, said and justified before
+    it is added).
+
+**Machines**
+
+- Mac Studio, when it arrives: bench on day one against the
+  M3 reference (#122), then tours run there.
+- A tour split across machines (plain ssh hosts, detached jobs), so two
+  steps can be tried in the time of one.
 
 ## Later ideas (not scheduled)
 
@@ -124,8 +150,6 @@ template pairing, more wordings per relation should make them disappear.
   a table of city populations is knowledge and stays a source. Borderline
   cases (calendars, constants) are Franck's call. Confined like plugins;
   measured on whether the core calls the right tool, not only on its output.
-- **Clarification**: an ambiguous request (two Charlestons) makes the core
-  ask which one, through Frame's `ill_posed_question`.
 - **Notebook memory**, **looped core**, **demo app** (the loop shown live on
   one subject), **footprint** per release (kWh, RAM, disk, parameters).
 - Real text: keep the infobox at collection (birth years and release years
