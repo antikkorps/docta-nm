@@ -72,14 +72,16 @@ const STEPS: [&str; 12] = [
     "0.25",
 ]; // fmt: skip
 
-/// Digests of `--seed 42 --worlds 100` with STEPS, taken before the verbal
-/// forms existed. The defaults leave most steps off, so GOLDEN alone would
-/// not see a later step move an earlier one's draws: a step added at weight
-/// 0 must never move these.
+/// Digests of `--seed 42 --worlds 100` with STEPS. The defaults leave most
+/// steps off, so GOLDEN alone would not see a later step move an earlier
+/// one's draws: a step added at weight 0 must never move these. val and ood
+/// are what they were before the verbal forms existed; train and test moved
+/// once since, on purpose: false claims now take a common form as often as
+/// true sentences (they took none, so the form marked the true side).
 const GOLDEN_STEPS: [(&str, u64); 4] = [
-    ("train", 0x83b9_4d18_0659_9e51),
+    ("train", 0x3182_935b_c1d0_deb5),
     ("val", 0x06ca_6d74_ca69_a651),
-    ("test", 0x51d2_c3ca_8ade_c39a),
+    ("test", 0x08c1_5ac7_a039_d5a6),
     ("ood", 0xe0ac_12a4_ca0c_4077),
 ];
 

@@ -7,6 +7,7 @@ with the question, then takes a number or a new proper name from it.
 
 import re
 
+from docta_orchestrator.models.dates import undated
 from docta_orchestrator.models.templates import SEEN_WORDS, TEMPLATE_WORDS
 from docta_orchestrator.states import (
     Conclusion,
@@ -40,7 +41,8 @@ def asked_kind(question: str) -> str:
 def _pick(sentence: str, kind: str, known: set[str]) -> str | None:
     """A number, or a proper name the question does not already contain."""
     if kind == "number":
-        found = re.search(r"\b\d+\b", sentence)
+        # A seen date is read as its year: its day comes first in the text.
+        found = re.search(r"\b\d+\b", undated(sentence))
         return found.group() if found else None
     fresh = [n for n in capitalised_words(sentence) if n not in known]
     return fresh[0] if fresh else None

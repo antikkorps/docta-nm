@@ -13,6 +13,23 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Full dates** (worldgen, vocabulary step 6, `--date-weight`): real text
+  writes most years inside a date ("was born on December 9, 1966"), and the
+  cores, which only ever met the year alone, copy the day: on real text they
+  are right for 4 % of the questions whose supporting sentence holds a full
+  date, against 22 % when the year stands alone (`experiments/real-unit`). A
+  year given after "in", "since" or "to" may now be written as a date, in five
+  seen forms; the fact and the answer stay the year. `val` and `ood` write two
+  forms of their own each, so they change with this step: scores are read
+  apart on the questions that hinge on a dated sentence and on the others,
+  which stay comparable with earlier runs.
+- **Verbal forms** (worldgen, vocabulary step 5, `--verbal-weight`): sentences
+  built on "be", the modals, "do", "made", "used", "given" and "having", the
+  missing words legal, finance and novel texts share most. `val` and `ood`
+  write a seen structure with a modal train never pairs it with. A
+  calibration run showed cores that never met these words read such sentences
+  almost as well (a modal leaves the answer as it is): the forms bring the
+  words in, they do not show a modal was understood.
 - **Six seen wordings per chain link** (worldgen): `based_in`, `lives_in` and
   `member_of` each had one seen wording, against three for every question.
   On test, where links are worded as in training, the loop answered 77 % of
@@ -133,6 +150,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
   (#154).
 
 ### Fixed
+
+- **False claims are written as true sentences are** (worldgen): a false
+  claim took a shared frame as often as a true sentence, but never a common
+  form (vocabulary step 1), so that form marked the true side of a
+  contradiction. It now takes a frame, a common form or a verbal form at the
+  same odds. `train` and `test` move for it; `val` and `ood` do not.
 
 - **The hand-check sample lists years only**: an absence's "sentences with a
   year" took any three or four digits, so "1,000 homes" showed as a year

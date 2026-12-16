@@ -29,6 +29,10 @@ MENTIONS: dict[str, list[str]] = _SEEN["mentions"]
 # ("Still, ", "In several accounts, "); each ends on its comma and space.
 OPENERS: list[str] = _SEEN["openers"]
 HEDGES: list[str] = _SEEN["hedges"]
+# A year may be written in a date: `{m}` the month, `{d}` the day, `{D}` the
+# day as an ordinal ("9th"), `{y}` the year. Month and day state nothing.
+MONTHS: list[str] = _SEEN["months"]
+DATES: list[str] = _SEEN["dates"]
 
 
 def _capitalised(template: str) -> set[str]:
@@ -52,6 +56,9 @@ TEMPLATE_WORDS: frozenset[str] = frozenset(
         *OPENERS,
         # A hedge may open a sentence: "About 1432 is the year ...".
         *(h.strip().capitalize() for h in HEDGES),
+        # A date brings its month, and "On" where "In" stood before a year.
+        *MONTHS,
+        "On",
         *_SEEN["titles"],
         # A mention before the subject opens the sentence: "The one the ...".
         *(m[:1].upper() + m[1:] for m in _SEEN["mentions"]["before"]),

@@ -91,6 +91,8 @@ pub fn opening_words() -> BTreeSet<&'static str> {
         .filter(|t| !t.starts_with('{'))
         .filter_map(|t| t.split(' ').next())
         .chain(crate::hedges::OPENING)
+        // "In 1432, ..." opens "On March 29, 1432, ..." once dated.
+        .chain(crate::dates::OPENING)
         .collect()
 }
 

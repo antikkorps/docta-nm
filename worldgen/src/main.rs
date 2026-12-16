@@ -63,6 +63,11 @@ struct Args {
     /// write their own held-out ones. 0, the default, writes none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     verbal_weight: f64,
+    /// Share of the sentences giving a year after "in", "since" or "to" that
+    /// write it as a date ("on December 9, 1966"); val and ood write forms
+    /// of their own. 0, the default, writes none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    date_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -121,6 +126,7 @@ fn main() -> ExitCode {
             hedge_weight: args.hedge_weight,
             joined_weight: args.joined_weight,
             verbal_weight: args.verbal_weight,
+            date_weight: args.date_weight,
         },
     };
     match write(&cfg, &args.out) {

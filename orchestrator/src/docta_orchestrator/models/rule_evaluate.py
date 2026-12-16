@@ -11,6 +11,7 @@ falls back to keyword's judgement.
 import re
 from functools import cache
 
+from docta_orchestrator.models.dates import undated
 from docta_orchestrator.models.keyword import KeywordModel
 from docta_orchestrator.models.templates import (
     CHAIN_LINKS,
@@ -133,7 +134,7 @@ def read_sentence(sentence: str, previous: str | None = None) -> list[Statement]
     only right after a sentence about the same subject: `previous`. A seen
     mention is read past: it names someone the sentence says nothing about;
     so is an opener, which asserts nothing."""
-    for reading in unmentioned(unopened(unhedged(sentence))):
+    for reading in unmentioned(unopened(unhedged(undated(sentence)))):
         found = read_template(reading, previous)
         if found:
             return found

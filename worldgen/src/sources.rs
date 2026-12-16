@@ -47,6 +47,7 @@ pub struct Writing<'a> {
     pub hedges: &'a crate::draws::WeightedDraws,
     pub joins: &'a crate::draws::WeightedDraws,
     pub verbal: &'a FrameDraws,
+    pub dates: &'a crate::dates::Draws,
 }
 
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
@@ -94,7 +95,8 @@ fn source<R: Rng>(world: &World, n: usize, facts: &[&Fact], how: Writing, rng: &
     let written: Vec<_> = sentences(world, facts, how, rng)
         .into_iter()
         .zip(facts)
-        .map(|((w, m), f)| (hedge(world, f, w, how), m))
+        .map(|((w, m), f)| (hedge(world, f, w, how), m, f))
+        .map(|(w, m, f)| (dated(&w, f.pred, &f.obj, world, how).unwrap_or(w), m))
         .map(|(w, m)| match how.openers.pick(how.wording) {
             Some(o) => crate::openers::opened(o, w, m),
             None => (w, m),
@@ -142,6 +144,21 @@ pub fn hedged(
     matches!(obj, Obj::Int(_)).then_some(())?;
     let h = how.hedges.pick(how.wording)?;
     crate::hedges::hedged(h, w, &render(world, obj))
+}
+
+/// The sentence with its year in a date, if `pred` gives a year, a date is
+/// drawn and it fits (crate::dates). Drawn for every year sentence, fitting
+/// or not, hedged or not: the share is among those, on both sides of a
+/// contradiction alike.
+pub fn dated(
+    w: &templates::Written,
+    pred: Pred,
+    obj: &Obj,
+    world: &World,
+    how: Writing,
+) -> Option<templates::Written> {
+    matches!(pred, Pred::FoundedIn | Pred::BornIn).then_some(())?;
+    crate::dates::dated(how.dates.pick()?, w, &render(world, obj))
 }
 
 /// One sentence per fact, each perhaps naming a second entity (a mention).
@@ -206,7 +223,7 @@ fn sentence<R: Rng>(
 /// family it is of: a frame, else a common form, else a verbal form. Each
 /// family draws for every sentence, taken or not, so no family's weight
 /// moves another's share or draws.
-fn shared<'a>(pred: Pred, how: Writing<'a>) -> (Option<String>, &'a FrameDraws) {
+pub(crate) fn shared<'a>(pred: Pred, how: Writing<'a>) -> (Option<String>, &'a FrameDraws) {
     let framed = how.frames.pick(pred, how.wording);
     let common = how.common.pick(pred, how.wording);
     let verbal = how.verbal.pick(pred, how.wording);
