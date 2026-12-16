@@ -101,3 +101,23 @@ reference (19.6 %; link-wordings gave 23.3 %) and unanswerable chains answered
 do not exceed link-wordings' 31.1 %. If the gain is gone, or the wrong answers
 rise again, it does not go in and the chain work is taken up another way.
 Franck decides on the two runs side by side.
+
+## A limit found after the launch, before any reading of the run (2026-12-16 15:24)
+
+On val no founding sentence carries a full date (0 of 9 472; births: 3 618 of
+9 590). Val's own founding wording, "{s} has a founding year of {o}", has no
+"in", "since" or "to" before the year, which is where a date is spliced. So on
+val:
+
+- predictions 1 and 2 are read on birth years only (222 retrieve questions,
+  732 compare questions);
+- there is no dated chain. Dated chains are read on test only (219 questions,
+  seen wordings), as a description, with no threshold.
+
+The thresholds and the rule are unchanged. The reference (link-wordings cores
+on this data, Ryzen, 15:19) gives on val: dated retrieve 56.8 %, dated compare
+69.9 %, plain retrieve 83.0 %, plain compare 75.7 %, plain chains 24.7 %; on
+test, plain 82.6 %, dated 38.8 %.
+
+For the next step: a val founding wording that can carry a date, and a
+generator test that every dated predicate is dated in every split.
