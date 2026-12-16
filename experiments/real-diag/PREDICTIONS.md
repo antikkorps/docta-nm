@@ -66,9 +66,9 @@ Nothing by a rule. The reading names the stage that loses the most and what
 real paragraphs have that training sources lack; the next step (negation,
 structures, longer sources, the search query) is proposed from it.
 
-## Reading 2026-12-16 10:02
+## Reading 2026-12-16 09:59
 
-Counted after the protocol was pushed (09:59). Script: `real_diag.py`
+Counted right after the protocol was pushed (09:59, same minute). Script: `real_diag.py`
 (session scratchpad). Share of the answerable retrieve questions, median
 and range over the 5 seeds.
 
