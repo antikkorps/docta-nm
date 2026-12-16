@@ -63,6 +63,12 @@ A bare `uv run pytest` skips the database tests (no `DATABASE_URL`).
 
 - Plan first, then TDD: write the failing test and show the RED output before
   implementing; re-run and show the GREEN output after.
+- RED for the right reason: read the failure and check it is the behaviour
+  under test that fails, not a compile error, a typo or the setup. A test
+  written after its code is checked by breaking the code on purpose: if it
+  still passes, it proves nothing. A measure is calibrated the same way
+  before a long run: show on a cheap case that it moves when it should and
+  stays put when it should not.
 - One function, one responsibility. Functions under 30 lines, files under ~200
   lines; split by responsibility, never arbitrarily.
 - DRY with judgement: factor out on the third repetition; no abstraction with a
