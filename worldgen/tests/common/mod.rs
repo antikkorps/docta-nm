@@ -25,6 +25,7 @@ pub const DEFAULT: Options = Options {
     hedge_weight: 0.0,
     joined_weight: 0.0,
     verbal_weight: 0.0,
+    date_weight: 0.0,
 };
 
 /// Worlds without traps.

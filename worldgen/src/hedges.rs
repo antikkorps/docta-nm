@@ -53,7 +53,7 @@ pub fn hedged(hedge: &str, w: &Written, value: &str) -> Option<Written> {
 }
 
 /// Where `value` stands in `text`, when it stands there once as a whole number.
-fn once(text: &str, value: &str) -> Option<usize> {
+pub(crate) fn once(text: &str, value: &str) -> Option<usize> {
     let digit = |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit());
     let mut found = text.match_indices(value).filter(|(i, _)| {
         !digit(text[..*i].chars().next_back()) && !digit(text[i + value.len()..].chars().next())

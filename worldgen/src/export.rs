@@ -40,6 +40,10 @@ pub fn seen_templates_json() -> String {
         "openers": json!(crate::openers::OPENERS),
         // A rule reads past a hedge to the number (crate::hedges).
         "hedges": json!(crate::hedges::HEDGES),
+        // A rule reads a seen date as its year (crate::dates); a month is
+        // never a name.
+        "months": json!(crate::dates::MONTHS),
+        "dates": json!(crate::dates::forms_of(Wording::Seen)),
         "titles": json!(crate::templates::titles("{s}")),
         // A rule reads past a seen mention, never past a held-out one.
         "mentions": json!({

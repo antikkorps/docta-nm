@@ -141,3 +141,55 @@ def test_rule_evaluate_reads_every_seen_link_wording():
                 "Orlan Teste",
                 (link, "founded_in"),
             ), w
+
+
+def test_a_seen_date_is_read_as_its_year():
+    # Month and day are decor: the fact is the year (worldgen's crate::dates).
+    plain = read_sentence("Varnelle was founded in 1432.")
+    assert plain
+    for date in (
+        "on March 29, 1432",
+        "on 29 March 1432",
+        "in March 1432",
+        "on March 29th, 1432",
+        "on the 1st of March 1432",
+    ):
+        assert read_sentence(f"Varnelle was founded {date}.") == plain, date
+    since = read_sentence("Varnelle has existed since 1432.")
+    assert since and read_sentence("Varnelle has existed since 2 May 1432.") == since
+
+
+def test_a_held_out_date_form_is_not_read():
+    for date in (
+        "in March of 1432",
+        "on 29th March 1432",
+        "on 29 March, 1432",
+        "on March the 29th, 1432",
+    ):
+        assert read_sentence(f"Varnelle was founded {date}.") == [], date
+
+
+def test_a_month_or_the_word_before_a_date_is_never_a_name():
+    from docta_orchestrator.models.templates import TEMPLATE_WORDS
+
+    assert {"March", "May", "December", "On"} <= TEMPLATE_WORDS
+
+
+def test_a_seen_date_is_read_whatever_follows_the_year():
+    # An aside, a joiner or a frame's tail sets a comma right after the year.
+    plain = read_sentence("Varnelle was founded in 1432, the records say.")
+    assert plain
+    for date in (
+        "on March 29, 1432",
+        "on 29 March 1432",
+        "in March 1432",
+        "on the 1st of March 1432",
+    ):
+        assert read_sentence(f"Varnelle was founded {date}, the records say.") == plain, date
+
+
+def test_the_keyword_model_reads_the_year_of_a_seen_date_not_its_day():
+    from docta_orchestrator.models.keyword import _pick
+
+    for date in ("on December 9, 1966", "on 9 December 1966", "on December 9th, 1966"):
+        assert _pick(f"Orlan Teste was born {date}.", "number", set()) == "1966", date

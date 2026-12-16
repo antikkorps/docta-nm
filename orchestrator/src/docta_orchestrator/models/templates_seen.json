@@ -61,6 +61,13 @@
       "Tell me which has the larger population: {s} or {o}?"
     ]
   },
+  "dates": [
+    "{m} {d}, {y}",
+    "{d} {m} {y}",
+    "{m} {y}",
+    "{m} {D}, {y}",
+    "the {D} of {m} {y}"
+  ],
   "hedges": [
     "about ",
     "around ",
@@ -79,6 +86,20 @@
       "the one the lists, along with {m}, give as "
     ]
   },
+  "months": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ],
   "openers": [
     "Then as now, ",
     "Still, ",
