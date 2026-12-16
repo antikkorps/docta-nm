@@ -46,6 +46,7 @@ pub struct Writing<'a> {
     pub openers: &'a crate::draws::WeightedDraws,
     pub hedges: &'a crate::draws::WeightedDraws,
     pub joins: &'a crate::draws::WeightedDraws,
+    pub verbal: &'a FrameDraws,
 }
 
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
@@ -178,9 +179,13 @@ fn sentence<R: Rng>(
     // Drawn for every sentence, framed or not, so the frames' share and
     // draws stay step 4's whatever this weight is; a frame keeps its sentence.
     let common = how.common.pick(f.pred, wording);
-    let (shared, family) = match framed {
-        Some(t) => (Some(t), how.frames),
-        None => (common, how.common),
+    // As the common forms': drawn for every sentence, and a frame or a
+    // common form keeps its sentence.
+    let verbal = how.verbal.pick(f.pred, wording);
+    let (shared, family) = match (framed, common) {
+        (Some(t), _) => (Some(t), how.frames),
+        (None, Some(t)) => (Some(t), how.common),
+        (None, None) => (verbal, how.verbal),
     };
     // Drawn for every sentence, whatever its fact is withheld or asked, and
     // whether its subject is named or said by pronoun: otherwise how many

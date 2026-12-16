@@ -53,6 +53,7 @@ fn a_slot_no_draw_can_fill_stops_generation() {
         openers: &docta_worldgen::openers::draws(1, 0.0),
         hedges: &docta_worldgen::hedges::draws(1, 0.0),
         joins: &docta_worldgen::joined::draws(1, 0.0),
+        verbal: &docta_worldgen::verbal_forms::draws(1, 0.0, Wording::Seen),
     };
     let sources = write(&world, &hidden, writing, &mut rng);
     let opts = Options {
@@ -65,6 +66,7 @@ fn a_slot_no_draw_can_fill_stops_generation() {
         opener_weight: 0.0,
         hedge_weight: 0.0,
         joined_weight: 0.0,
+        verbal_weight: 0.0,
     };
     generate(&world, &sources, &hidden, 3, &opts, Wording::Seen, &mut rng);
 }

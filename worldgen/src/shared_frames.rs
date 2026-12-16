@@ -168,6 +168,8 @@ pub fn key(pred: Pred, clause: &str) -> String {
 
 /// The frames' own draws.
 pub struct FrameDraws {
+    /// The wording these draws write for; any other draws nothing.
+    wording: Wording,
     weight: f64,
     family: fn(Pred) -> Vec<String>,
     rng: RefCell<ChaCha8Rng>,
@@ -184,17 +186,25 @@ impl FrameDraws {
         let mut rng = ChaCha8Rng::seed_from_u64(world_seed);
         rng.set_stream(stream);
         Self {
+            wording: Wording::Seen,
             weight,
             family,
             rng: RefCell::new(rng),
         }
     }
 
-    /// A frame for the next sentence stating `pred`, or none; seen wording
-    /// only, so val and ood never draw here.
+    /// These draws for a family val or ood writes in its own held-out forms
+    /// (crate::verbal_forms): `wording`'s worlds draw, no other does.
+    pub fn held(self, wording: Wording) -> Self {
+        Self { wording, ..self }
+    }
+
+    /// A frame for the next sentence stating `pred`, or none; for these
+    /// draws' wording only (seen, but for a held-out family), so val and ood
+    /// never draw a seen frame.
     pub fn pick(&self, pred: Pred, wording: Wording) -> Option<String> {
         let mut rng = self.rng.borrow_mut();
-        if wording != Wording::Seen || self.weight <= 0.0 || !rng.random_bool(self.weight) {
+        if wording != self.wording || self.weight <= 0.0 || !rng.random_bool(self.weight) {
             return None;
         }
         (self.family)(pred).choose(&mut *rng).cloned()

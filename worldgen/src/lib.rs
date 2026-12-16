@@ -28,4 +28,5 @@ pub mod sources;
 pub mod split;
 pub mod templates;
 pub mod traps;
+pub mod verbal_forms;
 pub mod world;
