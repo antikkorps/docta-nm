@@ -48,6 +48,10 @@ const VALUE_FIRST: &[Pred] = &[
     Pred::BasedIn,
 ];
 
+/// A person's home and guild, the links a chain follows: they meet a modal
+/// too.
+const LINKS: &[Pred] = &[Pred::LivesIn, Pred::MemberOf];
+
 /// Every form opens on a slot or on "Records", which the shared frames
 /// already open with: no new word a name could spell.
 pub const FORMS: [Frame; 10] = [
@@ -87,15 +91,11 @@ pub const FORMS: [Frame; 10] = [
         template: "Records made for {s} give {a} {n} of {o}.",
         preds: NUMERIC,
     },
-    // A person's home and guild, the links a chain follows, meet a modal too.
     Frame {
         template: "{s} may be listed with {o} as the {n}.",
-        preds: &[Pred::LivesIn, Pred::MemberOf],
+        preds: LINKS,
     },
 ];
-
-/// A person's home and guild.
-const LINKS: &[Pred] = &[Pred::LivesIn, Pred::MemberOf];
 
 /// val's own: a seen structure with a modal train writes in another.
 pub const VAL_FORMS: [Frame; 4] = [

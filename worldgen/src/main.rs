@@ -58,9 +58,9 @@ struct Args {
     /// into one ("..., and ...", "..., while ..."); 0, the default, writes none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     joined_weight: f64,
-    /// Share of the seen sentences no frame or common form took written in a
-    /// verbal form ("may be given as", "can be listed as", "will be listed
-    /// with"); 0, the default, writes none.
+    /// Share of the sentences no frame or common form took written in a
+    /// verbal form ("may be given as", "can be listed as"); val and ood
+    /// write their own held-out ones. 0, the default, writes none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     verbal_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,

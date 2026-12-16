@@ -199,9 +199,9 @@ impl FrameDraws {
         Self { wording, ..self }
     }
 
-    /// A frame for the next sentence stating `pred`, or none; for these
-    /// draws' wording only (seen, but for a held-out family), so val and ood
-    /// never draw a seen frame.
+    /// A frame for the next sentence stating `pred`, or none. Only worlds of
+    /// these draws' wording draw: the seen one for every family, so val and
+    /// ood take no seen frame, except a family made for them (`held`).
     pub fn pick(&self, pred: Pred, wording: Wording) -> Option<String> {
         let mut rng = self.rng.borrow_mut();
         if wording != self.wording || self.weight <= 0.0 || !rng.random_bool(self.weight) {

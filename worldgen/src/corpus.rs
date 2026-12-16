@@ -42,9 +42,9 @@ pub struct Options {
     /// as one ("..., and ...", crate::joined); 0 writes none, and moves no
     /// other draw.
     pub joined_weight: f64,
-    /// Share of the seen sentences no frame or common form took written in a
-    /// verbal form (crate::verbal_forms); 0 writes none, and moves no other
-    /// draw.
+    /// Share of the sentences no frame or common form took written in a
+    /// verbal form (crate::verbal_forms), val and ood in their own held-out
+    /// ones; 0 writes none, and moves no other draw.
     pub verbal_weight: f64,
 }
 
