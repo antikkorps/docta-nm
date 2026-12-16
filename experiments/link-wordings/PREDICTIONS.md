@@ -65,3 +65,49 @@ without testing anything. They are replaced above.
 
 No pass/fail rule fixed yet. If prediction 1 holds and 3 holds, the change
 goes in, and `ood` is read once at the next release.
+
+## Reading 2026-12-16 13:33
+
+`just retrain-all` ran on the Mac from 2026-12-15 12:24 to 2026-12-16 13:32:
+5 seeds of every core, then the loop on test and val; failed none, skipped
+none. Two loop steps were cut by a database restart of mine (08:07, 09:10)
+and retried by the pipeline; their outputs are whole (17,307 and 19,026
+predictions). Median and range over 5 seeds; the reference is the cores in
+service on the same splits (Ryzen, `~/link-ref`).
+
+| core_read | reference | link-wordings | difference |
+|---|---|---|---|
+| test accuracy | 82.1 (79.1–82.6) | 81.2 (75.9–82.8) | −1.0 |
+| test retrieve | 88.7 (84.5–90.7) | 89.0 (83.6–90.6) | +0.2 |
+| test compare | 79.0 (78.1–79.1) | 77.5 (74.0–79.3) | −1.5 |
+| test chain | 77.3 (73.7–81.0) | 77.0 (68.2–79.3) | −0.3 |
+| val accuracy | 58.7 (51.0–61.7) | 60.3 (54.7–64.5) | +1.6 |
+| val retrieve | 80.8 (78.9–86.8) | 85.6 (77.6–89.9) | +4.8 |
+| val compare | 76.1 (54.8–80.2) | 77.8 (54.4–78.1) | +1.7 |
+| val chain | 19.6 (14.7–20.3) | 23.3 (21.2–25.4) | +3.6 |
+| val abstention F1 | 77.4 (71.6–78.1) | 78.6 (78.2–79.1) | +1.2 |
+| val unanswerable chains answered | 25 | 31.1 (26.4–33.2) | +6 |
+
+| core_bridge | reference | link-wordings | difference |
+|---|---|---|---|
+| test chain | 53.7 (53.2–55.6) | 53.2 (47.0–54.0) | −0.5 |
+| val accuracy | 64.4 (55.0–67.8) | 66.4 (61.1–70.7) | +2.1 |
+| val chain | 36.1 (27.6–41.8) | 45.2 (40.5–46.9) | +9.1 |
+| val chains answered wrong | 5 | 2.4 (1.9–3.0) | −2.6 |
+| val unanswerable chains answered | 2.5 | 2.0 (1.7–2.4) | −0.5 |
+
+1. **Failed.** val chains reach 23.3 %, not 30 %. Every seed is above the
+   reference's best (21.2 at least, against 20.3 at most).
+2. **Held.** test chains move by −0.3.
+3. **Failed as written, by a rise.** val retrieve moves by +4.8, outside the
+   2 points; test retrieve +0.2, test compare −1.5, val compare +1.7. No
+   figure falls by more than 1.5.
+4. **Failed.** Unanswerable chains answered rise to 31.1 % for core_read.
+
+The rule written before the run (1 and 3 hold) is not met. What the figures
+say beyond it: more link wordings help in the direction predicted, on every
+seed, and cost nothing on test; but six wordings do not carry core_read to
+30 %, and it answers more chains it should leave (right +3.7, wrong +4.7,
+abstained −8, from chains_read). The loop that reads the bridge gains most:
+45.2 % of val chains right, 2.4 % wrong, 2.0 % of unanswerable ones
+answered. Whether the change goes in is Franck's call on these figures.
