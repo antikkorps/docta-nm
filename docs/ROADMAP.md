@@ -118,11 +118,13 @@ free machine or a free day, never the other way round.
     about 680 MB, so frugality is won on the runtime. It goes in on a
     measure: the same answers as the Python loop on `test`, then disk, RAM,
     start-up time and energy per question side by side. Three options are
-    measured, not two: today's runtime, the same loop serving the cores
-    through a light inference engine instead of PyTorch, and the Rust
-    binary. The middle one is judged on its weight and on whether it is
-    viable (same answers, a maintained dependency, said and justified before
-    it is added).
+    measured, not two: today's runtime, the Python loop with the cores'
+    forward pass written by us in numpy instead of PyTorch, and the Rust
+    binary with the same forward pass written by us. No third-party
+    inference engine in either: a small core served on the CPU needs a few
+    fixed operations, and code we own follows the core when it changes. A
+    test compares our forward pass with PyTorch's on the same inputs, number
+    by number, so training and serving cannot drift apart.
 
 **Machines**
 
