@@ -1,7 +1,7 @@
 # Design: the API and its event contract
 
-Status: proposal, 2026-12-16. Nothing here is decided; the open points at the
-end are the maintainer's to settle. No code before that.
+Status: decided by the maintainer on 2026-12-16 as written below (the five
+points at the end, and the clarifying question). Code follows in small PRs.
 
 ## Why
 
@@ -51,7 +51,8 @@ plus the three things a client may do: ask, say something mid-way, stop.
 
 A collection is today a world (`world_id`); it becomes a set of connected
 documents without changing the contract. `ask` takes one option for now,
-`max_rounds` (default 3, as in `loop.run`).
+`max_rounds` (default 3, as in `loop.run`), and `follows`, the run a
+clarifying answer replies to.
 
 ## Events
 
@@ -95,8 +96,28 @@ rule and frees the moment:
 - only Plan hears it. It may steer a search; it never supports an answer.
   The orchestrator enforces this, as now.
 
-A run does not wait for a person: it goes on and ends by itself. Whether it
-should be able to pause is open point 1.
+A run does not wait for a person: it goes on and ends by itself.
+
+## The clarifying question
+
+When Frame finds the request unclear (two cities share the asked name), the
+run ends with `ill_posed_question`, and its `done` event carries a `clarify`
+field: the question the core asks back, and the choices when there are some.
+
+```json
+{"api": "v0", "run": "r_000007", "seq": 2, "state": "done", "abstained": true,
+ "exit": "ill_posed_question",
+ "clarify": {"question": "Which Charleston?", "choices": ["…", "…"]}}
+```
+
+The client shows it; the person answers; the client sends a new `ask` with
+`follows: "r_000007"` and the answer. The second run is an ordinary run whose
+Frame reads the first question and the answer together. No pause, no state
+kept open on the server, and the exchange reads as a dialogue.
+
+The contract is fixed now; the behaviour comes with the clarification work
+(ROADMAP, later ideas): Frame must first learn to spot the ambiguity, which
+is measured like any other step.
 
 ## Bindings
 
@@ -131,17 +152,15 @@ is the contract's test: the server must replay them byte for byte. The same
 set is what a different engine will have to reproduce before it replaces
 this one.
 
-## Open points
+## Decisions (2026-12-16)
 
-1. **Can a run pause for the person?** Proposal: no pause in v0. The one
-   natural stop is `ill_posed_question`: the run ends, the client shows what
-   is unclear (`unknowns`), and the person asks again. A real pause changes
-   the state machine and deserves its own design.
-2. **The HTTP server.** Proposal: the standard library only for v0, no new
-   dependency; revisit if the page needs more.
-3. **Excerpts in `consult` events.** Proposal: the full `body`, since the
-   server is local; a remote binding would send ids and fetch on demand.
-4. **`reliability`.** `search()` returns it but the trace does not log it.
-   Proposal: add it to the excerpts, since a person weighing sources wants
-   to see it.
-5. **`cost`.** Proposal: milliseconds per state now, energy when #128 lands.
+1. **No pause in v0, but the core asks back.** A run never waits; an unclear
+   request ends it with a clarifying question (above), and the answer starts
+   a new run.
+2. **The HTTP server**: the standard library only for v0, no new dependency;
+   revisit if the page needs more.
+3. **Excerpts in `consult` events**: the full `body`, since the server is
+   local; a remote binding would send ids and fetch on demand.
+4. **`reliability`**: added to the excerpts. `search()` returns it but the
+   trace does not log it today.
+5. **`cost`**: milliseconds per state now, energy when #128 lands.
