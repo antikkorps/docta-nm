@@ -91,6 +91,19 @@ template pairing, more wordings per relation should make them disappear.
    are watched at every step.
 6. **`just ask`** (#124), then the local app (#127) and energy per question
    (#128).
+7. **Rust serving runtime**, after the vocabulary tours: what ships to a
+   user (the loop, the cores' forward pass, the search) as one small binary
+   with an embedded index. Training stays in Python on our machines. Today
+   the cores weigh about 5 MB and the Python runtime that serves them about
+   1 GB, so frugality is won on the runtime. The API contract comes first:
+   the demo page and the tools talk to the API, so the engine behind it can
+   change. It goes in on a measure: the same answers as the Python loop on
+   `test`, then disk, RAM, start-up time and energy per question side by
+   side. Three options are measured, not two: today's runtime, the same
+   loop serving the cores through a light inference engine instead of
+   PyTorch, and the Rust binary. The middle one is judged on its weight and
+   on whether it is viable (same answers, a maintained dependency, said and
+   justified before it is added).
 
 ## Later ideas (not scheduled)
 
