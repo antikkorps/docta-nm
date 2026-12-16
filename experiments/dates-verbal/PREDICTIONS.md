@@ -1,6 +1,6 @@
 # dates-verbal: full dates and verbal forms, the whole chain retrained
 
-Written 2026-12-16 14:09, before the run. Agreed with Franck the same day
+Written 2026-12-16 14:08, before the run. Agreed with Franck the same day
 (the step: "ok ça me va", and "je préfère que le cœur les lise": the core
 reads dates itself, no tool reads them for it).
 
