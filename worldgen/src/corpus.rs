@@ -50,6 +50,10 @@ pub struct Options {
     /// write it as a date (crate::dates), val and ood in their own forms; 0
     /// writes none, and moves no other draw.
     pub date_weight: f64,
+    /// Share of train's and test's questions about a city asked with "What
+    /// is the ... of" (crate::what_names); 0 asks none, and moves no other
+    /// draw. val and ood never take it.
+    pub what_weight: f64,
 }
 
 /// Words a name never spells in this run: those the common forms, the
@@ -293,6 +297,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         world: &world,
         withheld: &withheld,
         writing,
+        what_weight: opts.what_weight,
     };
     traps::apply(
         &ground,
