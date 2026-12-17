@@ -121,3 +121,30 @@ test, plain 82.6 %, dated 38.8 %.
 
 For the next step: a val founding wording that can carry a date, and a
 generator test that every dated predicate is dated in every split.
+
+## Change of plan before the official reading (2026-12-17 06:35)
+
+Agreed with Franck this morning: the loops of this tour run on the Ryzen, not
+on the Mac. The pipeline on the Mac is stopped once the fifth seed's cores are
+trained; its `loop-test` and `loop-val` steps do not run.
+
+Why: a preview of four seeds on val (Ryzen, same code eb3776c, same data by
+checksum, the tour's own checkpoints) already shows prediction 3 failing on
+plain retrieve, whatever the fifth seed gives, and the cause is found (below).
+A corrected tour is needed either way, and the Mac is the machine that trains
+it. The reference itself was run on the Ryzen, so the comparison stays like
+for like.
+
+What is read, and counts as the reading of this tour: val and test, five
+seeds, on the Ryzen, with the checkpoints' hashes. The thresholds and the
+rules above are unchanged, for the step and for PR #180.
+
+What was seen before this note, so nothing is hidden: val, seeds 1 to 4
+(medians: dated retrieve 74.5, dated compare 82.5, plain retrieve 79.1, plain
+compare 74.7, plain chains 25.6). Test has not been read.
+
+The cause found on val: every train question starting with "What is the" asks
+for a number (13 270 of 13 270); val's own guild question is "What is the
+guild of {s}?". The cores answer it with a number (right answers 65.2 % in the
+reference, 22.2 % in the tour). The other eight plain retrieve families are
+level or better.
