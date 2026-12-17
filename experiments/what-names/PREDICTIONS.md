@@ -99,3 +99,11 @@ compare and chain each within 3 points of the reference, or above. That is
 the dates-verbal rule, unchanged, applied to the corrected tour.
 
 PR #180 is judged on the dates-verbal tour, five seeds, as agreed.
+
+## Launch note (2026-12-17 07:28)
+
+Code: `what-names` 712866e (reviewed; `just test` 720 passed, 7 skipped; six
+mutations of the code caught by its tests). Data build started on the Mac at
+07:28 (root `what-0`), expected to stop at the sums check, since train and
+test change. The dates-verbal pipeline was stopped at 07:19 with its five
+seeds trained.
