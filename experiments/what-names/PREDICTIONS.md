@@ -107,3 +107,25 @@ mutations of the code caught by its tests). Data build started on the Mac at
 07:28 (root `what-0`), expected to stop at the sums check, since train and
 test change. The dates-verbal pipeline was stopped at 07:19 with its five
 seeds trained.
+
+## Calibration read (2026-12-17 11:41)
+
+Read cores of seeds 1, 2 and 3 trained on the new data (Mac, 08:34 to 11:01),
+run on val on the Ryzen with the dates-verbal Evaluate core of the same seed.
+val is identical by checksum to the dates-verbal tour's. Plain retrieve, by
+family, right answers, dates-verbal → this data:
+
+| family | seed 1 | seed 2 | seed 3 | median |
+|---|---|---|---|---|
+| guild (member_of) | 40.7 → 85.4 | 31.5 → 83.3 | 12.9 → 71.2 | 31.5 → 83.3 |
+| seat (based_in) | 0.4 → 0.4 | 39.7 → 33.6 | 19.8 → 14.6 | 19.8 → 14.6 |
+
+Guild, wrong answers: 56.1 → 11.6, 55.5 → 3.8, 85.4 → 25.9.
+
+- C1 held: 83.3 for a threshold of 55. The tour was launched at 11:03, once
+  two seeds were read (85.4 and 83.3: the median of three is then at least
+  55 whatever the third gives), with the three Read cores kept.
+- C2 held for seven families of eight (each within 1.2 points on the three
+  seeds' median). It is missed for the seat: 19.8 → 14.6, the abstentions
+  level (70.0 → 70.4), the wrong answers up (4.9 → 10.9, medians). As
+  written, C2 does not stop the tour; the seat is read again on five seeds.
