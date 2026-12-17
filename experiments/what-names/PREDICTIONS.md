@@ -63,12 +63,33 @@ families stayed level.
    tour) rises again, since its seen questions gain a "What" form: at least
    35 %. 40 %
 
-## Stop rule inside the tour
+## Calibration before the tour (written 2026-12-17 07:11, before the data exists)
 
-Seed 1 is previewed on val as soon as its two cores are trained. If its
-guild question is right under 35 % of the time, the tour stops there and the
-diagnosis is taken up again: the first word was not the cause, or not the
-whole cause.
+Two things learnt since the lines above, both before any data of this tour:
+
+- A review of the change raised a real doubt: both new questions hold the
+  word "city". A core may learn "city asks a name" and keep "What is the"
+  for numbers; val's guild question would stay wrong.
+- The guild family swings between seeds. Right answers, seed by seed: the
+  reference 10.8, 94.3, 65.2, 60.6; the dates-verbal tour 40.7, 31.5, 12.9,
+  8.1. One seed says little.
+
+So the tour is reordered, not lengthened: the Read cores of seeds 1, 2 and 3
+are trained first, with the tour's own command, into the tour's own folder,
+and each is run on val on the Ryzen with the dates-verbal Evaluate core of
+the same seed. The wrong answers come from Read: in the examples the year
+given is not even in the supporting sentence.
+
+- C1. Guild question, right answers, median of the three seeds: at least
+  55 % (dates-verbal, same three seeds: 31.5).
+- C2. The other eight plain retrieve families: each within 3 points of the
+  dates-verbal tour on the same three seeds, or above.
+
+If C1 holds, the tour goes on with these three Read cores kept (their steps
+are marked done) and the rest trained as usual. If C1 fails, nothing more is
+trained: the first word was not the cause, or the two "city" questions are
+not enough, and the diagnosis is taken up again. C2 is read and reported; it
+does not stop the tour alone.
 
 ## What it decides
 
