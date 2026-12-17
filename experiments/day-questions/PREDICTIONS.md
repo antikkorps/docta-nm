@@ -94,3 +94,29 @@ above.
 - A known side effect: a question under a trap never takes these forms, so
   among the year questions on a dated sentence the share under a trap rises.
   To be read on the tour (trap scores, dated part) with the rest.
+
+## After the code review (2026-12-17, still before any data of the step)
+
+A review of the first version (diff and spec only) found two real faults,
+both fixed before any data was built:
+
+- **A shortcut to an answer.** Every day or month question had an answer and
+  none was under a trap, while about a third of the year questions have no
+  answer: the wording alone said "there is one". Now a question about a year
+  no source states may ask a part too, at odds set so that a part question
+  goes unanswered about as often as a year question (a generator test holds
+  the two shares within 0.12). Measured on train's first 1 200 worlds: 703
+  answerable one-hop year questions, 88 of which can ask a part; 314
+  unanswerable ones.
+- **A day standing twice in the source** (two people born on a 24th in one
+  source; 1 of 47 day questions): the reader counts every place the answer
+  stands as right. A part is now asked only if its answer stands once in the
+  required source.
+
+What stays, known and written: no part question is under a trap (a false
+claim would draw a date of its own). It goes with order 2, where the date
+becomes a property of the fact. val has no part question, so the tour's
+scores do not see it; it is a limit of train, not of the measure.
+
+Test now holds questions earlier tours did not: test scores of this tour
+are not comparable with theirs as a whole, only part by part.
