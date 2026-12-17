@@ -148,3 +148,42 @@ for a number (13 270 of 13 270); val's own guild question is "What is the
 guild of {s}?". The cores answer it with a number (right answers 65.2 % in the
 reference, 22.2 % in the tour). The other eight plain retrieve families are
 level or better.
+
+## Reading (2026-12-17, Ryzen, five seeds, core_read, medians)
+
+Val, reference → tour:
+
+| part | reference | tour | rule |
+|---|---|---|---|
+| dated retrieve | 56.8 | 73.9 | prediction 1 (75): missed |
+| dated compare | 69.9 | 83.5 | prediction 2 (80): held |
+| plain retrieve | 83.0 | 79.3 | prediction 3 (within 3): missed |
+| plain compare | 75.7 | 75.4 | held |
+| plain chains | 24.7 | 23.2 | held (predictions 3 and 7) |
+
+Unanswerable chains answered: 31.4 → 29.0. PR #180's rule held (chains above
+19.6, unanswerable chains answered under 31.1); it was merged.
+
+Test, reference → tour (min–max over seeds for the tour):
+
+| part | reference | tour |
+|---|---|---|
+| accuracy, all questions | 77.8 | 81.4 |
+| plain, all | 82.6 | 84.1 (81.8–84.8) |
+| verbal, all | 76.0 | 80.5 (78.2–81.2) |
+| dated, all | 38.8 | 52.9 (51.2–71.8) |
+| dated retrieve (143) | 21.0 | 46.2 (44.1–78.3) |
+| dated compare (472) | 48.9 | 61.9 (59.3–75.0) |
+| dated chains (219) | 29.2 | 37.9 (34.2–62.6) |
+| plain chains | 77.5 | 80.0 |
+
+Prediction 4 held: 81.4 against 81.2, within 2 points.
+
+Dated questions on test are well under val's (retrieve 46.2 against 73.9).
+Val reads birth years only; test also has founding dates. One seed of five is
+far above the others on every dated part (71.8 overall). To be split by
+predicate before the corrected tour is read.
+
+Verdict by the rule written above: predictions 1 and 3 do not both hold, so
+the step does not go in as it is. The corrected tour (`what-names`) is judged
+with the same rule.
