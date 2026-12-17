@@ -21,7 +21,10 @@ lines under a new version, and its GitHub Release carries the reference scores.
   or the month instead ("On what day of the month was {s} born?", "In what
   month was {s} founded?"). The day and the month stay decor no fact
   records, so the question is asked only where one sentence gives the date,
-  never under a trap. `val` and `ood` do not change, and no source moves.
+  never under a trap, and where its answer stands once in the source. A
+  part goes unanswered about as often as a year does. `val` and `ood` do
+  not change, and no source moves; `test` now holds these questions, so its
+  scores compare with earlier ones part by part only.
 - **"What" questions asking a name** (worldgen, `--what-weight`): every seen
   question starting with "What" asked a number, and `val`'s own guild
   question, "What is the guild of {s}?", asks a name. The cores answered it

@@ -7,12 +7,15 @@
 //!
 //! The day and the month stay decor no fact records (crate::dates), so the
 //! question is asked only where one sentence of the world gives the date:
-//! never under a trap, whose false claim draws a date of its own. It is set
-//! after the traps, on its own stream: no source and no other question
-//! moves. val and ood never take it; 0 asks none.
+//! never under a trap, whose false claim draws a date of its own. A part
+//! goes unanswered as often as a year does: a question about a year no
+//! source states may ask a part too, else the wording alone would say "there
+//! is an answer". All is set after the traps, on its own stream: no source
+//! and no other question moves. val and ood never take it; 0 asks none.
 
 use crate::corpus::{Phrasing, Primitive, Question, Source};
-use crate::dates::{self, MONTHS};
+pub use crate::date_read::read;
+use crate::date_read::{Read, times};
 use crate::model::{Fact, Pred, World};
 use crate::split::Wording;
 use crate::templates;
@@ -24,6 +27,17 @@ const STREAM: u64 = 0x6461_7465_7061_7274;
 
 /// Odds that a question takes the day when its date gives one.
 const DAY: f64 = 0.5;
+
+/// Odds that a date gives a day: four seen forms of five (crate::dates). A
+/// question with no date to read draws it, to ask the day as often.
+const WITH_DAY: f64 = 0.8;
+
+/// The share of the answerable one-hop year questions that can ask a part
+/// (their one sentence is dated, out of a trap), measured on train's first
+/// 1 200 worlds of the loop of record: 88 of 703. An unanswerable one takes
+/// a part at these odds times the weight, so both kinds turn as often
+/// (tests/date_parts_corpus.rs holds the two shares together).
+const CAN: f64 = 0.125;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Part {
@@ -54,81 +68,48 @@ pub fn forms() -> Vec<&'static str> {
         .collect()
 }
 
-/// A date as a source wrote it: its month, and its day when the form has one.
-type Read = (&'static str, Option<u8>);
-
-/// How many times `needle` stands in `text` as words of its own: "9 March"
-/// is not in "19 March".
-fn occurs(text: &str, needle: &str) -> usize {
-    let alone = |at: usize| !text[..at].ends_with(|c: char| c.is_alphanumeric());
-    text.match_indices(needle)
-        .filter(|(at, _)| alone(*at))
-        .count()
-}
-
-/// The seen date form `template` writes its year in, longest first: "{m}
-/// {y}" is the end of two others.
-fn form_of(template: &str) -> Option<&'static str> {
-    let mut seen = dates::forms_of(Wording::Seen).to_vec();
-    seen.sort_by_key(|f| std::cmp::Reverse(f.len()));
-    seen.into_iter()
-        .find(|f| template.contains(&f.replace("{y}", "{o}")))
-}
-
-/// The date `text` gives `year` in, read back from the words: none unless
-/// exactly one month (and day) fits `template`'s form, exactly once.
-pub fn read(template: &str, text: &str, year: &str) -> Option<Read> {
-    let form = form_of(template)?;
-    let days: Vec<Option<u8>> = match form.contains("{d}") || form.contains("{D}") {
-        true => (1..=28).map(Some).collect(),
-        false => vec![None],
-    };
-    let written = |m: &str, d: Option<u8>| {
-        let day = d.unwrap_or(0);
-        form.replace("{m}", m)
-            .replace("{d}", &day.to_string())
-            .replace("{D}", &dates::ordinal(day))
-            .replace("{y}", year)
-    };
-    let pairs = MONTHS
-        .iter()
-        .flat_map(|m| days.iter().map(move |d| (*m, *d)));
-    let mut found = pairs.filter(|(m, d)| occurs(text, &written(m, *d)) > 0);
-    let (first, second) = (found.next()?, found.next());
-    (second.is_none() && occurs(text, &written(first.0, first.1)) == 1).then_some(first)
-}
-
 /// The one sentence stating `fact`, with its source, if no other source
-/// states or contests the fact.
+/// states it or contests it (a false origin and its copies carry the claim).
 fn only_sentence<'a>(sources: &'a [Source], fact: &str) -> Option<(&'a Source, &'a Phrasing)> {
     let about = |s: &&Source| {
-        s.facts.iter().any(|f| f == fact)
-            || s.false_claims.iter().any(|(f, _)| f == fact)
-            || s.phrasings.iter().any(|p| p.fact == fact)
+        s.facts.iter().any(|f| f == fact) || s.false_claims.iter().any(|(f, _)| f == fact)
     };
     let mut stating = sources.iter().filter(about);
     let (source, more) = (stating.next()?, stating.next());
-    let mut own = source.phrasings.iter().filter(|p| p.fact == fact);
-    let (phrasing, again) = (own.next()?, own.next());
-    (more.is_none() && again.is_none() && source.false_claims.is_empty())
-        .then_some((source, phrasing))
+    let phrasing = source.phrasings.iter().find(|p| p.fact == fact)?;
+    more.is_none().then_some((source, phrasing))
 }
 
-/// The fact `q` asks and the date its one sentence gives it in, if `q` can
-/// ask a part of it. A trapped question cannot: its fact has a false claim,
-/// so more than one sentence (`only_sentence`).
-fn eligible<'a>(world: &'a World, sources: &[Source], q: &Question) -> Option<(&'a Fact, Read)> {
-    let plain = q.primitive == Primitive::Retrieve && q.answerable();
-    (plain && q.required_facts.len() == 1).then_some(())?;
-    let fact = world.fact(&q.required_facts[0])?;
-    matches!(fact.pred, Pred::BornIn | Pred::FoundedIn).then_some(())?;
+/// What answers `part` of `date`, if the date gives it.
+fn answer(part: Part, (month, day): Read) -> Option<String> {
+    match part {
+        Part::Day => day.map(|d| d.to_string()),
+        Part::Month => Some(month.to_string()),
+    }
+}
+
+/// The year fact `q` asks with one hop, answerable or not. A question a
+/// trap made undecidable has no absent fact: it never takes a part.
+fn year_fact<'a>(world: &'a World, q: &Question) -> Option<&'a Fact> {
+    (q.shape == Primitive::Retrieve).then_some(())?;
+    let id = match q.answerable() {
+        true => q.required_facts.first()?,
+        false => q.absent_fact.as_ref()?,
+    };
+    let fact = world.fact(id)?;
+    matches!(fact.pred, Pred::BornIn | Pred::FoundedIn).then_some(fact)
+}
+
+/// The date the one sentence of `fact` gives it in, read back for sure.
+fn date_of(world: &World, sources: &[Source], fact: &Fact) -> Option<(Read, String)> {
     let (source, phrasing) = only_sentence(sources, &fact.id)?;
     let year = crate::sources::render(world, &fact.obj);
-    Some((fact, read(&phrasing.template, &source.text, &year)?))
+    let date = read(&phrasing.template, &source.text, &year)?;
+    Some((date, source.text.clone()))
 }
 
-/// `q` asking `part` of its date.
-fn ask(world: &World, q: &mut Question, fact: &Fact, part: Part, (month, day): Read) {
+/// `q` asking `part`, answered by `answer` if it has one.
+fn ask(world: &World, q: &mut Question, fact: &Fact, part: Part, answer: Option<String>) {
     let Some(form) = form(fact.pred, part) else {
         return;
     };
@@ -136,14 +117,33 @@ fn ask(world: &World, q: &mut Question, fact: &Fact, part: Part, (month, day): R
     let written = templates::asked(form, &subj);
     q.text = written.text;
     q.template = written.template;
-    q.answer = Some(match (part, day) {
-        (Part::Day, Some(d)) => d.to_string(),
-        _ => month.to_string(),
-    });
+    q.answer = answer;
 }
 
-/// Turns a share `weight` of the seen questions that can into day or month
-/// questions. Both coins are drawn for every question that can, taken or
+/// The part an answerable `q` may ask and its answer: the day or the month
+/// of its one date, when that word stands once in the source (the reader
+/// counts every place the answer stands as right).
+fn stated(rng: &mut ChaCha8Rng, date: Read, text: &str, weight: f64) -> Option<(Part, String)> {
+    let (taken, day) = (rng.random_bool(weight), rng.random_bool(DAY));
+    let part = match day && date.1.is_some() {
+        true => Part::Day,
+        false => Part::Month,
+    };
+    let answer = answer(part, date)?;
+    (taken && times(text, &answer) == 1).then_some((part, answer))
+}
+
+/// The part an unanswerable `q` may ask: as often as an answerable one.
+fn absent(rng: &mut ChaCha8Rng, weight: f64) -> Option<Part> {
+    let (taken, day) = (
+        rng.random_bool(weight * CAN),
+        rng.random_bool(DAY * WITH_DAY),
+    );
+    taken.then_some(if day { Part::Day } else { Part::Month })
+}
+
+/// Turns a share `weight` of the seen year questions that can into day or
+/// month questions. The coins are drawn for every such question, taken or
 /// not, so one question's draw never depends on another's date.
 pub fn apply(
     world: &World,
@@ -156,17 +156,17 @@ pub fn apply(
     }
     let mut rng = ChaCha8Rng::seed_from_u64(world.seed ^ STREAM);
     for q in questions.iter_mut() {
-        let Some((fact, date)) = eligible(world, sources, q) else {
+        let Some(fact) = year_fact(world, q) else {
             continue;
         };
-        let (taken, day) = (rng.random_bool(weight), rng.random_bool(DAY));
-        let part = if day && date.1.is_some() {
-            Part::Day
-        } else {
-            Part::Month
-        };
-        if taken {
-            ask(world, q, fact, part, date);
+        if !q.answerable() {
+            if let Some(part) = absent(&mut rng, weight) {
+                ask(world, q, fact, part, None);
+            }
+        } else if let Some((date, text)) = date_of(world, sources, fact)
+            && let Some((part, answer)) = stated(&mut rng, date, &text, weight)
+        {
+            ask(world, q, fact, part, Some(answer));
         }
     }
 }

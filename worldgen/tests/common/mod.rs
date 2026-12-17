@@ -4,6 +4,7 @@
 
 pub mod fits;
 pub mod held;
+pub mod parts;
 pub mod seal;
 
 use docta_worldgen::corpus::excluded_names;
