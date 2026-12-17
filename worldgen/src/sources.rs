@@ -4,7 +4,7 @@
 use crate::corpus::{Mention, Source};
 use crate::mention_draws::Draws;
 use crate::mentions;
-use crate::model::{Fact, Obj, World};
+use crate::model::{Fact, Obj, Pred, World};
 use crate::pronouns::Pronoun;
 use crate::shared_frames::FrameDraws;
 use crate::split::Wording;
@@ -46,6 +46,7 @@ pub struct Writing<'a> {
     pub openers: &'a crate::draws::WeightedDraws,
     pub hedges: &'a crate::draws::WeightedDraws,
     pub joins: &'a crate::draws::WeightedDraws,
+    pub verbal: &'a FrameDraws,
 }
 
 /// Spreads every non-withheld fact over sources of 1 to 3 facts each. Shuffling
@@ -174,14 +175,7 @@ fn sentence<R: Rng>(
     let (wording, mentions) = (how.wording, how.mentions);
     let (subj, obj) = (name(world, &f.subj), render(world, &f.obj));
     let own = templates::sentence(f.pred, subj, &obj, wording, rng);
-    let framed = how.frames.pick(f.pred, wording);
-    // Drawn for every sentence, framed or not, so the frames' share and
-    // draws stay step 4's whatever this weight is; a frame keeps its sentence.
-    let common = how.common.pick(f.pred, wording);
-    let (shared, family) = match framed {
-        Some(t) => (Some(t), how.frames),
-        None => (common, how.common),
-    };
+    let (shared, family) = shared(f.pred, how);
     // Drawn for every sentence, whatever its fact is withheld or asked, and
     // whether its subject is named or said by pronoun: otherwise how many
     // facts read by pronoun, which the withheld fact shifts, would set how
@@ -205,6 +199,21 @@ fn sentence<R: Rng>(
         (false, _) => (w, None),
         (true, true) => mentions.after_pronoun(world, said, (w, at), (subj, &obj), wording),
         (true, false) => mentions.add(world, said, w, (subj, &obj), wording),
+    }
+}
+
+/// The shared clause drawn for a sentence stating `pred`, if any, and the
+/// family it is of: a frame, else a common form, else a verbal form. Each
+/// family draws for every sentence, taken or not, so no family's weight
+/// moves another's share or draws.
+fn shared<'a>(pred: Pred, how: Writing<'a>) -> (Option<String>, &'a FrameDraws) {
+    let framed = how.frames.pick(pred, how.wording);
+    let common = how.common.pick(pred, how.wording);
+    let verbal = how.verbal.pick(pred, how.wording);
+    match (framed, common) {
+        (Some(t), _) => (Some(t), how.frames),
+        (None, Some(t)) => (Some(t), how.common),
+        (None, None) => (verbal, how.verbal),
     }
 }
 

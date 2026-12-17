@@ -10,8 +10,14 @@ use std::process::Command;
 const SPLITS: [&str; 4] = ["train", "val", "test", "ood"];
 
 fn run(dir: &Path, worlds: &str) -> bool {
+    run_with(dir, worlds, &[])
+}
+
+fn run_with(dir: &Path, worlds: &str, options: &[&str]) -> bool {
     Command::new(env!("CARGO_BIN_EXE_docta-worldgen"))
-        .args(["--seed", "42", "--worlds", worlds, "--out"])
+        .args(["--seed", "42", "--worlds", worlds])
+        .args(options)
+        .arg("--out")
         .arg(dir)
         .status()
         .expect("binary runs")
@@ -48,19 +54,72 @@ const GOLDEN: [(&str, u64); 4] = [
     ("ood", 0x02f5_00b4_c2ee_c70b),
 ];
 
+/// The vocabulary steps before the verbal forms, each at the weight the
+/// loop of record uses (recipes/loop.toml at 0.0.3: frames, common forms,
+/// openers, hedges, joiners; no mention).
+const STEPS: [&str; 12] = [
+    "--mention-rate",
+    "0",
+    "--frame-weight",
+    "0.25",
+    "--common-weight",
+    "0.25",
+    "--opener-weight",
+    "0.25",
+    "--hedge-weight",
+    "0.25",
+    "--joined-weight",
+    "0.25",
+]; // fmt: skip
+
+/// Digests of `--seed 42 --worlds 100` with STEPS, taken before the verbal
+/// forms existed. The defaults leave most steps off, so GOLDEN alone would
+/// not see a later step move an earlier one's draws: a step added at weight
+/// 0 must never move these.
+const GOLDEN_STEPS: [(&str, u64); 4] = [
+    ("train", 0x83b9_4d18_0659_9e51),
+    ("val", 0x06ca_6d74_ca69_a651),
+    ("test", 0x51d2_c3ca_8ade_c39a),
+    ("ood", 0xe0ac_12a4_ca0c_4077),
+];
+
+fn digests(dir: &Path) -> Vec<(&'static str, u64)> {
+    SPLITS
+        .iter()
+        .map(|split| (*split, fnv1a(read(dir, split).as_bytes())))
+        .collect()
+}
+
+fn paste(got: &[(&str, u64)]) -> String {
+    got.iter()
+        .map(|(s, h)| format!("    (\"{s}\", {h:#018x}),\n"))
+        .collect()
+}
+
 #[test]
 fn the_default_splits_match_their_committed_digests() {
     let dir = temp_dir("golden");
     assert!(run(&dir, "100"));
-    let got: Vec<(&str, u64)> = GOLDEN
-        .iter()
-        .map(|(split, _)| (*split, fnv1a(read(&dir, split).as_bytes())))
-        .collect();
-    let paste: String = got
-        .iter()
-        .map(|(s, h)| format!("    (\"{s}\", {h:#018x}),\n"))
-        .collect();
-    assert_eq!(got, GOLDEN, "the splits moved; new digests:\n{paste}");
+    let got = digests(&dir);
+    assert_eq!(
+        got,
+        GOLDEN,
+        "the splits moved; new digests:\n{}",
+        paste(&got)
+    );
+}
+
+#[test]
+fn the_earlier_steps_splits_match_their_committed_digests() {
+    let dir = temp_dir("golden-steps");
+    assert!(run_with(&dir, "100", &STEPS));
+    let got = digests(&dir);
+    assert_eq!(
+        got,
+        GOLDEN_STEPS,
+        "the splits moved; new digests:\n{}",
+        paste(&got)
+    );
 }
 
 #[test]
