@@ -111,10 +111,11 @@ pub fn title<R: Rng>(subj: &str, rng: &mut R) -> String {
     titles(subj).choose(rng).expect("non-empty").clone()
 }
 
-/// The first hop of a chain about `subj`, as its split words it.
-pub fn link(pred: Pred, subj: &str, wording: Wording) -> Written {
+/// The first hop of a chain about `subj`, as its split words it. `picks` is
+/// the links' own stream, so drawing a seen wording moves no other draw.
+pub fn link<R: Rng>(pred: Pred, subj: &str, wording: Wording, picks: &mut R) -> Written {
     let phrasings = link_phrasings(pred).expect("a chain link points to an entity");
-    written(one(phrasings, wording), subj, "")
+    written(pick(phrasings, wording, picks), subj, "")
 }
 
 /// A noun phrase for the object of `pred` of `subj`: what an unanswerable
@@ -143,8 +144,7 @@ fn pick<R: Rng>(phrasings: Phrasings, wording: Wording, rng: &mut R) -> &'static
     }
 }
 
-/// Links have one seen phrasing: no draw, so the RNG stream stays as it was.
-/// Held-out wordings of any kind come from here too, also without a draw.
+/// A held-out wording, without a draw.
 fn one(phrasings: Phrasings, wording: Wording) -> &'static str {
     match wording {
         Wording::Seen => phrasings.seen[0],
@@ -175,18 +175,15 @@ mod tests {
 
     #[test]
     fn chain_questions_read_naturally() {
-        let via = link(Pred::MemberOf, "Orlan Teste", Wording::Seen);
         let mut rng = rand::rngs::ChaCha8Rng::seed_from_u64(0);
+        let via = link(Pred::MemberOf, "Orlan Teste", Wording::Seen, &mut rng);
         let seen = question(Pred::FoundedIn, &via, Wording::Seen, &mut rng).text;
         assert!(
-            [
-                "In what year was the guild that Orlan Teste belongs to founded?",
-                "What is the founding year of the guild that Orlan Teste belongs to?",
-            ]
-            .contains(&seen.as_str()),
+            seen.contains("guild") && seen.contains("Orlan Teste"),
             "{seen}"
         );
-        let held = link(Pred::MemberOf, "Orlan Teste", Wording::OodHeld);
+        assert!(seen.ends_with('?') && !seen.contains("{s}"), "{seen}");
+        let held = link(Pred::MemberOf, "Orlan Teste", Wording::OodHeld, &mut rng);
         assert_eq!(
             question(Pred::FoundedIn, &held, Wording::OodHeld, &mut rng).text,
             "What year was the guild Orlan Teste is a member of founded in?"

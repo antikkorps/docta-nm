@@ -75,6 +75,8 @@ def test_a_smoke_train_of_each_core_runs_before_the_long_fits(tmp_path):
     assert mods == ["docta_train.fit", "docta_train.fit_read"]
     for c in smoke.commands:
         assert "--max-train" in c and c[c.index("--epochs") + 1] == "1"
+        # A few steps only: a warmup of thousands would refuse --decay.
+        assert c[c.index("--warmup") + 1] == "0"
 
 
 def test_every_step_names_what_it_must_leave(tmp_path):

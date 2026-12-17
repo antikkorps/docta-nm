@@ -187,17 +187,38 @@ pub fn comparison_phrasings(pred: Pred) -> Option<Phrasings> {
 pub fn link_phrasings(pred: Pred) -> Option<Phrasings> {
     match pred {
         Pred::BasedIn => Some(p(
-            &["the city where {s} is based"],
+            &[
+                "the city where {s} is based",
+                "the city where {s} has its headquarters",
+                "the city in which {s} is based",
+                "the city that {s} operates from",
+                "the city from which {s} operates",
+                "the city where {s} is located",
+            ],
             "the city {s} keeps its seat in",
             "the city that holds the seat of {s}",
         )),
         Pred::LivesIn => Some(p(
-            &["the city where {s} lives"],
+            &[
+                "the city where {s} lives",
+                "the city in which {s} lives",
+                "the city where {s} dwells",
+                "the city that {s} inhabits",
+                "the city that {s} lives in",
+                "the city where {s} has settled",
+            ],
             "the city {s} resides in",
             "the city that is home to {s}",
         )),
         Pred::MemberOf => Some(p(
-            &["the guild that {s} belongs to"],
+            &[
+                "the guild that {s} belongs to",
+                "the guild to which {s} belongs",
+                "the guild that {s} joined",
+                "the guild in which {s} is enrolled",
+                "the guild that {s} serves",
+                "the guild in which {s} takes part",
+            ],
             "the guild {s} is a member of",
             "the guild that has {s} as a member",
         )),

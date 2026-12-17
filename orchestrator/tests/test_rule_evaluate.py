@@ -129,3 +129,15 @@ def test_a_shared_frame_is_read_by_its_carrier_noun():
     assert read_sentence("Records put the height of Kel Dorn at 181 centimetres.") == [
         ("Kel Dorn", "height", "181")
     ]
+
+
+def test_rule_evaluate_reads_every_seen_link_wording():
+    from docta_orchestrator.models.rule_evaluate import chain
+    from docta_orchestrator.models.templates import CHAIN_LINKS
+
+    for link, wordings in CHAIN_LINKS.items():
+        for w in wordings:
+            assert chain(w.replace("{s}", "Orlan Teste"), "founded_in") == (
+                "Orlan Teste",
+                (link, "founded_in"),
+            ), w

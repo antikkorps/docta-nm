@@ -180,10 +180,11 @@ def needs(question: str) -> list[Need] | None:
 
 def chain(subject: str, pred: str) -> Need:
     """ "the city where X lives" asks for a hop through X's city first."""
-    for link, template in CHAIN_LINKS.items():
-        m = pattern(template).fullmatch(subject)
-        if m:
-            return (m["s"], (link, pred))
+    for link, templates in CHAIN_LINKS.items():
+        for template in templates:
+            m = pattern(template).fullmatch(subject)
+            if m:
+                return (m["s"], (link, pred))
     return (subject, (pred,))
 
 
