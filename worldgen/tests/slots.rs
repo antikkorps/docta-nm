@@ -70,6 +70,7 @@ fn a_slot_no_draw_can_fill_stops_generation() {
         verbal_weight: 0.0,
         date_weight: 0.0,
         what_weight: 0.0,
+        part_weight: 0.0,
     };
     generate(&world, &sources, &hidden, 3, &opts, Wording::Seen, &mut rng);
 }

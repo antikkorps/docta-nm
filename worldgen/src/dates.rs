@@ -84,7 +84,7 @@ pub fn forms_of(wording: Wording) -> &'static [&'static str] {
 }
 
 /// "1st", "22nd", "13th": the day as English says it aloud.
-fn ordinal(day: u8) -> String {
+pub(crate) fn ordinal(day: u8) -> String {
     let suffix = match (day % 10, day % 100) {
         (_, 11..=13) => "th",
         (1, _) => "st",

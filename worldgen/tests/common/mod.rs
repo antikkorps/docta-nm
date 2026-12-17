@@ -27,6 +27,7 @@ pub const DEFAULT: Options = Options {
     verbal_weight: 0.0,
     date_weight: 0.0,
     what_weight: 0.0,
+    part_weight: 0.0,
 };
 
 /// Worlds without traps.

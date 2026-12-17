@@ -54,6 +54,10 @@ pub struct Options {
     /// is the ... of" (crate::what_names); 0 asks none, and moves no other
     /// draw. val and ood never take it.
     pub what_weight: f64,
+    /// Share of train's and test's questions about a year written in a date
+    /// that ask its day or its month instead (crate::date_parts); 0 asks
+    /// none, and moves no other draw. val and ood never take it.
+    pub part_weight: f64,
 }
 
 /// Words a name never spells in this run: those the common forms, the
@@ -306,6 +310,8 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         opts.trap_ratio,
         &mut rng,
     );
+    // After the traps, on its own stream: no source and no trap moves.
+    crate::date_parts::apply(&world, &srcs, &mut questions, (opts.part_weight, wording));
     Corpus {
         world,
         sources: srcs,

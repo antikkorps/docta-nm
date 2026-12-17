@@ -13,6 +13,15 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Day and month questions** (worldgen, `--date-part-weight`): every
+  question about a dated sentence asked the year, and on some seeds the
+  cores gave the day for it ("23rd August 1947", answer 23;
+  `experiments/dates-verbal`). Half of train's and test's plain retrieve
+  questions about a year its one sentence writes in a date now ask the day
+  or the month instead ("On what day of the month was {s} born?", "In what
+  month was {s} founded?"). The day and the month stay decor no fact
+  records, so the question is asked only where one sentence gives the date,
+  never under a trap. `val` and `ood` do not change, and no source moves.
 - **"What" questions asking a name** (worldgen, `--what-weight`): every seen
   question starting with "What" asked a number, and `val`'s own guild
   question, "What is the guild of {s}?", asks a name. The cores answered it

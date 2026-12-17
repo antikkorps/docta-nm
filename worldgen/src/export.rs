@@ -47,6 +47,9 @@ pub fn seen_templates_json() -> String {
         // never a name.
         "months": json!(crate::dates::MONTHS),
         "dates": json!(crate::dates::forms_of(Wording::Seen)),
+        // Apart from "questions": these ask a date's day or month, not the
+        // value a rule reads for the predicate (crate::date_parts).
+        "date_part_questions": json!(crate::date_parts::forms()),
         "titles": json!(crate::templates::titles("{s}")),
         // A rule reads past a seen mention, never past a held-out one.
         "mentions": json!({
