@@ -179,10 +179,21 @@ Test, reference → tour (min–max over seeds for the tour):
 
 Prediction 4 held: 81.4 against 81.2, within 2 points.
 
-Dated questions on test are well under val's (retrieve 46.2 against 73.9).
-Val reads birth years only; test also has founding dates. One seed of five is
-far above the others on every dated part (71.8 overall). To be split by
-predicate before the corrected tour is read.
+Dated questions on test are under val's (retrieve 46.2 against 73.9), and
+they swing between seeds. Split by the form of the date (retrieve, right
+answers per seed 1 to 5):
+
+| | month and year | day, month and year |
+|---|---|---|
+| val (111 / 111) | 96, 90, 96, 97, 97 | 48, 58, 68, 53, 40 |
+| test (22 / 121) | 91, 86, 91, 82, 91 | 36, 77, 73, 40, 37 |
+
+With a day in the sentence the core often gives the day as the year: of the
+wrong answers on that form, a number of one or two digits is 47, 28, 25, 46,
+60 on val and 58, 7, 15, 53, 56 on test. With no day the year is read. Test
+has mostly sentences with a day (121 of 143), val half; that is the gap
+between the two. This is the limit on dated retrieve, and the "What" names
+step does not touch it.
 
 Verdict by the rule written above: predictions 1 and 3 do not both hold, so
 the step does not go in as it is. The corrected tour (`what-names`) is judged
