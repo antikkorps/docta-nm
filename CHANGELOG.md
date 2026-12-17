@@ -13,6 +13,16 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **"What" questions asking a name** (worldgen, `--what-weight`): every seen
+  question starting with "What" asked a number, and `val`'s own guild
+  question, "What is the guild of {s}?", asks a name. The cores answered it
+  with a year: right 65 % of the time before the dates step, 22 % with it
+  (`experiments/dates-verbal`). Half of train's and test's questions about
+  the city a person lives in or a guild is based in are now asked with "What
+  is the ... of {s}?". The guild has no such seen question, so `val`'s stays
+  a wording train never saw; `val` and `ood` do not change. A generator test
+  now refuses a first word that asks, in `val` or `ood`, a kind of answer it
+  never asks in train.
 - **Full dates** (worldgen, vocabulary step 6, `--date-weight`): real text
   writes most years inside a date ("was born on December 9, 1966"), and the
   cores, which only ever met the year alone, copy the day: on real text they

@@ -21,7 +21,10 @@ pub fn seen_templates_json() -> String {
     for pred in Pred::ALL {
         let key = pred.as_str().to_string();
         sentences.insert(key.clone(), json!(seen_sentences(pred)));
-        questions.insert(key.clone(), json!(question_phrasings(pred).seen));
+        let mut asked = question_phrasings(pred).seen.to_vec();
+        // After the seen ones: the first stays what delex and realtext write.
+        asked.extend(crate::what_names::form(pred));
+        questions.insert(key.clone(), json!(asked));
         if let Some(c) = comparison_phrasings(pred) {
             comparisons.insert(key.clone(), json!(c.seen));
         }

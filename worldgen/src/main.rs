@@ -68,6 +68,11 @@ struct Args {
     /// of their own. 0, the default, writes none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     date_weight: f64,
+    /// Share of train's and test's questions about a city asked with "What
+    /// is the ... of", so "What" does not always ask a number. 0, the
+    /// default, asks none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    what_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -127,6 +132,7 @@ fn main() -> ExitCode {
             joined_weight: args.joined_weight,
             verbal_weight: args.verbal_weight,
             date_weight: args.date_weight,
+            what_weight: args.what_weight,
         },
     };
     match write(&cfg, &args.out) {

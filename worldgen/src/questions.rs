@@ -51,7 +51,7 @@ pub fn generate<R: Rng>(
     wording: Wording,
     rng: &mut R,
 ) -> Vec<Question> {
-    let ctx = Ctx::new(world, sources, hidden, wording);
+    let ctx = Ctx::new(world, sources, hidden, (wording, opts.what_weight));
     let mut shapes = vec![Primitive::Retrieve, Primitive::Compare];
     if opts.max_hops >= 2 {
         shapes.push(Primitive::Chain);
@@ -90,11 +90,11 @@ pub fn fresh_retrieve<R: Rng>(
     world: &World,
     sources: &[Source],
     hidden: &BTreeSet<String>,
-    wording: Wording,
+    how: (Wording, f64),
     (asked, avoid): (&[Question], &BTreeSet<String>),
     rng: &mut R,
 ) -> Option<Question> {
-    let ctx = Ctx::new(world, sources, hidden, wording);
+    let ctx = Ctx::new(world, sources, hidden, how);
     (0..MAX_ATTEMPTS).find_map(|_| {
         let d = ctx.retrieve(true, rng)?;
         let fact = &d.facts[0].id;
@@ -119,6 +119,10 @@ struct Ctx<'a> {
     picks: RefCell<ChaCha8Rng>,
     // Draws a chain link's seen wording, apart from the main stream too.
     links: RefCell<ChaCha8Rng>,
+    // The "What" forms' own stream (crate::what_names): a RefCell like the
+    // two above. A Ctx made for a trap's fresh question starts it afresh, so
+    // that question replays the main pass's first coins: same odds, no bias.
+    whats: RefCell<crate::what_names::Draws>,
 }
 
 impl<'a> Ctx<'a> {
@@ -126,7 +130,7 @@ impl<'a> Ctx<'a> {
         world: &'a World,
         sources: &'a [Source],
         hidden: &'a BTreeSet<String>,
-        wording: Wording,
+        (wording, what_weight): (Wording, f64),
     ) -> Self {
         let source_of = sources
             .iter()
@@ -139,6 +143,7 @@ impl<'a> Ctx<'a> {
             source_of,
             picks: RefCell::new(ChaCha8Rng::seed_from_u64(world.seed ^ COMPARISON_WORDING)),
             links: RefCell::new(ChaCha8Rng::seed_from_u64(world.seed ^ LINK_WORDING)),
+            whats: RefCell::new(crate::what_names::Draws::new(world.seed, what_weight)),
         }
     }
 
@@ -168,13 +173,24 @@ impl<'a> Ctx<'a> {
             .filter(|f| f.subj == subject.id && self.stated(f) == answerable)
             .collect();
         let f = *own.choose(rng)?;
-        let text = templates::question(f.pred, &templates::named(&subject.name), self.wording, rng);
+        let subj = templates::named(&subject.name);
+        // The main stream draws its wording either way, so it never shifts.
+        let drawn = templates::question(f.pred, &subj, self.wording, rng);
         Some(Draft {
             shape: Primitive::Retrieve,
-            text,
+            text: self.what(f.pred, &subj).unwrap_or(drawn),
             answer: render(self.world, &f.obj),
             facts: vec![f],
         })
+    }
+
+    /// The question as a seen "What is the ... of" one, when the draw takes it.
+    fn what(&self, pred: Pred, subj: &Written) -> Option<Written> {
+        if self.wording != Wording::Seen {
+            return None;
+        }
+        let form = self.whats.borrow_mut().pick(pred)?;
+        Some(templates::asked(form, subj))
     }
 
     /// Two hops: a link fact, then a fact about the entity it points to.

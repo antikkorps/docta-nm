@@ -117,7 +117,8 @@
     "based_in": [
       "In which city is {s} based?",
       "Which city holds the seat of {s}?",
-      "In which city does {s} have its headquarters?"
+      "In which city does {s} have its headquarters?",
+      "What is the headquarters city of {s}?"
     ],
     "born_in": [
       "In what year was {s} born?",
@@ -142,7 +143,8 @@
     "lives_in": [
       "In which city does {s} live?",
       "Which city is home to {s}?",
-      "In which city does {s} dwell?"
+      "In which city does {s} dwell?",
+      "What is the home city of {s}?"
     ],
     "member_of": [
       "Which guild does {s} belong to?",

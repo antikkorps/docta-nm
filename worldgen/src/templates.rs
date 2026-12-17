@@ -54,7 +54,11 @@ pub fn by_pronoun(named: &Written, p: crate::pronouns::Pronoun, obj: &str) -> Op
 /// A question about `subj`, which may be a chain's link: its template then
 /// holds the link's template, the link's subject as `{s}`.
 pub fn question<R: Rng>(pred: Pred, subj: &Written, wording: Wording, rng: &mut R) -> Written {
-    let template = pick(question_phrasings(pred), wording, rng);
+    asked(pick(question_phrasings(pred), wording, rng), subj)
+}
+
+/// `template` asked about `subj`.
+pub fn asked(template: &str, subj: &Written) -> Written {
     Written {
         text: fill(template, &subj.text, ""),
         template: fill(template, &subj.template, ""),
