@@ -76,3 +76,21 @@ Unchanged: the steps (verbal forms, dates, "What" names, day and month
 questions) go in together if dated retrieve reaches 75 % on val and plain
 retrieve, compare and chain are each within 3 points of the reference, or
 above.
+
+## Notes from writing the code (2026-12-17, before any data of the step)
+
+- The questions are set after the traps, on their own stream: no source, no
+  trap and no other question moves. Only the wording and the answer of the
+  questions taken change.
+- A day written as an ordinal: the answer is the number ("23" for "23rd").
+  The reader splits "23rd" into "23" and "rd" and copies the digits, so the
+  ordinal needs no rule of its own.
+- Size. About one question in seventeen worlds can ask a part, so some 800
+  in train; half take it: about 400 day or month questions, as many as the
+  year questions left on such sentences. A question that can takes the day
+  half of the time when its date has one, else the month.
+- The weight stays 0.5 (my proposal above, kept): at 1 the reader would
+  never meet a year retrieve question on a dated sentence out of a trap.
+- A known side effect: a question under a trap never takes these forms, so
+  among the year questions on a dated sentence the share under a trap rises.
+  To be read on the tour (trap scores, dated part) with the rest.
