@@ -19,12 +19,16 @@ def machine_now() -> datetime:
     return datetime.now().astimezone()
 
 
+# What a clock out of range, or a zone that cannot answer, raises.
+UNREADABLE = (OSError, OverflowError, ValueError)
+
+
 def read_clock(now: Callable[[], datetime] = machine_now) -> Reading:
     try:
         instant = now()
-    except OSError:
+        offset = instant.utcoffset()
+    except UNREADABLE:
         return Reading(tool="clock", error="clock unreadable")
-    offset = instant.utcoffset()
     if offset is None:
         # A local hour with no zone would be a guess about where the machine is.
         return Reading(tool="clock", error="clock without a time zone")
@@ -40,7 +44,8 @@ def read_clock(now: Callable[[], datetime] = machine_now) -> Reading:
 
 
 def _offset(offset: timedelta) -> str:
-    minutes = int(offset.total_seconds()) // 60
-    sign = "-" if minutes < 0 else "+"
-    hours, rest = divmod(abs(minutes), 60)
+    # Whole minutes, cut towards zero on both sides of UTC.
+    minutes = int(abs(offset).total_seconds()) // 60
+    sign = "-" if offset < timedelta(0) and minutes else "+"
+    hours, rest = divmod(minutes, 60)
     return f"{sign}{hours:02d}:{rest:02d}"

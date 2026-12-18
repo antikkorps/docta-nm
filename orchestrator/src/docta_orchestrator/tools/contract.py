@@ -1,6 +1,8 @@
 """What every tool hands back to the loop."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from types import MappingProxyType
 
 
 @dataclass(frozen=True)
@@ -12,8 +14,15 @@ class Reading:
     """
 
     tool: str
-    values: dict[str, str] = field(default_factory=dict)
+    values: Mapping[str, str] = field(default_factory=dict)
     error: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.error is not None and self.values:
+            raise ValueError("a failed reading carries no value")
+        # Frozen fields still hold a dict: copied and sealed, so a value can
+        # neither be added later nor changed through the caller's own dict.
+        object.__setattr__(self, "values", MappingProxyType(dict(self.values)))
 
     def to_trace(self) -> dict:
         return {"tool": self.tool, "values": dict(self.values), "error": self.error}
