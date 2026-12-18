@@ -13,6 +13,16 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Three more wordings per question** (worldgen, `--question-weight`): each
+  predicate was asked in three sentences in train and in a fourth in `val`,
+  whose score swung by tens of points from one epoch to the next
+  (`experiments/date-roles`). A share of train's and test's one-hop and
+  two-hop questions, answerable or not, now takes one of three added
+  wordings of its predicate ("When was {s} founded?", "Where does {s}
+  live?", "How large is the population of {s}?"). No added wording is
+  `val`'s or `ood`'s, which do not change; no source moves. 0, the default,
+  asks none. The loop of record does not set it yet
+  (`experiments/question-wordings`).
 - **Day and month questions** (worldgen, `--date-part-weight`): every
   question about a dated sentence asked the year, and on some seeds the
   cores gave the day for it ("23rd August 1947", answer 23;

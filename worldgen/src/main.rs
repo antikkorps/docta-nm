@@ -78,6 +78,12 @@ struct Args {
     /// apart. 0, the default, asks none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     date_part_weight: f64,
+    /// Share of train's and test's one-hop and two-hop questions asked in
+    /// one of three more wordings of their predicate ("When was {s}
+    /// founded?"), so a predicate is not known by three sentences. 0, the
+    /// default, asks none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    question_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -139,6 +145,7 @@ fn main() -> ExitCode {
             date_weight: args.date_weight,
             what_weight: args.what_weight,
             part_weight: args.date_part_weight,
+            question_weight: args.question_weight,
         },
     };
     match write(&cfg, &args.out) {

@@ -58,6 +58,10 @@ pub struct Options {
     /// that ask its day or its month instead (crate::date_parts); 0 asks
     /// none, and moves no other draw. val and ood never take it.
     pub part_weight: f64,
+    /// Share of train's and test's one-hop and two-hop questions asked in
+    /// one of their predicate's added wordings (crate::more_questions); 0
+    /// asks none, and moves no other draw. val and ood never take it.
+    pub question_weight: f64,
 }
 
 /// Words a name never spells in this run: those the common forms, the
@@ -302,6 +306,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         withheld: &withheld,
         writing,
         what_weight: opts.what_weight,
+        question_weight: opts.question_weight,
     };
     traps::apply(
         &ground,

@@ -24,6 +24,7 @@ pub fn seen_templates_json() -> String {
         let mut asked = question_phrasings(pred).seen.to_vec();
         // After the seen ones: the first stays what delex and realtext write.
         asked.extend(crate::what_names::form(pred));
+        asked.extend(crate::more_questions::forms(pred));
         questions.insert(key.clone(), json!(asked));
         if let Some(c) = comparison_phrasings(pred) {
             comparisons.insert(key.clone(), json!(c.seen));

@@ -51,7 +51,12 @@ pub fn generate<R: Rng>(
     wording: Wording,
     rng: &mut R,
 ) -> Vec<Question> {
-    let ctx = Ctx::new(world, sources, hidden, (wording, opts.what_weight));
+    let how = Asking {
+        wording,
+        what_weight: opts.what_weight,
+        question_weight: opts.question_weight,
+    };
+    let ctx = Ctx::new(world, sources, hidden, how);
     let mut shapes = vec![Primitive::Retrieve, Primitive::Compare];
     if opts.max_hops >= 2 {
         shapes.push(Primitive::Chain);
@@ -90,7 +95,7 @@ pub fn fresh_retrieve<R: Rng>(
     world: &World,
     sources: &[Source],
     hidden: &BTreeSet<String>,
-    how: (Wording, f64),
+    how: Asking,
     (asked, avoid): (&[Question], &BTreeSet<String>),
     rng: &mut R,
 ) -> Option<Question> {
@@ -110,6 +115,17 @@ fn key(d: &Draft) -> (&'static str, Vec<String>) {
     (d.shape.as_str(), ids)
 }
 
+/// How a world's questions are worded: its split's wording, and the shares
+/// of the seen ones that take a form of their own stream.
+#[derive(Debug, Clone, Copy)]
+pub struct Asking {
+    pub wording: Wording,
+    /// crate::what_names.
+    pub what_weight: f64,
+    /// crate::more_questions.
+    pub question_weight: f64,
+}
+
 struct Ctx<'a> {
     world: &'a World,
     hidden: &'a BTreeSet<String>,
@@ -123,6 +139,8 @@ struct Ctx<'a> {
     // two above. A Ctx made for a trap's fresh question starts it afresh, so
     // that question replays the main pass's first coins: same odds, no bias.
     whats: RefCell<crate::what_names::Draws>,
+    // The added wordings' own stream (crate::more_questions), likewise.
+    mores: RefCell<crate::more_questions::Draws>,
 }
 
 impl<'a> Ctx<'a> {
@@ -130,7 +148,7 @@ impl<'a> Ctx<'a> {
         world: &'a World,
         sources: &'a [Source],
         hidden: &'a BTreeSet<String>,
-        (wording, what_weight): (Wording, f64),
+        how: Asking,
     ) -> Self {
         let source_of = sources
             .iter()
@@ -139,11 +157,15 @@ impl<'a> Ctx<'a> {
         Self {
             world,
             hidden,
-            wording,
+            wording: how.wording,
             source_of,
             picks: RefCell::new(ChaCha8Rng::seed_from_u64(world.seed ^ COMPARISON_WORDING)),
             links: RefCell::new(ChaCha8Rng::seed_from_u64(world.seed ^ LINK_WORDING)),
-            whats: RefCell::new(crate::what_names::Draws::new(world.seed, what_weight)),
+            whats: RefCell::new(crate::what_names::Draws::new(world.seed, how.what_weight)),
+            mores: RefCell::new(crate::more_questions::Draws::new(
+                world.seed,
+                how.question_weight,
+            )),
         }
     }
 
@@ -178,19 +200,24 @@ impl<'a> Ctx<'a> {
         let drawn = templates::question(f.pred, &subj, self.wording, rng);
         Some(Draft {
             shape: Primitive::Retrieve,
-            text: self.what(f.pred, &subj).unwrap_or(drawn),
+            text: self.reworded(f.pred, &subj).unwrap_or(drawn),
             answer: render(self.world, &f.obj),
             facts: vec![f],
         })
     }
 
-    /// The question as a seen "What is the ... of" one, when the draw takes it.
-    fn what(&self, pred: Pred, subj: &Written) -> Option<Written> {
+    /// The seen question in a form of its own stream, when a draw takes it:
+    /// "What is the ... of" first (crate::what_names: the two city links,
+    /// which no seen chain ends on), else an added wording
+    /// (crate::more_questions). Both streams draw every time, so neither
+    /// moves with the other.
+    fn reworded(&self, pred: Pred, subj: &Written) -> Option<Written> {
         if self.wording != Wording::Seen {
             return None;
         }
-        let form = self.whats.borrow_mut().pick(pred)?;
-        Some(templates::asked(form, subj))
+        let what = self.whats.borrow_mut().pick(pred);
+        let more = self.mores.borrow_mut().pick(pred);
+        Some(templates::asked(what.or(more)?, subj))
     }
 
     /// Two hops: a link fact, then a fact about the entity it points to.
@@ -203,10 +230,11 @@ impl<'a> Ctx<'a> {
         })?;
         let subj = name(self.world, &a.subj);
         let via = templates::link(a.pred, subj, self.wording, &mut *self.links.borrow_mut());
-        let text = templates::question(b.pred, &via, self.wording, rng);
+        // The main stream draws its wording either way, so it never shifts.
+        let drawn = templates::question(b.pred, &via, self.wording, rng);
         Some(Draft {
             shape: Primitive::Chain,
-            text,
+            text: self.reworded(b.pred, &via).unwrap_or(drawn),
             answer: render(self.world, &b.obj),
             facts: vec![a, b],
         })
