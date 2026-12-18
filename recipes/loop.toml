@@ -24,7 +24,7 @@ kept_epoch = 8
 # Read: the examples Evaluate judged enough, plus clause-mate twins (read-twins).
 [read]
 data = ["--twins"]
-fit = ["--overlap", "--epochs", "3", "--threads", "2"]
+fit = ["--overlap", "--epochs", "3", "--threads", "2", "--date-roles"]
 device = "mps"
 
 [loop]
