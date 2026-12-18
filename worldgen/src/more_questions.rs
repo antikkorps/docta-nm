@@ -3,8 +3,11 @@
 //! swung by tens of points from one epoch to the next, and fell on
 //! population on one seed (experiments/date-roles, 2026-12-18). Here a share
 //! of train's and test's one-hop and two-hop questions takes one of three
-//! added wordings, which bring "When" and "Where" and cross frames between
-//! predicates ("How high does {s} ..." asks an elevation or a height).
+//! added wordings, which bring "Where" and cross frames between
+//! predicates ("What height ... does {s} reach" asks an elevation or a height).
+//!
+//! None asks "When": it is to be answered by the whole date where a sentence
+//! gives one (Franck, 2026-12-18), which is a step of its own.
 //!
 //! `{s}` never comes first: a chain's link starts with a small letter. No
 //! added wording is val's or ood's; the guild gets no "What is the ... of"
@@ -23,7 +26,7 @@ const STREAM: u64 = 0x6d6f_7265_7175_6573;
 pub fn forms(pred: Pred) -> &'static [&'static str; 3] {
     match pred {
         Pred::FoundedIn => &[
-            "When was {s} founded?",
+            "In which year did {s} come into being?",
             "In which year was {s} founded?",
             "Which year saw the founding of {s}?",
         ],
@@ -38,7 +41,7 @@ pub fn forms(pred: Pred) -> &'static [&'static str; 3] {
             "In what city is {s} based?",
         ],
         Pred::BornIn => &[
-            "When was {s} born?",
+            "In which year did {s} first see the light of day?",
             "In which year was {s} born?",
             "Which year saw the birth of {s}?",
         ],
@@ -50,7 +53,7 @@ pub fn forms(pred: Pred) -> &'static [&'static str; 3] {
         Pred::MemberOf => &[
             "What guild does {s} belong to?",
             "To which guild does {s} belong?",
-            "Of which guild is {s} a member?",
+            "Which guild counts {s} among its members?",
         ],
         Pred::Elevation => &[
             "How high does {s} lie, in metres?",
@@ -60,12 +63,12 @@ pub fn forms(pred: Pred) -> &'static [&'static str; 3] {
         Pred::Members => &[
             "How many members does {s} count?",
             "How large is the membership of {s}?",
-            "What number of members does {s} have?",
+            "How many people does {s} count as members?",
         ],
         Pred::Height => &[
-            "How high does {s} stand, in centimetres?",
+            "How tall does {s} stand, in centimetres?",
             "What height does {s} reach, in centimetres?",
-            "What is the size of {s}, in centimetres?",
+            "What does {s} measure, in centimetres?",
         ],
     }
 }

@@ -55,6 +55,24 @@ mod tests {
         assert_eq!(with, [Pred::BasedIn, Pred::LivesIn]);
     }
 
+    /// The question writer asks this stream for chains too
+    /// (crate::questions `reworded`): it draws nothing there, and no chain
+    /// takes a form, only while no seen chain ends on a predicate with one.
+    #[test]
+    fn no_seen_chain_ends_on_a_predicate_with_a_form() {
+        use crate::questions::HELD_OUT_CHAINS;
+        for first in Pred::ALL {
+            let Some(kind) = first.target() else { continue };
+            for second in kind.preds() {
+                let seen = !HELD_OUT_CHAINS.contains(&(first, *second));
+                assert!(
+                    !seen || form(*second).is_none(),
+                    "{first:?} then {second:?}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn weight_zero_never_picks_and_weight_one_always_does() {
         let (mut off, mut on) = (Draws::new(7, 0.0), Draws::new(7, 1.0));

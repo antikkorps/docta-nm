@@ -41,7 +41,7 @@ const BEFORE: Options = Options {
 #[rustfmt::skip]
 const FORMS: [(Pred, [&str; 3]); 9] = [
     (Pred::FoundedIn, [
-        "When was {s} founded?",
+        "In which year did {s} come into being?",
         "In which year was {s} founded?",
         "Which year saw the founding of {s}?",
     ]),
@@ -56,7 +56,7 @@ const FORMS: [(Pred, [&str; 3]); 9] = [
         "In what city is {s} based?",
     ]),
     (Pred::BornIn, [
-        "When was {s} born?",
+        "In which year did {s} first see the light of day?",
         "In which year was {s} born?",
         "Which year saw the birth of {s}?",
     ]),
@@ -68,7 +68,7 @@ const FORMS: [(Pred, [&str; 3]); 9] = [
     (Pred::MemberOf, [
         "What guild does {s} belong to?",
         "To which guild does {s} belong?",
-        "Of which guild is {s} a member?",
+        "Which guild counts {s} among its members?",
     ]),
     (Pred::Elevation, [
         "How high does {s} lie, in metres?",
@@ -78,12 +78,12 @@ const FORMS: [(Pred, [&str; 3]); 9] = [
     (Pred::Members, [
         "How many members does {s} count?",
         "How large is the membership of {s}?",
-        "What number of members does {s} have?",
+        "How many people does {s} count as members?",
     ]),
     (Pred::Height, [
-        "How high does {s} stand, in centimetres?",
+        "How tall does {s} stand, in centimetres?",
         "What height does {s} reach, in centimetres?",
-        "What is the size of {s}, in centimetres?",
+        "What does {s} measure, in centimetres?",
     ]),
 ];
 
@@ -160,7 +160,11 @@ fn no_wording_opens_with_its_subject_or_takes_vals_frame() {
             assert!(text.ends_with('?'), "{text}");
         }
     }
-    for text in FORMS[5].1 {
+    let guild = FORMS
+        .iter()
+        .find(|(p, _)| *p == Pred::MemberOf)
+        .expect("a form");
+    for text in guild.1 {
         assert!(!text.starts_with("What is the"), "{text}");
     }
 }

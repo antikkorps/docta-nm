@@ -133,7 +133,7 @@
       "In what year was {s} born?",
       "What is the birth year of {s}?",
       "In what year did {s} enter the world?",
-      "When was {s} born?",
+      "In which year did {s} first see the light of day?",
       "In which year was {s} born?",
       "Which year saw the birth of {s}?"
     ],
@@ -149,7 +149,7 @@
       "In what year was {s} founded?",
       "What is the founding year of {s}?",
       "In what year was {s} established?",
-      "When was {s} founded?",
+      "In which year did {s} come into being?",
       "In which year was {s} founded?",
       "Which year saw the founding of {s}?"
     ],
@@ -157,9 +157,9 @@
       "How tall is {s}, in centimetres?",
       "What is the height of {s}, in centimetres?",
       "How many centimetres does {s} measure?",
-      "How high does {s} stand, in centimetres?",
+      "How tall does {s} stand, in centimetres?",
       "What height does {s} reach, in centimetres?",
-      "What is the size of {s}, in centimetres?"
+      "What does {s} measure, in centimetres?"
     ],
     "lives_in": [
       "In which city does {s} live?",
@@ -176,7 +176,7 @@
       "Which guild has {s} joined?",
       "What guild does {s} belong to?",
       "To which guild does {s} belong?",
-      "Of which guild is {s} a member?"
+      "Which guild counts {s} among its members?"
     ],
     "members": [
       "How many members does {s} have?",
@@ -184,7 +184,7 @@
       "How many fellows does {s} count?",
       "How many members does {s} count?",
       "How large is the membership of {s}?",
-      "What number of members does {s} have?"
+      "How many people does {s} count as members?"
     ],
     "population": [
       "What is the population of {s}?",
