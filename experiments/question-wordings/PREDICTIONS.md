@@ -50,3 +50,22 @@ of val one noun away from a train one ("residents" for "inhabitants") is
 easier than before, so W1 held shows the treatment works on this wording,
 not that any unseen wording holds; ood stays the judge of that, read once
 in the tour.
+
+## After the independent review, before the data (2026-12-18 21:21)
+
+The arm was stopped before its data were built and four wordings changed:
+one sat a preposition away from ood's guild question, three read badly.
+What the review found and the arm keeps, said before the run:
+
+- "What guild does {s} belong to?" gives train a "What" that asks a guild.
+  Val's "What is the guild of {s}?" stays unseen as a sentence, but W2 is
+  easier than with the "What is the ... of" crossing alone.
+- "When was {s} founded?" and "When was {s} born?" expect the year, also
+  where the sentence gives a full date. Whether "When" should one day be
+  answered by the whole date is Franck's call; here it asks the year, as
+  every year question does.
+- Before any tour with the option, two things outside the arm's data are
+  to be fixed: the rule models tell a name from a number by "which" or
+  "who" in the question (wrong for "Where", "In what city", "Which year"),
+  and the added wordings are exported in the list the real-text and
+  delexicalised question builders draw from.
