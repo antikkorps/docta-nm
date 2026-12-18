@@ -78,3 +78,55 @@ def test_a_gap_between_two_dates_in_days_and_whole_years(start, end, days, years
 def test_what_is_not_a_date_gives_no_value(bad):
     for reading in (date_gap(bad, "1902-03-31"), date_gap("1902-03-31", bad)):
         assert (reading.values, reading.error) == ({}, "not a date")
+
+
+def test_only_a_quotient_is_ever_cut():
+    assert compute("multiply", "0.0000001", "0.0000001").values == {
+        "result": "0.00000000000001",
+        "exact": "yes",
+    }
+    assert compute("add", "0.0000000000001", "0").values == {
+        "result": "0.0000000000001",
+        "exact": "yes",
+    }
+    assert compute("divide", "1", "1048576").values == {"result": "0.000000953674", "exact": "no"}
+
+
+def test_a_quotient_cut_down_to_zero_has_no_sign():
+    assert compute("divide", "-1", "10000000000000").values == {"result": "0", "exact": "no"}
+
+
+@pytest.mark.parametrize(
+    ("left", "result"), [("-0", "1"), ("-0.0", "1"), ("00012", "13"), ("0.50", "1.5")]
+)
+def test_odd_but_plain_spellings_of_a_number(left, result):
+    assert compute("add", left, "1").values["result"] == result
+
+
+def test_a_trailing_newline_is_not_part_of_a_number_or_a_date():
+    assert compute("add", "12\n", "1").error == "not a number"
+    assert date_gap("1902-03-31\n", "1902-03-31").error == "not a date"
+
+
+@pytest.mark.parametrize("long", ["1" * 41, "0." + "1" * 39, "9" * 5000])
+def test_a_number_too_long_gives_no_value_instead_of_failing(long):
+    for reading in (compute("multiply", long, "9"), compute("multiply", "9", long)):
+        assert (reading.values, reading.error) == ({}, "number too long")
+
+
+def test_the_longest_numbers_still_multiply_exactly():
+    reading = compute("multiply", "9" * 40, "9" * 40)
+    assert reading.values == {"result": "9" * 39 + "8" + "0" * 39 + "1", "exact": "yes"}
+
+
+def test_the_smallest_numbers_still_multiply_exactly():
+    tiny = "0." + "0" * 37 + "1"
+    assert compute("multiply", tiny, tiny).values == {
+        "result": "0." + "0" * 75 + "1",
+        "exact": "yes",
+    }
+
+
+def test_a_gap_backwards_from_a_29th_of_february():
+    assert date_gap("2024-02-29", "2023-02-28").values == {"days": "-366", "whole_years": "-1"}
+    assert date_gap("2025-02-28", "2024-02-29").values == {"days": "-365", "whole_years": "0"}

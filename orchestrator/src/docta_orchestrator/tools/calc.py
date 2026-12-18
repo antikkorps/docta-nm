@@ -17,6 +17,9 @@ from docta_orchestrator.tools.contract import Reading
 NUMBER = re.compile(r"-?[0-9]+(\.[0-9]+)?")
 ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 DECIMALS = 12
+# Far beyond any figure a text states, and short enough that no result can
+# outgrow what Python agrees to write out.
+LONGEST = 40
 
 OPERATIONS: dict[str, Callable[[Fraction, Fraction], Fraction]] = {
     "add": lambda a, b: a + b,
@@ -31,18 +34,22 @@ def compute(operation: str, left: str, right: str) -> Reading:
         return Reading(tool="calc", error="unknown operation")
     if not (NUMBER.fullmatch(left) and NUMBER.fullmatch(right)):
         return Reading(tool="calc", error="not a number")
+    if max(len(left), len(right)) > LONGEST:
+        return Reading(tool="calc", error="number too long")
     a, b = Fraction(left), Fraction(right)
     if operation == "divide" and b == 0:
         return Reading(tool="calc", error="division by zero")
-    result, exact = _decimal(OPERATIONS[operation](a, b))
+    # Only a quotient may never end; a sum or a product is written in full.
+    places = DECIMALS if operation == "divide" else 2 * LONGEST
+    result, exact = _decimal(OPERATIONS[operation](a, b), places)
     return Reading(tool="calc", values={"result": result, "exact": "yes" if exact else "no"})
 
 
-def _decimal(value: Fraction) -> tuple[str, bool]:
-    """The value written out, cut (not rounded) after DECIMALS places."""
+def _decimal(value: Fraction, places: int) -> tuple[str, bool]:
+    """The value written out, cut (not rounded) after `places` decimals."""
     whole, rest = divmod(abs(value.numerator), value.denominator)
     digits = []
-    while rest and len(digits) < DECIMALS:
+    while rest and len(digits) < places:
         digit, rest = divmod(rest * 10, value.denominator)
         digits.append(str(digit))
     text = f"{whole}.{''.join(digits)}".rstrip("0").rstrip(".")

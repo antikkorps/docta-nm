@@ -17,8 +17,8 @@ lines under a new version, and its GitHub Release carries the reference scores.
   the machine's clock at each call (time, date, weekday, UTC offset) and
   returns no value at all when the read fails. Not yet called by the loop.
 - **Calculation tools** (orchestrator, `tools/calc.py`): the four operations
-  on exact fractions (0.1 + 0.2 is 0.3; a quotient that never ends is cut and
-  says so) and the gap between two dates in days and whole years. Outside
+  on exact fractions (0.1 + 0.2 is 0.3; only a quotient is ever cut, and
+  says so; numbers up to 40 characters) and the gap between two dates in days and whole years. Outside
   their domain they return no value, only the reason. Not yet called by the
   loop.
 - **Six seen wordings per chain link** (worldgen): `based_in`, `lives_in` and
