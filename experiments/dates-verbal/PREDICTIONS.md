@@ -121,3 +121,80 @@ test, plain 82.6 %, dated 38.8 %.
 
 For the next step: a val founding wording that can carry a date, and a
 generator test that every dated predicate is dated in every split.
+
+## Change of plan before the official reading (2026-12-17 06:35)
+
+Agreed with Franck this morning: the loops of this tour run on the Ryzen, not
+on the Mac. The pipeline on the Mac is stopped once the fifth seed's cores are
+trained; its `loop-test` and `loop-val` steps do not run.
+
+Why: a preview of four seeds on val (Ryzen, same code eb3776c, same data by
+checksum, the tour's own checkpoints) already shows prediction 3 failing on
+plain retrieve, whatever the fifth seed gives, and the cause is found (below).
+A corrected tour is needed either way, and the Mac is the machine that trains
+it. The reference itself was run on the Ryzen, so the comparison stays like
+for like.
+
+What is read, and counts as the reading of this tour: val and test, five
+seeds, on the Ryzen, with the checkpoints' hashes. The thresholds and the
+rules above are unchanged, for the step and for PR #180.
+
+What was seen before this note, so nothing is hidden: val, seeds 1 to 4
+(medians: dated retrieve 74.5, dated compare 82.5, plain retrieve 79.1, plain
+compare 74.7, plain chains 25.6). Test has not been read.
+
+The cause found on val: every train question starting with "What is the" asks
+for a number (13 270 of 13 270); val's own guild question is "What is the
+guild of {s}?". The cores answer it with a number (right answers 65.2 % in the
+reference, 22.2 % in the tour). The other eight plain retrieve families are
+level or better.
+
+## Reading (2026-12-17, Ryzen, five seeds, core_read, medians)
+
+Val, reference → tour:
+
+| part | reference | tour | rule |
+|---|---|---|---|
+| dated retrieve | 56.8 | 73.9 | prediction 1 (75): missed |
+| dated compare | 69.9 | 83.5 | prediction 2 (80): held |
+| plain retrieve | 83.0 | 79.3 | prediction 3 (within 3): missed |
+| plain compare | 75.7 | 75.4 | held |
+| plain chains | 24.7 | 23.2 | held (predictions 3 and 7) |
+
+Unanswerable chains answered: 31.4 → 29.0. PR #180's rule held (chains above
+19.6, unanswerable chains answered under 31.1); it was merged.
+
+Test, reference → tour (min–max over seeds for the tour):
+
+| part | reference | tour |
+|---|---|---|
+| accuracy, all questions | 77.8 | 81.4 |
+| plain, all | 82.6 | 84.1 (81.8–84.8) |
+| verbal, all | 76.0 | 80.5 (78.2–81.2) |
+| dated, all | 38.8 | 52.9 (51.2–71.8) |
+| dated retrieve (143) | 21.0 | 46.2 (44.1–78.3) |
+| dated compare (472) | 48.9 | 61.9 (59.3–75.0) |
+| dated chains (219) | 29.2 | 37.9 (34.2–62.6) |
+| plain chains | 77.5 | 80.0 |
+
+Prediction 4 held: 81.4 against 81.2, within 2 points.
+
+Dated questions on test are under val's (retrieve 46.2 against 73.9), and
+they swing between seeds. Split by the form of the date (retrieve, right
+answers per seed 1 to 5):
+
+| | month and year | day, month and year |
+|---|---|---|
+| val (111 / 111) | 96, 90, 96, 97, 97 | 48, 58, 68, 53, 40 |
+| test (22 / 121) | 91, 86, 91, 82, 91 | 36, 77, 73, 40, 37 |
+
+With a day in the sentence the core often gives the day as the year: of the
+wrong answers on that form, a number of one or two digits is 47, 28, 25, 46,
+60 on val and 58, 7, 15, 53, 56 on test. With no day the year is read. Test
+has mostly sentences with a day (121 of 143), val half; that is the gap
+between the two. This is the limit on dated retrieve, and the "What" names
+step does not touch it.
+
+Verdict by the rule written above: predictions 1 and 3 do not both hold, so
+the step does not go in as it is. The corrected tour (`what-names`) is judged
+with the same rule.
