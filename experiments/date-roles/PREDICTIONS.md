@@ -103,3 +103,37 @@ same command, and the same line of the training report (no loop needed).
 - P2. If it is at 90 or less on two or more, date roles cost on population:
   the cause is looked for in the tokens before any tour.
 - Between the two: both seeds are read in full and nothing is concluded.
+
+## Seed 3 read, and the diagnosis read (2026-12-18 20:43)
+
+Seed 3, val: year asked on a sentence with a day 89.2 (reference 42.3), the
+day answered 0 times; population 88.9 to 90.1; the guild asked with "What"
+77.6 (reference 70.4). R1 held on both seeds; R2 missed on seed 2 only.
+
+The diagnosis, Read with date roles on seeds 1, 4 and 5 (same command, code
+cdc9a26), val questions never seen in train, epochs 1, 2, 3:
+
+| seed | "How many inhabitants does _ have?" | "What is the guild of _ _?" | "What was the birth year of _ _?" |
+|---|---|---|---|
+| 1 | 100, 98, 99 | 98, 99, 99 | 99, 98, 100 |
+| 2 | 92, 94, 83 | 28, 91, 100 | 99, 99, 99 |
+| 3 | 100, 100, 100 | 21, 9, 69 | 99, 100, 100 |
+| 4 | 100, 100, 100 | 74, 96, 99 | 99, 94, 99 |
+| 5 | 100, 100, 100 | 63, 28, 92 | 99, 99, 99 |
+
+P1 held: population is at 98 or more at every epoch of the three new
+seeds, so whichever epoch is kept. The loss of seed 2 is read as the swing
+of unseen wordings. One reserve, said once: seed 2 is also the seed that
+lost population under number shapes, and no core without a change to the
+number tokens lost it (eight cores); the two arms share the seed's draws,
+so this counts as one event, not two. The guard in the tour is population
+read seed by seed, not only at the median.
+
+The same table shows where the swing is widest: the guild asked with
+"What" moves between 9 and 100 from one epoch to the next, on four seeds
+of five. Each predicate has three question wordings in train, and "What is
+the ... of" asks a number in almost all of them.
+
+Treatment before the tour (Franck's rule): more question wordings per
+predicate in train, frames crossed between predicates. Its protocol is
+written apart, before the data are generated.
