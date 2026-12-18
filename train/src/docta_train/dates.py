@@ -13,7 +13,7 @@ MONTHS = frozenset(
      "September", "October", "November", "December")
 )  # fmt: skip
 ORDINAL = frozenset(("st", "nd", "rd", "th"))
-DAY_DIGITS = 2  # "July 1970, 12 ..." is a year then another number, not a day then a year
+DAY_DIGITS = 2  # a longer number beside a month is a year or a count, never its day
 
 
 def roles(words: Sequence[str]) -> dict[int, str]:
@@ -35,21 +35,35 @@ def day_before(words: Sequence[str], month: int) -> int | None:
         at -= 1
     if at >= 0 and words[at] in ORDINAL:
         at -= 1
-    return at if at >= 0 and words[at].isdigit() else None
+    return at if small(words, at) else None
 
 
 def after(words: Sequence[str], month: int, has_day: bool) -> dict[int, str]:
-    """ "July 1970", "July of 1970", and with no day before: "July 3, 1970",
-    "July 3rd, 1970"."""
-    first = month + 2 if words[month + 1 : month + 2] == ["of"] else month + 1
+    """ "July 1970", "July of 1970", and with no day before the month:
+    "July 3, 1970", "July 3rd 1970", or "July 3" alone, a day more often than
+    a year."""
+    of = words[month + 1 : month + 2] == ["of"]
+    first = month + 2 if of else month + 1
     if not number(words, first):
         return {}
-    comma = first + 2 if words[first + 1 : first + 2] and words[first + 1] in ORDINAL else first + 1
-    day_first = not has_day and len(words[first]) <= DAY_DIGITS
-    if day_first and words[comma : comma + 1] == [","] and number(words, comma + 1):
-        return {first: DAY, comma + 1: YEAR}
-    return {first: YEAR}
+    if has_day or of or not small(words, first):
+        return {first: YEAR}
+    year = year_after_day(words, first)
+    return {first: DAY} if year is None else {first: DAY, year: YEAR}
+
+
+def year_after_day(words: Sequence[str], day: int) -> int | None:
+    at = day + 1
+    if at < len(words) and words[at] in ORDINAL:
+        at += 1
+    if at < len(words) and words[at] == ",":
+        at += 1
+    return at if number(words, at) else None
 
 
 def number(words: Sequence[str], at: int) -> bool:
-    return at < len(words) and words[at].isdigit()
+    return 0 <= at < len(words) and words[at].isdigit()
+
+
+def small(words: Sequence[str], at: int) -> bool:
+    return number(words, at) and len(words[at]) <= DAY_DIGITS
