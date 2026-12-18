@@ -130,7 +130,7 @@ Guild, wrong answers: 56.1 → 11.6, 55.5 → 3.8, 85.4 → 25.9.
   level (70.0 → 70.4), the wrong answers up (4.9 → 10.9, medians). As
   written, C2 does not stop the tour; the seat is read again on five seeds.
 
-## Tour read (2026-12-18 08:55)
+## Tour read (2026-12-18 08:43)
 
 Tour `what-1` on the Mac: data built 07:32 (2026-12-17), five Evaluate cores
 (13:32 to 00:11), five Read cores (three kept from the calibration, then 21:35
