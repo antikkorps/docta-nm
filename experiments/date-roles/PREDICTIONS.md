@@ -1,0 +1,55 @@
+# date-roles: the numbers of a date read as its day and its year
+
+Written 2026-12-18 15:20, before any training of the arm. Follows
+`experiments/num-shape`, whose first seed removed the day answered for the
+year (48 of 111 to 0) and brought a shortcut by length with it: population
+lost 10 points, three- and four-digit numbers answered.
+
+## The arm
+
+A deterministic reader (`docta_train/dates.py`, branch `date-roles`,
+commit cdc9a26, after an independent review) finds the numbers of a date by the date's grammar and gives
+each its role, `<day>` or `<year>`; every other number stays `<num>`, as in
+the reference. Read only (`fit_read --date-roles`). A role, not a length:
+"3 July 20" still holds a year. Eras are not read yet.
+
+The reader against the generator's templates, before training: every source
+outside traps read right (train 221 018 of 221 018, val 33 507 of 33 507,
+test 30 343 of 30 343); trap sources set aside because their text states
+another year than the fact, on purpose.
+
+Data: the day-questions data (`/Volumes/dd_mac/runs/day-1`), the one the
+tour would train on. Evaluate: the what-names cores, same seed. Seeds 2 and
+3 first, then seed 1. Val loops on the Ryzen. The same seeds read so far, on
+"year asked on val, sentence with a day":
+
+| | seed 2 | seed 3 |
+|---|---|---|
+| reference | 41.4 | 42.3 |
+| day and month questions alone | 32.4 | 12.6 |
+| number shapes alone | 83.8 | read in `num-shape` |
+
+Known limits, stated before the run: the flag that marks excerpt words the
+question also holds would count a role as such a word, and no question holds
+a date (0 of 162 054 in train, val and test); the date forms kept for ood
+are not read by the reader, which is Franck's call before any ood read, and
+does not touch this arm (val only).
+
+## Predictions
+
+- R1. Year asked on val, sentence with a day: at least 80 % on seed 2 and
+  on seed 3, the day answered in 2 % of them or fewer. The ceiling is known
+  this time: about 5 % are abstentions decided by Evaluate and about 10 %
+  another year.
+- R2. Plain retrieve by predicate: within 3 points of the reference on the
+  same seed. Population in particular (number shapes lost 10 points there).
+- R3. The guild asked with "What": expected not to be settled by this arm.
+  It was answered with a number with no shape at all (calibration, seeds 1
+  and 2). Reported, and diagnosed apart.
+
+## What it decides
+
+R1 and R2 held on both seeds: seed 1 is trained and the full tour is
+launched on the day-questions data with `--date-roles` for Read, its own
+rule unchanged (`experiments/day-questions`). Otherwise nothing more is
+trained and the diagnosis is taken up again.
