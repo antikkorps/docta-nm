@@ -88,3 +88,76 @@ The arm's data, as built: worlds generated at 826d09c; val and ood worlds
 and Read's val identical to the tour's reference (`cmp`); the worlds
 regenerated with the later fixes of the rules and names (8bbe344) are
 identical to the arm's, byte for byte.
+
+## Reading (2026-12-19 00:51)
+
+Both seeds ended (three epochs each, about 56 minutes a seed). Share of val
+questions answered exactly, in percent, epochs 1, 2, 3.
+
+| | seed 2, date roles | seed 2, added wordings | seed 3, date roles | seed 3, added wordings |
+|---|---|---|---|---|
+| "How many inhabitants does {s} have?" | 92.3, 94.1, 83.5 | 100.0, 99.6, 100.0 | 99.6, 100.0, 100.0 | 98.7, 99.8, 100.0 |
+| "What is the guild of {s}?" | 28.0, 90.8, 100.0 | 98.3, 99.3, 97.6 | 20.8, 9.2, 69.3 | 99.3, 95.4, 99.6 |
+| val exact answer | 74.9, 77.7, 83.2 | 71.3, 76.7, 72.9 | 70.3, 64.4, 75.7 | 86.2, 86.0, 85.9 |
+
+- **W1 held.** Lowest value 98.7, threshold 95.
+- **W2 held.** Lowest value 95.4, threshold 80.
+- **W3 missed on seed 2, held on seed 3.** Seed 2 ends 10.3 points under
+  the date-roles arm (threshold: 1 point). Seed 3 ends 10.2 points over it,
+  and none of its wordings ends more than 1.2 points under.
+
+By Franck's rule, W3 missed: no tour is launched, and nothing else long.
+The data of the tour were built in the night (no training); they wait.
+
+### Where seed 2 loses
+
+Epoch 3, added wordings against date roles, wordings that move by more
+than 3 points:
+
+| val wording | date roles | added wordings |
+|---|---|---|
+| "…, who was born earlier?" | 99.4 | 36.7 |
+| "…, which was founded earlier?" | 99.0 | 39.6 |
+| "…, which has more members?" | 99.6 | 50.0 |
+| "…, which has the larger population?" | 83.8 | 50.4 |
+| "…, which lies higher?" | 66.0 | 78.3 |
+| "What city is the seat of {s}?" | 88.2 | 95.6 |
+| "How many inhabitants does {s} have?" | 83.5 | 100.0 |
+| inhabitants of the city that holds the seat of {s} | 40.5 | 66.4 |
+| inhabitants of the city that is home to {s} | 60.2 | 80.1 |
+| founding year of the city that holds the seat of {s} | 36.7 | 30.7 |
+| founding year of the city that is home to {s} | 62.1 | 58.9 |
+
+The loss is in the comparisons: four of the six val comparison wordings
+fall to the level of a coin, or under it for the two that compare years.
+The arm adds no comparison wording; it changes only how a single predicate
+is asked. Outside the comparisons, five wordings gain 7 to 26 points and
+two chain wordings lose 3.2 and 5.9.
+
+### The comparisons swung before this arm
+
+The same six val wordings in the date-roles arm, five seeds, epoch 3
+(lowest of the three epochs in brackets):
+
+| seed | at the level of a coin at some epoch |
+|---|---|
+| 1 | none (lowest 82.5) |
+| 2 | larger population 83.8 (52.7), lies higher 66.0 (22.8), more members 99.6 (58.9) |
+| 3 | born earlier 50.4, more members 53.0, founded earlier 49.7; taller 99.9 (48.4) |
+| 4 | taller 67.0 (47.2) |
+| 5 | born earlier 80.4 (28.6), founded earlier 69.9 |
+
+On seed 3 the added wordings arm has all six at 83.7 or more at epoch 3,
+where the date-roles arm had three at 50. So the comparison wordings fall
+on one seed and rise on the other under the same option: with two seeds
+the arm cannot say that the option moves them. What it does say:
+
+- the weakness the arm treated (a single predicate asked in a held
+  wording) is closed on both seeds, at every epoch;
+- the held comparison wordings are a second weakness of the same kind,
+  seen on four seeds of five before the arm, and now the largest swing on
+  val. It is untreated.
+
+Not decided, for Franck: the next arm. A proposal in the same shape as
+this one: more train wordings for each comparison, same two seeds, with a
+prediction per val comparison wording at each epoch.
