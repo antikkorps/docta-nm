@@ -53,3 +53,15 @@ R1 and R2 held on both seeds: seed 1 is trained and the full tour is
 launched on the day-questions data with `--date-roles` for Read, its own
 rule unchanged (`experiments/day-questions`). Otherwise nothing more is
 trained and the diagnosis is taken up again.
+
+## The reader and ood (2026-12-18 16:00)
+
+Franck's decision: the two date forms kept for ood ("3 July, 1970" and "July
+the 3rd, 1970") are added to the reader: a date reader has no reason to
+ignore common ways to write a date. It is said here so the ood score is
+read knowing it: on dates, ood no longer measures an unseen form for the
+reader, only for the core. Commit 4b7410c (branch `date-roles-ood`), the
+tour's code if the arm holds. The reader on every source outside traps:
+train, val and test unchanged (all read right), ood 31 237 of 31 237. The
+arm's cores are trained at cdc9a26; the two commits read train and val
+alike.
