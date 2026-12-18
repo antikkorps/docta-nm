@@ -25,6 +25,9 @@ def read(text):
         "born on 3rd July 1970.",
         "born on the 3rd of July 1970.",
         "born on the 3 of July of 1970.",
+        "born on 3 July, 1970.",
+        "born on July the 3rd, 1970.",
+        "born on July the 3, 1970.",
     ],
 )
 def test_every_way_to_write_a_full_date_gives_its_day_and_its_year(text):
@@ -78,6 +81,17 @@ def test_only_of_and_an_ordinal_may_stand_between_a_day_and_its_month():
     assert read("12 people in July 1970.") == [("1970", YEAR)]
     assert read("12 th people July 1970.") == [("1970", YEAR)]
     assert read("12 on of July 1970.") == [("1970", YEAR)]
+
+
+def test_the_before_a_number_after_the_month_only_opens_a_day():
+    assert read("In July the 1970 census counted 12 people.") == []
+    assert read("On July the 3rd they left.") == [("3", DAY)]
+    assert read("In July of the 3 kings.") == []
+    assert read("On 3 July the 5 kings came.") == [("3", DAY)]
+
+
+def test_a_comma_after_the_month_only_leads_to_the_year_once_a_day_is_read():
+    assert read("In July, 1970 people came.") == []
 
 
 def test_a_month_is_read_by_its_capital():

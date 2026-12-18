@@ -39,17 +39,24 @@ def day_before(words: Sequence[str], month: int) -> int | None:
 
 
 def after(words: Sequence[str], month: int, has_day: bool) -> dict[int, str]:
-    """ "July 1970", "July of 1970", and with no day before the month:
-    "July 3, 1970", "July 3rd 1970", or "July 3" alone, a day more often than
-    a year."""
-    of = words[month + 1 : month + 2] == ["of"]
-    first = month + 2 if of else month + 1
+    """ "July 1970", "July of 1970", after a day "3 July, 1970"; and with no
+    day before the month: "July 3, 1970", "July 3rd 1970", "July the 3rd,
+    1970", or "July 3" alone, a day more often than a year."""
+    lead = words[month + 1 : month + 2]
+    if lead == ["the"] and not has_day:
+        return day_then_year(words, month + 2) if small(words, month + 2) else {}
+    skipped = lead == ["of"] or (lead == [","] and has_day)
+    first = month + 2 if skipped else month + 1
     if not number(words, first):
         return {}
-    if has_day or of or not small(words, first):
+    if has_day or skipped or not small(words, first):
         return {first: YEAR}
-    year = year_after_day(words, first)
-    return {first: DAY} if year is None else {first: DAY, year: YEAR}
+    return day_then_year(words, first)
+
+
+def day_then_year(words: Sequence[str], day: int) -> dict[int, str]:
+    year = year_after_day(words, day)
+    return {day: DAY} if year is None else {day: DAY, year: YEAR}
 
 
 def year_after_day(words: Sequence[str], day: int) -> int | None:
