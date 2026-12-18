@@ -60,10 +60,11 @@ What the review found and the arm keeps, said before the run:
 - "What guild does {s} belong to?" gives train a "What" that asks a guild.
   Val's "What is the guild of {s}?" stays unseen as a sentence, but W2 is
   easier than with the "What is the ... of" crossing alone.
-- "When was {s} founded?" and "When was {s} born?" expect the year, also
-  where the sentence gives a full date. Whether "When" should one day be
-  answered by the whole date is Franck's call; here it asks the year, as
-  every year question does.
+- Franck's decision the same evening: "When" is answered by the whole date
+  where the source gives one. That is a step of its own (the answer becomes
+  several words), so the two "When" wordings left the step before the data
+  were built, replaced by two that ask the year in so many words. No added
+  wording asks "When"; the arm section above still names it, wrongly.
 - Before any tour with the option, two things outside the arm's data are
   to be fixed: the rule models tell a name from a number by "which" or
   "who" in the question (wrong for "Where", "In what city", "Which year"),
