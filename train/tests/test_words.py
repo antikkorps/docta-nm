@@ -131,9 +131,9 @@ def test_with_name_runs_names_past_the_cap_share_the_last_rank():
 def seen_questions():
     """Every seen question wording, filled with names: one-hop, chains and
     comparisons, whose wordings may open on a name (#105)."""
-    from docta_orchestrator.models.templates import CHAIN_LINKS, COMPARISON_WORDINGS, QUESTIONS
+    from docta_orchestrator.models.templates import ASKED, CHAIN_LINKS, COMPARISON_WORDINGS
 
-    one = [t for ts in QUESTIONS.values() for t in ts]
+    one = [t for ts in ASKED.values() for t in ts]
     links = [w for ws in CHAIN_LINKS.values() for w in ws]
     chains = [t.replace("{s}", link) for t in one if "{s}" in t for link in links]
     two = [w for ws in COMPARISON_WORDINGS.values() for w in ws]

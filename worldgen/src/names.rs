@@ -214,6 +214,24 @@ mod tests {
         assert!(crate::common_forms::excluded_names(0.0).is_empty());
     }
 
+    /// The added question wordings and the "What" forms bring words too.
+    #[test]
+    fn no_name_spells_a_word_of_an_added_question_when_they_are_asked() {
+        let forms = crate::model::Pred::ALL.into_iter().flat_map(|p| {
+            let more = crate::more_questions::forms(p).iter().copied();
+            more.chain(crate::what_names::form(p))
+        });
+        let on = crate::more_questions::WORDS;
+        for w in forms
+            .flat_map(|t| t.split(|c: char| !c.is_ascii_alphabetic()))
+            .map(str::to_ascii_lowercase)
+            .filter(|w| (4..=12).contains(&w.len()))
+        {
+            let excluded = !is_allowed(&w) || on.contains(&w.as_str());
+            assert!(!spellable(&w, 0) || excluded, "a name could spell {w:?}");
+        }
+    }
+
     #[test]
     fn no_name_spells_an_opener_word_when_openers_are_on() {
         let words = crate::openers::OPENERS

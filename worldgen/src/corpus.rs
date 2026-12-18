@@ -65,7 +65,8 @@ pub struct Options {
 }
 
 /// Words a name never spells in this run: those the common forms, the
-/// openers, the hedges and the joiners write, when they are written; none
+/// openers, the hedges, the joiners and the added questions write, when
+/// they are written; none
 /// otherwise, so a run with all of them at 0 keeps every world it had.
 pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
     let mut words = crate::common_forms::excluded_names(opts.common_weight).to_vec();
@@ -80,6 +81,9 @@ pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
     }
     if opts.date_weight > 0.0 {
         words.extend(crate::dates::WORDS);
+    }
+    if opts.question_weight > 0.0 {
+        words.extend(crate::more_questions::WORDS);
     }
     words
 }

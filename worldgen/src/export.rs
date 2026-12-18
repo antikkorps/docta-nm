@@ -22,11 +22,12 @@ pub fn seen_templates_json() -> String {
     for pred in Pred::ALL {
         let key = pred.as_str().to_string();
         sentences.insert(key.clone(), json!(seen_sentences(pred)));
-        let mut asked = question_phrasings(pred).seen.to_vec();
-        // After the seen ones: the first stays what delex and realtext write.
-        asked.extend(crate::what_names::form(pred));
-        questions.insert(key.clone(), json!(asked));
-        more.insert(key.clone(), json!(crate::more_questions::forms(pred)));
+        questions.insert(key.clone(), json!(question_phrasings(pred).seen));
+        // Apart from "questions", with the "What" form first where there is
+        // one (crate::what_names): see "more_questions" below.
+        let mut added: Vec<&str> = crate::what_names::form(pred).into_iter().collect();
+        added.extend(crate::more_questions::forms(pred));
+        more.insert(key.clone(), json!(added));
         if let Some(c) = comparison_phrasings(pred) {
             comparisons.insert(key.clone(), json!(c.seen));
         }
@@ -39,7 +40,7 @@ pub fn seen_templates_json() -> String {
         "questions": Value::Object(questions),
         // Apart from "questions": the real-text and delexicalised builders
         // draw their seen questions there, and a recipe may not ask these
-        // (crate::more_questions). A rule reads both.
+        // (crate::what_names, crate::more_questions). A rule reads both.
         "more_questions": Value::Object(more),
         "comparisons": Value::Object(comparisons),
         "chain_links": Value::Object(links),

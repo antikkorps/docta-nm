@@ -40,7 +40,8 @@ _ASKING = re.compile(r"\b(which|what|who|where|how)\b(?: (is the (?:home|headqua
 
 def asked_kind(question: str) -> str:
     """A name after "who", "where", "which" (but "which year") and "what
-    city", "what guild", "what is the home city"; a number otherwise."""
+    city", "what guild", "what is the home (or headquarters) city"; a number
+    otherwise."""
     found = _ASKING.search(question.lower())
     if not found:
         return "number"

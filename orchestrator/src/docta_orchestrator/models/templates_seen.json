@@ -108,6 +108,7 @@
   ],
   "more_questions": {
     "based_in": [
+      "What is the headquarters city of {s}?",
       "Where is {s} based?",
       "Where does {s} have its seat?",
       "In what city is {s} based?"
@@ -133,6 +134,7 @@
       "What does {s} measure, in centimetres?"
     ],
     "lives_in": [
+      "What is the home city of {s}?",
       "Where does {s} live?",
       "In what city does {s} live?",
       "What city does {s} call home?"
@@ -170,8 +172,7 @@
     "based_in": [
       "In which city is {s} based?",
       "Which city holds the seat of {s}?",
-      "In which city does {s} have its headquarters?",
-      "What is the headquarters city of {s}?"
+      "In which city does {s} have its headquarters?"
     ],
     "born_in": [
       "In what year was {s} born?",
@@ -196,8 +197,7 @@
     "lives_in": [
       "In which city does {s} live?",
       "Which city is home to {s}?",
-      "In which city does {s} dwell?",
-      "What is the home city of {s}?"
+      "In which city does {s} dwell?"
     ],
     "member_of": [
       "Which guild does {s} belong to?",

@@ -21,6 +21,10 @@ use rand::{RngExt, SeedableRng};
 // stream, so the main stream's draws stay as they were.
 const STREAM: u64 = 0x6d6f_7265_7175_6573;
 
+/// The words a name could spell: never drawn as a name when the wordings
+/// are asked (crate::names), drawn as before otherwise.
+pub const WORDS: [&str; 1] = ["large"];
+
 /// The added wordings asking `pred`.
 #[rustfmt::skip]
 pub fn forms(pred: Pred) -> &'static [&'static str; 3] {
