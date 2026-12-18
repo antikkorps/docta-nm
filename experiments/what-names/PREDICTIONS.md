@@ -129,3 +129,68 @@ Guild, wrong answers: 56.1 → 11.6, 55.5 → 3.8, 85.4 → 25.9.
   seeds' median). It is missed for the seat: 19.8 → 14.6, the abstentions
   level (70.0 → 70.4), the wrong answers up (4.9 → 10.9, medians). As
   written, C2 does not stop the tour; the seat is read again on five seeds.
+
+## Tour read (2026-12-18 08:55)
+
+Tour `what-1` on the Mac: data built 07:32 (2026-12-17), five Evaluate cores
+(13:32 to 00:11), five Read cores (three kept from the calibration, then 21:35
+and 01:06), loops on test and val run by the pipeline itself on the Mac, ended
+08:41 with no failed step. Departure from the measure as written: the loops
+ran on the Mac, not on the Ryzen; val is identical by checksum
+(`7fec2da1…`) to the reference's and the dates-verbal tour's. Checkpoints
+(sha256, first 12): Evaluate epoch 8 `2125ab19c111`, `5a9aabf0c32a`,
+`824dfdd2480b`, `f3256c6824f0`, `90b1bbc31cba`; Read `7f79cc3c79bc`,
+`fdaedbef1e16`, `54dd3ddc2b9b`, `a9ba351fc51f`, `7a3b668c41a9`.
+
+core_read, val, medians of five seeds (the reference and the dates-verbal
+tour recomputed with the same script; the reference figures match those
+written above):
+
+| part | reference | dates-verbal | this tour (five seeds) |
+|---|---|---|---|
+| plain retrieve | 83.0 | 79.3 | 81.6 (84.2, 81.6, 81.4, 81.5, 86.4) |
+| plain compare | 75.7 | 75.4 | 79.3 |
+| plain chain | 24.7 | 23.2 | 25.8 |
+| dated retrieve | 56.8 | 73.9 | 69.8 (84.7, 66.2, 69.8, 65.3, 79.3) |
+| dated compare | 69.9 | 83.5 | 82.5 |
+| verbal retrieve | 88.3 | 84.7 | 89.6 |
+| verbal compare | 71.3 | 75.7 | 79.0 |
+| verbal chain | 23.9 | 21.9 | 23.3 |
+
+| plain retrieve family | reference right | dates-verbal right | this tour right / abstain / wrong |
+|---|---|---|---|
+| guild (member_of) | 65.2 | 31.5 | 84.4 / 2.4 / 12.4 |
+| seat (based_in) | 6.1 | 19.8 | 2.0 / 95.5 / 4.0 |
+| the other seven | 88.4 to 96.6 | 92.5 to 96.3 | 89.8 to 95.2 |
+
+Predictions:
+
+1. Held. Guild, right: 84.4 (84.4, 94.1, 70.4, 60.1, 96.8) for at least 60.
+2. Held. Guild, all wrong answers: 12.4, so numbers are under a quarter.
+3. Held. Plain retrieve 81.6 for at least 80.0.
+4. Missed. Dated compare 82.5 holds (at least 78); dated retrieve 69.8 is
+   under 72.
+5. Held. Plain compare 79.3 (tour 75.4) and plain chain 25.8 (tour 23.2).
+6. Missed. Seat 2.0 (2.0, 2.0, 11.7, 0.4, 0.4) for at least 35.
+
+The rule: the plain part holds (retrieve 81.6 for 83.0, compare 79.3 for
+75.7, chain 25.8 for 24.7), dated retrieve does not reach 75 (69.8). The
+three steps do not go in on this tour.
+
+What the misses are made of, from the same files:
+
+- Dated retrieve on val is one question, "What was the birth year of {s}?"
+  (222 questions). Half of its sentences give month and year, half give day,
+  month and year. Month and year: 97.3 right (reference 91.0, dates-verbal
+  96.4). Day, month and year: 42.3 right (22.5, 53.2), and the answer given
+  is the day of that very date on 42.3 % of the questions (60.4, 40.5). The
+  whole miss is the day taken for the year. It did not move with this step,
+  and it is what the day-questions step is written for.
+- The seat is lost before Read: on seed 1 the abstentions are `not_found`
+  already in core_evaluate, the required source not cited. The same
+  predicate reads at 92 % on test (242 of 263, seed 1), with its four seen
+  questions; val's single question, "Which city is the seat of {s}?", is the
+  one that fails. With the same Read cores and the dates-verbal Evaluate
+  cores (calibration, seeds 1 to 3) the seat read 0.4, 33.6, 14.6; with this
+  tour's Evaluate cores 2.0, 2.0, 11.7. Search is the same code in both, so
+  the swing is Evaluate's.
