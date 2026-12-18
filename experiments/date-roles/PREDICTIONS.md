@@ -65,3 +65,41 @@ tour's code if the arm holds. The reader on every source outside traps:
 train, val and test unchanged (all read right), ood 31 237 of 31 237. The
 arm's cores are trained at cdc9a26; the two commits read train and val
 alike.
+
+## Seed 2 read, and the population diagnosis (2026-12-18 17:55)
+
+Seed 2, val: year asked on a sentence with a day 83.8 (reference 41.4), the
+day answered 0 times: R1 held. R2 missed: population 89.8 to 74.0 (the
+altitude of the same city or a year answered); every other family within 3
+points; the guild asked with "What" at 94.9, no number answered.
+
+Franck's decision: the population loss is treated before any tour.
+
+What the training reports already show (val questions never seen in train,
+score at epochs 1, 2, 3 of each Read core trained so far):
+
+| "How many inhabitants does _ have?" | epochs 1, 2, 3 |
+|---|---|
+| reference, seeds 1 to 5 | all between 91 and 100 |
+| day questions alone, seeds 1 to 3 | all between 98 and 100 |
+| number shapes, seed 2 | 72, 94, 85 |
+| number shapes, seed 3 | 99, 100, 100 |
+| date roles, seed 2 | 92, 94, 83 |
+| date roles, seed 3 | 100, 100, 100 |
+
+Other unseen questions swing as much from one epoch to the next in every
+run, the reference included (the guild: 4, 40, 92 on seed 1; 99, 99, 63 on
+seed 2). Two readings are open: the swing of unseen wordings fell on
+population on seed 2, or telling date numbers apart costs something on
+population that only shows on some seeds.
+
+The test, written before it runs: Read with date roles on seeds 1, 4 and 5,
+same command, and the same line of the training report (no loop needed).
+
+- P1. If the kept epoch is at 95 or more on at least two of the three new
+  seeds, the loss is the swing of unseen wordings: it is treated by more
+  question wordings in train (next vocabulary step), and the median of five
+  seeds is expected to hold in the tour.
+- P2. If it is at 90 or less on two or more, date roles cost on population:
+  the cause is looked for in the tokens before any tour.
+- Between the two: both seeds are read in full and nothing is concluded.
