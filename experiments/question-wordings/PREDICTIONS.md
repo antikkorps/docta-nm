@@ -107,7 +107,8 @@ questions answered exactly, in percent, epochs 1, 2, 3.
   and none of its wordings ends more than 1.2 points under.
 
 By Franck's rule, W3 missed: no tour is launched, and nothing else long.
-The data of the tour were built in the night (no training); they wait.
+The data of the tour are being built in the night (no training); the
+build stops by itself at the sums check and the data wait.
 
 ### Where seed 2 loses
 
