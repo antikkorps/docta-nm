@@ -27,7 +27,7 @@ tour would train on. Evaluate: the what-names cores, same seed. Seeds 2 and
 |---|---|---|
 | reference | 41.4 | 42.3 |
 | day and month questions alone | 32.4 | 12.6 |
-| number shapes alone | 83.8 | read in `num-shape` |
+| number shapes alone (reference data) | 83.8 | 89.2, read after this note was pushed |
 
 Known limits, stated before the run: the flag that marks excerpt words the
 question also holds would count a role as such a word, and no question holds
