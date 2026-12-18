@@ -156,3 +156,21 @@ what-names tour's (the reference), epoch 8, same seed; the val loops run on
 the Ryzen (code 2ff2e38, val by checksum `7fec2da1…`), each handed over as
 soon as its Read core is trained on the Mac. C1 is read against the same
 three seeds of the reference: 75.7, 41.4, 42.3 (median 42.3).
+
+## Calibration read (2026-12-18 13:09, seeds 1 and 2; seed 3 added when its loop ends)
+
+| year asked on val, sentence with a day | seed 1 | seed 2 |
+|---|---|---|
+| reference (what-names tour) | 75.7 | 41.4 |
+| day and month questions in train | 39.6 | 32.4 |
+| of which the day is answered | 50.5 | 53.2 |
+
+C1 is lost whatever seed 3 gives: the median of three cannot pass 39.6. As
+written, no tour is trained and the diagnosis is taken up again. C2: the
+plain retrieve families are within 3 points of the reference, except the
+guild asked with "What" (reference 84.4 and 94.1, here 57.1 and 32.9: a
+number is answered). That wording already swung in the reference's own Read
+report from one seed and one epoch to the next (0.92, 0.99, 0.59 at the kept
+epoch; 0.32 at the last epoch of seed 3).
+
+The diagnosis moves to `experiments/num-shape`.
