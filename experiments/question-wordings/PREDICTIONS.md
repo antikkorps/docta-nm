@@ -70,3 +70,21 @@ What the review found and the arm keeps, said before the run:
   "who" in the question (wrong for "Where", "In what city", "Which year"),
   and the added wordings are exported in the list the real-text and
   delexicalised question builders draw from.
+
+## What the night does with the reading (Franck, 2026-12-18 23:06)
+
+Decided with Franck before the first seed ends, so nothing waits for him:
+
+- W1, W2 and W3 held: the option goes into the recipe and the full tour is
+  launched in the night (five seeds, date roles, the added wordings).
+- W1 and W3 held, W2 missed: no tour with a known weakness. A second short
+  arm is written and launched: train also asks the guild with "What is the
+  ... of {s}?" under another noun, seeds 2 and 3. The tour follows its
+  reading.
+- W3 missed, or W1 missed: nothing long is launched; the seeds are read in
+  full and the reading waits for Franck.
+
+The arm's data, as built: worlds generated at 826d09c; val and ood worlds
+and Read's val identical to the tour's reference (`cmp`); the worlds
+regenerated with the later fixes of the rules and names (8bbe344) are
+identical to the arm's, byte for byte.
