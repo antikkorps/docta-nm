@@ -13,6 +13,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **A clock tool** (orchestrator, `tools/`): the first embedded tool. It reads
+  the machine's clock at each call (time, date, weekday, UTC offset) and
+  returns no value at all when the read fails. Not yet called by the loop.
 - **Six seen wordings per chain link** (worldgen): `based_in`, `lives_in` and
   `member_of` each had one seen wording, against three for every question.
   On test, where links are worded as in training, the loop answered 77 % of
