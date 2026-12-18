@@ -33,6 +33,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         action="store_true",
         help="cosine fall of the rate to a tenth by the last step, after the warmup",
     )
+    p.add_argument(
+        "--date-roles",
+        action="store_true",
+        help="read the numbers of a date as its day and its year (kept by the vocabulary)",
+    )
     p.add_argument("--max-gb", type=float, default=6.0, help="address-space cap (Linux only)")
     p.add_argument("--threads", type=int, default=2, help="CPU threads left to training")
     p.add_argument("--device", choices=checkpoint.DEVICES, default="cpu",

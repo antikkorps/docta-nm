@@ -20,6 +20,7 @@ from collections.abc import Iterable, Sequence
 
 from docta_orchestrator.search import Hit
 
+from docta_train.dates import DATE_ROLES, DAY, roles
 from docta_train.evaluate_data import Example
 from docta_train.reading import WORD
 from docta_train.shortcut import NAME, corpus
@@ -93,9 +94,13 @@ class Vocab:
         self.words = tuple(words)
         self.index = {w: i for i, w in enumerate(self.words)}
         self.name_runs = name_runs
+        # A core says by its own vocabulary whether it reads a date's roles.
+        self.date_roles = DAY in self.index
 
     @classmethod
-    def build(cls, examples: Iterable[Example], min_worlds: int = MIN_WORLDS) -> "Vocab":
+    def build(
+        cls, examples: Iterable[Example], min_worlds: int = MIN_WORLDS, date_roles: bool = False
+    ) -> "Vocab":
         """Lowercased words and signs seen in at least `min_worlds` worlds.
         In the delexicalised corpus an article counts as a world: its three
         worlds per split hold thousands of articles, each its own text."""
@@ -105,7 +110,8 @@ class Vocab:
                 for w in WORD.findall(text):
                     worlds[w.lower()].add(unit)
         kept = sorted(w for w, seen in worlds.items() if len(seen) >= min_worlds)
-        return cls(FIXED + tuple(w for w in kept if not w.isdigit() and w != "."))
+        extra = DATE_ROLES if date_roles else ()
+        return cls(FIXED + tuple(w for w in kept if not w.isdigit() and w != ".") + extra)
 
     def tokens(self, question: str, excerpts: Iterable[Hit]) -> list[str]:
         excerpts = tuple(excerpts)
@@ -136,7 +142,9 @@ class Vocab:
         return any(opener in WORD.findall(f"{h.title} {h.body}") for h in excerpts)
 
     def words_of(self, text: str, ranks: dict[str, str]) -> list[str]:
-        return [self.token(w, ranks) for w in WORD.findall(text)]
+        words = WORD.findall(text)
+        dated = roles(words) if self.date_roles else {}
+        return [dated.get(at) or self.token(w, ranks) for at, w in enumerate(words)]
 
     def token(self, word: str, ranks: dict[str, str]) -> str:
         if word.isdigit():
