@@ -11,7 +11,7 @@ args = ["--seed", "42", "--worlds", "20000", "--split-ratio", "0.7,0.1,0.1,0.1",
         "--frame-weight", "0.25", "--common-weight", "0.25", "--opener-weight", "0.25",
         "--hedge-weight", "0.25", "--joined-weight", "0.25", "--verbal-weight", "0.25",
         "--date-weight", "0.5", "--what-weight", "0.5",
-        "--date-part-weight", "0.5"]
+        "--date-part-weight", "0.5", "--question-weight", "0.5"]
 
 # Evaluate: label-A examples, then counterfactual pairs on train (joined-pairs).
 [evaluate]

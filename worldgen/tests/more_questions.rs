@@ -334,3 +334,13 @@ fn the_export_holds_every_wording() {
         }
     }
 }
+
+/// RECIPE above is a hand copy: the loop of record must really set the weight.
+#[test]
+fn the_loop_of_record_sets_the_weight() {
+    let recipe = include_str!("../../recipes/loop.toml");
+    assert!(
+        recipe.contains(r#""--question-weight", "0.5""#),
+        "recipes/loop.toml"
+    );
+}
