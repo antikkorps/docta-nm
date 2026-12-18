@@ -106,6 +106,53 @@
     "November",
     "December"
   ],
+  "more_questions": {
+    "based_in": [
+      "Where is {s} based?",
+      "Where does {s} have its seat?",
+      "In what city is {s} based?"
+    ],
+    "born_in": [
+      "In which year did {s} first see the light of day?",
+      "In which year was {s} born?",
+      "Which year saw the birth of {s}?"
+    ],
+    "elevation": [
+      "How high does {s} lie, in metres?",
+      "How many metres above sea level is {s}?",
+      "What height above the sea does {s} reach, in metres?"
+    ],
+    "founded_in": [
+      "In which year did {s} come into being?",
+      "In which year was {s} founded?",
+      "Which year saw the founding of {s}?"
+    ],
+    "height": [
+      "How tall does {s} stand, in centimetres?",
+      "What height does {s} reach, in centimetres?",
+      "What does {s} measure, in centimetres?"
+    ],
+    "lives_in": [
+      "Where does {s} live?",
+      "In what city does {s} live?",
+      "What city does {s} call home?"
+    ],
+    "member_of": [
+      "What guild does {s} belong to?",
+      "To which guild does {s} belong?",
+      "Which guild counts {s} among its members?"
+    ],
+    "members": [
+      "How many members does {s} count?",
+      "How large is the membership of {s}?",
+      "How many people does {s} count as members?"
+    ],
+    "population": [
+      "How many residents does {s} have?",
+      "How large is the population of {s}?",
+      "What is the number of people living in {s}?"
+    ]
+  },
   "openers": [
     "Then as now, ",
     "Still, ",
@@ -124,75 +171,48 @@
       "In which city is {s} based?",
       "Which city holds the seat of {s}?",
       "In which city does {s} have its headquarters?",
-      "What is the headquarters city of {s}?",
-      "Where is {s} based?",
-      "Where does {s} have its seat?",
-      "In what city is {s} based?"
+      "What is the headquarters city of {s}?"
     ],
     "born_in": [
       "In what year was {s} born?",
       "What is the birth year of {s}?",
-      "In what year did {s} enter the world?",
-      "In which year did {s} first see the light of day?",
-      "In which year was {s} born?",
-      "Which year saw the birth of {s}?"
+      "In what year did {s} enter the world?"
     ],
     "elevation": [
       "At what elevation, in metres, does {s} lie?",
       "How high above sea level does {s} lie, in metres?",
-      "How many metres above the sea does {s} rise?",
-      "How high does {s} lie, in metres?",
-      "How many metres above sea level is {s}?",
-      "What height above the sea does {s} reach, in metres?"
+      "How many metres above the sea does {s} rise?"
     ],
     "founded_in": [
       "In what year was {s} founded?",
       "What is the founding year of {s}?",
-      "In what year was {s} established?",
-      "In which year did {s} come into being?",
-      "In which year was {s} founded?",
-      "Which year saw the founding of {s}?"
+      "In what year was {s} established?"
     ],
     "height": [
       "How tall is {s}, in centimetres?",
       "What is the height of {s}, in centimetres?",
-      "How many centimetres does {s} measure?",
-      "How tall does {s} stand, in centimetres?",
-      "What height does {s} reach, in centimetres?",
-      "What does {s} measure, in centimetres?"
+      "How many centimetres does {s} measure?"
     ],
     "lives_in": [
       "In which city does {s} live?",
       "Which city is home to {s}?",
       "In which city does {s} dwell?",
-      "What is the home city of {s}?",
-      "Where does {s} live?",
-      "In what city does {s} live?",
-      "What city does {s} call home?"
+      "What is the home city of {s}?"
     ],
     "member_of": [
       "Which guild does {s} belong to?",
       "Which guild has {s} as a member?",
-      "Which guild has {s} joined?",
-      "What guild does {s} belong to?",
-      "To which guild does {s} belong?",
-      "Which guild counts {s} among its members?"
+      "Which guild has {s} joined?"
     ],
     "members": [
       "How many members does {s} have?",
       "What is the number of members of {s}?",
-      "How many fellows does {s} count?",
-      "How many members does {s} count?",
-      "How large is the membership of {s}?",
-      "How many people does {s} count as members?"
+      "How many fellows does {s} count?"
     ],
     "population": [
       "What is the population of {s}?",
       "How many people live in {s}?",
-      "How many souls does {s} count?",
-      "How many residents does {s} have?",
-      "How large is the population of {s}?",
-      "What is the number of people living in {s}?"
+      "How many souls does {s} count?"
     ]
   },
   "sentences": {

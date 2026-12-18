@@ -14,12 +14,12 @@ from functools import cache
 from docta_orchestrator.models.dates import undated
 from docta_orchestrator.models.keyword import KeywordModel
 from docta_orchestrator.models.templates import (
+    ASKED,
     CHAIN_LINKS,
     COMPARISON_WORDINGS,
     HEDGES,
     MENTIONS,
     OPENERS,
-    QUESTIONS,
     SENTENCES,
 )
 from docta_orchestrator.states import Evidence, Exit, Framing, Verdict
@@ -171,7 +171,7 @@ def needs(question: str) -> list[Need] | None:
             m = pattern(template).fullmatch(question)
             if m:
                 return [(m["s"], (pred,)), (m["o"], (pred,))]
-    for pred, templates in QUESTIONS.items():
+    for pred, templates in ASKED.items():
         for template in templates:
             m = pattern(template).fullmatch(question)
             if m:

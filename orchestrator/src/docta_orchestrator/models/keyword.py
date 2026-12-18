@@ -33,9 +33,23 @@ def capitalised_words(text: str) -> list[str]:
     return [w for w in re.findall(r"\b[A-Z][a-z]+\b", text) if w not in QUESTION_WORDS]
 
 
+# The question's own asking word is its first one: a later "which" or
+# "where" belongs to a chain's link ("the guild to which X belongs").
+_ASKING = re.compile(r"\b(which|what|who|where|how)\b(?: (is the (?:home|headquarters) city|\w+))?")
+
+
 def asked_kind(question: str) -> str:
-    """Only "which" and "who" ask for a name; every other question a number."""
-    return "name" if re.search(r"\b(?:which|who)\b", question.lower()) else "number"
+    """A name after "who", "where", "which" (but "which year") and "what
+    city", "what guild", "what is the home city"; a number otherwise."""
+    found = _ASKING.search(question.lower())
+    if not found:
+        return "number"
+    word, then = found.groups()
+    if word == "which":
+        return "number" if then == "year" else "name"
+    if word == "what":
+        return "name" if then in ("city", "guild") or (then or "").endswith(" city") else "number"
+    return "number" if word == "how" else "name"
 
 
 def _pick(sentence: str, kind: str, known: set[str]) -> str | None:

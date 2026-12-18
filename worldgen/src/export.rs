@@ -16,6 +16,7 @@ use serde_json::{Map, Value, json};
 pub fn seen_templates_json() -> String {
     let mut sentences = Map::new();
     let mut questions = Map::new();
+    let mut more = Map::new();
     let mut comparisons = Map::new();
     let mut links = Map::new();
     for pred in Pred::ALL {
@@ -24,8 +25,8 @@ pub fn seen_templates_json() -> String {
         let mut asked = question_phrasings(pred).seen.to_vec();
         // After the seen ones: the first stays what delex and realtext write.
         asked.extend(crate::what_names::form(pred));
-        asked.extend(crate::more_questions::forms(pred));
         questions.insert(key.clone(), json!(asked));
+        more.insert(key.clone(), json!(crate::more_questions::forms(pred)));
         if let Some(c) = comparison_phrasings(pred) {
             comparisons.insert(key.clone(), json!(c.seen));
         }
@@ -36,6 +37,10 @@ pub fn seen_templates_json() -> String {
     let all = json!({
         "sentences": Value::Object(sentences),
         "questions": Value::Object(questions),
+        // Apart from "questions": the real-text and delexicalised builders
+        // draw their seen questions there, and a recipe may not ask these
+        // (crate::more_questions). A rule reads both.
+        "more_questions": Value::Object(more),
         "comparisons": Value::Object(comparisons),
         "chain_links": Value::Object(links),
         // Copies and titles write these words too: never names either.

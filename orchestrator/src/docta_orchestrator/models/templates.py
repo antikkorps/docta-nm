@@ -14,6 +14,12 @@ _SEEN = json.loads((Path(__file__).with_name("templates_seen.json")).read_text(e
 
 SENTENCES: dict[str, list[str]] = _SEEN["sentences"]
 QUESTIONS: dict[str, list[str]] = _SEEN["questions"]
+# Three more wordings per predicate a recipe may ask (worldgen's
+# --question-weight). Apart from QUESTIONS: realtext and delex draw their seen
+# questions there, and must not write a wording the loop was not trained on.
+MORE_QUESTIONS: dict[str, list[str]] = _SEEN["more_questions"]
+# Every wording a seen question may take: what a rule must recognise.
+ASKED: dict[str, list[str]] = {p: ts + MORE_QUESTIONS[p] for p, ts in QUESTIONS.items()}
 # Every seen wording of a comparison, names first or last.
 COMPARISON_WORDINGS: dict[str, list[str]] = _SEEN["comparisons"]
 # The first one: delex and realtext questions write it, so the questions they
@@ -44,7 +50,7 @@ def _capitalised(template: str) -> set[str]:
 # are invented and spell none.
 TEMPLATE_WORDS: frozenset[str] = frozenset(
     w
-    for kind in (SENTENCES, QUESTIONS)
+    for kind in (SENTENCES, ASKED)
     for templates in kind.values()
     for t in templates
     for w in _capitalised(t)
@@ -73,7 +79,7 @@ SEEN_WORDS: frozenset[str] = frozenset(
     w.lower()
     for t in [
         *(t for ts in SENTENCES.values() for t in ts),
-        *(t for ts in QUESTIONS.values() for t in ts),
+        *(t for ts in ASKED.values() for t in ts),
         *(w for ws in COMPARISON_WORDINGS.values() for w in ws),
     ]
     for w in re.findall(r"[A-Za-z]+", re.sub(r"\{[so]\}", "", t))

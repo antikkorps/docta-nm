@@ -22,7 +22,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
   population of {s}?", "What guild does {s} belong to?"). No added wording is
   `val`'s or `ood`'s, which do not change; no source moves. 0, the default,
   asks none. The loop of record does not set it yet
-  (`experiments/question-wordings`).
+  (`experiments/question-wordings`). The rules read them from a list of
+  their own (`more_questions` in the seen templates), so the real-text and
+  delexicalised question builders keep drawing from the three first.
 - **Day and month questions** (worldgen, `--date-part-weight`): every
   question about a dated sentence asked the year, and on some seeds the
   cores gave the day for it ("23rd August 1947", answer 23;
@@ -183,6 +185,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Fixed
 
+- **Name or number, read from the question's own asking word**
+  (orchestrator, rule models): the rule called a question a name question
+  when it held "which" or "who" anywhere, so a two-hop number question whose
+  link says "the guild to which ..." or "the city in which ..." was read as
+  asking a name, and "What is the home city of {s}?" as asking a number. The
+  first asking word now decides. The scores of the rule models on chains
+  move with it; no core is concerned.
 - **False claims are written as true sentences are** (worldgen): a false
   claim took a shared frame as often as a true sentence, but never a common
   form (vocabulary step 1), so that form marked the true side of a
