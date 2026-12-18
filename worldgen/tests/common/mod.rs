@@ -4,6 +4,7 @@
 
 pub mod fits;
 pub mod held;
+pub mod parts;
 pub mod seal;
 
 use docta_worldgen::corpus::excluded_names;
@@ -27,6 +28,7 @@ pub const DEFAULT: Options = Options {
     verbal_weight: 0.0,
     date_weight: 0.0,
     what_weight: 0.0,
+    part_weight: 0.0,
 };
 
 /// Worlds without traps.

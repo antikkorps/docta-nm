@@ -61,6 +61,12 @@
       "Tell me which has the larger population: {s} or {o}?"
     ]
   },
+  "date_part_questions": [
+    "On what day of the month was {s} born?",
+    "In what month was {s} born?",
+    "On what day of the month was {s} founded?",
+    "In what month was {s} founded?"
+  ],
   "dates": [
     "{m} {d}, {y}",
     "{d} {m} {y}",
