@@ -120,3 +120,39 @@ scores do not see it; it is a limit of train, not of the measure.
 
 Test now holds questions earlier tours did not: test scores of this tour
 are not comparable with theirs as a whole, only part by part.
+
+## The reference, now read (2026-12-18 10:16)
+
+The what-names tour is read (`experiments/what-names/PREDICTIONS.md`). On
+val, core_read, five seeds: dated retrieve 69.8; year asked on a sentence
+with a day 42.3 right (75.7, 41.4, 42.3, 33.3, 61.3), the day answered on
+42.3 % of these questions; month and year only 97.3. The predictions above
+keep their thresholds; "now" reads with these numbers.
+
+## Launch note (2026-12-18 10:16)
+
+Code: `day-questions` 2ff2e38 (`just test` on the Ryzen: 720 passed, 7
+skipped). Data built on the Mac 09:01 to 10:07; the run stopped at the sums
+check as expected. val and ood are identical byte for byte to the what-names
+tour's; label, pairs, twins and worlds differ for train and test only, and
+the new sums are recorded in 2ff2e38.
+
+The built data, read before any training:
+
+| | train | test |
+|---|---|---|
+| day questions | 357, of which 111 without an answer | 39, of which 8 |
+| month questions | 471, of which 135 without an answer | 62, of which 29 |
+| answerable ones whose answer is the date's and stands once in the required source | 582 of 582 | 64 of 64 |
+| under a trap | 0 | 0 |
+| year-form one-hop questions left | 6 198 (2 074 without an answer) | 778 (276) |
+
+Without an answer: 30 % of the part questions in train, 33 % of the year
+ones. Test holds 31 answerable day questions and 33 month ones: prediction 7
+is read knowing one question weighs 3 points.
+
+Calibration as written, with two precisions: the Evaluate cores are the
+what-names tour's (the reference), epoch 8, same seed; the val loops run on
+the Ryzen (code 2ff2e38, val by checksum `7fec2da1…`), each handed over as
+soon as its Read core is trained on the Mac. C1 is read against the same
+three seeds of the reference: 75.7, 41.4, 42.3 (median 42.3).
