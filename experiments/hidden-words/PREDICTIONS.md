@@ -92,3 +92,13 @@ What this says: hiding words steadies the reading of an unseen relation
 phrase, which was the weakness treated. It does not steady the pronoun
 sentences, which are a separate weakness with its own treatment to
 design.
+
+A closer look at that family (the guild, seed 3, 54 examples): the
+sentences that open with the pronoun ("She can be listed with G as the
+guild", "It ...") are read right, 19 of 20 with or without hidden words.
+The wrong answers sit in the sentences that close with it ("G is guild to
+her"): the core then reads another guild, stated in another excerpt by
+the same phrase about someone else. The reference core reads these right
+on most examples, the arm's core on few; on other seeds and wordings the
+order is reversed. So the pronoun that closes a sentence, with the same
+phrase nearby about another person, is the case to treat.
