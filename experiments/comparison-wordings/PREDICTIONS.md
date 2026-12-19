@@ -67,8 +67,8 @@ predicate (here for an elevation):
 
 - "Now, is it {s} or {o} that lies higher, would you say?": the names
   before what is compared, and words after it;
-- "My question is about {s} or {o}: which lies higher?": the names far
-  inside a sentence that ends as a seen one does;
+- "My question concerns {s} or {o}: which one lies higher?": the names far
+  inside the sentence, what is compared after a colon;
 - "One lies higher, {s} or {o}: which?": what is compared first, the
   asking word last.
 
@@ -104,8 +104,16 @@ The wordings above are the third set. What the reviews of the diff found:
   mark, and ood would be judged on a near twin. Every added wording now has
   at least three words before the first name, and from the first name on
   none has val's or ood's structure (both tested, with the repository's
-  own notion of a structure). The second wording ends as seen wording 2
-  does ("{s} or {o}: which lies higher?"), which train already showed.
+  own notion of a structure). The second wording ends nearly as seen
+  wording 2 does ("{s} or {o}: which lies higher?"), which train already
+  showed.
+- **A question must fit no other comparison's template.** "My question
+  concerns {s} or {o}: which lies higher?" fitted seen wording 2 with "My
+  question concerns Varnelle" as its first name, and the rules read it so;
+  "about" in its place was a hedge word of the sources. Two guards of the
+  repository caught them; the wording says "concerns" and "which one", and
+  a test of the step now keeps every added wording from fitting another
+  comparison.
 - **"does ... lie" for "lies" would have changed the search.** The search
   reads the question's own words and does not stem: one wording of three
   predicates would have found other excerpts. The added wordings keep the
