@@ -45,7 +45,7 @@ def test_a_twin_takes_its_original_s_lead_and_close():
     )
 
 
-def test_a_clause_opening_on_its_subject_keeps_the_capital_after_a_lead():
+def test_the_form_is_said_around_the_template_before_the_name_goes_in():
     e = example("Question: in what year was Varnelle founded?", "1432", ("s1",), [hit(S_SAME)])
     [twin] = twins_of(e, [r for r in RECORDS if r.get("question_id") != "t1"] + FORMED[2:])
     assert twin.question == "Question: Varnelle has how many people?"
@@ -54,3 +54,8 @@ def test_a_clause_opening_on_its_subject_keeps_the_capital_after_a_lead():
 def test_a_held_form_is_not_passed_on():
     said = "In what year was Varnelle founded, I am curious?"
     assert twin_of(said) == "How many people live in Varnelle?"
+
+
+def test_a_comparison_s_twin_takes_the_form_held_before_the_option():
+    said = "Tell me which was founded earlier: Varnelle or Brask, please? Varnelle"
+    assert twin_of(said) == "How many people live in Varnelle, please?"

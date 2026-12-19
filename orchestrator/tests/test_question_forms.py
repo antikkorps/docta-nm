@@ -10,7 +10,7 @@ import pytest
 from docta_orchestrator.jsonl import read_records
 from docta_orchestrator.models.decompose import split_chain
 from docta_orchestrator.models.keyword import asked_kind, capitalised_words, compared
-from docta_orchestrator.models.question_forms import bare
+from docta_orchestrator.models.question_forms import bare, form, said
 from docta_orchestrator.models.rule_evaluate import needs
 from test_rule_templates import reached
 
@@ -54,20 +54,41 @@ def test_the_option_after_the_mark_stays():
     assert bare(said) == "Tell me which lies higher: Varnelle or Brask? Brask"
 
 
+def test_a_template_is_said_in_a_form_as_worldgen_says_it():
+    asked = "How many inhabitants does {s} have?"
+    assert said(asked, ("", "?")) == asked
+    assert said(asked, ("I wonder: ", ", please?")) == (
+        "I wonder: how many inhabitants does {s} have, please?"
+    )
+    assert said("{s} has how many inhabitants?", ("Question: ", "?")) == (
+        "Question: {s} has how many inhabitants?"
+    )
+    wondered = "I wonder whether {s} or {o} lies higher: which one?"
+    assert said(wondered, ("Question: ", "?")) == "Question: " + wondered
+
+
+def test_the_form_of_a_question_is_read_with_an_option_after_the_mark():
+    assert form("Question: Varnelle or Brask: which lies higher, kindly? Brask") == (
+        "Question: ",
+        ", kindly?",
+    )
+    assert form("I wonder whether Varnelle or Brask lies higher: which one? Brask") == ("", "?")
+
+
 def test_a_held_form_is_not_read_off():
     """`bare` leaves val's and ood's own forms where they are. `needs` then
     knows no question whose clause has words at both ends; around a clause
     ending on a name the loose match would take the form into the name, which
     no split writes: val and ood say their own clauses only (the corpus test
     below), and worldgen checks no held form holds a seen one."""
-    for said in (
+    for text in (
         "Please, my question: how many inhabitants does Varnelle have?",
         "How many inhabitants does Varnelle have, I am curious?",
         "I am asking you: how many inhabitants does Varnelle have?",
         "How many inhabitants does Varnelle have, answer me?",
     ):
-        assert bare(said) == said
-        assert needs(said) is None
+        assert bare(text) == text
+        assert needs(text) is None
 
 
 def test_every_formed_seen_question_needs_exactly_its_facts(corpus):
@@ -107,11 +128,11 @@ def test_a_form_changes_neither_the_kind_asked_nor_the_chain_read(corpus):
     included: what they read must be what the bare question gives."""
     formed = [q["text"] for q in questions(corpus, "train") if bare(q["text"]) != q["text"]]
     assert len(formed) > 100
-    for said in formed:
-        assert asked_kind(said) == asked_kind(bare(said)), said
-        chain, asked = split_chain(said), split_chain(bare(said))
-        assert (chain is None) == (asked is None), said
+    for text in formed:
+        assert asked_kind(text) == asked_kind(bare(text)), text
+        chain, asked = split_chain(text), split_chain(bare(text))
+        assert (chain is None) == (asked is None), text
         if chain and asked:
-            # The second hop is asked in the form the question was said in.
-            assert (chain.link, chain.subject) == (asked.link, asked.subject), said
-            assert bare(chain.outer) == asked.outer, said
+            # The second hop is asked in the form the question was text in.
+            assert (chain.link, chain.subject) == (asked.link, asked.subject), text
+            assert bare(chain.outer) == asked.outer, text

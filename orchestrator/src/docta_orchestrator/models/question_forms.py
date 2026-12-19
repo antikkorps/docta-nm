@@ -28,8 +28,9 @@ def bare(question: str) -> str:
 
 def said(template: str, form: Form) -> str:
     """A bare template in a form, as worldgen says it: after a lead the
-    first word loses its capital, unless it is the subject or "I"."""
+    first word loses its capital, unless it is "I" (a subject's slot has
+    none to lose)."""
     lead, close = form
-    named = template.startswith(("{s}", "I "))
-    body = template[:-1] if not lead or named else template[:1].lower() + template[1:-1]
+    keeps = not lead or template.startswith("I ")
+    body = template[:-1] if keeps else template[:1].lower() + template[1:-1]
     return f"{lead}{body}{close}"
