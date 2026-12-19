@@ -132,13 +132,15 @@ different structures, and its swing can be read structure by structure.
 6. The option in the loop of record and the full tour: every core, five
    seeds, the loop.
 
-## Open, for Franck
+## Decided (Franck, 2026-12-19)
 
-1. How many forms: ten leads and six closes (proposal), or more?
-2. Do val and ood also hold a lead and a close of their own (proposal:
-   yes)?
-3. Today's val and ood wordings stay as their clauses (proposal: yes, to
-   keep earlier scores readable), or are they redrawn?
+1. More forms than the first ten leads and six closes. The lists grow under
+   the same guards; the first arm runs on ten and six.
+2. val and ood each hold a lead and a close of their own.
+3. Today's val and ood wordings stay as their clauses, so earlier scores
+   stay readable.
 4. A polite or wordy question finds its sources less well, by the search
-   alone. The grammar avoids it by its choice of words. Treating it in the
-   search belongs to the exchange track: now, or after the grammar?
+   alone. Treated after the grammar, or beside it provided the measures tell
+   which of the two failed: `reach.py` reads the search (does the question
+   reach Read's examples), `by_form.py` reads Read (is a question that got
+   its excerpts answered).
