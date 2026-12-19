@@ -70,17 +70,24 @@ Every clause and every form is seen in train; not all their pairings are.
 - **Use a hedge, an opener or a month** of the sources.
 - **Part the two options** of a comparison.
 - **Change the words of the clause** ("lie" for "lies").
+- **Lower a first word that is no common word**: a name, or "I".
+- **Echo its clause** ("I wonder: I wonder whether ...").
 
 ## Sealed sets
 
 As for sentences (`grammar.rs`):
 
-- ood: its own clause in every form, and one (clause, form) pairing in
-  four of the seen clauses.
+- ood: its own clause in every form.
 - val: its own clause in every form.
-- Proposal: one lead and one close are also kept from train and split
-  between val and ood, so each judges a form never read as well as a
-  pairing never read.
+- One lead and one close are also kept from train for val, and one of each
+  for ood, so each judges a form never read beside a clause never read.
+  They are made of the seen forms' words in an order of their own
+  ("Please, my question: ", ", I am curious?"): a core learns its words
+  from train only, and a word train never says would test vocabulary, not
+  the form.
+- No (clause, form) pairing of a seen clause is held for ood: ood asks only
+  its own clauses, so every pairing it says is already unseen, and asking
+  a seen clause there would break its seal.
 
 val's score on a predicate is then a rate over some 75 questions of
 different structures, and its swing can be read structure by structure.
@@ -98,6 +105,10 @@ different structures, and its swing can be read structure by structure.
   question mark; a close ends on the question mark, so that stays true.
 - **Determinism**: the forms have their own stream and a weight
   (`--question-form-weight`); 0 writes today's questions, byte for byte.
+- **Read's twins** (`read_twins.py`): they draw uniformly over the
+  templates train says, so with forms nearly every twin would be formed
+  where half the questions are. They draw the clause, then a form at the
+  questions' rate; settled before the first arm.
 - **Schema**: `template` already carries the wording that wrote a question.
   No new field; v3 stays.
 
