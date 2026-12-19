@@ -102,3 +102,57 @@ the same phrase about someone else. The reference core reads these right
 on most examples, the arm's core on few; on other seeds and wordings the
 order is reversed. So the pronoun that closes a sentence, with the same
 phrase nearby about another person, is the case to treat.
+
+## Reading: H-sentences (0.25), seeds 2 and 3
+
+Kept cores are epoch 3 on both seeds. Val's exact answer: 87.2 and 87.1.
+
+- **H1 missed.** The seat where the source does not echo the question:
+  98.6 and 96.3, for 97 asked on both seeds.
+- **H2 missed.** Seed 3 at epoch 2: the guild at 60.9, the seat at 89.9.
+  Seed 2 holds (97.3 and 97.4).
+- **H3 held.** At epoch 3 every cell is within 1.1 points of the
+  reference or above.
+
+Hiding whole sentences helps the seat less than hiding words and leaves
+the dips between epochs. The arm stops here.
+
+## Five seeds: H-words (0.2)
+
+No arm held H1 to H3 as written: H-words missed H3 by 0.1 point on one
+cell of thirty, and the reading by wording puts that loss in the pronoun
+family, which swings with the seed in the reference too. Lowering the
+share is therefore not what the reading calls for; what is not known is
+whether two seeds told the truth. So H-words is run on seeds 1, 4 and 5,
+and the reference (same data, same recipe, nothing hidden) on the same
+three, alternating, so that each seed has its pair. Five seeds in all
+with seeds 2 and 3 above. Written before the runs:
+
+- **F1.** The arm's kept core reads the seat where the source does not
+  echo the question at 97 or above on each of the five seeds.
+- **F2.** The arm's lowest bare one-hop wording is at 90 or above at
+  epochs 2 and 3 on each seed.
+- **F3.** At epoch 3, each of the nine one-hop wordings and the six
+  comparisons, bare, is at 97 or above on each seed of the arm (the two
+  seeds read gave 97.9 at the lowest).
+- **F4.** The reference misses F1 or F2 on at least two of the five
+  seeds; otherwise the arm treats what was rare.
+- **F5.** The median of val's exact answer over five seeds is not lower
+  in the arm than in the reference by more than 0.5 point.
+
+The pronoun family (no sentence names both the subject and the answer) is
+reported apart for the seat, the home and the guild, on each core, with
+no prediction: it is the next weakness, and these ten cores are its
+first measure.
+
+What follows:
+
+- F1 to F5 hold: hidden words at 0.2 is proposed for Read's recipe, and
+  the full tour to Franck.
+- F1 or F2 missed on a seed: the cause is read on that seed (by sentence,
+  by epoch) before anything else.
+- F3 missed only in cells where the pronoun family explains the loss:
+  the option is still proposed, with that said, and the pronoun treatment
+  comes first in line.
+- F4 missed: the arm's gain is not shown; it is not proposed on this
+  evidence.
