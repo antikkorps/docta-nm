@@ -3,8 +3,8 @@
 
 use super::{DEFAULT, corpora_in};
 use docta_worldgen::corpus::{Corpus, Options, Question};
-use docta_worldgen::question_forms::{CLOSES, LEADS, formed};
-use docta_worldgen::split::Split;
+use docta_worldgen::question_forms::{closes, formed, leads};
+use docta_worldgen::split::{Split, Wording};
 use std::collections::BTreeSet;
 
 /// The loop of record's steps, the added wordings, and this one.
@@ -33,10 +33,10 @@ pub const BEFORE: Options = Options {
 pub type Form = (Option<&'static str>, Option<&'static str>);
 
 /// The (lead, close) `said` was said in, read back by saying the question
-/// it was (`clause`) in every form: none, or exactly one.
-pub fn form_of(said: &Question, clause: &Question) -> Option<Form> {
-    let closes = || std::iter::once(None).chain(CLOSES.iter().copied().map(Some));
-    let leads = std::iter::once(None).chain(LEADS.iter().copied().map(Some));
+/// it was (`clause`) in every form of `wording`: none, or exactly one.
+pub fn form_of(said: &Question, clause: &Question, wording: Wording) -> Option<Form> {
+    let closes = || std::iter::once(None).chain(closes(wording).into_iter().map(Some));
+    let leads = std::iter::once(None).chain(leads(wording).into_iter().map(Some));
     let mut found = leads
         .flat_map(|l| closes().map(move |c| (l, c)))
         .filter(|(l, c)| l.is_some() || c.is_some())

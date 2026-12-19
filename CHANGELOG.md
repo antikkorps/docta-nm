@@ -21,8 +21,10 @@ lines under a new version, and its GitHub Release carries the reference scores.
   questions, of every shape, answerable or not, is now said in a form: one
   of ten leads before it ("I wonder: ", "My question: "), one of six closes
   after it (", please?", ", your guess?"), or both. The question keeps its
-  words; no form writes a word a source writes; `val` and `ood` take none
-  yet; no source moves. 0, the default, writes none. Until the rules strip
+  words; no form writes a word a source writes; `val` and `ood` say the
+  seen forms around their own held wordings, and each a lead and a close
+  no other split says ("Quick question: ", ", you reckon?"; "Help me out: ",
+  ", answer me?"); no source moves. 0, the default, writes none. Until the rules strip
   a seen form (a later step), they read part of a form as a name, and the
   twins drawn from train's templates are said in forms more often than its
   questions: the weight stays 0 in the loop of record. First step of

@@ -253,9 +253,9 @@ mod tests {
     /// A question's leads and closes bring words too ("wonder", "kindly").
     #[test]
     fn no_name_spells_a_word_of_a_question_form() {
-        let forms = crate::question_forms::LEADS
-            .iter()
-            .chain(&crate::question_forms::CLOSES);
+        use crate::question_forms::{CLOSES, LEADS, OOD_CLOSE, OOD_LEAD, VAL_CLOSE, VAL_LEAD};
+        let held = [VAL_LEAD, VAL_CLOSE, OOD_LEAD, OOD_CLOSE];
+        let forms = LEADS.iter().chain(&CLOSES).chain(&held);
         for w in forms
             .flat_map(|t| t.split(|c: char| !c.is_ascii_alphabetic()))
             .map(str::to_ascii_lowercase)

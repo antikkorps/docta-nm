@@ -10,7 +10,7 @@ mod common;
 use common::forms::{form_of, pairs};
 use docta_worldgen::corpus::{Primitive, Question};
 use docta_worldgen::question_forms::{CLOSES, LEADS, formed};
-use docta_worldgen::split::Split;
+use docta_worldgen::split::{Split, Wording};
 use std::collections::BTreeSet;
 
 /// A clause in a form, as (text, template).
@@ -99,7 +99,12 @@ fn a_form_is_said_around_the_question_as_it_was_asked() {
                 total += 1;
                 if qa.text != qb.text {
                     moved += 1;
-                    assert!(form_of(qa, qb).is_some(), "{} became {}", qb.text, qa.text);
+                    assert!(
+                        form_of(qa, qb, Wording::Seen).is_some(),
+                        "{} became {}",
+                        qb.text,
+                        qa.text
+                    );
                     assert!(qa.text.ends_with('?'), "{}", qa.text);
                     // Read apart from `formed`: all but the first letter
                     // and the mark, as they were.
@@ -124,7 +129,7 @@ fn every_shape_takes_every_form() {
     let mut shapes = BTreeSet::new();
     for (a, b) in pairs(Split::Train, 600) {
         for (qa, qb) in a.questions.iter().zip(&b.questions) {
-            let Some((lead, close)) = form_of(qa, qb) else {
+            let Some((lead, close)) = form_of(qa, qb, Wording::Seen) else {
                 continue;
             };
             shapes.insert((qa.shape.as_str(), qa.answer.is_some()));
@@ -153,15 +158,5 @@ fn two_runs_say_the_same_forms() {
     let again = pairs(Split::Train, 100);
     for ((a, _), (b, _)) in pairs(Split::Train, 100).iter().zip(&again) {
         assert_eq!(a.questions, b.questions);
-    }
-}
-
-#[test]
-fn val_and_ood_do_not_move() {
-    for split in [Split::Val, Split::Ood] {
-        for (a, b) in pairs(split, 200) {
-            assert_eq!(a.sources, b.sources);
-            assert_eq!(a.questions, b.questions);
-        }
     }
 }

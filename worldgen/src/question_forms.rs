@@ -11,8 +11,8 @@
 //!
 //! A form writes no word a source writes: the search reads the question's
 //! own words, and a word of the sources would bring other excerpts
-//! (docs/design-question-grammar.md). val and ood take none here; 0 writes
-//! none.
+//! (docs/design-question-grammar.md). val and ood say the seen forms and a
+//! lead and a close of their own; 0 writes none.
 
 use crate::corpus::Question;
 use crate::split::Wording;
@@ -42,6 +42,33 @@ pub const CLOSES: [&str; 6] = [
     ", your guess?",
     ", kindly?",
 ];
+
+/// val's own lead and close, and ood's: said by no other split, so each
+/// judges a form never read beside its clause never read.
+pub const VAL_LEAD: &str = "Quick question: ";
+pub const VAL_CLOSE: &str = ", you reckon?";
+pub const OOD_LEAD: &str = "Help me out: ";
+pub const OOD_CLOSE: &str = ", answer me?";
+
+/// The leads a split of this wording says: the seen ones, then its own.
+pub fn leads(wording: Wording) -> Vec<&'static str> {
+    let own = match wording {
+        Wording::Seen => None,
+        Wording::ValHeld => Some(VAL_LEAD),
+        Wording::OodHeld => Some(OOD_LEAD),
+    };
+    LEADS.iter().copied().chain(own).collect()
+}
+
+/// The closes a split of this wording says: the seen ones, then its own.
+pub fn closes(wording: Wording) -> Vec<&'static str> {
+    let own = match wording {
+        Wording::Seen => None,
+        Wording::ValHeld => Some(VAL_CLOSE),
+        Wording::OodHeld => Some(OOD_CLOSE),
+    };
+    CLOSES.iter().copied().chain(own).collect()
+}
 
 /// A question (its text and its template) led by `lead` and closed by
 /// `close`, where given. After a lead the question no longer opens the
@@ -94,30 +121,33 @@ fn echoes(lead: &str, close: &str) -> bool {
     own(lead).iter().any(|w| closing.contains(w))
 }
 
-/// Every form: a lead alone, a close alone, and each pair that does not
-/// stutter.
-fn forms() -> Vec<(Option<&'static str>, Option<&'static str>)> {
-    let leads = LEADS.iter().map(|l| (Some(*l), None));
-    let closes = CLOSES.iter().map(|c| (None, Some(*c)));
-    let pairs = LEADS.iter().flat_map(|l| {
-        CLOSES
+type Form = (Option<&'static str>, Option<&'static str>);
+
+/// Every form of a wording: a lead alone, a close alone, and each pair that
+/// does not stutter.
+fn forms(wording: Wording) -> Vec<Form> {
+    let (leads, closes) = (leads(wording), closes(wording));
+    let alone = leads.iter().map(|l| (Some(*l), None));
+    let closing = closes.iter().map(|c| (None, Some(*c)));
+    let pairs = leads.iter().flat_map(|l| {
+        closes
             .iter()
             .filter(move |c| !echoes(l, c))
             .map(move |c| (Some(*l), Some(*c)))
     });
-    leads.chain(closes).chain(pairs).collect()
+    alone.chain(closing).chain(pairs).collect()
 }
 
-/// Says a share `weight` of the seen questions in a form. Both coins are
+/// Says a share `weight` of the questions in a form of their wording. Both coins are
 /// asked for every question, so one question's form never depends on
 /// whether another took one. A lead or a close that echoes the clause is
 /// left out; the question may then stay bare.
 pub fn apply(world_seed: u64, questions: &mut [Question], (weight, wording): (f64, Wording)) {
-    if weight <= 0.0 || wording != Wording::Seen {
+    if weight <= 0.0 {
         return;
     }
     let mut rng = ChaCha8Rng::seed_from_u64(world_seed ^ STREAM);
-    let all = forms();
+    let all = forms(wording);
     for q in questions.iter_mut() {
         let (taken, which) = (rng.random_bool(weight), rng.random_range(0..all.len()));
         if taken {
