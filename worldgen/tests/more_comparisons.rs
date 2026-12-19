@@ -133,7 +133,7 @@ fn no_wording_takes_a_held_structure_or_its_places() {
         for held in [c.val_held, c.held_out] {
             for text in three {
                 assert_ne!(skeleton(text), skeleton(held), "{text}");
-                assert!(lead(text) >= lead(held) + 1, "{text} against {held}");
+                assert!(lead(text) > lead(held), "{text} against {held}");
                 assert!(lead(text) >= 3, "{text}");
             }
         }
