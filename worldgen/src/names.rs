@@ -232,6 +232,24 @@ mod tests {
         }
     }
 
+    /// The added comparison wordings bring words too ("Compare").
+    #[test]
+    fn no_name_spells_a_word_of_an_added_comparison_when_they_are_asked() {
+        let forms = crate::model::Pred::ALL
+            .into_iter()
+            .filter_map(crate::more_comparisons::forms)
+            .flatten();
+        let on = crate::more_comparisons::WORDS;
+        for w in forms
+            .flat_map(|t| t.split(|c: char| !c.is_ascii_alphabetic()))
+            .map(str::to_ascii_lowercase)
+            .filter(|w| (4..=12).contains(&w.len()))
+        {
+            let excluded = !is_allowed(&w) || on.contains(&w.as_str());
+            assert!(!spellable(&w, 0) || excluded, "a name could spell {w:?}");
+        }
+    }
+
     #[test]
     fn no_name_spells_an_opener_word_when_openers_are_on() {
         let words = crate::openers::OPENERS

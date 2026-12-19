@@ -55,6 +55,7 @@ pub fn generate<R: Rng>(
         wording,
         what_weight: opts.what_weight,
         question_weight: opts.question_weight,
+        comparison_weight: opts.comparison_weight,
     };
     let ctx = Ctx::new(world, sources, hidden, how);
     let mut shapes = vec![Primitive::Retrieve, Primitive::Compare];
@@ -124,6 +125,8 @@ pub struct Asking {
     pub what_weight: f64,
     /// crate::more_questions.
     pub question_weight: f64,
+    /// crate::more_comparisons.
+    pub comparison_weight: f64,
 }
 
 struct Ctx<'a> {
@@ -141,6 +144,8 @@ struct Ctx<'a> {
     whats: RefCell<crate::what_names::Draws>,
     // The added wordings' own stream (crate::more_questions), likewise.
     mores: RefCell<crate::more_questions::Draws>,
+    // The added comparison wordings' own stream (crate::more_comparisons).
+    versus: RefCell<crate::more_comparisons::Draws>,
 }
 
 impl<'a> Ctx<'a> {
@@ -165,6 +170,10 @@ impl<'a> Ctx<'a> {
             mores: RefCell::new(crate::more_questions::Draws::new(
                 world.seed,
                 how.question_weight,
+            )),
+            versus: RefCell::new(crate::more_comparisons::Draws::new(
+                world.seed,
+                how.comparison_weight,
             )),
         }
     }
@@ -204,6 +213,16 @@ impl<'a> Ctx<'a> {
             answer: render(self.world, &f.obj),
             facts: vec![f],
         })
+    }
+
+    /// The seen comparison in an added wording (crate::more_comparisons),
+    /// when a draw of that stream takes one.
+    fn recompared(&self, pred: Pred, a: &str, b: &str) -> Option<Written> {
+        if self.wording != Wording::Seen {
+            return None;
+        }
+        let form = self.versus.borrow_mut().pick(pred)?;
+        Some(templates::compared(form, a, b))
     }
 
     /// The seen question in a form of its own stream, when a draw takes it:
@@ -250,8 +269,10 @@ impl<'a> Ctx<'a> {
         }
         let (na, nb) = (name(self.world, &a.subj), name(self.world, &b.subj));
         let winner = if first_wins(a, b) { na } else { nb };
-        let text =
+        // Drawn either way, so the seen wordings stay where they were.
+        let drawn =
             templates::comparison(a.pred, na, nb, self.wording, &mut *self.picks.borrow_mut());
+        let text = self.recompared(a.pred, na, nb).unwrap_or(drawn);
         Some(Draft {
             shape: Primitive::Compare,
             text,

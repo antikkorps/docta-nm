@@ -62,6 +62,10 @@ pub struct Options {
     /// one of their predicate's added wordings (crate::more_questions); 0
     /// asks none, and moves no other draw. val and ood never take it.
     pub question_weight: f64,
+    /// Share of train's and test's comparisons asked in one of their
+    /// predicate's added wordings (crate::more_comparisons); 0 asks none,
+    /// and moves no other draw. val and ood never take it.
+    pub comparison_weight: f64,
 }
 
 /// Words a name never spells in this run: those the common forms, the
@@ -84,6 +88,9 @@ pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
     }
     if opts.question_weight > 0.0 {
         words.extend(crate::more_questions::WORDS);
+    }
+    if opts.comparison_weight > 0.0 {
+        words.extend(crate::more_comparisons::WORDS);
     }
     words
 }

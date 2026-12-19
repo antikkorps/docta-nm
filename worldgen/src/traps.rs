@@ -96,6 +96,8 @@ fn swap_slot<R: Rng>(
         wording: ground.writing.wording,
         what_weight: ground.what_weight,
         question_weight: ground.question_weight,
+        // A trap gives back a one-hop question, never a comparison.
+        comparison_weight: 0.0,
     };
     let Some(mut fresh) = ask::fresh_retrieve(world, sources, hidden, how, asked, rng) else {
         return false;

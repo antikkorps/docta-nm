@@ -78,6 +78,11 @@ pub fn comparison<R: Rng>(
     written(pick(phrasings, wording, picks), a, b)
 }
 
+/// `template` comparing `a` and `b`.
+pub fn compared(template: &'static str, a: &str, b: &str) -> Written {
+    written(template, a, b)
+}
+
 /// A name as the subject of a question: the template is just `{s}`.
 pub fn named(name: &str) -> Written {
     written("{s}", name, "")

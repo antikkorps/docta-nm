@@ -84,6 +84,12 @@ struct Args {
     /// default, asks none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     question_weight: f64,
+    /// Share of train's and test's comparisons asked in one of three more
+    /// wordings of their predicate ("Is it {s} or {o} that lies higher?"),
+    /// so a comparison is not known by three sentences. 0, the default,
+    /// asks none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    comparison_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -146,6 +152,7 @@ fn main() -> ExitCode {
             what_weight: args.what_weight,
             part_weight: args.date_part_weight,
             question_weight: args.question_weight,
+            comparison_weight: args.comparison_weight,
         },
     };
     match write(&cfg, &args.out) {

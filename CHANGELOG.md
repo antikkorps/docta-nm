@@ -13,6 +13,16 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Three more wordings per comparison** (worldgen, `--comparison-weight`):
+  each comparison was asked in three sentences in train and in a fourth in
+  `val`, where a Read core read the first option named whichever was asked,
+  or another number about the asked one (`experiments/comparison-wordings`).
+  A share of train's and test's comparisons, answerable or not, now takes
+  one of three added wordings of its predicate ("Does {s} or {o} lie
+  higher?", "Is it {s} or {o} that is taller?", "Compare {s} and {o}: which
+  was founded earlier?"). The two names keep their order; no added wording
+  is `val`'s or `ood`'s, which do not change; no source moves. 0, the
+  default, asks none.
 - **Three more wordings per question** (worldgen, `--question-weight`): each
   predicate was asked in three sentences in train and in a fourth in `val`,
   whose score swung by tens of points from one epoch to the next
