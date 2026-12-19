@@ -268,3 +268,26 @@ there; what is missing is its hold on a sentence never read.
 
 Exploratory, with no prediction: the arm is run on seeds 1, 4 and 5 too,
 to count on five seeds how often a val wording is under 85 at epoch 3.
+
+### Five seeds, exploratory (2026-12-19 14:23)
+
+Seeds 1, 4 and 5 trained on the same data. val exact answer at epoch 3,
+and the one-hop and comparison wordings of val under 85, against the
+date-roles arm (neither set of added wordings):
+
+| seed | exact answer, date roles | exact answer, both sets of wordings | under 85 at epoch 3, date roles | under 85 at epoch 3, both sets |
+|---|---|---|---|---|
+| 1 | 87.0 | 85.4 | 0 | 1 (guild 78) |
+| 2 | 83.2 | 85.8 | 3 | 1 (guild 84) |
+| 3 | 75.7 | 85.2 | 4 | 3 (lies higher 72, founded earlier 84, seat 82) |
+| 4 | 83.4 | 84.2 | 1 | 1 (guild 28) |
+| 5 | 82.3 | 85.6 | 3 | 2 (lies higher 58, seat 79) |
+
+- The spread of val exact answer at epoch 3 goes from 11.3 points (75.7 to
+  87.0) to 1.6 (84.2 to 85.8); the median from 83.2 to 85.4.
+- The swing stays. Every seed has a val wording under 85 at epoch 3, and
+  within a seed a wording moves by up to 82 points between two epochs
+  (guild on seed 1: 17, 99, 78; guild on seed 4: 98, 98, 28).
+
+Variety narrows the result and does not make one unseen sentence safe:
+six wordings per question are not a grammar.
