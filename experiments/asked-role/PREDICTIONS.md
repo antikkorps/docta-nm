@@ -23,9 +23,10 @@ of which a wording moves.
 
 One change, in how Read's input is written (`fit_read --asked-role`): the
 words of the option named after the question mark are the token `<asked>`,
-in the question and in the excerpts, whatever rank their place gave them.
-The other option keeps its rank. A question with nothing after its question
-mark reads exactly as before (tested). The option is chosen by code: the
+in the question and in the excerpts. The asked option takes no rank, so
+the other one is ranked first whichever was named first: no token tells
+their order any more. A question with nothing after its question mark
+reads exactly as before (tested). The option is chosen by code: the
 loop asks each option in turn; no ground truth enters.
 
 Same data as the comparison-wordings arm, byte for byte (its `twins`
@@ -34,17 +35,37 @@ on the same seed.
 
 ## Predictions
 
-- **A1.** On each kept core, `diagnose.py` finds at most 2 % of "other
-  option" for every comparison wording and both places.
+- **A1.** On each kept core (the epoch of best val exactness, whichever it
+  is), `diagnose.py` finds at most 2 % of "other option" for each of val's
+  six comparisons and both places. It is run from the arm's own commit: an
+  older one would serve the core without its role, and say nothing.
 - **A2.** Each of val's six comparison wordings is at 90 or more at epochs
   2 and 3, on both seeds. (Reference: seed 3 at epoch 3 has 71.6 and 83.6.)
-- **A3.** val exact answer at epoch 3 is 85 or more on both seeds
-  (reference: 85.8 and 85.2).
 
-Epoch 1 is reported, not predicted: the other way of failing (another
-number about the asked option) is not treated here. Nor are the guild and
-the seat, whose val wordings swing for another reason; that is the
-question grammar's work.
+Reported, not predicted:
+
+- val exact answer at epoch 3 (reference: 85.8 and 85.2). Read's noise on
+  the GPU is about 4 points and the same seed does not start from the same
+  weights once the vocabulary has one more word: a threshold a point away
+  would hold or miss by chance.
+- Epoch 1: the other way of failing (another number about the asked
+  option) is not treated here.
+- The guild and the seat, whose val wordings swing for another reason;
+  that is the question grammar's work.
+
+## After the independent review, before any training (2026-12-19 13:53)
+
+- The role marked every word after the question mark: a particle of a name
+  ("University of Velmin") would have made every "of" the asked option. It
+  now marks names only, and only names the question holds; a word both
+  options hold ("Kelda Bridge or Dorn Bridge") is left its rank. The arm's
+  data have none of these (checked on its 53 054 comparison examples); the
+  real-text and delexicalised comparisons do.
+- The other option's rank still told the order of the names (`<name_1>`
+  when the asked one came second, `<name_2>` when first). It is now ranked
+  as if the asked option were not there.
+- The option after the question mark is written in two places (Read's data
+  and the loop) and read in a third: a test now ties the three.
 
 ## What follows
 
