@@ -65,23 +65,55 @@ One change: `--comparison-weight 0.5`. Half of train's and test's
 comparisons, answerable or not, take one of three added wordings of their
 predicate:
 
-- "Was {s} or {o} founded earlier?" ("Does {s} or {o} lie higher?", "Is {s}
-  or {o} taller?"): the names inside the sentence;
-- "Is it {s} or {o} that was founded earlier?": the names before what is
-  compared;
-- "Compare {s} and {o}: which was founded earlier?": an order, "and"
-  between the names.
+- "Tell me: was {s} or {o} founded earlier?" ("does {s} or {o} lie
+  higher?", "is {s} or {o} taller?"): the names inside what is compared;
+- "Which was it, {s} or {o}, that was founded earlier?" ("Who is it, ...,
+  that is taller?"): the names fenced by commas, before what is compared;
+- "One was founded earlier, {s} or {o}: which?": what is compared first,
+  the asking word last.
 
-The words that say what is compared stay those of the seen wordings: the
-places change, nothing else. No added wording starts with val's "Of" or
-ood's "Which of". The two names keep their order, the answer and the facts
-do not move, no source moves, val and ood do not change (tested, and each
-test checked by breaking the code on purpose).
+What is compared keeps the seen wordings' words, in the form the sentence
+needs ("lie" after "does", "have" after "does"); the first wording has no
+"which" or "who". The two names keep their order and stay around "or", the
+answer and the facts do not move, no source and no world moves, val and
+ood do not change (tested on train and on test, and the tests checked by
+breaking the code on purpose). A reworded question is searched with its
+own words, so the excerpts read with it may differ.
 
 Everything else is the question-wordings arm: same worlds, same options
 (`--question-weight 0.5` included), Read with date roles, three epochs,
 seeds 2 and 3. The reference is the question-wordings arm on the same
-seed.
+seed. The pairing by seed is loose, as it was for that arm: a new word in
+the vocabulary shifts the ranks after it, so the same seed does not start
+from the same weights.
+
+## After the independent review, before the data (2026-12-19 06:31)
+
+The first wordings written were "Was {s} or {o} founded earlier?", "Is it
+{s} or {o} that was founded earlier?" and "Compare {s} and {o}: which was
+founded earlier?". The review of the diff found, and the arm changed:
+
+- **"Compare {s} and {o}" was no comparison for the rules.** They know one
+  by "{s} or {o}". The builder of Evaluate's examples would have dug on
+  that wording alone and doubled its weight in Read's data: a result could
+  not have been laid on the wording. Every added wording now keeps "{s} or
+  {o}" (tested), the added wordings are exported in a list of their own,
+  and a test asks every wording, seen and added, with one-word and two-word
+  names: the rules find its two names, call no template word a name, and
+  need its two facts.
+- **Two wordings put the names where val's and ood's are.** val's has one
+  word before the first name ("Of"), ood's two ("Which of"); "Was", "Compare"
+  and "Is it" did the same. A core that reads places would have been
+  taught val's places, and C1 would have said nothing of the name after the
+  question mark. Every added wording now has at least three words before
+  the first name and no held structure (tested with the repository's own
+  notion of a structure). val's and ood's comparisons stay wordings whose
+  structure and name places train never shows.
+
+Left as they are, and known: the first wording can be read as asking yes
+or no; the three small structures that draw a wording (`what_names`,
+`more_questions`, `more_comparisons`) are near copies, to be factored with
+the recipe, bytes compared.
 
 ## Predictions
 
@@ -104,8 +136,8 @@ move by up to 20 points from one epoch to the next.
 ## What follows the reading
 
 - C1 to C4 held: the option goes into the recipe at 0.5 with the rule-side
-  work it needs (the export of the added comparisons, the rules that spot a
-  comparison), reviewed, and the full tour is launched. This extends to
+  rule-side work done before the arm (see the review above), and the full
+  tour is launched. This extends to
   this arm what Franck decided for the question-wordings arm; he is asked
   to confirm it while the arm runs.
 - C1 or C2 missed: no tour. The failing wordings are read by way of
