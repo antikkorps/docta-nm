@@ -118,12 +118,12 @@ def exact(right: list[bool], val: Sequence[ReadExample], head: str) -> float | N
 def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr: float,
              seed: int, warmup: int = 0, max_minutes: float | None = None,
              device: str = "cpu", decay: bool = False,
-             date_roles: bool = False) -> dict:  # fmt: skip
+             date_roles: bool = False, asked_role: bool = False) -> dict:  # fmt: skip
     """Trains from scratch; keeps the epoch with the best val exactness."""
     checkpoint.device_of(device)  # a device this machine lacks: refused before any write
     until = (epochs, batch) if decay else None
     run, vocab, train_items, val_items = prepared(
-        train, val, config, lr, seed, warmup, device, date_roles, until
+        train, val, config, lr, seed, warmup, device, date_roles, until, asked_role
     )
     out.mkdir(parents=True, exist_ok=True)
     model = run["model"]
@@ -148,14 +148,15 @@ def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr:
 
 def prepared(train, val, config: Config, lr: float, seed: int, warmup: int,
              device: str = "cpu", date_roles: bool = False,
-             until: tuple[int, int] | None = None) -> tuple:  # fmt: skip
+             until: tuple[int, int] | None = None, asked_role: bool = False) -> tuple:  # fmt: skip
     """A fresh core, its optimiser and the encoded splits; refuses a split
     with nothing in it, or a train split with no answer the core can point at
     (an epoch's mean loss would divide by zero)."""
     require(train, "train")
     require(val, "val")
     torch.manual_seed(seed)
-    vocab = Vocab.build(train, date_roles=date_roles)  # from train only: val stays unseen
+    # From train only: val stays unseen.
+    vocab = Vocab.build(train, date_roles=date_roles, asked_role=asked_role)
     # Built on the CPU, then moved: a seed starts from the same weights anywhere.
     model = CoreRead(config, len(vocab.words)).to(checkpoint.device_of(device))
     run = {"model": model, "optimiser": torch.optim.AdamW(model.parameters(), lr=lr),
@@ -193,7 +194,7 @@ def main(argv: list[str]) -> int:
         report = fit_read(
             train, val, args.out, Config(dropout=args.dropout, overlap=args.overlap), args.epochs,
             args.batch, args.lr, args.seed, args.warmup, args.max_minutes, device=args.device,
-            decay=args.decay, date_roles=args.date_roles,
+            decay=args.decay, date_roles=args.date_roles, asked_role=args.asked_role,
         )  # fmt: skip
     except (OSError, ValueError) as e:  # --out unwritable, examples too long, a split empty
         print(f"error: {e}", file=sys.stderr)

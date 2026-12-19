@@ -38,6 +38,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         action="store_true",
         help="read the numbers of a date as its day and its year (kept by the vocabulary)",
     )
+    p.add_argument(
+        "--asked-role",
+        action="store_true",
+        help="read the option a comparison asks about as one token, wherever it is named "
+        "(kept by the vocabulary)",
+    )
     p.add_argument("--max-gb", type=float, default=6.0, help="address-space cap (Linux only)")
     p.add_argument("--threads", type=int, default=2, help="CPU threads left to training")
     p.add_argument("--device", choices=checkpoint.DEVICES, default="cpu",

@@ -28,6 +28,9 @@ from docta_train.shortcut import NAME, corpus
 SPECIAL = ("<pad>", "<cls>", "<unk>", "<num>", "<name>", "<src>", "<body>", "<stop>")
 MAX_NAMES = 4  # a comparison of two people names four words
 RANKS = tuple(f"<name_{k}>" for k in range(1, MAX_NAMES + 1))
+# The option a comparison is asked about (see Vocab.tokens). After the
+# vocabulary's words, like the date roles: no other id moves.
+ASKED = "<asked>"
 FIXED = SPECIAL + RANKS
 MIN_WORLDS = 20  # see the module docstring: templates' words pass, names never do
 PAD = 0
@@ -76,6 +79,14 @@ def ranks_by_run(question: str, opener_named: bool = False) -> dict[str, str]:
     return out
 
 
+def asked_option(question: str) -> list[str]:
+    """The words of the option a comparison is asked about: Read's question
+    names it after the question mark ("...? Brask"); no other question has
+    anything there."""
+    _, mark, after = question.rpartition("?")
+    return WORD.findall(after) if mark else []
+
+
 def units(e: Example) -> list[tuple[str, str]]:
     """(unit, text) pairs for counting where a word appears: the world, or
     for a delexicalised example each excerpt's own article."""
@@ -94,12 +105,18 @@ class Vocab:
         self.words = tuple(words)
         self.index = {w: i for i, w in enumerate(self.words)}
         self.name_runs = name_runs
-        # A core says by its own vocabulary whether it reads a date's roles.
+        # A core says by its own vocabulary whether it reads a date's roles,
+        # and the asked option's.
         self.date_roles = DAY in self.index
+        self.asked_role = ASKED in self.index
 
     @classmethod
     def build(
-        cls, examples: Iterable[Example], min_worlds: int = MIN_WORLDS, date_roles: bool = False
+        cls,
+        examples: Iterable[Example],
+        min_worlds: int = MIN_WORLDS,
+        date_roles: bool = False,
+        asked_role: bool = False,
     ) -> "Vocab":
         """Lowercased words and signs seen in at least `min_worlds` worlds.
         In the delexicalised corpus an article counts as a world: its three
@@ -110,7 +127,7 @@ class Vocab:
                 for w in WORD.findall(text):
                     worlds[w.lower()].add(unit)
         kept = sorted(w for w, seen in worlds.items() if len(seen) >= min_worlds)
-        extra = DATE_ROLES if date_roles else ()
+        extra = (DATE_ROLES if date_roles else ()) + ((ASKED,) if asked_role else ())
         return cls(FIXED + tuple(w for w in kept if not w.isdigit() and w != ".") + extra)
 
     def tokens(self, question: str, excerpts: Iterable[Hit]) -> list[str]:
@@ -120,6 +137,10 @@ class Vocab:
         ranks: dict[str, str] = ranks_by_run(question, named) if self.name_runs else {}
         for name in [] if self.name_runs else names(question, named):
             ranks.setdefault(name, rank(len(ranks)))
+        if self.asked_role:
+            # Whichever rank its place in the question gave it: the asked
+            # option reads the same in every wording, here and in the excerpts.
+            ranks.update(dict.fromkeys(asked_option(question), ASKED))
         if opener.lower() not in self.index and opener not in ranks:
             # Held-out questions open with words train never saw ("When"):
             # capitalised, they would pass for a name.
