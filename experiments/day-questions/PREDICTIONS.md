@@ -173,4 +173,6 @@ number is answered). That wording already swung in the reference's own Read
 report from one seed and one epoch to the next (0.92, 0.99, 0.59 at the kept
 epoch; 0.32 at the last epoch of seed 3).
 
+Seed 3, read at 13:43: 12.6 (reference 42.3); median of the three 32.4.
+
 The diagnosis moves to `experiments/num-shape`.
