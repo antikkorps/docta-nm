@@ -63,3 +63,32 @@ examples where no sentence names both the subject and the answer.
   cannot be learnt), which is the vocabulary track.
 - H1 held and H3 missed: the share is too high; read by wording before
   another run.
+
+## Reading: H-words (0.2), seeds 2 and 3
+
+Kept cores are epoch 3 on both seeds. Val's exact answer: 87.2 and 87.4
+(reference 87.6 and 85.7).
+
+- **H1 held.** The seat where the source does not echo the question
+  (349 examples): 100.0 and 100.0 (reference 100.0 and 86.2).
+- **H2 held.** Lowest bare one-hop wording at epochs 2 and 3: 99.3 and
+  99.3 on seed 2; 92.2 (the guild) and 97.9 on seed 3 (reference 94.1,
+  98.1 and 82.0, 86.9).
+- **H3 missed on one cell of thirty.** Seed 3, the home: 97.9 against
+  100.0 (380 examples), 2.1 points under. Every other cell is within
+  1.6 points or above; the largest gains are the seat on seed 3 (86.9 to
+  98.5) and the inhabitants on seed 3 (97.5 to 100.0).
+
+Read by wording, as written for this case. On seed 3 the loss sits in the
+sentences where no sentence names both the subject and the answer (a
+pronoun carries the subject): the home 90.4 to 78.8 (52 examples), the
+guild 92.6 to 75.9 (54). Where a sentence names both, the home stays at
+98.6 and 100.0, the guild at 99.6 and 100.0. The same family moves the
+other way elsewhere (the seat: 41.7 to 87.5 on seed 2, 70.8 to 75.0 on
+seed 3; 24 examples), so it swings with the seed, with or without hidden
+words. It was already the weakest family before this arm.
+
+What this says: hiding words steadies the reading of an unseen relation
+phrase, which was the weakness treated. It does not steady the pronoun
+sentences, which are a separate weakness with its own treatment to
+design.
