@@ -201,3 +201,70 @@ move by up to 20 points from one epoch to the next.
   failing (table 1 or table 2 above) and the next arm treats that way.
 - C3 or C4 missed with C1 and C2 held: no tour; val is read wording by
   wording to find what moved, and the next arm is written from it.
+
+## Reading (2026-12-19 11:37)
+
+D1 held on the rebuilt data (the added wordings reach Read for 67 to 90 % of
+their comparisons, the seen ones for 61 to 91 %). Both seeds ended. Share of
+val questions answered exactly, epochs 1, 2, 3; the reference is the
+question-wordings arm on the same seed.
+
+| | seed 2, reference | seed 2, arm | seed 3, reference | seed 3, arm |
+|---|---|---|---|---|
+| who is taller | 99.6, 100.0, 99.8 | 72.9, 72.5, 99.7 | 98.4, 99.9, 99.9 | 99.5, 99.8, 99.7 |
+| who was born earlier | 39.9, 76.2, 36.7 | 53.8, 67.3, 97.6 | 98.8, 99.2, 83.7 | 99.2, 98.6, 99.4 |
+| which has more members | 50.0, 49.6, 50.0 | 57.4, 84.1, 99.6 | 97.4, 98.9, 99.6 | 49.6, 99.6, 94.4 |
+| which has the larger population | 51.2, 99.9, 50.4 | 63.3, 97.0, 91.2 | 94.3, 97.9, 99.4 | 49.7, 99.5, 99.5 |
+| which lies higher | 47.7, 71.7, 78.3 | 28.9, 91.3, 100.0 | 97.9, 98.6, 99.5 | 42.1, 98.0, 71.6 |
+| which was founded earlier | 22.9, 27.9, 39.6 | 31.3, 88.3, 99.3 | 98.8, 88.2, 98.0 | 48.1, 99.2, 83.6 |
+| "How many inhabitants does {s} have?" | 100.0, 99.6, 100.0 | 94.6, 99.6, 99.5 | 98.7, 99.8, 100.0 | 100.0, 99.8, 100.0 |
+| "What is the guild of {s}?" | 98.3, 99.3, 97.6 | 97.4, 59.9, 83.8 | 99.3, 95.4, 99.6 | 77.2, 68.0, 99.3 |
+| "What city is the seat of {s}?" | 97.3, 95.8, 95.6 | 83.8, 90.3, 95.4 | 95.1, 66.2, 97.0 | 97.9, 47.5, 82.3 |
+| val exact answer | 71.3, 76.7, 72.9 | 68.9, 76.8, 85.8 | 86.2, 86.0, 85.9 | 78.2, 84.7, 85.2 |
+
+- **C1 missed.** At epoch 1 nine of the twelve are under 85; at epoch 3 two
+  still are, on seed 3 (lies higher 71.6, founded earlier 83.6), after
+  98.0 and 99.2 at epoch 2.
+- **C2 missed.** Kept cores (epoch 3 on both seeds). Seed 3 reads the
+  first option when the second is asked for 54.1 % of "lies higher", 31.8 %
+  of "founded earlier" and 10.4 % of "more members". Seed 2 reads something
+  else for 13.9 % of "larger population" when the first is asked; every
+  other cell is within the bounds.
+- **C3 missed.** The guild is under 80 at three epochs of six (59.9; 77.2,
+  68.0), and the population at 94.6 at seed 2's first epoch.
+- **C4 held.** 85.8 and 85.2 (threshold 84); seed 2 gains 12.9 points on
+  the reference.
+
+No tour, by the rule written above.
+
+### What the arm says
+
+- The added wordings lift the comparisons where they had fallen: seed 2
+  ends with the six at 91 or more, from four at the level of a coin.
+- They do not make val's wording hold. The same core is at 98 and at 72 on
+  the same wording one epoch apart, and the way of failing is the first
+  one of the diagnosis: the first option named is read.
+- The swing is not the comparisons' own. In this arm it is on the guild
+  and on the seat ("What city is the seat of {s}?": 47.5 at one epoch),
+  wordings the arm does not touch and that held, or nearly, in the
+  reference. Each val wording is one sentence train never shows; which of
+  them a core misses changes with the seed, the epoch and the data.
+
+A measure beside the arm (`reworded.py`, on three cores trained before
+it): val's comparisons asked again in the three seen wordings, with the
+same excerpts, are read at 98 % or more for both places, on cores that are
+at 48.8 % or 70.8 % on val's wording for the second place. The reading is
+there; what is missing is its hold on a sentence never read.
+
+### Two weaknesses, not one (for Franck)
+
+1. **Which of the two is asked** rests on the place of a name, and the
+   place changes with the sentence. A proposal for the core's input is
+   written apart; it is his to decide.
+2. **A held wording is one sentence**, and a handful of train sentences
+   per question (three, now six) does not make a seventh safe, for any
+   question. Sentences of sources are written by a grammar with many forms;
+   questions are written from short lists.
+
+Exploratory, with no prediction: the arm is run on seeds 1, 4 and 5 too,
+to count on five seeds how often a val wording is under 85 at epoch 3.
