@@ -221,6 +221,10 @@ fn no_wording_adds_a_word_the_sources_write() {
     all.remove("chain_links")
         .expect("links: written by questions only");
     all.remove("date_part_questions").expect("questions");
+    // A question's leads and closes: said by questions only.
+    for form in ["question_leads", "question_closes"] {
+        all.remove(form).expect("forms");
+    }
     // "The one the ...": the loop of record writes no mention
     // (--mention-rate 0); a recipe that did would have "one" to weigh.
     all.remove("mentions").expect("mentions");

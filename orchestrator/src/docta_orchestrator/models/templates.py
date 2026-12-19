@@ -93,8 +93,6 @@ SEEN_WORDS: frozenset[str] = frozenset(
         *(t for ts in SENTENCES.values() for t in ts),
         *(t for ts in ASKED.values() for t in ts),
         *(w for ws in COMPARED.values() for w in ws),
-        *QUESTION_LEADS,
-        *QUESTION_CLOSES,
     ]
     for w in re.findall(r"[A-Za-z]+", re.sub(r"\{[so]\}", "", t))
 )

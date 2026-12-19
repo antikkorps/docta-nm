@@ -55,6 +55,11 @@ def test_the_option_after_the_mark_stays():
 
 
 def test_a_held_form_is_not_read_off():
+    """`bare` leaves val's and ood's own forms where they are. `needs` then
+    knows no question whose clause has words at both ends; around a clause
+    ending on a name the loose match would take the form into the name, which
+    no split writes: val and ood say their own clauses only (the corpus test
+    below), and worldgen checks no held form holds a seen one."""
     for said in (
         "Please, my question: how many inhabitants does Varnelle have?",
         "How many inhabitants does Varnelle have, I am curious?",

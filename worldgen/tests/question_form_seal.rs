@@ -37,6 +37,17 @@ fn the_held_forms_are_four_and_unseen() {
     assert_eq!(all.len(), 4 + LEADS.len() + CLOSES.len());
 }
 
+/// The rules read a question past a seen lead it opens on and a seen close
+/// it holds: a held form holding a seen one would be read past, in part.
+#[test]
+fn no_held_form_holds_a_seen_one() {
+    for held in HELD {
+        for seen in LEADS.iter().chain(&CLOSES) {
+            assert!(!held.contains(seen), "{held:?} holds {seen:?}");
+        }
+    }
+}
+
 #[test]
 fn train_and_test_say_no_held_form() {
     for split in [Split::Train, Split::Test] {
