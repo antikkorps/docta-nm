@@ -144,14 +144,15 @@ def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr:
         for epoch in range(1, epochs + 1):
             began = time.monotonic()
             metrics = {"epoch": epoch, "train_loss": run_epoch(run, train_items, batch)}
-            metrics |= {"hide": list(hide)} if any(hide) else {}  # the arm, in its log
             metrics |= validate(model, val, val_items, batch)
             # val holds phrasings of its own and peaks before the last epoch
             # (the core memorises train's): it picks the core kept.
             if metrics["val_exact"] > best.get("val_exact", -1.0):
                 best = metrics
                 save(model, vocab, metrics, out / "model.pt")
-            log.write(json.dumps({**metrics, "minutes": (time.monotonic() - start) / 60}) + "\n")
+            arm = {"hide": list(hide)} if any(hide) else {}  # which arm, in its log
+            line = {**metrics, "minutes": (time.monotonic() - start) / 60, **arm}
+            log.write(json.dumps(line) + "\n")
             log.flush()
             now = time.monotonic()
             if over_budget(now - start, now - began, max_minutes):
