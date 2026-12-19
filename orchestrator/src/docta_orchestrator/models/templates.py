@@ -46,6 +46,10 @@ HEDGES: list[str] = _SEEN["hedges"]
 # day as an ordinal ("9th"), `{y}` the year. Month and day state nothing.
 MONTHS: list[str] = _SEEN["months"]
 DATES: list[str] = _SEEN["dates"]
+# What a seen question may be led by ("I wonder: ") and close on in place of
+# its question mark (", please?"); val's and ood's own are not here.
+QUESTION_LEADS: list[str] = _SEEN["question_leads"]
+QUESTION_CLOSES: list[str] = _SEEN["question_closes"]
 
 
 def _capitalised(template: str) -> set[str]:
@@ -66,6 +70,7 @@ TEMPLATE_WORDS: frozenset[str] = frozenset(
     for t in [
         *(w for ws in COMPARED.values() for w in ws),
         *_SEEN["attributions"],
+        *QUESTION_LEADS,
         *OPENERS,
         # A hedge may open a sentence: "About 1432 is the year ...".
         *(h.strip().capitalize() for h in HEDGES),
@@ -88,6 +93,8 @@ SEEN_WORDS: frozenset[str] = frozenset(
         *(t for ts in SENTENCES.values() for t in ts),
         *(t for ts in ASKED.values() for t in ts),
         *(w for ws in COMPARED.values() for w in ws),
+        *QUESTION_LEADS,
+        *QUESTION_CLOSES,
     ]
     for w in re.findall(r"[A-Za-z]+", re.sub(r"\{[so]\}", "", t))
 )

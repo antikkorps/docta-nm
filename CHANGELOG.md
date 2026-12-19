@@ -25,9 +25,10 @@ lines under a new version, and its GitHub Release carries the reference scores.
   seen forms around their own held wordings, and each a lead and a close
   no other split says, made of the seen forms' words ("Please, my
   question: ", ", I am curious?"; "I am asking you: ", ", answer me?"); no
-  source moves. 0, the default, writes none. Until the rules strip
-  a seen form (a later step), they read part of a form as a name, and the
-  twins drawn from train's templates are said in forms more often than its
+  source moves. 0, the default, writes none. The rules read a
+  question past a seen lead and a seen close (exported with the seen
+  phrasings), never past val's or ood's own. Read's twins, drawn from
+  train's templates, are still said in forms more often than its
   questions: the weight stays 0 in the loop of record. First step of
   `docs/design-question-grammar.md`.
 - **Three more wordings per comparison** (worldgen, `--comparison-weight`):

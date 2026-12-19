@@ -51,6 +51,10 @@ pub fn seen_templates_json() -> String {
         // (crate::more_comparisons).
         "more_comparisons": Value::Object(more_comparisons),
         "chain_links": Value::Object(links),
+        // A rule reads a question past a seen lead and a seen close, never
+        // past val's or ood's own (crate::question_forms).
+        "question_leads": json!(crate::question_forms::LEADS),
+        "question_closes": json!(crate::question_forms::CLOSES),
         // Copies and titles write these words too: never names either.
         "attributions": json!(crate::liars::ATTRIBUTIONS),
         // A rule reads past an opener (crate::openers), as past a mention.

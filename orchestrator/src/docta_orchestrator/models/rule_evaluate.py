@@ -13,6 +13,7 @@ from functools import cache
 
 from docta_orchestrator.models.dates import undated
 from docta_orchestrator.models.keyword import KeywordModel
+from docta_orchestrator.models.question_forms import bare
 from docta_orchestrator.models.templates import (
     ASKED,
     CHAIN_LINKS,
@@ -166,6 +167,7 @@ def read_body(body: str) -> list[list[Statement]]:
 
 def needs(question: str) -> list[Need] | None:
     """The facts a seen question needs; None when its phrasing is unknown."""
+    question = bare(question)
     for pred, wordings in COMPARED.items():
         for template in wordings:
             m = pattern(template).fullmatch(question)

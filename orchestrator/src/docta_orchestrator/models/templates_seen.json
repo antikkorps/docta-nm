@@ -200,6 +200,26 @@
     "In each guide to the region, ",
     "In another old ledger, "
   ],
+  "question_closes": [
+    ", I wonder?",
+    ", please?",
+    ", you think?",
+    ", I am asking?",
+    ", your guess?",
+    ", kindly?"
+  ],
+  "question_leads": [
+    "I wonder: ",
+    "Please answer: ",
+    "My question: ",
+    "Simply answer: ",
+    "I am asking: ",
+    "Answer me: ",
+    "Kindly answer: ",
+    "Your answer, please: ",
+    "Question: ",
+    "I am curious: "
+  ],
   "questions": {
     "based_in": [
       "In which city is {s} based?",
