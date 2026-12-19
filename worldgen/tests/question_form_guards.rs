@@ -7,7 +7,7 @@ mod common;
 use common::corpora_in;
 use common::forms::{RECIPE, form_of, own, pairs};
 use docta_worldgen::corpus::Options;
-use docta_worldgen::question_forms::{closes, leads};
+use docta_worldgen::question_forms::{CLOSES, LEADS, closes, leads};
 use docta_worldgen::split::{Split, Wording};
 use std::collections::BTreeSet;
 
@@ -87,4 +87,33 @@ fn no_form_echoes_its_clause() {
         }
     }
     assert!(seen > 50, "{seen} formed clauses that could echo");
+}
+
+/// The rules read a question past the lead it opens on and the close it
+/// holds, and take the first of each list that fits: no lead opens another,
+/// no close holds another.
+#[test]
+fn no_form_holds_another() {
+    for (lists, name) in [(LEADS.to_vec(), "lead"), (CLOSES.to_vec(), "close")] {
+        for a in &lists {
+            for b in lists.iter().filter(|b| *b != a) {
+                assert!(!a.contains(b), "{name} {a:?} holds {b:?}");
+            }
+        }
+    }
+}
+
+/// The kind a question asks for is read off its first asking word
+/// ("which", "how"): a form says none, nor the "or" of a comparison.
+#[test]
+fn no_form_says_an_asking_word() {
+    let asking = ["which", "what", "who", "where", "how", "when", "or"];
+    for form in LEADS.iter().chain(&CLOSES) {
+        for word in form.split(|c: char| !c.is_ascii_alphabetic()) {
+            assert!(
+                !asking.contains(&word.to_ascii_lowercase().as_str()),
+                "{form:?}"
+            );
+        }
+    }
 }

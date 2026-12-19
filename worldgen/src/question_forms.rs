@@ -20,7 +20,7 @@ use rand::rngs::ChaCha8Rng;
 use rand::{RngExt, SeedableRng};
 
 /// What a seen question may be led by; each ends on its colon and space.
-pub const LEADS: [&str; 10] = [
+pub const LEADS: [&str; 20] = [
     "I wonder: ",
     "Please answer: ",
     "My question: ",
@@ -31,16 +31,33 @@ pub const LEADS: [&str; 10] = [
     "Your answer, please: ",
     "Question: ",
     "I am curious: ",
+    "Just answer: ",
+    "Briefly: ",
+    "Quickly: ",
+    "Honestly: ",
+    "Help me: ",
+    "Excuse me: ",
+    "Quick question: ",
+    "Please help me: ",
+    "Answer briefly: ",
+    "Answer honestly: ",
 ];
 
 /// What a seen question may close on, in place of its question mark.
-pub const CLOSES: [&str; 6] = [
+pub const CLOSES: [&str; 13] = [
     ", I wonder?",
     ", please?",
     ", you think?",
     ", I am asking?",
     ", your guess?",
     ", kindly?",
+    ", you reckon?",
+    ", honestly?",
+    ", quickly?",
+    ", briefly?",
+    ", my friend?",
+    ", help me?",
+    ", excuse me?",
 ];
 
 /// val's own lead and close, and ood's: said by no other split, so each

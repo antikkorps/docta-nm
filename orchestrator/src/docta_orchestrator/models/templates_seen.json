@@ -206,7 +206,14 @@
     ", you think?",
     ", I am asking?",
     ", your guess?",
-    ", kindly?"
+    ", kindly?",
+    ", you reckon?",
+    ", honestly?",
+    ", quickly?",
+    ", briefly?",
+    ", my friend?",
+    ", help me?",
+    ", excuse me?"
   ],
   "question_leads": [
     "I wonder: ",
@@ -218,7 +225,17 @@
     "Kindly answer: ",
     "Your answer, please: ",
     "Question: ",
-    "I am curious: "
+    "I am curious: ",
+    "Just answer: ",
+    "Briefly: ",
+    "Quickly: ",
+    "Honestly: ",
+    "Help me: ",
+    "Excuse me: ",
+    "Quick question: ",
+    "Please help me: ",
+    "Answer briefly: ",
+    "Answer honestly: "
   ],
   "questions": {
     "based_in": [

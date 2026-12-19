@@ -25,7 +25,7 @@ lines under a new version, and its GitHub Release carries the reference scores.
   unseen wording moved by tens of points between epochs
   (`experiments/comparison-wordings`). A share of train's and test's
   questions, of every shape, answerable or not, is now said in a form: one
-  of ten leads before it ("I wonder: ", "My question: "), one of six closes
+  of twenty leads before it ("I wonder: ", "My question: "), one of thirteen closes
   after it (", please?", ", your guess?"), or both. The question keeps its
   words; no form writes a word a source writes; `val` and `ood` say the
   seen forms around their own held wordings, and each a lead and a close
