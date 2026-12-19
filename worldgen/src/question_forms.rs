@@ -44,10 +44,12 @@ pub const CLOSES: [&str; 6] = [
 ];
 
 /// val's own lead and close, and ood's: said by no other split, so each
-/// judges a form never read beside its clause never read.
-pub const VAL_LEAD: &str = "Quick question: ";
-pub const VAL_CLOSE: &str = ", you reckon?";
-pub const OOD_LEAD: &str = "Help me out: ";
+/// judges a form never read beside its clause never read. They say the seen
+/// forms' words in an order of their own: a word train never says would
+/// test vocabulary, not the form.
+pub const VAL_LEAD: &str = "Please, my question: ";
+pub const VAL_CLOSE: &str = ", I am curious?";
+pub const OOD_LEAD: &str = "I am asking you: ";
 pub const OOD_CLOSE: &str = ", answer me?";
 
 /// The leads a split of this wording says: the seen ones, then its own.

@@ -39,7 +39,7 @@ fn no_lead_is_said_with_a_close_that_echoes_it() {
 fn no_form_writes_a_word_the_sources_write() {
     let mut written = BTreeSet::new();
     for split in Split::ALL {
-        for c in corpora_in(split, 300, &WITH_MENTIONS) {
+        for c in corpora_in(split, 400, &WITH_MENTIONS) {
             for s in &c.sources {
                 let said = format!("{} {}", s.title, s.text);
                 for w in said.split(|c: char| !c.is_ascii_alphabetic()) {

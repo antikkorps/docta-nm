@@ -23,8 +23,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
   after it (", please?", ", your guess?"), or both. The question keeps its
   words; no form writes a word a source writes; `val` and `ood` say the
   seen forms around their own held wordings, and each a lead and a close
-  no other split says ("Quick question: ", ", you reckon?"; "Help me out: ",
-  ", answer me?"); no source moves. 0, the default, writes none. Until the rules strip
+  no other split says, made of the seen forms' words ("Please, my
+  question: ", ", I am curious?"; "I am asking you: ", ", answer me?"); no
+  source moves. 0, the default, writes none. Until the rules strip
   a seen form (a later step), they read part of a form as a name, and the
   twins drawn from train's templates are said in forms more often than its
   questions: the weight stays 0 in the loop of record. First step of
