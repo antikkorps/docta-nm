@@ -109,32 +109,32 @@
   "more_comparisons": {
     "born_in": [
       "Now, is it {s} or {o} that was born earlier, would you say?",
-      "My question is about {s} or {o}: who was born earlier?",
+      "My question concerns {s} or {o}: who was born earlier?",
       "One was born earlier, {s} or {o}: who?"
     ],
     "elevation": [
       "Now, is it {s} or {o} that lies higher, would you say?",
-      "My question is about {s} or {o}: which lies higher?",
+      "My question concerns {s} or {o}: which lies higher?",
       "One lies higher, {s} or {o}: which?"
     ],
     "founded_in": [
       "Now, is it {s} or {o} that was founded earlier, would you say?",
-      "My question is about {s} or {o}: which was founded earlier?",
+      "My question concerns {s} or {o}: which was founded earlier?",
       "One was founded earlier, {s} or {o}: which?"
     ],
     "height": [
       "Now, is it {s} or {o} that is taller, would you say?",
-      "My question is about {s} or {o}: who is taller?",
+      "My question concerns {s} or {o}: who is taller?",
       "One is taller, {s} or {o}: who?"
     ],
     "members": [
       "Now, is it {s} or {o} that has more members, would you say?",
-      "My question is about {s} or {o}: which has more members?",
+      "My question concerns {s} or {o}: which has more members?",
       "One has more members, {s} or {o}: which?"
     ],
     "population": [
       "Now, is it {s} or {o} that has the larger population, would you say?",
-      "My question is about {s} or {o}: which has the larger population?",
+      "My question concerns {s} or {o}: which has the larger population?",
       "One has the larger population, {s} or {o}: which?"
     ]
   },

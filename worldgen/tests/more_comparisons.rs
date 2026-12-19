@@ -44,32 +44,32 @@ const BEFORE: Options = Options {
 const FORMS: [(Pred, [&str; 3]); 6] = [
     (Pred::FoundedIn, [
         "Now, is it {s} or {o} that was founded earlier, would you say?",
-        "My question is about {s} or {o}: which was founded earlier?",
+        "My question concerns {s} or {o}: which was founded earlier?",
         "One was founded earlier, {s} or {o}: which?",
     ]),
     (Pred::Population, [
         "Now, is it {s} or {o} that has the larger population, would you say?",
-        "My question is about {s} or {o}: which has the larger population?",
+        "My question concerns {s} or {o}: which has the larger population?",
         "One has the larger population, {s} or {o}: which?",
     ]),
     (Pred::BornIn, [
         "Now, is it {s} or {o} that was born earlier, would you say?",
-        "My question is about {s} or {o}: who was born earlier?",
+        "My question concerns {s} or {o}: who was born earlier?",
         "One was born earlier, {s} or {o}: who?",
     ]),
     (Pred::Elevation, [
         "Now, is it {s} or {o} that lies higher, would you say?",
-        "My question is about {s} or {o}: which lies higher?",
+        "My question concerns {s} or {o}: which lies higher?",
         "One lies higher, {s} or {o}: which?",
     ]),
     (Pred::Members, [
         "Now, is it {s} or {o} that has more members, would you say?",
-        "My question is about {s} or {o}: which has more members?",
+        "My question concerns {s} or {o}: which has more members?",
         "One has more members, {s} or {o}: which?",
     ]),
     (Pred::Height, [
         "Now, is it {s} or {o} that is taller, would you say?",
-        "My question is about {s} or {o}: who is taller?",
+        "My question concerns {s} or {o}: who is taller?",
         "One is taller, {s} or {o}: who?",
     ]),
 ];
