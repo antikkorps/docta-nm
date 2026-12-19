@@ -48,3 +48,31 @@ Franck for the recipe (Evaluate reads `<num>` too; whether it takes them is
 part of that decision), with the day and month questions in the same tour.
 N1 missed: the hypothesis is wrong, the diagnosis is taken up again and
 nothing else is trained on it.
+
+## Read (2026-12-18 15:46, seeds 2 and 3)
+
+| year asked on val, sentence with a day | seed 2 | seed 3 |
+|---|---|---|
+| reference: right | 41.4 | 42.3 |
+| number shapes: right | 83.8 | 89.2 |
+| reference: a one- or two-digit number answered | 43.2 | 48.6 |
+| number shapes: the same | 0 | 0 |
+| number shapes: another year | 10.8 | 6.3 |
+| number shapes: abstention (Evaluate's) | 5.4 | 4.5 |
+
+- N1 missed on seed 2 (83.8 for 85), held on seed 3. The threshold was set
+  without the floor of the two other errors; it stays missed as written.
+  Month and year sentences: 91.0 and 96.4, as the reference.
+- N2 missed. Seed 2: population 89.8 to 79.9, three- and four-digit numbers
+  answered (51 of them, 5 in the reference). Seed 3: every family within 3
+  points except the seat of a guild (11.7 to 8.1).
+- N3 held: another year at +0.9 and +1.8 points.
+- The guild asked with "What", a number answered: 177 questions on seed 2
+  (3 in the reference), none on seed 3 (95 in the reference). It comes and
+  goes with the seed in the reference too.
+
+As written, seed 1 is not trained. What the arm shows: the day was answered
+for the year because the two were one token; telling them apart removes the
+error whole. Length as the way to tell them apart is not kept: it gives a
+shortcut (population, seed 2) and it would not read a year of two digits.
+`experiments/date-roles` follows.
