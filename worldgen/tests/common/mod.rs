@@ -3,6 +3,7 @@
 #![allow(dead_code)] // each test crate uses a different subset
 
 pub mod fits;
+pub mod forms;
 pub mod held;
 pub mod parts;
 pub mod seal;

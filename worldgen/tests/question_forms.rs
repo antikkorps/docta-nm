@@ -7,60 +7,11 @@
 
 mod common;
 
-use common::{DEFAULT, corpora_in};
-use docta_worldgen::corpus::{Corpus, Options, Primitive, Question};
+use common::forms::{form_of, pairs};
+use docta_worldgen::corpus::{Primitive, Question};
 use docta_worldgen::question_forms::{CLOSES, LEADS, formed};
 use docta_worldgen::split::Split;
 use std::collections::BTreeSet;
-
-/// The loop of record's steps, the added wordings, and this one.
-const RECIPE: Options = Options {
-    mention_rate: 0.0,
-    common_weight: 0.25,
-    opener_weight: 0.25,
-    hedge_weight: 0.25,
-    joined_weight: 0.25,
-    verbal_weight: 0.25,
-    date_weight: 0.5,
-    what_weight: 0.5,
-    part_weight: 0.5,
-    question_weight: 0.5,
-    comparison_weight: 0.5,
-    form_weight: 0.5,
-    ..DEFAULT
-};
-
-/// The same without the step.
-const BEFORE: Options = Options {
-    form_weight: 0.0,
-    ..RECIPE
-};
-
-type Form = (Option<&'static str>, Option<&'static str>);
-
-/// The (lead, close) `said` was said in, read back by saying the question
-/// it was (`clause`) in every form: none, or exactly one.
-fn form_of(said: &Question, clause: &Question) -> Option<Form> {
-    let closes = || std::iter::once(None).chain(CLOSES.iter().copied().map(Some));
-    let leads = std::iter::once(None).chain(LEADS.iter().copied().map(Some));
-    let mut found = leads
-        .flat_map(|l| closes().map(move |c| (l, c)))
-        .filter(|(l, c)| l.is_some() || c.is_some())
-        .filter(|(l, c)| {
-            formed(&clause.text, &clause.template, *l, *c)
-                == (said.text.clone(), said.template.clone())
-        });
-    let first = found.next();
-    assert!(found.next().is_none(), "{}: two forms", said.text);
-    first
-}
-
-fn pairs(split: Split, n: u64) -> Vec<(Corpus, Corpus)> {
-    corpora_in(split, n, &RECIPE)
-        .into_iter()
-        .zip(corpora_in(split, n, &BEFORE))
-        .collect()
-}
 
 /// A clause in a form, as (text, template).
 fn say(clause: &str, lead: Option<&str>, close: Option<&str>) -> (String, String) {
@@ -113,6 +64,17 @@ fn a_clause_opening_on_its_subject_keeps_the_capital() {
     );
 }
 
+/// "I" is no first word to lower: "Question: i wonder whether" would give
+/// the core a word no bare question has.
+#[test]
+fn a_clause_opening_on_i_keeps_it() {
+    let clause = "I wonder whether {s} or {o} lies higher: which one?";
+    assert_eq!(
+        say(clause, Some("Question: "), None).0,
+        "Question: I wonder whether Varnelle or Brask lies higher: which one?"
+    );
+}
+
 /// Only the wording moves, in train and in test: each question that moved
 /// is its clause in one form, text and template alike.
 #[test]
@@ -139,6 +101,10 @@ fn a_form_is_said_around_the_question_as_it_was_asked() {
                     moved += 1;
                     assert!(form_of(qa, qb).is_some(), "{} became {}", qb.text, qa.text);
                     assert!(qa.text.ends_with('?'), "{}", qa.text);
+                    // Read apart from `formed`: all but the first letter
+                    // and the mark, as they were.
+                    let kept = &qb.text[1..qb.text.len() - 1];
+                    assert!(qa.text.contains(kept), "{}", qa.text);
                 }
             }
         }
@@ -181,69 +147,12 @@ fn every_shape_takes_every_form() {
     }
 }
 
-/// "I wonder: ..., I wonder?" stutters: a lead and a close sharing a word
-/// of their own are never said together.
+/// Same seed, same options, same bytes, with the forms on as well.
 #[test]
-fn no_lead_is_said_with_a_close_that_echoes_it() {
-    for (a, b) in pairs(Split::Train, 600) {
-        for (qa, qb) in a.questions.iter().zip(&b.questions) {
-            if let Some((Some(lead), Some(close))) = form_of(qa, qb) {
-                let own = |s: &str| -> BTreeSet<String> {
-                    s.split(|c: char| !c.is_ascii_alphabetic())
-                        .filter(|w| w.len() > 3)
-                        .map(str::to_ascii_lowercase)
-                        .collect()
-                };
-                assert!(own(lead).is_disjoint(&own(close)), "{}", qa.text);
-            }
-        }
-    }
-}
-
-/// The rules know a comparison by its two names around "or": a form leaves
-/// them there.
-#[test]
-fn a_comparison_keeps_its_two_names_around_or() {
-    for (a, _) in pairs(Split::Train, 300) {
-        for q in a.questions.iter().filter(|q| q.shape == Primitive::Compare) {
-            assert_eq!(
-                q.template.matches("{s} or {o}").count(),
-                1,
-                "{}",
-                q.template
-            );
-        }
-    }
-}
-
-/// The search reads the question's own words and weighs the rare ones most:
-/// a word the sources write too brings other excerpts ("Now, is it ... that
-/// ..., would you say?" halved the comparisons that reached Read). No lead
-/// and no close writes a word any source of a recipe's corpus writes.
-#[test]
-fn no_form_writes_a_word_the_sources_write() {
-    let mut written = BTreeSet::new();
-    for c in corpora_in(Split::Train, 400, &RECIPE) {
-        for s in &c.sources {
-            for w in format!("{} {}", s.title, s.text).split(|c: char| !c.is_ascii_alphabetic()) {
-                written.insert(w.to_ascii_lowercase());
-            }
-        }
-    }
-    assert!(
-        written.contains("is") && written.contains("and"),
-        "the sources' words"
-    );
-    for form in LEADS.iter().chain(&CLOSES) {
-        for word in form
-            .split(|c: char| !c.is_ascii_alphabetic())
-            .filter(|w| !w.is_empty())
-        {
-            assert!(
-                !written.contains(&word.to_ascii_lowercase()),
-                "{form:?}: {word:?}"
-            );
-        }
+fn two_runs_say_the_same_forms() {
+    let again = pairs(Split::Train, 100);
+    for ((a, _), (b, _)) in pairs(Split::Train, 100).iter().zip(&again) {
+        assert_eq!(a.questions, b.questions);
     }
 }
 

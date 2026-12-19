@@ -22,7 +22,10 @@ lines under a new version, and its GitHub Release carries the reference scores.
   of ten leads before it ("I wonder: ", "My question: "), one of six closes
   after it (", please?", ", your guess?"), or both. The question keeps its
   words; no form writes a word a source writes; `val` and `ood` take none
-  yet; no source moves. 0, the default, writes none. First step of
+  yet; no source moves. 0, the default, writes none. Until the rules strip
+  a seen form (a later step), they read part of a form as a name, and the
+  twins drawn from train's templates are said in forms more often than its
+  questions: the weight stays 0 in the loop of record. First step of
   `docs/design-question-grammar.md`.
 - **Three more wordings per comparison** (worldgen, `--comparison-weight`):
   each comparison was asked in three sentences in train and in a fourth in
