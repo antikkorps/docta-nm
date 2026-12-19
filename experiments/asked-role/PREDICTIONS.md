@@ -78,3 +78,42 @@ Reported, not predicted:
 
 No tour follows this arm either way: val's wordings of the guild and of
 the seat are a known weakness until the grammar is in.
+
+## Reading (2026-12-19 16:14)
+
+Arm run from 6ba6aa4 on the data of `comparison-wordings` (cw-1), seeds 2
+and 3, three epochs; the core kept is epoch 3 on both seeds. The reference
+is the same data and seeds without the role.
+
+**A1 held.** Kept cores, val's six comparisons, asked first and asked
+second: the other option is read for 0.0 to 0.7 % of the questions on both
+seeds (at most 2 % predicted). Without the role, seed 3's kept core read
+the first option for 54.1 % of "lies higher" and 31.8 % of "founded
+earlier" when the second was asked.
+
+**A2 held.** Lowest and highest of val's six comparison wordings, exact
+answer:
+
+| seed | epoch | with the role | without |
+|---|---|---|---|
+| 2 | 1 | 93.1 – 99.6 | 28.9 – 72.9 |
+| 2 | 2 | 98.1 – 99.9 | 67.3 – 97.0 |
+| 2 | 3 | 99.3 – 99.9 | 91.2 – 100.0 |
+| 3 | 1 | 96.5 – 99.9 | 42.1 – 99.5 |
+| 3 | 2 | 97.7 – 99.7 | 98.0 – 99.8 |
+| 3 | 3 | 97.9 – 99.9 | 71.6 – 99.7 |
+
+Reported, not predicted:
+
+- val exact answer, epochs 1, 2, 3: seed 2 86.1, 86.0, 86.7 (without: 68.9,
+  76.8, 85.8); seed 3 86.5, 86.5, 87.1 (without: 78.2, 84.7, 85.2).
+- Epoch 1 already holds: the role is read from the first epoch.
+- What is left on comparisons is "something else", not the other option:
+  3.0 % of "lies higher" asked second on seed 3, under 1.3 % elsewhere.
+- The seat still swings: 95.4, 77.2, 87.1 on seed 2 and 97.3, 82.5, 88.0
+  on seed 3. The guild: 96.0, 98.3, 99.4 and 100.0, 92.8, 99.3. These are
+  not comparisons; the role does not touch them.
+
+What follows, as written above: the role stays and the question grammar
+is built with it. No tour: the seat's val wording is the known weakness
+the grammar treats.
