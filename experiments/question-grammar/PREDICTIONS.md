@@ -153,3 +153,43 @@ Reported, not predicted:
 What follows, as written: forms are read, and do not steady an unseen
 clause on every seed. No tour. Next: what the seat's wrong answers are,
 then the clause itself varied.
+
+## Diagnosis of the seat (2026-12-19, after the reading)
+
+`wrong.py`, seed 3's kept core, val's seat wording ("Which city is the
+seat of X?", 474 examples, 55 wrong): 51 of the 55 words read stand in a
+sentence that does not name the subject: another guild's name (24),
+another guild's seat (14), a person's home (9).
+
+`by_sentence.py` sorts the same examples by how val's sources state the
+fact. They state it two ways: "Y ... is the seat of X" (the question's own
+word again) and "X ... sits in Y" (none of its words).
+
+| core | "is the seat of X" (n=101) | "X sits in Y" (n=349) |
+|---|---|---|
+| forms, seed 2 | 100.0 | 100.0 |
+| forms, seed 3 | 100.0 | 86.2 |
+| role, no form, seed 2 | 100.0 | 87.4 |
+| role, no form, seed 3 | 100.0 | 87.4 |
+| no role, no form, seeds 1 to 5 | 100.0 on each | 99.1, 95.1, 78.5, 86.5, 73.6 |
+
+Nine cores of nine read the sentence that echoes the question; what moves
+from seed to seed and from epoch to epoch is the sentence that does not.
+val's other one-hop wordings that named a low score (the guild, the home)
+are always stated with the question's word again, and are read at 100.0
+where a sentence names both.
+
+Train does not lack sentences without an echo (72 % of its seat questions,
+76 % of its population questions). But there the question's phrase and the
+sentence's phrase are both seen, a few of each per predicate, and can be
+learnt as pairs. On val both are new: "is the seat of" and "sits in" were
+never read together or apart, and only the subject and the kind asked (a
+city) lead to the answer. Some seeds learn that way of reading, some do
+not.
+
+So the weakness left is not in how a question is said. It is reading a
+fact whose relation is worded in a way never met, by the subject and the
+kind asked alone.
+
+Also seen, smaller: when no sentence names both the subject and the answer
+(a pronoun, 24 examples), 29 to 71 % are read.
