@@ -63,22 +63,20 @@ and the compared words as the only constant signals.
 
 One change: `--comparison-weight 0.5`. Half of train's and test's
 comparisons, answerable or not, take one of three added wordings of their
-predicate:
+predicate (here for an elevation):
 
-- "Tell me: was {s} or {o} founded earlier?" ("does {s} or {o} lie
-  higher?", "is {s} or {o} taller?"): the names inside what is compared;
-- "Which was it, {s} or {o}, that was founded earlier?" ("Who is it, ...,
-  that is taller?"): the names fenced by commas, before what is compared;
-- "One was founded earlier, {s} or {o}: which?": what is compared first,
-  the asking word last.
+- "Now, is it {s} or {o} that lies higher, would you say?": the names
+  before what is compared, and words after it;
+- "My question is about {s} or {o}: which lies higher?": the names far
+  inside a sentence that ends as a seen one does;
+- "One lies higher, {s} or {o}: which?": what is compared first, the
+  asking word last.
 
-What is compared keeps the seen wordings' words, in the form the sentence
-needs ("lie" after "does", "have" after "does"); the first wording has no
-"which" or "who". The two names keep their order and stay around "or", the
-answer and the facts do not move, no source and no world moves, val and
-ood do not change (tested on train and on test, and the tests checked by
-breaking the code on purpose). A reworded question is searched with its
-own words, so the excerpts read with it may differ.
+What is compared is written word for word as the seen wordings write it.
+The two names keep their order and stay around "or"; the answer and the
+facts do not move, no source and no world moves, val and ood do not change
+(tested on train and on test, each test checked by breaking the code on
+purpose).
 
 Everything else is the question-wordings arm: same worlds, same options
 (`--question-weight 0.5` included), Read with date roles, three epochs,
@@ -87,33 +85,49 @@ seed. The pairing by seed is loose, as it was for that arm: a new word in
 the vocabulary shifts the ranks after it, so the same seed does not start
 from the same weights.
 
-## After the independent review, before the data (2026-12-19 06:31)
+## Two independent reviews, before the data (2026-12-19 06:41)
 
-The first wordings written were "Was {s} or {o} founded earlier?", "Is it
-{s} or {o} that was founded earlier?" and "Compare {s} and {o}: which was
-founded earlier?". The review of the diff found, and the arm changed:
+The wordings above are the third set. What the reviews of the diff found:
 
-- **"Compare {s} and {o}" was no comparison for the rules.** They know one
-  by "{s} or {o}". The builder of Evaluate's examples would have dug on
-  that wording alone and doubled its weight in Read's data: a result could
-  not have been laid on the wording. Every added wording now keeps "{s} or
-  {o}" (tested), the added wordings are exported in a list of their own,
-  and a test asks every wording, seen and added, with one-word and two-word
-  names: the rules find its two names, call no template word a name, and
-  need its two facts.
-- **Two wordings put the names where val's and ood's are.** val's has one
-  word before the first name ("Of"), ood's two ("Which of"); "Was", "Compare"
-  and "Is it" did the same. A core that reads places would have been
-  taught val's places, and C1 would have said nothing of the name after the
-  question mark. Every added wording now has at least three words before
-  the first name and no held structure (tested with the repository's own
-  notion of a structure). val's and ood's comparisons stay wordings whose
-  structure and name places train never shows.
+- **A wording with "and" between the names was no comparison for the
+  rules**, which know one by "{s} or {o}". The builder of Evaluate's
+  examples would have dug on that wording alone and doubled its weight in
+  Read's data. Every added wording keeps "{s} or {o}" (tested); the added
+  wordings are exported in a list of their own; a test asks every wording,
+  seen and added, with one-word and two-word names: the rules find its two
+  names, call no template word a name, and need its two facts.
+- **Wordings put the names where val's or ood's are**, first from the
+  start of the sentence (val's has one word before the first name, ood's
+  two), then, in the second set, from its end: one ended as val's does
+  after the names, one as ood's does for three predicates. A core taught
+  val's places would pass C1 without reading the name after the question
+  mark, and ood would be judged on a near twin. Every added wording now has
+  at least three words before the first name, and from the first name on
+  none has val's or ood's structure (both tested, with the repository's
+  own notion of a structure). The second wording ends as seen wording 2
+  does ("{s} or {o}: which lies higher?"), which train already showed.
+- **"does ... lie" for "lies" would have changed the search.** The search
+  reads the question's own words and does not stem: one wording of three
+  predicates would have found other excerpts. The added wordings keep the
+  seen words of what is compared (tested).
 
-Left as they are, and known: the first wording can be read as asking yes
-or no; the three small structures that draw a wording (`what_names`,
-`more_questions`, `more_comparisons`) are near copies, to be factored with
-the recipe, bytes compared.
+Known and left: the three small structures that draw a wording
+(`what_names`, `more_questions`, `more_comparisons`) are near copies, to be
+factored with the recipe, bytes compared.
+
+## A check on the data, before any training
+
+Read learns only from the excerpts Evaluate's label calls enough, found by
+a search on the question's words. `reach.py` counts, wording by wording,
+the share of train's answerable comparisons that give Read its two
+examples. On the reference arm's data the three seen wordings already
+differ: "Tell me which ...: {s} or {o}?" reaches Read 2 to 16 points less
+often than the other two (59.9 to 88.7 % against 67.7 to 90.8 %).
+
+- **D1.** Each added wording reaches Read no less than 5 points under the
+  weakest seen wording of its predicate. If one falls under, nothing is
+  trained: the wording is thinner in Read's data than in train, and the
+  arm is rewritten or the gap stated first.
 
 ## Predictions
 
@@ -135,8 +149,8 @@ move by up to 20 points from one epoch to the next.
 
 ## What follows the reading
 
-- C1 to C4 held: the option goes into the recipe at 0.5 with the rule-side
-  rule-side work done before the arm (see the review above), and the full
+- C1 to C4 held: the option goes into the recipe at 0.5 with the
+  rule-side work done before the arm (see the reviews above), and the full
   tour is launched. This extends to
   this arm what Franck decided for the question-wordings arm; he is asked
   to confirm it while the arm runs.
