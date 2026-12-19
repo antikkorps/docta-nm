@@ -5,17 +5,31 @@ the rule does not know the question."""
 
 from docta_orchestrator.models.templates import QUESTION_CLOSES, QUESTION_LEADS
 
+Form = tuple[str, str]  # (lead, close); ("", "?") is no form
+
+
+def form(question: str) -> Form:
+    """The seen lead the question opens on and the seen close it holds."""
+    lead = next((x for x in QUESTION_LEADS if question.startswith(x)), "")
+    # Held, not ended on: Read is asked "<question> <option>".
+    close = next((x for x in QUESTION_CLOSES if x in question), "?")
+    return lead, close
+
 
 def bare(question: str) -> str:
     """The question without its seen lead and close. After a lead its first
     word had lost its capital; a name or "I" never had."""
-    for lead in QUESTION_LEADS:
-        if question.startswith(lead):
-            rest = question[len(lead) :]
-            question = rest[:1].upper() + rest[1:]
-            break
-    for close in QUESTION_CLOSES:
-        if close in question:
-            # Not the end: Read is asked "<question> <option>".
-            return question.replace(close, "?", 1)
-    return question
+    lead, close = form(question)
+    if lead:
+        rest = question[len(lead) :]
+        question = rest[:1].upper() + rest[1:]
+    return question.replace(close, "?", 1)
+
+
+def said(template: str, form: Form) -> str:
+    """A bare template in a form, as worldgen says it: after a lead the
+    first word loses its capital, unless it is the subject or "I"."""
+    lead, close = form
+    named = template.startswith(("{s}", "I "))
+    body = template[:-1] if not lead or named else template[:1].lower() + template[1:-1]
+    return f"{lead}{body}{close}"
