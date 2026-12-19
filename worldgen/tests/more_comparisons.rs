@@ -8,7 +8,7 @@
 
 mod common;
 
-use common::fits::skeleton;
+use common::fits::{fits_loose, skeleton};
 use common::{DEFAULT, corpora_in};
 use docta_worldgen::corpus::{Corpus, Options, Primitive, Question};
 use docta_worldgen::model::Pred;
@@ -44,32 +44,32 @@ const BEFORE: Options = Options {
 const FORMS: [(Pred, [&str; 3]); 6] = [
     (Pred::FoundedIn, [
         "Now, is it {s} or {o} that was founded earlier, would you say?",
-        "My question concerns {s} or {o}: which was founded earlier?",
+        "My question concerns {s} or {o}: which one was founded earlier?",
         "One was founded earlier, {s} or {o}: which?",
     ]),
     (Pred::Population, [
         "Now, is it {s} or {o} that has the larger population, would you say?",
-        "My question concerns {s} or {o}: which has the larger population?",
+        "My question concerns {s} or {o}: which one has the larger population?",
         "One has the larger population, {s} or {o}: which?",
     ]),
     (Pred::BornIn, [
         "Now, is it {s} or {o} that was born earlier, would you say?",
-        "My question concerns {s} or {o}: who was born earlier?",
+        "My question concerns {s} or {o}: which one was born earlier?",
         "One was born earlier, {s} or {o}: who?",
     ]),
     (Pred::Elevation, [
         "Now, is it {s} or {o} that lies higher, would you say?",
-        "My question concerns {s} or {o}: which lies higher?",
+        "My question concerns {s} or {o}: which one lies higher?",
         "One lies higher, {s} or {o}: which?",
     ]),
     (Pred::Members, [
         "Now, is it {s} or {o} that has more members, would you say?",
-        "My question concerns {s} or {o}: which has more members?",
+        "My question concerns {s} or {o}: which one has more members?",
         "One has more members, {s} or {o}: which?",
     ]),
     (Pred::Height, [
         "Now, is it {s} or {o} that is taller, would you say?",
-        "My question concerns {s} or {o}: who is taller?",
+        "My question concerns {s} or {o}: which one is taller?",
         "One is taller, {s} or {o}: who?",
     ]),
 ];
@@ -112,6 +112,27 @@ fn a_wording_is_no_other_comparison() {
         for (pred, _) in FORMS {
             let c = comparison_phrasings(pred).expect("compared");
             assert!(!c.seen.contains(text) && *text != c.held_out && *text != c.val_held);
+        }
+    }
+}
+
+/// The rules read a question by the templates it fits, names being any
+/// words: an added wording that fitted a seen comparison ("My question
+/// concerns A or B: which ...?" fits "{s} or {o}: which ...?") would be read
+/// with part of its words as a name.
+#[test]
+fn no_wording_fits_another_comparison() {
+    let others: Vec<&str> = FORMS
+        .iter()
+        .flat_map(|(pred, _)| {
+            let c = comparison_phrasings(*pred).expect("compared");
+            c.seen.iter().copied().chain([c.val_held, c.held_out])
+        })
+        .collect();
+    for (_, three) in FORMS {
+        for form in three {
+            let text = form.replace("{s}", "Varnelle").replace("{o}", "Brask");
+            assert!(!others.iter().any(|t| fits_loose(t, &text)), "{form}");
         }
     }
 }

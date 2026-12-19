@@ -19,8 +19,8 @@ lines under a new version, and its GitHub Release carries the reference scores.
   or another number about the asked one (`experiments/comparison-wordings`).
   A share of train's and test's comparisons, answerable or not, now takes
   one of three added wordings of its predicate ("Now, is it {s} or {o}
-  that lies higher, would you say?", "My question concerns {s} or {o}: who
-  is taller?", "One was founded earlier, {s} or {o}: which?"). The two
+  that lies higher, would you say?", "My question concerns {s} or {o}:
+  which one is taller?", "One was founded earlier, {s} or {o}: which?"). The two
   names keep their order and stay around "or"; no added wording takes the
   structure of `val`'s or `ood`'s, puts the names where theirs are, or
   ends as theirs do; `val` and `ood` do not change; no
