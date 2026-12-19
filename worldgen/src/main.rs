@@ -85,7 +85,7 @@ struct Args {
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     question_weight: f64,
     /// Share of train's and test's comparisons asked in one of three more
-    /// wordings of their predicate ("Is it {s} or {o} that lies higher?"),
+    /// wordings of their predicate ("One lies higher, {s} or {o}: which?"),
     /// so a comparison is not known by three sentences. 0, the default,
     /// asks none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]

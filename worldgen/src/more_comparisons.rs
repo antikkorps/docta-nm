@@ -3,13 +3,15 @@
 //! first option named whichever was asked, or another number about the
 //! asked one (experiments/comparison-wordings, 2026-12-19). Here a share of
 //! train's and test's comparisons takes one of three added wordings: the
-//! names inside what is compared ("was {s} or {o} founded"), fenced by
-//! commas after "Which was it", and before a last "which?".
+//! names before what is compared and a closing "would you say", far inside
+//! a sentence that ends as a seen one does, and before a last "which?".
 //!
-//! Each keeps "{s} or {o}", which the rules know a comparison by, and puts
-//! at least three words before the first name: val's wording has one, ood's
-//! two, and both must stay places train never showed. val and ood never
-//! take one; 0 asks none.
+//! Each keeps "{s} or {o}", which the rules know a comparison by, and what
+//! is compared in the seen wordings' own words ("lies", "has"): the search
+//! reads the question, and does not stem. Each puts at least three words
+//! before the first name (val's wording has one, ood's two) and none ends,
+//! from the first name on, as val's or ood's does: both must stay wordings
+//! train never showed. val and ood never take one; 0 asks none.
 
 use crate::model::Pred;
 use rand::rngs::ChaCha8Rng;
@@ -28,33 +30,33 @@ pub const WORDS: [&str; 0] = [];
 pub fn forms(pred: Pred) -> Option<&'static [&'static str; 3]> {
     Some(match pred {
         Pred::FoundedIn => &[
-            "Tell me: was {s} or {o} founded earlier?",
-            "Which was it, {s} or {o}, that was founded earlier?",
+            "Now, is it {s} or {o} that was founded earlier, would you say?",
+            "My question is about {s} or {o}: which was founded earlier?",
             "One was founded earlier, {s} or {o}: which?",
         ],
         Pred::Population => &[
-            "Tell me: does {s} or {o} have the larger population?",
-            "Which is it, {s} or {o}, that has the larger population?",
+            "Now, is it {s} or {o} that has the larger population, would you say?",
+            "My question is about {s} or {o}: which has the larger population?",
             "One has the larger population, {s} or {o}: which?",
         ],
         Pred::BornIn => &[
-            "Tell me: was {s} or {o} born earlier?",
-            "Who was it, {s} or {o}, that was born earlier?",
+            "Now, is it {s} or {o} that was born earlier, would you say?",
+            "My question is about {s} or {o}: who was born earlier?",
             "One was born earlier, {s} or {o}: who?",
         ],
         Pred::Elevation => &[
-            "Tell me: does {s} or {o} lie higher?",
-            "Which is it, {s} or {o}, that lies higher?",
+            "Now, is it {s} or {o} that lies higher, would you say?",
+            "My question is about {s} or {o}: which lies higher?",
             "One lies higher, {s} or {o}: which?",
         ],
         Pred::Members => &[
-            "Tell me: does {s} or {o} have more members?",
-            "Which is it, {s} or {o}, that has more members?",
+            "Now, is it {s} or {o} that has more members, would you say?",
+            "My question is about {s} or {o}: which has more members?",
             "One has more members, {s} or {o}: which?",
         ],
         Pred::Height => &[
-            "Tell me: is {s} or {o} taller?",
-            "Who is it, {s} or {o}, that is taller?",
+            "Now, is it {s} or {o} that is taller, would you say?",
+            "My question is about {s} or {o}: who is taller?",
             "One is taller, {s} or {o}: who?",
         ],
         Pred::BasedIn | Pred::LivesIn | Pred::MemberOf => return None,
@@ -105,15 +107,19 @@ mod tests {
         }
     }
 
-    /// One comparison's wording never depends on whether another took one.
+    /// The wording is drawn even when it is not taken: what a comparison
+    /// takes never depends on whether an earlier one took a wording.
     #[test]
-    fn every_pick_draws_both_coins() {
-        let (mut a, mut b) = (Draws::new(7, 0.5), Draws::new(7, 0.5));
-        let first: Vec<_> = (0..40).map(|_| a.pick(Pred::Height)).collect();
-        assert!(first.iter().any(Option::is_some) && first.iter().any(Option::is_none));
-        // The same stream asked about another predicate takes at the same turns.
-        for taken in first {
-            assert_eq!(b.pick(Pred::Elevation).is_some(), taken.is_some());
+    fn a_turn_taken_at_two_weights_takes_the_same_wording() {
+        // Not weight 1: a coin that always falls one way draws nothing.
+        let (mut half, mut most) = (Draws::new(7, 0.5), Draws::new(7, 0.9));
+        let mut both = 0;
+        for _ in 0..80 {
+            if let (Some(h), Some(m)) = (half.pick(Pred::Height), most.pick(Pred::Height)) {
+                both += 1;
+                assert_eq!(h, m);
+            }
         }
+        assert!(both >= 20, "{both} of 80");
     }
 }

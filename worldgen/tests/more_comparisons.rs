@@ -43,33 +43,33 @@ const BEFORE: Options = Options {
 #[rustfmt::skip]
 const FORMS: [(Pred, [&str; 3]); 6] = [
     (Pred::FoundedIn, [
-        "Tell me: was {s} or {o} founded earlier?",
-        "Which was it, {s} or {o}, that was founded earlier?",
+        "Now, is it {s} or {o} that was founded earlier, would you say?",
+        "My question is about {s} or {o}: which was founded earlier?",
         "One was founded earlier, {s} or {o}: which?",
     ]),
     (Pred::Population, [
-        "Tell me: does {s} or {o} have the larger population?",
-        "Which is it, {s} or {o}, that has the larger population?",
+        "Now, is it {s} or {o} that has the larger population, would you say?",
+        "My question is about {s} or {o}: which has the larger population?",
         "One has the larger population, {s} or {o}: which?",
     ]),
     (Pred::BornIn, [
-        "Tell me: was {s} or {o} born earlier?",
-        "Who was it, {s} or {o}, that was born earlier?",
+        "Now, is it {s} or {o} that was born earlier, would you say?",
+        "My question is about {s} or {o}: who was born earlier?",
         "One was born earlier, {s} or {o}: who?",
     ]),
     (Pred::Elevation, [
-        "Tell me: does {s} or {o} lie higher?",
-        "Which is it, {s} or {o}, that lies higher?",
+        "Now, is it {s} or {o} that lies higher, would you say?",
+        "My question is about {s} or {o}: which lies higher?",
         "One lies higher, {s} or {o}: which?",
     ]),
     (Pred::Members, [
-        "Tell me: does {s} or {o} have more members?",
-        "Which is it, {s} or {o}, that has more members?",
+        "Now, is it {s} or {o} that has more members, would you say?",
+        "My question is about {s} or {o}: which has more members?",
         "One has more members, {s} or {o}: which?",
     ]),
     (Pred::Height, [
-        "Tell me: is {s} or {o} taller?",
-        "Who is it, {s} or {o}, that is taller?",
+        "Now, is it {s} or {o} that is taller, would you say?",
+        "My question is about {s} or {o}: who is taller?",
         "One is taller, {s} or {o}: who?",
     ]),
 ];
@@ -123,19 +123,45 @@ fn lead(template: &str) -> usize {
     before.split_whitespace().count()
 }
 
-/// val and ood must stay wordings train never showed, in structure and in
-/// the places of the names as much as in their letters: a wording that
-/// taught val's places would make val's score say nothing of the rest.
+/// A wording from its first name on: what stands between the names and the
+/// option Read is asked about.
+fn tail(template: &str) -> &str {
+    &template[template.find("{s}").expect("a first name")..]
+}
+
+/// val and ood must stay wordings train never showed: in structure, in the
+/// place of the names from the start (val's has one word before them, ood's
+/// two), and in how the sentence ends after them. A wording that taught
+/// val's places would make val's score say nothing of the rest.
 #[test]
-fn no_wording_takes_a_held_structure_or_its_places() {
+fn no_wording_takes_a_held_structure_its_places_or_its_end() {
     for (pred, three) in FORMS {
         let c = comparison_phrasings(pred).expect("compared");
         for held in [c.val_held, c.held_out] {
+            assert!(lead(held) <= 2, "{held}");
             for text in three {
                 assert_ne!(skeleton(text), skeleton(held), "{text}");
-                assert!(lead(text) > lead(held), "{text} against {held}");
+                assert_ne!(skeleton(tail(text)), skeleton(tail(held)), "{text}");
                 assert!(lead(text) >= 3, "{text}");
             }
+        }
+    }
+}
+
+/// What is compared is written as the seen wordings write it, word for
+/// word: the search reads the question and does not stem, so "lie" for
+/// "lies" would find other excerpts for one wording alone.
+#[test]
+fn every_wording_keeps_the_seen_words_of_what_is_compared() {
+    for (pred, three) in FORMS {
+        let seen = comparison_phrasings(pred).expect("compared").seen[1];
+        let (_, clause) = seen
+            .split_once("which ")
+            .or(seen.split_once("who "))
+            .expect("asked");
+        let clause = clause.trim_end_matches('?');
+        for text in three {
+            assert!(text.contains(clause), "{text} lacks {clause:?}");
         }
     }
 }
@@ -153,14 +179,19 @@ fn every_wording_keeps_the_two_names_around_or() {
     }
 }
 
-/// The rules read the added wordings from the export.
+/// The rules read the added wordings from the export, under a key of
+/// their own: the seen three stay the list the question builders draw from.
 #[test]
-fn the_export_holds_every_wording() {
-    let json = docta_worldgen::export::seen_templates_json();
-    for (_, three) in FORMS {
-        for text in three {
-            assert!(json.contains(&format!("\"{text}\"")), "{text}");
-        }
+fn the_export_holds_every_wording_under_its_own_key() {
+    let json: serde_json::Value =
+        serde_json::from_str(&docta_worldgen::export::seen_templates_json()).expect("JSON");
+    for (pred, three) in FORMS {
+        let key = pred.as_str();
+        assert_eq!(json["more_comparisons"][key], serde_json::json!(three));
+        assert_eq!(
+            json["comparisons"][key].as_array().expect("a list").len(),
+            3
+        );
     }
 }
 
@@ -192,7 +223,10 @@ fn half_of_the_comparisons_take_a_wording_of_their_predicate() {
     for (_, three) in FORMS {
         let of = three.map(|text| counts[text]);
         let (low, high) = (of.iter().min().unwrap(), of.iter().max().unwrap());
-        assert!(*low >= 15 && *high < low * 2, "{three:?}: {of:?}");
+        // A third each: within a quarter of it where there are enough.
+        let third = of.iter().sum::<usize>() / 3;
+        let near = third < 60 || (*low * 4 >= third * 3 && *high * 4 <= third * 5);
+        assert!(*low >= 15 && near, "{three:?}: {of:?}");
     }
 }
 

@@ -19,6 +19,12 @@ def test_the_added_wordings_are_among_the_cases():
     assert len(CASES) == 6 * len(COMPARISON_WORDINGS)
 
 
+def test_the_added_wordings_stay_out_of_the_list_the_question_builders_draw_from():
+    for pred, seen in COMPARISON_WORDINGS.items():
+        assert len(seen) == 3
+        assert not set(seen) & set(MORE_COMPARISONS[pred])
+
+
 @pytest.mark.parametrize(("pred", "template"), CASES)
 @pytest.mark.parametrize(("a", "b"), PAIRS)
 def test_every_wording_is_a_comparison_of_its_two_names(pred, template, a, b):

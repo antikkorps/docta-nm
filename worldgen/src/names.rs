@@ -232,7 +232,7 @@ mod tests {
         }
     }
 
-    /// The added comparison wordings bring words too ("Compare").
+    /// The added comparison wordings bring words too ("question").
     #[test]
     fn no_name_spells_a_word_of_an_added_comparison_when_they_are_asked() {
         let forms = crate::model::Pred::ALL
