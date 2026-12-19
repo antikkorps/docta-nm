@@ -15,7 +15,7 @@ changed nothing on 20,000 worlds (73.1% against 74.2% on balanced val, chains
 unmoved).
 """
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 
 from docta_orchestrator.search import Hit
@@ -81,10 +81,16 @@ def ranks_by_run(question: str, opener_named: bool = False) -> dict[str, str]:
 
 def asked_option(question: str) -> list[str]:
     """The words of the option a comparison is asked about: Read's question
-    names it after the question mark ("...? Brask"); no other question has
-    anything there."""
-    _, mark, after = question.rpartition("?")
-    return WORD.findall(after) if mark else []
+    names it again after the question mark ("...? Brask"). Names only, and
+    only names the question holds: a particle ("of") stays a word. A word
+    both options hold ("Kelda Bridge or Dorn Bridge") says nothing of which
+    one is asked, and keeps its rank."""
+    before, mark, after = question.rpartition("?")
+    held = Counter(WORD.findall(before))
+    option = [w for w in WORD.findall(after) if w[:1].isupper()]
+    if not mark or not all(held[w] for w in option):
+        return []
+    return [w for w in option if held[w] == 1]
 
 
 def units(e: Example) -> list[tuple[str, str]]:
@@ -134,13 +140,17 @@ class Vocab:
         excerpts = tuple(excerpts)
         opener = next(iter(WORD.findall(question)), "")
         named = self.opens_on_name(opener, excerpts)
+        asked = asked_option(question) if self.asked_role else []
         ranks: dict[str, str] = ranks_by_run(question, named) if self.name_runs else {}
         for name in [] if self.name_runs else names(question, named):
-            ranks.setdefault(name, rank(len(ranks)))
-        if self.asked_role:
-            # Whichever rank its place in the question gave it: the asked
-            # option reads the same in every wording, here and in the excerpts.
-            ranks.update(dict.fromkeys(asked_option(question), ASKED))
+            # The asked option takes no rank, so the other one is ranked
+            # first whichever was named first: no token tells their order.
+            # (Whole-name ranks keep it: Read is not trained with them.)
+            if name not in asked:
+                ranks.setdefault(name, rank(len(ranks)))
+        # One token for the asked option, in every wording, here and in the
+        # excerpts.
+        ranks.update(dict.fromkeys(asked, ASKED))
         if opener.lower() not in self.index and opener not in ranks:
             # Held-out questions open with words train never saw ("When"):
             # capitalised, they would pass for a name.

@@ -123,8 +123,9 @@ def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr:
     checkpoint.device_of(device)  # a device this machine lacks: refused before any write
     until = (epochs, batch) if decay else None
     run, vocab, train_items, val_items = prepared(
-        train, val, config, lr, seed, warmup, device, date_roles, until, asked_role
-    )
+        train, val, config, lr, seed, warmup, device,
+        date_roles=date_roles, until=until, asked_role=asked_role,
+    )  # fmt: skip
     out.mkdir(parents=True, exist_ok=True)
     model = run["model"]
     metrics, best, start = {}, {}, time.monotonic()
