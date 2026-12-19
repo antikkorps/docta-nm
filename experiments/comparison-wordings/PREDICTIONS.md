@@ -65,8 +65,8 @@ One change: `--comparison-weight 0.5`. Half of train's and test's
 comparisons, answerable or not, take one of three added wordings of their
 predicate (here for an elevation):
 
-- "Now, is it {s} or {o} that lies higher, would you say?": the names
-  before what is compared, and words after it;
+- "I wonder whether {s} or {o} lies higher: which one?": the names before
+  what is compared, in an indirect question;
 - "My question concerns {s} or {o}: which one lies higher?": the names far
   inside the sentence, what is compared after a colon;
 - "One lies higher, {s} or {o}: which?": what is compared first, the
@@ -136,6 +136,41 @@ often than the other two (59.9 to 88.7 % against 67.7 to 90.8 %).
   weakest seen wording of its predicate. If one falls under, nothing is
   trained: the wording is thinner in Read's data than in train, and the
   arm is rewritten or the gap stated first.
+
+## D1 missed on the first data, nothing trained (2026-12-19 08:42)
+
+The arm's data were built once with "Now, is it {s} or {o} that lies
+higher, would you say?" as the first wording. `reach.py` stopped the arm
+before any training: that wording gave Read its two examples for 37 to 69 %
+of its comparisons, where the seen wordings of the same predicates give 61
+to 91 % and the two other added wordings 67 to 90 %.
+
+The cause, measured with `reach_proxy.py` (a minute on 3 000 comparisons;
+on the wordings already built it gives reach.py's shares within a few
+points): the search weighs a question's rare words most and the builder
+keeps few excerpts. "is", "it", "that", "now", "so", "tell", "then" are
+written by the sources; "wonder", "whether", "question", "concerns",
+"which", "one" are not, and cost nothing.
+
+| wording, on the proxy | founded | population | born | higher | members | taller |
+|---|---|---|---|---|---|---|
+| seen 1 and 2 | 74.6 | 67.8 | 86.5 | 83.5 | 72.6 | 91.3 |
+| seen 3 ("Tell me ...") | 65.2 | 61.6 | 83.2 | 73.5 | 62.8 | 90.7 |
+| "Now, is it ... that ..., would you say?" | 38.7 | 48.2 | 63.7 | 41.6 | 40.7 | 70.1 |
+| "Please tell me whether ..., then?" | 60.2 | 60.6 | 81.8 | 69.3 | 56.6 | 89.5 |
+| "I wonder whether ...: which one?" | 74.6 | 67.8 | 86.5 | 83.5 | 72.6 | 91.3 |
+| the two other added wordings | 74.6 | 67.8 | 86.5 | 83.5 | 72.6 | 91.3 |
+
+The first wording is now "I wonder whether {s} or {o} lies higher: which
+one?", and a test keeps every added wording from writing, outside what is
+compared and "or", a word the sources write. With it the three added
+wordings search exactly as seen wordings 1 and 2 do: the arm changes the
+question Read reads and nothing of what it reads with it. D1 is checked
+again on the rebuilt data.
+
+Noted for the exchange track, not treated here: a polite or wordy question
+finds its sources less well than a bare one, by the search alone ("Tell
+me" already costs up to 10 points of reach).
 
 ## Predictions
 
