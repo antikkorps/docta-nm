@@ -72,7 +72,7 @@ def scored(
 def as_seen(run: dict, item: Item) -> Item:
     """The item as training reads it this time: some words may be hidden."""
     ids, at, bridge = item
-    return hidden(ids, run["hiding"], run["hide_rng"]), at, bridge
+    return hidden(ids, run["hiding"], run["hide_rng"], keep=at), at, bridge
 
 
 def run_epoch(run: dict, items: list[Item], batch: int) -> float:
@@ -136,7 +136,7 @@ def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr:
         date_roles=date_roles, until=until, asked_role=asked_role,
     )  # fmt: skip
     # Its own generator: the order of the examples stays what the seed gives.
-    run |= {"hiding": Hiding.of(vocab, *hide), "hide_rng": random.Random(seed)}
+    run |= {"hiding": Hiding.of(vocab, *hide), "hide_rng": random.Random(f"hide:{seed}")}
     out.mkdir(parents=True, exist_ok=True)
     model = run["model"]
     metrics, best, start = {}, {}, time.monotonic()
@@ -144,6 +144,7 @@ def fit_read(train, val, out: Path, config: Config, epochs: int, batch: int, lr:
         for epoch in range(1, epochs + 1):
             began = time.monotonic()
             metrics = {"epoch": epoch, "train_loss": run_epoch(run, train_items, batch)}
+            metrics |= {"hide": list(hide)} if any(hide) else {}  # the arm, in its log
             metrics |= validate(model, val, val_items, batch)
             # val holds phrasings of its own and peaks before the last epoch
             # (the core memorises train's): it picks the core kept.

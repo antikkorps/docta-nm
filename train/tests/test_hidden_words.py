@@ -90,23 +90,37 @@ def test_a_share_hides_about_that_share_drawn_again_each_time():
     assert len(set(counts)) > 1
 
 
+def body_sentences(before: list[str], after: list[str]) -> list[set[bool]]:
+    """Per sentence of a body, whether its plain words were hidden: {True},
+    {False}, or both when only some were."""
+    out, body = [], False
+    for was, now in zip(before, after, strict=True):
+        if was in ("<src>", "<body>", "<stop>"):
+            body = was != "<src>" and (body or was == "<body>")
+            out.append(set())
+        elif body and was.isalpha():
+            out[-1].add(now != was)
+    return [s for s in out if s]
+
+
 def test_a_sentence_is_hidden_whole_or_not_at_all():
     assert hide(sentences=1.0) == hide(share=1.0)
-    seen = set()
-    for seed in range(60):
-        before, after = hide(sentences=0.5, seed=seed)
-        sentence, states = [], []
-        for was, now in zip(before, after, strict=True):
-            if was in ("<stop>", "<src>", "<body>"):
-                if sentence:
-                    states.append({now_ != was_ for was_, now_ in sentence})
-                sentence = []
-            elif was.isalpha():
-                sentence.append((was, now))
-        body_sentences = [s for s in states if s]
-        assert all(len(s) == 1 for s in body_sentences), (seed, after)
-        seen |= {next(iter(s)) for s in body_sentences[-3:]}
-    assert seen == {True, False}
+    fates = []
+    for seed in range(400):
+        sentences = body_sentences(*hide(sentences=0.25, seed=seed))
+        assert len(sentences) == 3
+        assert all(len(s) == 1 for s in sentences), seed
+        fates += [next(iter(s)) for s in sentences]
+    assert 0.20 < sum(fates) / len(fates) < 0.30
+
+
+def test_the_word_pointed_at_is_never_hidden():
+    v = vocab()
+    ids = v.encode(QUESTION, HITS)
+    plain = [at for at, i in enumerate(ids) if v.words[i] == "founded"]
+    out = hidden(ids, Hiding.of(v, 1.0, 0.0), random.Random(0), keep=plain)
+    assert [v.words[out[at]] for at in plain] == ["founded"]
+    assert out.count(v.index["<unk>"]) == hide(share=1.0)[1].count("<unk>") - 1
 
 
 def test_nothing_is_hidden_by_default_and_no_draw_is_made():
@@ -143,7 +157,7 @@ def fed(tmp_path, monkeypatch, **options) -> tuple[list, list]:
 def test_words_are_hidden_in_training_only_and_drawn_again_each_epoch(tmp_path, monkeypatch):
     plain_train, plain_val = fed(tmp_path / "a", monkeypatch)
     monkeypatch.undo()
-    train, val = fed(tmp_path / "b", monkeypatch, hide=(0.5, 0.0))
+    train, val = fed(tmp_path / "b", monkeypatch, hide=(0.3, 0.3))
     assert val == plain_val
     unk = FIXED.index("<unk>")
     # The tiny run's vocabulary knows few words: unknown ones are counted
