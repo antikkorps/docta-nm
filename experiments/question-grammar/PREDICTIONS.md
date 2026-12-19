@@ -108,3 +108,48 @@ question reaches Read 98.5 times in 100, a chain 97.3. A comparison's 82.1
 is the search's own limit: the excerpts of both options are needed, and
 17.9 % are labelled not enough. G0 compares each form with the bare
 questions of its primitive, so its reading stands.
+
+## Reading (2026-12-19 20:29)
+
+Arm run from 19c940f, seeds 2 and 3, three epochs. Reference: role-1 (the
+same recipe without the forms).
+
+**G1 missed.** Lowest of val's nine bare one-hop wordings (the seat's
+except where said):
+
+| seed | epoch 2 | epoch 3 | reference, epochs 2 and 3 |
+|---|---|---|---|
+| 2 | 94.1 (birth year) | 98.1 | 77.2, 87.1 |
+| 3 | 82.0 | 86.9 | 82.5, 88.0 |
+
+Held on seed 2, missed on seed 3, where the seat reads as it did without
+the forms. The seat, bare, over the three epochs: 88.0, 99.3, 98.1 on seed
+2; 92.9, 82.0, 86.9 on seed 3.
+
+**G2 held.** Epoch 3, seen forms against bare, fifteen wordings: the
+largest gap under the bare questions is 1.3 points on seed 2 and 1.0 on
+seed 3; on the seat the seen forms are 1.1 under on seed 2 and 3.6 over on
+seed 3.
+
+**G3 missed on one cell of thirty.** Epoch 3, val's own forms against the
+seen ones: the seat on seed 2, 89.7 against 97.0 (39 questions, four
+wrong). Every other cell is within 2.6 points; the seat on seed 3 is 0.8
+under.
+
+**G4 held.** val's six comparisons at epochs 2 and 3: bare 98.8 to 100.0,
+seen forms 98.9 to 100.0, on both seeds.
+
+Reported, not predicted:
+
+- val exact answer, all of val, epochs 1, 2, 3: seed 2 83.5, 86.9, 87.6;
+  seed 3 83.3, 84.5, 85.7 (reference, on a val wholly bare: 86.1, 86.0,
+  86.7 and 86.5, 86.5, 87.1).
+- Epoch 1 is lower than the reference on some wordings: the guild 49.2 on
+  seed 2 (bare), "lies higher" 87.6 on seed 3. Both are above 98 from
+  epoch 2.
+- A form is read as said around its clause: where a clause is read, it is
+  read bare, in a seen form and in a form never read alike.
+
+What follows, as written: forms are read, and do not steady an unseen
+clause on every seed. No tour. Next: what the seat's wrong answers are,
+then the clause itself varied.
