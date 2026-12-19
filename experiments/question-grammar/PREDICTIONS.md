@@ -100,3 +100,11 @@ examples, bare against the lowest and the highest form:
 The largest gap is 3.1 points, under the floor of 5. On comparisons twelve
 forms of sixteen sit under the bare questions, by 0.1 to 3.1 points: small,
 on one side more often than not, and noted for the search's own work.
+
+What the absolute shares mean (asked by Franck, read the same evening): the
+one-hop share counts the questions with a trap, 17.8 % of them, which Read
+never receives (weighing a trap is Confront's step). Without them a one-hop
+question reaches Read 98.5 times in 100, a chain 97.3. A comparison's 82.1
+is the search's own limit: the excerpts of both options are needed, and
+17.9 % are labelled not enough. G0 compares each form with the bare
+questions of its primitive, so its reading stands.
