@@ -11,7 +11,10 @@ import pytest
 from docta_orchestrator.models.templates import COMPARED
 from docta_orchestrator.search import Hit
 from docta_train.evaluate_data import Example
+from docta_train.fit_read import fit_read
+from docta_train.reader import ReadPredictor, aligned
 from docta_train.words import ASKED, Vocab
+from test_fit_read import TINY, examples
 
 BOTH = Hit(
     "s1",
@@ -118,3 +121,19 @@ def test_the_role_moves_no_other_id_and_a_saved_vocabulary_keeps_it():
     without, with_role = built(False), built(True)
     assert with_role.words[:-1] == without.words and with_role.words[-1] == ASKED
     assert Vocab(with_role.words).asked_role and not Vocab(without.words).asked_role
+
+
+def test_tokens_stay_aligned_with_the_words_read_points_at():
+    question = f"{VAL} Brask"
+    tokens, words = built(True).tokens(question, [BOTH]), [w for w, _ in aligned(question, [BOTH])]
+    assert len(tokens) == len(words)
+    assert {words[at] for at, t in enumerate(tokens) if t == ASKED} == {"Brask"}
+
+
+@pytest.mark.parametrize("asked_role", [True, False])
+def test_a_core_is_served_reading_the_role_it_was_trained_with(tmp_path, asked_role):
+    fit_read(examples("train", 16), examples("val", 4), tmp_path, TINY,
+             epochs=1, batch=8, lr=3e-3, seed=0, asked_role=asked_role)  # fmt: skip
+    served = ReadPredictor(tmp_path / "model.pt").vocab
+    assert served.asked_role == asked_role
+    assert (ASKED in served.tokens(f"{VAL} Brask", [BOTH])) == asked_role
