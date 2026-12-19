@@ -16,7 +16,7 @@ from docta_orchestrator.models.keyword import KeywordModel
 from docta_orchestrator.models.templates import (
     ASKED,
     CHAIN_LINKS,
-    COMPARISON_WORDINGS,
+    COMPARED,
     HEDGES,
     MENTIONS,
     OPENERS,
@@ -166,7 +166,7 @@ def read_body(body: str) -> list[list[Statement]]:
 
 def needs(question: str) -> list[Need] | None:
     """The facts a seen question needs; None when its phrasing is unknown."""
-    for pred, wordings in COMPARISON_WORDINGS.items():
+    for pred, wordings in COMPARED.items():
         for template in wordings:
             m = pattern(template).fullmatch(question)
             if m:

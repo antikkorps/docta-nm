@@ -106,6 +106,38 @@
     "November",
     "December"
   ],
+  "more_comparisons": {
+    "born_in": [
+      "Tell me: was {s} or {o} born earlier?",
+      "Who was it, {s} or {o}, that was born earlier?",
+      "One was born earlier, {s} or {o}: who?"
+    ],
+    "elevation": [
+      "Tell me: does {s} or {o} lie higher?",
+      "Which is it, {s} or {o}, that lies higher?",
+      "One lies higher, {s} or {o}: which?"
+    ],
+    "founded_in": [
+      "Tell me: was {s} or {o} founded earlier?",
+      "Which was it, {s} or {o}, that was founded earlier?",
+      "One was founded earlier, {s} or {o}: which?"
+    ],
+    "height": [
+      "Tell me: is {s} or {o} taller?",
+      "Who is it, {s} or {o}, that is taller?",
+      "One is taller, {s} or {o}: who?"
+    ],
+    "members": [
+      "Tell me: does {s} or {o} have more members?",
+      "Which is it, {s} or {o}, that has more members?",
+      "One has more members, {s} or {o}: which?"
+    ],
+    "population": [
+      "Tell me: does {s} or {o} have the larger population?",
+      "Which is it, {s} or {o}, that has the larger population?",
+      "One has the larger population, {s} or {o}: which?"
+    ]
+  },
   "more_questions": {
     "based_in": [
       "What is the headquarters city of {s}?",

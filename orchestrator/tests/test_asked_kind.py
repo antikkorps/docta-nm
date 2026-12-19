@@ -11,7 +11,7 @@ from docta_orchestrator.models.templates import (
     _SEEN,
     ASKED,
     CHAIN_LINKS,
-    COMPARISON_WORDINGS,
+    COMPARED,
     MORE_QUESTIONS,
     QUESTIONS,
 )
@@ -67,7 +67,7 @@ def test_comparisons_and_unknown_wordings_read_as_before(question, kind):
 
 
 def test_every_seen_comparison_asks_a_name():
-    for wordings in COMPARISON_WORDINGS.values():
+    for wordings in COMPARED.values():
         for t in wordings:
             for subject in SUBJECTS:
                 assert asked_kind(t.format(s=subject, o="Brask")) == "name", t

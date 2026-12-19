@@ -8,6 +8,7 @@
 
 mod common;
 
+use common::fits::skeleton;
 use common::{DEFAULT, corpora_in};
 use docta_worldgen::corpus::{Corpus, Options, Primitive, Question};
 use docta_worldgen::model::Pred;
@@ -42,34 +43,34 @@ const BEFORE: Options = Options {
 #[rustfmt::skip]
 const FORMS: [(Pred, [&str; 3]); 6] = [
     (Pred::FoundedIn, [
-        "Was {s} or {o} founded earlier?",
-        "Is it {s} or {o} that was founded earlier?",
-        "Compare {s} and {o}: which was founded earlier?",
+        "Tell me: was {s} or {o} founded earlier?",
+        "Which was it, {s} or {o}, that was founded earlier?",
+        "One was founded earlier, {s} or {o}: which?",
     ]),
     (Pred::Population, [
-        "Does {s} or {o} have the larger population?",
-        "Is it {s} or {o} that has the larger population?",
-        "Compare {s} and {o}: which has the larger population?",
+        "Tell me: does {s} or {o} have the larger population?",
+        "Which is it, {s} or {o}, that has the larger population?",
+        "One has the larger population, {s} or {o}: which?",
     ]),
     (Pred::BornIn, [
-        "Was {s} or {o} born earlier?",
-        "Is it {s} or {o} that was born earlier?",
-        "Compare {s} and {o}: who was born earlier?",
+        "Tell me: was {s} or {o} born earlier?",
+        "Who was it, {s} or {o}, that was born earlier?",
+        "One was born earlier, {s} or {o}: who?",
     ]),
     (Pred::Elevation, [
-        "Does {s} or {o} lie higher?",
-        "Is it {s} or {o} that lies higher?",
-        "Compare {s} and {o}: which lies higher?",
+        "Tell me: does {s} or {o} lie higher?",
+        "Which is it, {s} or {o}, that lies higher?",
+        "One lies higher, {s} or {o}: which?",
     ]),
     (Pred::Members, [
-        "Does {s} or {o} have more members?",
-        "Is it {s} or {o} that has more members?",
-        "Compare {s} and {o}: which has more members?",
+        "Tell me: does {s} or {o} have more members?",
+        "Which is it, {s} or {o}, that has more members?",
+        "One has more members, {s} or {o}: which?",
     ]),
     (Pred::Height, [
-        "Is {s} or {o} taller?",
-        "Is it {s} or {o} that is taller?",
-        "Compare {s} and {o}: who is taller?",
+        "Tell me: is {s} or {o} taller?",
+        "Who is it, {s} or {o}, that is taller?",
+        "One is taller, {s} or {o}: who?",
     ]),
 ];
 
@@ -101,21 +102,64 @@ fn the_wordings_are_the_ones_written_here() {
     }
 }
 
-/// A wording is no other comparison, seen, val's or ood's, and does not
-/// start as val's ("Of") or ood's ("Which of") do: val's stays a wording
-/// train never read.
+/// A wording is no other comparison, seen, val's or ood's.
 #[test]
-fn a_wording_is_no_other_comparison_and_keeps_off_the_held_frames() {
+fn a_wording_is_no_other_comparison() {
     let all: Vec<&str> = FORMS.iter().flat_map(|(_, three)| *three).collect();
     for (i, text) in all.iter().enumerate() {
         assert!(!all[..i].contains(text), "{text} twice");
-        assert!(!text.starts_with("Of ") && !text.starts_with("Which of "));
-        assert_eq!(text.matches("{s}").count(), 1, "{text}");
-        assert_eq!(text.matches("{o}").count(), 1, "{text}");
-        assert!(text.find("{s}") < text.find("{o}") && text.ends_with('?'));
+        assert!(text.ends_with('?'), "{text}");
         for (pred, _) in FORMS {
             let c = comparison_phrasings(pred).expect("compared");
             assert!(!c.seen.contains(text) && *text != c.held_out && *text != c.val_held);
+        }
+    }
+}
+
+/// The words before the first name: where the names sit, for a core that
+/// reads places.
+fn lead(template: &str) -> usize {
+    let (before, _) = template.split_once("{s}").expect("a first name");
+    before.split_whitespace().count()
+}
+
+/// val and ood must stay wordings train never showed, in structure and in
+/// the places of the names as much as in their letters: a wording that
+/// taught val's places would make val's score say nothing of the rest.
+#[test]
+fn no_wording_takes_a_held_structure_or_its_places() {
+    for (pred, three) in FORMS {
+        let c = comparison_phrasings(pred).expect("compared");
+        for held in [c.val_held, c.held_out] {
+            for text in three {
+                assert_ne!(skeleton(text), skeleton(held), "{text}");
+                assert!(lead(text) >= lead(held) + 1, "{text} against {held}");
+                assert!(lead(text) >= 3, "{text}");
+            }
+        }
+    }
+}
+
+/// The rules know a comparison by "{s} or {o}" (the orchestrator's
+/// `compared`): a wording that parted the names would be read as a one-hop
+/// question by the loop and by the builder of Evaluate's examples.
+#[test]
+fn every_wording_keeps_the_two_names_around_or() {
+    for (_, three) in FORMS {
+        for text in three {
+            assert_eq!(text.matches("{s} or {o}").count(), 1, "{text}");
+            assert_eq!(text.matches('{').count(), 2, "{text}");
+        }
+    }
+}
+
+/// The rules read the added wordings from the export.
+#[test]
+fn the_export_holds_every_wording() {
+    let json = docta_worldgen::export::seen_templates_json();
+    for (_, three) in FORMS {
+        for text in three {
+            assert!(json.contains(&format!("\"{text}\"")), "{text}");
         }
     }
 }
@@ -168,16 +212,29 @@ fn at_weight_one_every_seen_comparison_takes_a_wording() {
     }
 }
 
-/// Only the wording moves: the two names in the same order, the same
-/// answer and facts, the same sources, and every other question as it was.
+/// Only the wording moves, in train and in test: the two names in the same
+/// order, the same answer and facts, the same world and sources, and every
+/// other question as it was.
 #[test]
 fn a_wording_compares_the_same_two_in_the_same_order() {
+    for split in [Split::Train, Split::Test] {
+        let moved = reworded(split);
+        assert!(
+            moved > 300,
+            "{moved} comparisons took a wording in {split:?}"
+        );
+    }
+}
+
+/// How many comparisons of `split` the step rewords, checking each.
+fn reworded(split: Split) -> usize {
     let (with, without) = (
-        corpora_in(Split::Train, 600, &RECIPE),
-        corpora_in(Split::Train, 600, &BEFORE),
+        corpora_in(split, 600, &RECIPE),
+        corpora_in(split, 600, &BEFORE),
     );
     let mut moved = 0;
     for (a, b) in with.iter().zip(&without) {
+        assert_eq!(a.world, b.world);
         assert_eq!(
             a.sources, b.sources,
             "sources moved in {}",
@@ -198,7 +255,7 @@ fn a_wording_compares_the_same_two_in_the_same_order() {
             }
         }
     }
-    assert!(moved > 300, "{moved} comparisons took a wording");
+    moved
 }
 
 /// The two names a comparison shows, in the order it shows them: what is

@@ -18,11 +18,14 @@ lines under a new version, and its GitHub Release carries the reference scores.
   `val`, where a Read core read the first option named whichever was asked,
   or another number about the asked one (`experiments/comparison-wordings`).
   A share of train's and test's comparisons, answerable or not, now takes
-  one of three added wordings of its predicate ("Does {s} or {o} lie
-  higher?", "Is it {s} or {o} that is taller?", "Compare {s} and {o}: which
-  was founded earlier?"). The two names keep their order; no added wording
-  is `val`'s or `ood`'s, which do not change; no source moves. 0, the
-  default, asks none.
+  one of three added wordings of its predicate ("Tell me: does {s} or {o}
+  lie higher?", "Who is it, {s} or {o}, that is taller?", "One was founded
+  earlier, {s} or {o}: which?"). The two names keep their order and stay
+  around "or"; no added wording takes the structure of `val`'s or `ood`'s
+  or puts the names where theirs are; `val` and `ood` do not change; no
+  source moves. 0, the default, asks none. The rules read the added
+  wordings from a list of their own (`more_comparisons` in the seen
+  templates).
 - **Three more wordings per question** (worldgen, `--question-weight`): each
   predicate was asked in three sentences in train and in a fourth in `val`,
   whose score swung by tens of points from one epoch to the next

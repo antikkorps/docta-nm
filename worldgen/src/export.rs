@@ -18,6 +18,7 @@ pub fn seen_templates_json() -> String {
     let mut questions = Map::new();
     let mut more = Map::new();
     let mut comparisons = Map::new();
+    let mut more_comparisons = Map::new();
     let mut links = Map::new();
     for pred in Pred::ALL {
         let key = pred.as_str().to_string();
@@ -31,6 +32,9 @@ pub fn seen_templates_json() -> String {
         if let Some(c) = comparison_phrasings(pred) {
             comparisons.insert(key.clone(), json!(c.seen));
         }
+        if let Some(three) = crate::more_comparisons::forms(pred) {
+            more_comparisons.insert(key.clone(), json!(three));
+        }
         if let Some(l) = link_phrasings(pred) {
             links.insert(key, json!(l.seen));
         }
@@ -43,6 +47,9 @@ pub fn seen_templates_json() -> String {
         // (crate::what_names, crate::more_questions). A rule reads both.
         "more_questions": Value::Object(more),
         "comparisons": Value::Object(comparisons),
+        // Apart from "comparisons", as "more_questions" is from "questions"
+        // (crate::more_comparisons).
+        "more_comparisons": Value::Object(more_comparisons),
         "chain_links": Value::Object(links),
         // Copies and titles write these words too: never names either.
         "attributions": json!(crate::liars::ATTRIBUTIONS),

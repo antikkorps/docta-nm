@@ -25,6 +25,13 @@ COMPARISON_WORDINGS: dict[str, list[str]] = _SEEN["comparisons"]
 # The first one: delex and realtext questions write it, so the questions they
 # froze before more wordings came read as they always did.
 COMPARISONS: dict[str, str] = {p: w[0] for p, w in COMPARISON_WORDINGS.items()}
+# The wordings a recipe may ask beside those (worldgen's --comparison-weight),
+# apart for the same reason as MORE_QUESTIONS.
+MORE_COMPARISONS: dict[str, list[str]] = _SEEN["more_comparisons"]
+# Every wording a seen comparison may take: what a rule must recognise.
+COMPARED: dict[str, list[str]] = {
+    p: ws + MORE_COMPARISONS[p] for p, ws in COMPARISON_WORDINGS.items()
+}
 # The first hop of a chain: only predicates whose object is an entity can lead
 # to a second fact ("the city where X lives" → that city's founding year).
 CHAIN_LINKS: dict[str, list[str]] = _SEEN["chain_links"]
@@ -57,7 +64,7 @@ TEMPLATE_WORDS: frozenset[str] = frozenset(
 ) | frozenset(
     w
     for t in [
-        *(w for ws in COMPARISON_WORDINGS.values() for w in ws),
+        *(w for ws in COMPARED.values() for w in ws),
         *_SEEN["attributions"],
         *OPENERS,
         # A hedge may open a sentence: "About 1432 is the year ...".
@@ -80,7 +87,7 @@ SEEN_WORDS: frozenset[str] = frozenset(
     for t in [
         *(t for ts in SENTENCES.values() for t in ts),
         *(t for ts in ASKED.values() for t in ts),
-        *(w for ws in COMPARISON_WORDINGS.values() for w in ws),
+        *(w for ws in COMPARED.values() for w in ws),
     ]
     for w in re.findall(r"[A-Za-z]+", re.sub(r"\{[so]\}", "", t))
 )
