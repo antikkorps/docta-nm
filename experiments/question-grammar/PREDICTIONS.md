@@ -82,3 +82,21 @@ reference: the chains' own work).
   `comparison-wordings/diagnose.py`.
 
 No full tour while a prediction is missed.
+
+## G0 read (2026-12-19 18:47)
+
+Data built from 19c940f. In every split 50.0 to 50.3 % of the questions are
+said in a form and nothing else moved.
+
+**G0 held.** Share of train's answerable questions reaching Read's
+examples, bare against the lowest and the highest form:
+
+| primitive | bare | lowest form | highest form |
+|---|---|---|---|
+| retrieve | 81.2 | 78.4 (", kindly?") | 81.7 |
+| chain | 97.3 | 96.8 | 98.0 |
+| compare | 82.6 | 79.5 ("Simply answer: ") | 83.2 |
+
+The largest gap is 3.1 points, under the floor of 5. On comparisons twelve
+forms of sixteen sit under the bare questions, by 0.1 to 3.1 points: small,
+on one side more often than not, and noted for the search's own work.
