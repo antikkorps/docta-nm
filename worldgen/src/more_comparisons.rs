@@ -3,12 +3,14 @@
 //! first option named whichever was asked, or another number about the
 //! asked one (experiments/comparison-wordings, 2026-12-19). Here a share of
 //! train's and test's comparisons takes one of three added wordings: the
-//! names before what is compared and a closing "would you say", far inside
-//! a sentence that ends as a seen one does, and before a last "which?".
+//! names before what is compared in an indirect question, far inside a
+//! sentence, and before a last "which?".
 //!
-//! Each keeps "{s} or {o}", which the rules know a comparison by, and what
-//! is compared in the seen wordings' own words ("lies", "has"): the search
-//! reads the question, and does not stem. Each puts at least three words
+//! Each keeps "{s} or {o}", which the rules know a comparison by. The
+//! search reads the question's words and does not stem: what is compared
+//! keeps the seen wordings' own words ("lies", "has"), and no other word
+//! is one a source writes ("is it ... that" found other excerpts, and
+//! fewer comparisons reached Read). Each puts at least three words
 //! before the first name (val's wording has one, ood's two) and none ends,
 //! from the first name on, as val's or ood's does: both must stay wordings
 //! train never showed. val and ood never take one; 0 asks none.
@@ -30,32 +32,32 @@ pub const WORDS: [&str; 0] = [];
 pub fn forms(pred: Pred) -> Option<&'static [&'static str; 3]> {
     Some(match pred {
         Pred::FoundedIn => &[
-            "Now, is it {s} or {o} that was founded earlier, would you say?",
+            "I wonder whether {s} or {o} was founded earlier: which one?",
             "My question concerns {s} or {o}: which one was founded earlier?",
             "One was founded earlier, {s} or {o}: which?",
         ],
         Pred::Population => &[
-            "Now, is it {s} or {o} that has the larger population, would you say?",
+            "I wonder whether {s} or {o} has the larger population: which one?",
             "My question concerns {s} or {o}: which one has the larger population?",
             "One has the larger population, {s} or {o}: which?",
         ],
         Pred::BornIn => &[
-            "Now, is it {s} or {o} that was born earlier, would you say?",
+            "I wonder whether {s} or {o} was born earlier: which one?",
             "My question concerns {s} or {o}: which one was born earlier?",
             "One was born earlier, {s} or {o}: who?",
         ],
         Pred::Elevation => &[
-            "Now, is it {s} or {o} that lies higher, would you say?",
+            "I wonder whether {s} or {o} lies higher: which one?",
             "My question concerns {s} or {o}: which one lies higher?",
             "One lies higher, {s} or {o}: which?",
         ],
         Pred::Members => &[
-            "Now, is it {s} or {o} that has more members, would you say?",
+            "I wonder whether {s} or {o} has more members: which one?",
             "My question concerns {s} or {o}: which one has more members?",
             "One has more members, {s} or {o}: which?",
         ],
         Pred::Height => &[
-            "Now, is it {s} or {o} that is taller, would you say?",
+            "I wonder whether {s} or {o} is taller: which one?",
             "My question concerns {s} or {o}: which one is taller?",
             "One is taller, {s} or {o}: who?",
         ],

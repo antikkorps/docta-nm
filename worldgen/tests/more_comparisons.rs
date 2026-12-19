@@ -43,32 +43,32 @@ const BEFORE: Options = Options {
 #[rustfmt::skip]
 const FORMS: [(Pred, [&str; 3]); 6] = [
     (Pred::FoundedIn, [
-        "Now, is it {s} or {o} that was founded earlier, would you say?",
+        "I wonder whether {s} or {o} was founded earlier: which one?",
         "My question concerns {s} or {o}: which one was founded earlier?",
         "One was founded earlier, {s} or {o}: which?",
     ]),
     (Pred::Population, [
-        "Now, is it {s} or {o} that has the larger population, would you say?",
+        "I wonder whether {s} or {o} has the larger population: which one?",
         "My question concerns {s} or {o}: which one has the larger population?",
         "One has the larger population, {s} or {o}: which?",
     ]),
     (Pred::BornIn, [
-        "Now, is it {s} or {o} that was born earlier, would you say?",
+        "I wonder whether {s} or {o} was born earlier: which one?",
         "My question concerns {s} or {o}: which one was born earlier?",
         "One was born earlier, {s} or {o}: who?",
     ]),
     (Pred::Elevation, [
-        "Now, is it {s} or {o} that lies higher, would you say?",
+        "I wonder whether {s} or {o} lies higher: which one?",
         "My question concerns {s} or {o}: which one lies higher?",
         "One lies higher, {s} or {o}: which?",
     ]),
     (Pred::Members, [
-        "Now, is it {s} or {o} that has more members, would you say?",
+        "I wonder whether {s} or {o} has more members: which one?",
         "My question concerns {s} or {o}: which one has more members?",
         "One has more members, {s} or {o}: which?",
     ]),
     (Pred::Height, [
-        "Now, is it {s} or {o} that is taller, would you say?",
+        "I wonder whether {s} or {o} is taller: which one?",
         "My question concerns {s} or {o}: which one is taller?",
         "One is taller, {s} or {o}: who?",
     ]),
@@ -196,6 +196,51 @@ fn every_wording_keeps_the_two_names_around_or() {
         for text in three {
             assert_eq!(text.matches("{s} or {o}").count(), 1, "{text}");
             assert_eq!(text.matches('{').count(), 2, "{text}");
+        }
+    }
+}
+
+/// The search reads the question's own words, weighs the rare ones most and
+/// keeps few excerpts: a word the sources write too pulls in other excerpts.
+/// "Now, is it {s} or {o} that ..., would you say?" gave Read its two
+/// examples 20 to 46 points less often than a seen wording. Outside what is
+/// compared and "or", an added wording writes no word a source writes.
+#[test]
+fn no_wording_adds_a_word_the_sources_write() {
+    let mut seen: serde_json::Value =
+        serde_json::from_str(&docta_worldgen::export::seen_templates_json()).expect("JSON");
+    let all = seen.as_object_mut().expect("an object");
+    for asked in [
+        "questions",
+        "more_questions",
+        "comparisons",
+        "more_comparisons",
+    ] {
+        all.remove(asked).expect("a list of questions");
+    }
+    all.remove("chain_links")
+        .expect("links: written by questions only");
+    all.remove("date_part_questions").expect("questions");
+    // "The one the ...": the loop of record writes no mention
+    // (--mention-rate 0); a recipe that did would have "one" to weigh.
+    all.remove("mentions").expect("mentions");
+    let sources = seen.to_string().to_lowercase();
+    let written: std::collections::BTreeSet<&str> =
+        sources.split(|c: char| !c.is_ascii_alphabetic()).collect();
+    assert!(
+        written.contains("is") && written.contains("that"),
+        "the sources' words"
+    );
+    for (pred, three) in FORMS {
+        let seen = comparison_phrasings(pred).expect("compared").seen[0].to_lowercase();
+        for form in three {
+            let lowered = form.to_lowercase();
+            for word in lowered.split(|c: char| !c.is_ascii_alphabetic()) {
+                let own = !seen
+                    .split(|c: char| !c.is_ascii_alphabetic())
+                    .any(|w| w == word);
+                assert!(!own || !written.contains(word), "{form}: {word:?}");
+            }
         }
     }
 }
