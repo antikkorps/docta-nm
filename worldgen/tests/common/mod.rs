@@ -31,6 +31,7 @@ pub const DEFAULT: Options = Options {
     part_weight: 0.0,
     question_weight: 0.0,
     comparison_weight: 0.0,
+    form_weight: 0.0,
 };
 
 /// Worlds without traps.

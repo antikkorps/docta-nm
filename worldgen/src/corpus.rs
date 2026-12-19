@@ -66,6 +66,10 @@ pub struct Options {
     /// predicate's added wordings (crate::more_comparisons); 0 asks none,
     /// and moves no other draw. val and ood never take it.
     pub comparison_weight: f64,
+    /// Share of train's and test's questions said in a form, a lead, a close
+    /// or both around the question (crate::question_forms); 0 writes none,
+    /// and moves no other draw. val and ood never take one.
+    pub form_weight: f64,
 }
 
 /// Words a name never spells in this run: those the common forms, the
@@ -328,6 +332,8 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     );
     // After the traps, on its own stream: no source and no trap moves.
     crate::date_parts::apply(&world, &srcs, &mut questions, (opts.part_weight, wording));
+    // Last, on its own stream: a form is said around the question as asked.
+    crate::question_forms::apply(world.seed, &mut questions, (opts.form_weight, wording));
     Corpus {
         world,
         sources: srcs,

@@ -1,0 +1,125 @@
+//! A question said in a form: a lead before it, a close after it, or both.
+//!
+//! A source sentence is written by a grammar, thousands of forms per
+//! predicate; a question came from a list of three, then six. On val's one
+//! held wording per predicate a Read core moved by tens of points from one
+//! epoch to the next, and three more wordings narrowed the result without
+//! making an unseen sentence safe (experiments/comparison-wordings,
+//! 2026-12-19). Here a clause, the question as asked until now, takes the
+//! forms every question shares: its words do not change, what stands before
+//! and after them does.
+//!
+//! A form writes no word a source writes: the search reads the question's
+//! own words, and a word of the sources would bring other excerpts
+//! (docs/design-question-grammar.md). val and ood take none here; 0 writes
+//! none.
+
+use crate::corpus::Question;
+use crate::split::Wording;
+use rand::rngs::ChaCha8Rng;
+use rand::{RngExt, SeedableRng};
+
+/// What a seen question may be led by; each ends on its colon and space.
+pub const LEADS: [&str; 10] = [
+    "I wonder: ",
+    "Please answer: ",
+    "My question: ",
+    "One question: ",
+    "I am asking: ",
+    "Answer me: ",
+    "Kindly answer: ",
+    "Your answer, please: ",
+    "Question: ",
+    "I am curious: ",
+];
+
+/// What a seen question may close on, in place of its question mark.
+pub const CLOSES: [&str; 6] = [
+    ", I wonder?",
+    ", please?",
+    ", you think?",
+    ", I am asking?",
+    ", your guess?",
+    ", kindly?",
+];
+
+/// A question (its text and its template) led by `lead` and closed by
+/// `close`, where given. After a lead the question no longer opens the
+/// sentence: its first word loses its capital, unless it is the subject's
+/// name, which the template tells.
+pub fn formed(
+    text: &str,
+    template: &str,
+    lead: Option<&str>,
+    close: Option<&str>,
+) -> (String, String) {
+    let lower = lead.is_some() && !template.starts_with("{s}");
+    let say = |clause: &str| {
+        let body = clause
+            .strip_suffix('?')
+            .expect("a question ends on its mark");
+        let body = if lower {
+            lower_first(body)
+        } else {
+            body.to_string()
+        };
+        format!("{}{body}{}", lead.unwrap_or(""), close.unwrap_or("?"))
+    };
+    (say(text), say(template))
+}
+
+fn lower_first(s: &str) -> String {
+    let mut chars = s.chars();
+    match chars.next() {
+        Some(first) => first.to_ascii_lowercase().to_string() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
+// Mixed into the world seed ("quesform" in ASCII): the forms' own stream.
+const STREAM: u64 = 0x7175_6573_666f_726d;
+
+/// Whether `lead` and `close` share a word of their own ("I wonder: ..., I
+/// wonder?"): said together they stutter.
+fn echoes(lead: &str, close: &str) -> bool {
+    let own = |s: &str| -> Vec<String> {
+        s.split(|c: char| !c.is_ascii_alphabetic())
+            .filter(|w| w.len() > 3)
+            .map(str::to_ascii_lowercase)
+            .collect()
+    };
+    let closing = own(close);
+    own(lead).iter().any(|w| closing.contains(w))
+}
+
+/// Every form: a lead alone, a close alone, and each pair that does not
+/// stutter.
+fn forms() -> Vec<(Option<&'static str>, Option<&'static str>)> {
+    let leads = LEADS.iter().map(|l| (Some(*l), None));
+    let closes = CLOSES.iter().map(|c| (None, Some(*c)));
+    let pairs = LEADS.iter().flat_map(|l| {
+        CLOSES
+            .iter()
+            .filter(move |c| !echoes(l, c))
+            .map(move |c| (Some(*l), Some(*c)))
+    });
+    leads.chain(closes).chain(pairs).collect()
+}
+
+/// Says a share `weight` of the seen questions in a form. Both coins are
+/// drawn for every question, so one question's form never depends on
+/// whether another took one.
+pub fn apply(world_seed: u64, questions: &mut [Question], (weight, wording): (f64, Wording)) {
+    if weight <= 0.0 || wording != Wording::Seen {
+        return;
+    }
+    let mut rng = ChaCha8Rng::seed_from_u64(world_seed ^ STREAM);
+    let all = forms();
+    for q in questions.iter_mut() {
+        let (taken, which) = (rng.random_bool(weight), rng.random_range(0..all.len()));
+        if taken {
+            let (lead, close) = all[which];
+            (q.text, q.template) = formed(&q.text, &q.template, lead, close);
+        }
+    }
+}

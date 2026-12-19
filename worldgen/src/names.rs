@@ -250,6 +250,24 @@ mod tests {
         }
     }
 
+    /// A question's leads and closes bring words too ("wonder", "kindly").
+    #[test]
+    fn no_name_spells_a_word_of_a_question_form() {
+        let forms = crate::question_forms::LEADS
+            .iter()
+            .chain(&crate::question_forms::CLOSES);
+        for w in forms
+            .flat_map(|t| t.split(|c: char| !c.is_ascii_alphabetic()))
+            .map(str::to_ascii_lowercase)
+            .filter(|w| (4..=12).contains(&w.len()))
+        {
+            assert!(
+                !spellable(&w, 0) || !is_allowed(&w),
+                "a name could spell {w:?}"
+            );
+        }
+    }
+
     #[test]
     fn no_name_spells_an_opener_word_when_openers_are_on() {
         let words = crate::openers::OPENERS

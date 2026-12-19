@@ -13,6 +13,17 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Questions said in forms** (worldgen, `--question-form-weight`): a source
+  sentence is written by a grammar, thousands of forms per predicate; a
+  question came from a list of three, then six, and a core's score on one
+  unseen wording moved by tens of points between epochs
+  (`experiments/comparison-wordings`). A share of train's and test's
+  questions, of every shape, answerable or not, is now said in a form: one
+  of ten leads before it ("I wonder: ", "My question: "), one of six closes
+  after it (", please?", ", your guess?"), or both. The question keeps its
+  words; no form writes a word a source writes; `val` and `ood` take none
+  yet; no source moves. 0, the default, writes none. First step of
+  `docs/design-question-grammar.md`.
 - **Three more wordings per comparison** (worldgen, `--comparison-weight`):
   each comparison was asked in three sentences in train and in a fourth in
   `val`, where a Read core read the first option named whichever was asked,

@@ -90,6 +90,12 @@ struct Args {
     /// asks none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     comparison_weight: f64,
+    /// Share of train's and test's questions said in a form: a lead before
+    /// the question ("I wonder: "), a close after it (", please?"), or both,
+    /// so a question is not known by its first and last words. 0, the
+    /// default, writes none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    question_form_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -153,6 +159,7 @@ fn main() -> ExitCode {
             part_weight: args.date_part_weight,
             question_weight: args.question_weight,
             comparison_weight: args.comparison_weight,
+            form_weight: args.question_form_weight,
         },
     };
     match write(&cfg, &args.out) {
