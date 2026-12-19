@@ -44,6 +44,19 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="read the option a comparison asks about as one token, wherever it is named "
         "(kept by the vocabulary)",
     )
+    p.add_argument(
+        "--hide-words",
+        type=within(float, 0, 1),
+        default=0.0,
+        help="in training, read each plain word of an excerpt as unknown with this probability",
+    )
+    p.add_argument(
+        "--hide-sentences",
+        type=within(float, 0, 1),
+        default=0.0,
+        help="in training, read all the plain words of a sentence as unknown, "
+        "with this probability",
+    )
     p.add_argument("--max-gb", type=float, default=6.0, help="address-space cap (Linux only)")
     p.add_argument("--threads", type=int, default=2, help="CPU threads left to training")
     p.add_argument("--device", choices=checkpoint.DEVICES, default="cpu",

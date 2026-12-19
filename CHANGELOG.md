@@ -13,6 +13,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Read can train with words hidden** (`fit_read --hide-words`,
+  `--hide-sentences`, both 0 by default): in training only, a share of the
+  plain words of the excerpts, or of their sentences whole, is read as
+  unknown; names, numbers, the question and the titles stay. An experiment's
+  option (`experiments/hidden-words`): a core read a fact at 100 % where the
+  source says the question's word again and at 74 to 100 % where it does not.
 - **Questions said in forms** (worldgen, `--question-form-weight`): a source
   sentence is written by a grammar, thousands of forms per predicate; a
   question came from a list of three, then six, and a core's score on one
