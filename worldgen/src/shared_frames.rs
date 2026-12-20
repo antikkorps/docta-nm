@@ -10,14 +10,9 @@
 //! Seen wording only: val and ood draw nothing here and stay as they were.
 //! The draw has its own stream, so worlds, facts and questions do not move.
 
+pub use crate::frame_draws::FrameDraws;
 use crate::grammar::with_pronouns;
 use crate::model::Pred;
-use crate::pronouns::{Pronoun, variant};
-use crate::split::Wording;
-use rand::rngs::ChaCha8Rng;
-use rand::seq::IndexedRandom;
-use rand::{RngExt, SeedableRng};
-use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
@@ -26,7 +21,7 @@ use std::sync::OnceLock;
 pub const WEIGHT: f64 = 0.25;
 
 /// The world's stream is 1 (crate::corpus::build), the mentions' 2.
-const STREAM: u64 = 3;
+pub(crate) const STREAM: u64 = 3;
 
 pub struct Frame {
     /// `{n}` the carrier noun, `{a}` its article.
@@ -164,99 +159,4 @@ pub fn key(pred: Pred, clause: &str) -> String {
         k = k.replace(word, "N");
     }
     k.replace(" an N", " a N")
-}
-
-/// A family's clauses for a relation, each in every form; and the same,
-/// clause by clause.
-pub type Family = fn(Pred) -> Vec<String>;
-pub type ByClause = fn(Pred) -> Vec<Vec<String>>;
-
-/// The frames' own draws.
-pub struct FrameDraws {
-    /// The wording these draws write for; any other draws nothing.
-    wording: Wording,
-    weight: f64,
-    family: fn(Pred) -> Vec<String>,
-    /// Draw a clause first, then one of its forms (`by_clause`).
-    clauses: Option<ByClause>,
-    rng: RefCell<ChaCha8Rng>,
-}
-
-impl FrameDraws {
-    pub fn new(world_seed: u64, weight: f64) -> Self {
-        Self::of(world_seed, weight, STREAM, clauses)
-    }
-
-    /// Draws over another family of shared clauses (crate::common_forms),
-    /// on a stream of its own so neither family moves the other's draws.
-    pub fn of(world_seed: u64, weight: f64, stream: u64, family: fn(Pred) -> Vec<String>) -> Self {
-        let mut rng = ChaCha8Rng::seed_from_u64(world_seed);
-        rng.set_stream(stream);
-        Self {
-            wording: Wording::Seen,
-            weight,
-            family,
-            clauses: None,
-            rng: RefCell::new(rng),
-        }
-    }
-
-    /// These draws over clauses of unequal numbers of forms
-    /// (crate::more_clauses): a clause is drawn first, then one of its
-    /// forms, so a clause with few forms is written as often as any other.
-    pub fn by_clause(self, clauses: ByClause) -> Self {
-        Self {
-            clauses: Some(clauses),
-            ..self
-        }
-    }
-
-    /// These draws for a family val or ood writes in its own held-out forms
-    /// (crate::verbal_forms): `wording`'s worlds draw, no other does.
-    pub fn held(self, wording: Wording) -> Self {
-        Self { wording, ..self }
-    }
-
-    /// A frame for the next sentence stating `pred`, or none. Only worlds of
-    /// these draws' wording draw: the seen one for every family, so val and
-    /// ood take no seen frame, except a family made for them (`held`).
-    pub fn pick(&self, pred: Pred, wording: Wording) -> Option<String> {
-        let mut rng = self.rng.borrow_mut();
-        if wording != self.wording || self.weight <= 0.0 || !rng.random_bool(self.weight) {
-            return None;
-        }
-        match self.clauses {
-            Some(clauses) => among(&clauses(pred), |_| true, &mut rng),
-            None => (self.family)(pred).choose(&mut *rng).cloned(),
-        }
-    }
-
-    /// Another of `pred`'s frames, one `p` can say: a sentence drawn by
-    /// pronoun keeps it whatever frame it drew. None if no frame takes one.
-    pub fn pick_with(&self, pred: Pred, p: Pronoun) -> Option<String> {
-        if let Some(clauses) = self.clauses {
-            let says = |c: &String| variant(c, p).is_some();
-            return among(&clauses(pred), says, &mut self.rng.borrow_mut());
-        }
-        let takes: Vec<String> = (self.family)(pred)
-            .into_iter()
-            .filter(|c| variant(c, p).is_some())
-            .collect();
-        takes.choose(&mut *self.rng.borrow_mut()).cloned()
-    }
-}
-
-/// A clause among those with a form `keep` takes, then one such form of it.
-fn among(
-    clauses: &[Vec<String>],
-    keep: impl Fn(&String) -> bool,
-    rng: &mut ChaCha8Rng,
-) -> Option<String> {
-    let kept: Vec<Vec<&String>> = clauses
-        .iter()
-        .map(|forms| forms.iter().filter(|f| keep(f)).collect())
-        .filter(|forms: &Vec<&String>| !forms.is_empty())
-        .collect();
-    let forms = kept.choose(rng)?;
-    forms.choose(rng).map(|f| (*f).clone())
 }

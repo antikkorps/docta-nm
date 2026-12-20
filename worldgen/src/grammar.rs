@@ -89,6 +89,7 @@ pub fn opening_words() -> BTreeSet<&'static str> {
         .into_iter()
         .chain(clauses)
         .chain(shared)
+        .chain(crate::more_clauses::every())
         .filter(|t| !t.starts_with('{'))
         .filter_map(|t| t.split(' ').next())
         .chain(crate::hedges::OPENING)

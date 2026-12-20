@@ -18,11 +18,13 @@
 //! val and ood each write one clause of their own, of seen words: with the
 //! clause each already had, a relation is measured on two unseen clauses.
 //! On a stream of their own; 0 writes none and moves no draw. A frame, a
-//! common form or a verbal form drawn for a sentence keeps it.
+//! common form or a verbal form drawn for a sentence keeps it, and no other
+//! sentence changes its wording; as with the verbal forms, a mention may
+//! move where mentions are written (their draws depend on the sentence).
 
+use crate::frame_draws::{Family, FrameDraws};
 use crate::grammar::with_pronouns;
 use crate::model::Pred;
-use crate::shared_frames::{ByClause, Family, FrameDraws};
 use crate::split::Wording;
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
@@ -35,8 +37,7 @@ const STREAM: u64 = 10;
 /// when the clauses are written, and still drawn when they are not, so a
 /// run at weight 0 keeps every world it had.
 pub const WORDS: &[&str] = &[
-    "stone", "gives", "banner", "life", "began", "mother", "gave", "names", "together", "make",
-    "made", "tape", "stature",
+    "gives", "banner", "life", "began", "lines", "together", "tape", "stature",
 ];
 
 pub fn excluded_names(weight: f64) -> &'static [&'static str] {
@@ -51,6 +52,15 @@ pub fn added(wording: Wording, pred: Pred) -> &'static [&'static str] {
         Wording::ValHeld => val,
         Wording::OodHeld => ood,
     }
+}
+
+/// Every added clause, of every wording and relation.
+pub fn every() -> impl Iterator<Item = &'static str> {
+    let wordings = [Wording::Seen, Wording::ValHeld, Wording::OodHeld];
+    Pred::ALL
+        .into_iter()
+        .flat_map(move |p| wordings.into_iter().flat_map(move |w| added(w, p)))
+        .copied()
 }
 
 /// Each added clause of `wording` for `pred`, in every form of the grammar.
@@ -102,21 +112,10 @@ pub fn wording_of(template: &str) -> Option<Wording> {
 /// The added clauses' own draws, over the clauses `wording` writes: a
 /// clause first, then one of its forms.
 pub fn draws(world_seed: u64, weight: f64, wording: Wording) -> FrameDraws {
-    let (family, clauses): (Family, ByClause) = match wording {
-        Wording::Seen => (
-            |p| clauses_in_wording(Wording::Seen, p),
-            |p| by_clause(Wording::Seen, p),
-        ),
-        Wording::ValHeld => (
-            |p| clauses_in_wording(Wording::ValHeld, p),
-            |p| by_clause(Wording::ValHeld, p),
-        ),
-        Wording::OodHeld => (
-            |p| clauses_in_wording(Wording::OodHeld, p),
-            |p| by_clause(Wording::OodHeld, p),
-        ),
+    let clauses: fn(Pred) -> Vec<Vec<String>> = match wording {
+        Wording::Seen => |p| by_clause(Wording::Seen, p),
+        Wording::ValHeld => |p| by_clause(Wording::ValHeld, p),
+        Wording::OodHeld => |p| by_clause(Wording::OodHeld, p),
     };
-    FrameDraws::of(world_seed, weight, STREAM, family)
-        .held(wording)
-        .by_clause(clauses)
+    FrameDraws::over(world_seed, weight, STREAM, Family::ByClause(clauses)).held(wording)
 }

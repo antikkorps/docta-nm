@@ -36,7 +36,8 @@ const SAME_SUBJECT: f64 = 0.3;
 const BY_PRONOUN: f64 = 0.7;
 
 /// How a world's sentences are written: its split's wording, and the
-/// mentions', frames' and common forms' own draws.
+/// mentions', frames', common forms', verbal forms' and added clauses' own
+/// draws.
 #[derive(Clone, Copy)]
 pub struct Writing<'a> {
     pub wording: Wording,
@@ -222,9 +223,8 @@ fn sentence<R: Rng>(
 
 /// The shared clause drawn for a sentence stating `pred`, if any, and the
 /// family it is of: a frame, else a common form, else a verbal form, else
-/// an added clause. Each
-/// family draws for every sentence, taken or not, so no family's weight
-/// moves another's share or draws.
+/// an added clause. Each family draws for every sentence, taken or not, so
+/// no family's weight moves another's share or draws.
 pub(crate) fn shared<'a>(pred: Pred, how: Writing<'a>) -> (Option<String>, &'a FrameDraws) {
     let framed = how.frames.pick(pred, how.wording);
     let common = how.common.pick(pred, how.wording);
@@ -258,7 +258,7 @@ fn ambiguous(world: &World, f: &Fact, mention: &Option<Mention>) -> bool {
         .is_some_and(|m| pronoun(&m.entity) == pronoun(&f.subj))
 }
 
-/// The shared clause drawn (a frame, else a common form), else the
+/// The shared clause drawn (of whichever family `shared` gave), else the
 /// sentence's own. The pronoun decides, the shared clause gives way: one a
 /// pronoun cannot say ("For it, ...") is drawn again among its family's that
 /// can, else the own clause stands, so neither family lowers how many

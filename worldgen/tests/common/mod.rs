@@ -84,7 +84,14 @@ pub const SEED: u64 = 42;
 /// Worlds 0..n built with `opts` as `split` writes them, each from the seed
 /// `just gen` derives for it (not the raw index).
 pub fn corpora_in(split: Split, n: u64, opts: &Options) -> Vec<Corpus> {
-    let extra = excluded_names(opts);
+    corpora_named(split, n, opts, opts)
+}
+
+/// The same with the names `names` leaves: two recipes compared on the very
+/// same worlds, though one excludes names the other would draw.
+#[allow(dead_code)]
+pub fn corpora_named(split: Split, n: u64, opts: &Options, names: &Options) -> Vec<Corpus> {
+    let extra = excluded_names(names);
     (0..n)
         .map(|i| {
             let world = generate_excluding(&format!("w_{i:06}"), world_seed(SEED, i), &extra);

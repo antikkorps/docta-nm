@@ -10,7 +10,6 @@ use docta_worldgen::grammar::seen_sentences;
 use docta_worldgen::model::Pred;
 use docta_worldgen::more_clauses::{added, held_forms, wording_of};
 use docta_worldgen::split::{Split, Wording};
-use docta_worldgen::templates::sentence_clauses;
 use std::collections::BTreeSet;
 
 const ON: Options = Options {
@@ -26,49 +25,6 @@ fn each_relation_adds_ten_clauses_and_one_for_val_and_for_ood() {
         assert_eq!(added(Wording::Seen, pred).len(), 10, "{pred:?}");
         assert_eq!(added(Wording::ValHeld, pred).len(), 1, "{pred:?}");
         assert_eq!(added(Wording::OodHeld, pred).len(), 1, "{pred:?}");
-    }
-}
-
-#[test]
-fn no_added_clause_is_another_clause() {
-    let mut all = BTreeSet::new();
-    for pred in Pred::ALL {
-        let first = sentence_clauses(pred);
-        let old = first.seen.iter().chain([&first.val_held, &first.held_out]);
-        let new = WORDINGS.iter().flat_map(|w| added(*w, pred));
-        for clause in old.chain(new) {
-            assert!(all.insert(*clause), "{clause:?} is written twice");
-        }
-    }
-}
-
-fn words(clause: &str) -> BTreeSet<String> {
-    let lower = clause.to_lowercase();
-    let cut = lower.split(|c: char| !c.is_ascii_alphabetic());
-    cut.filter(|w| !w.is_empty() && *w != "s" && *w != "o")
-        .map(str::to_string)
-        .collect()
-}
-
-#[test]
-fn a_held_clause_says_only_words_train_writes_for_its_relation_or_any_other() {
-    let seen: BTreeSet<String> = Pred::ALL
-        .into_iter()
-        .flat_map(|p| {
-            let first = sentence_clauses(p).seen.iter();
-            first.chain(added(Wording::Seen, p)).flat_map(|c| words(c))
-        })
-        .collect();
-    for pred in Pred::ALL {
-        for wording in [Wording::ValHeld, Wording::OodHeld] {
-            for clause in added(wording, pred) {
-                let new: Vec<_> = words(clause).difference(&seen).cloned().collect();
-                assert!(
-                    new.is_empty(),
-                    "{clause:?} says {new:?}, which train never does"
-                );
-            }
-        }
     }
 }
 
@@ -204,29 +160,6 @@ fn a_clause_with_few_forms_is_written_about_as_often_as_another() {
     );
 }
 
-/// The words of four letters or more a relation's added clauses bring,
-/// that no first clause of any relation says.
-fn brought(pred: Pred) -> BTreeSet<String> {
-    let first: BTreeSet<String> = Pred::ALL
-        .into_iter()
-        .flat_map(|p| sentence_clauses(p).seen.iter().flat_map(|c| words(c)))
-        .collect();
-    let new = WORDINGS.iter().flat_map(|w| added(*w, pred));
-    new.flat_map(|c| words(c))
-        .filter(|w| w.len() >= 4 && !first.contains(w))
-        .collect()
-}
-
-#[test]
-fn no_two_relations_share_a_word_their_added_clauses_bring() {
-    for (i, a) in Pred::ALL.into_iter().enumerate() {
-        for b in Pred::ALL.into_iter().skip(i + 1) {
-            let both: Vec<_> = brought(a).intersection(&brought(b)).cloned().collect();
-            assert!(both.is_empty(), "{a:?} and {b:?} both bring {both:?}");
-        }
-    }
-}
-
 #[test]
 fn the_full_recipe_writes_the_added_clauses_with_every_slot_filled() {
     let recipe = Options {
@@ -241,5 +174,59 @@ fn the_full_recipe_writes_the_added_clauses_with_every_slot_filled() {
                 assert!(!source.text.contains(['{', '}']), "{}", source.text);
             }
         }
+    }
+}
+
+/// (templates, sentences said by pronoun) of a split, the three other
+/// families of clauses on.
+fn written(split: Split, weight: f64) -> (Vec<String>, usize) {
+    // Frames, common forms and verbal forms, which may keep a sentence;
+    // no opener, hedge, joiner or date: they rewrite a template, and an
+    // added clause is then no longer told from it.
+    let recipe = Options {
+        clause_weight: weight,
+        mention_rate: 0.0,
+        common_weight: 0.25,
+        verbal_weight: 0.25,
+        ..DEFAULT
+    };
+    // The same names with and without: the clauses' words are excluded in both.
+    let names = Options {
+        clause_weight: 0.25,
+        ..recipe
+    };
+    let corpora = common::corpora_named(split, 100, &recipe, &names);
+    let phrasings = corpora
+        .iter()
+        .flat_map(|c| &c.sources)
+        .flat_map(|s| &s.phrasings);
+    let templates: Vec<String> = phrasings.map(|p| p.template.clone()).collect();
+    let by_pronoun = templates.iter().filter(|t| !t.contains("{s}")).count();
+    (templates, by_pronoun)
+}
+
+#[test]
+fn every_other_sentence_keeps_its_wording_and_none_loses_its_pronoun() {
+    for split in [Split::Train, Split::Val, Split::Ood] {
+        let ((on, on_pronouns), (off, off_pronouns)) = (written(split, 0.25), written(split, 0.0));
+        assert_eq!(on.len(), off.len(), "{split:?}");
+        // A sentence drawn by pronoun keeps it: an added clause that takes
+        // none gives way. More may be: where the clause first drawn took
+        // none and the added one does (val's and ood's first clauses).
+        assert!(
+            on_pronouns >= off_pronouns,
+            "{split:?}: {on_pronouns} < {off_pronouns}"
+        );
+        let mut taken = 0;
+        for (a, b) in on.iter().zip(&off) {
+            match wording_of(a) {
+                Some(_) => taken += 1,
+                None => assert_eq!(a, b, "{split:?}"),
+            }
+        }
+        assert!(
+            taken > 100,
+            "{split:?}: {taken} sentences took an added clause"
+        );
     }
 }

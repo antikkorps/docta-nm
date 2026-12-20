@@ -20,7 +20,7 @@ lines under a new version, and its GitHub Release carries the reference scores.
   drawn first and then one of its forms. val and ood each write one added
   clause of their own, made of words train writes, so a relation is measured
   on two unseen clauses. The rules are given the seen ones. At 0 no world
-  and no byte moves.
+  and no byte moves; above 0 no other sentence changes its wording.
 - **Read can train with words hidden** (`fit_read --hide-words`,
   `--hide-sentences`, both 0 by default): in training only, a share of the
   plain words of the excerpts, or of their sentences whole, is read as
