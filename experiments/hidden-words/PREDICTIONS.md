@@ -156,3 +156,51 @@ What follows:
   comes first in line.
 - F4 missed: the arm's gain is not shown; it is not proposed on this
   evidence.
+
+## Reading: five seeds
+
+Seeds 1 to 5; the reference of seeds 2 and 3 is the question-grammar
+arm's (same data, same recipe).
+
+| | s1 | s2 | s3 | s4 | s5 |
+|---|---|---|---|---|---|
+| Seat, source not echoing, kept core: arm | 96.0 | 100.0 | 100.0 | 98.3 | 100.0 |
+| the same, reference | 90.8 | 100.0 | 86.2 | 79.4 | 83.4 |
+| Lowest bare one-hop wording, epoch 2: arm | 93.3 | 99.3 | 92.2 | 97.3 | 93.7 |
+| the same, reference | 75.3 | 94.1 | 82.0 | 76.9 | 88.8 |
+| Lowest bare one-hop wording, epoch 3: arm | 97.9 | 99.3 | 97.9 | 98.9 | 98.4 |
+| the same, reference | 94.8 | 98.1 | 86.9 | 83.3 | 87.6 |
+| Val's exact answer, kept core: arm | 87.8 | 87.2 | 87.4 | 87.4 | 87.5 |
+| the same, reference | 87.0 | 87.6 | 85.7 | 86.3 | 87.7 |
+| Seat, no sentence names both (24): arm | 70.8 | 87.5 | 75.0 | 79.2 | 83.3 |
+| the same, reference | 54.2 | 41.7 | 70.8 | 50.0 | 79.2 |
+
+- **F1 missed on one seed of five.** Seed 1: 96.0 for 97 asked.
+- **F2 held.** The lowest cell is 92.2.
+- **F3 missed on one cell of seventy-five.** Seed 4, "which lies
+  higher": 96.4. Every other cell is at 97.9 or above.
+- **F4 held.** The reference misses F1 on four seeds of five and F2 on
+  four.
+- **F5 held.** Medians 87.4 (arm) and 87.0 (reference); the arm's five
+  cores stand within 0.6 point of each other, the reference's within 2.0.
+
+Seed 1, read as written for a missed F1. Its kept core is epoch 2 (val's
+exactness 88.60 against 88.35 at epoch 3), and the seat as a whole is at
+93.3 at epoch 2 and 99.3 at epoch 3: the miss is an epoch-2 state that
+the keeping rule chose for a quarter of a point. What is read when wrong
+also differs from the reference: the reference reads a fact of another
+entity (24 of its 43 wrong answers: the wrong sentence); the arm reads
+the subject's own name in 16 of its 21 (the right sentence, the wrong
+name).
+
+What this says. Hiding one plain word in five steadies the reading of a
+relation phrase never seen with its question: the seat no longer depends
+on the seed at epoch 3, and the scores of five seeds draw together. Two
+things are left: the state at epoch 2, lower than at epoch 3 on four
+seeds of five, which the keeping rule can pick; and the pronoun family,
+better with hidden words on every seed for the seat but still between
+70 and 88.
+
+By the rule written before the runs, the option is not proposed as
+having held everything: F1 and F3 each missed once. It is proposed to
+Franck with that said, as the better recipe on this evidence.
