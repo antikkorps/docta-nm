@@ -10,15 +10,15 @@ import re
 from docta_orchestrator.models.keyword import capitalised_words
 from docta_orchestrator.search import Hit
 
-# A sentence that says "it" or "his" is about what the sentence before named.
-_PRONOUN = re.compile(r"\b(?:it|its|he|him|his|she|her|they|them|their)\b", re.IGNORECASE)
-
 
 def groups(body: str) -> list[str]:
-    """The body's sentences, a sentence with a pronoun kept with the one before."""
+    """The body's sentences; one that names no one ("It has 300 inhabitants.")
+    is about whom the sentence before named, and stays with it. No list of
+    pronouns: a sentence that names its own subject stands alone, whatever
+    "it" or "its" it holds."""
     found: list[str] = []
     for sentence in re.split(r"(?<=\.)\s+", body):
-        if found and _PRONOUN.search(sentence):
+        if found and not capitalised_words(sentence):
             found[-1] += " " + sentence
         else:
             found.append(sentence)

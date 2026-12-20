@@ -5,13 +5,15 @@ can check without reading for the core: the answer is said in a sentence
 about the question's subject (one hop), or about the bridge the core itself
 pointed at (a chain). If it is not, the model warns, the trace keeps the
 warning, and the core reads again, this time only the sentences about that
-bridge. Code never picks the answer: the core reads both times.
+bridge, and the Evaluate core judges that reading. Code never picks the
+answer: the core reads both times.
 
-No wording is read: a held-out link is checked like a seen one.
+No link wording is read: a held-out link is checked like a seen one.
 """
 
 from dataclasses import replace
 
+from docta_orchestrator.models.dig import links
 from docta_orchestrator.models.keyword import Found, capitalised_words, compared
 from docta_orchestrator.models.net import holds, naming
 from docta_orchestrator.search import Hit
@@ -29,29 +31,40 @@ class CoreNetModel(CoreBridgeModel):
         q, read = framing.question, list(evidence)
         self.warning = None
         first = None if compared(q) else self.reader.read(q, read)
-        if not first or not stated(first[0]):
+        bridge = self.unchecked(q, read, first) if first and stated(first[0]) else None
+        if bridge is None:
             return super().answer(framing, evidence)
-        subject = set(capitalised_words(q))
-        if holds(naming(read, subject), first):
-            return super().answer(framing, evidence)  # said of the subject: one hop
+        name, link = bridge
+        if holds(naming(read, set(name.split())), first):
+            return first[0], tuple(dict.fromkeys((link, first[1])))
+        beyond = naming(read, set(name.split()), without=frozenset(capitalised_words(q)))
+        does = f"read again about {name}" if beyond else f"search {name}"
+        self.warning = f"the answer {first[0]} is not said about {name}: {does}"
+        return self.again(q, beyond, name, link) if beyond else None
+
+    def unchecked(self, q: str, read: list[Hit], first: tuple[str, str]) -> tuple[str, str] | None:
+        """The bridge to check the answer against, with the source of its link
+        to the subject. None when the answer is said of the subject itself
+        (one hop: the bridge is not even read) or when no bridge is pointed
+        at: core_bridge decides alone."""
+        if holds(naming(read, set(capitalised_words(q))), first):
+            return None
         bridge = self.next_name(q, read)
         if bridge is None:
-            return super().answer(framing, evidence)  # nothing to check against
-        name = set(bridge[0].split())
-        about = naming(read, name)
-        if holds(about, first):
-            return first[0], tuple(dict.fromkeys((bridge[1], first[1])))
-        self.warning = f"the answer {first[0]} is not said about {bridge[0]}: read again"
-        beyond = naming(read, name, without=frozenset(subject))
-        return self.again(q, about, bridge) if beyond else None  # else: search the bridge
-
-    def again(self, q: str, about: list[Hit], bridge: tuple[str, str]) -> Found | None:
-        """The answer read on the sentences about the bridge alone; the bridge
-        read back is no answer."""
-        second = self.reader.read(q, about)
-        if not second or not stated(second[0]) or second[0] == bridge[0]:
             return None
-        return second[0], tuple(dict.fromkeys((bridge[1], second[1])))
+        return bridge[0], next(s for n, s in links(q, tuple(read)) if n == bridge[0])
+
+    def again(self, q: str, beyond: list[Hit], name: str, link: str) -> Found | None:
+        """The answer read on the sentences about the bridge alone, its link
+        left out: read again, the link would give the subject's own value.
+        Judged like any reading before it is stated; the bridge read back is
+        no answer."""
+        if self.core.prob_enough(q, beyond) < self.threshold:
+            return None
+        second = self.reader.read(q, beyond)
+        if not second or not stated(second[0]) or second[0] == name:
+            return None
+        return second[0], tuple(dict.fromkeys((link, second[1])))
 
     def evaluate(self, framing: Framing, evidence: Evidence) -> Verdict:
         self.warning = None

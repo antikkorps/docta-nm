@@ -11,16 +11,17 @@ HIT = Hit("s1", "Annals", BODY, 0.9)
 OTHER = Hit("s2", "Notes", "Orlan Teste is tall.", 0.9)
 
 
-def test_a_sentence_with_a_pronoun_stays_with_the_one_before():
+def test_a_sentence_naming_no_one_stays_with_the_one_before():
     assert groups(BODY) == [
         "Varnelle is old. In the archives, it has 300 inhabitants.",
         "Brask was founded in 1610.",
     ]
 
 
-def test_a_pronoun_is_a_whole_word():
-    # "their" inside "heirloom", "it" inside "city": no pronoun, no joining.
-    assert len(groups("Varnelle is a city. Brask keeps an heirloom.")) == 2
+def test_a_sentence_that_names_its_own_subject_stands_alone():
+    # "it" and "its" are there, but each sentence says whom it is about.
+    body = "Varnelle has 300 inhabitants. Few would dispute it: Brask keeps its seat in Kelm."
+    assert len(groups(body)) == 2
 
 
 def test_only_the_sentences_naming_a_word_are_kept_under_their_source():

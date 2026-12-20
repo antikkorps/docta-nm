@@ -13,6 +13,9 @@ HELD = "In what year was the city Orlan Teste resides in founded?"  # no seen li
 ONE_HOP = "In what year was Brask founded?"
 
 
+COMPARE = "Which was founded earlier, Brask or Varnelle?"
+
+
 class Core:
     def prob_enough(self, question, excerpts):
         return 0.9
@@ -44,7 +47,7 @@ def ask(question=HELD, hits=(LIVES, FOUNDED, BRASK), reader=None):
 def test_an_answer_said_of_another_entity_is_warned_and_read_again():
     outcome, warnings = ask()
     assert (outcome.answer, set(outcome.cited)) == ("1432", {"s1", "s2"})
-    assert warnings == ["the answer 1610 is not said about Varnelle: read again"]
+    assert warnings == ["the answer 1610 is not said about Varnelle: read again about Varnelle"]
 
 
 def test_an_answer_said_of_the_bridge_raises_no_warning():
@@ -116,3 +119,59 @@ def test_a_warning_belongs_to_the_evaluation_that_read():
     evaluations = [s for s in trace if s["state"] == "evaluate"]
     warned = ["warning" in s for s in evaluations]
     assert warned[0] and not any(warned[1:]) and len(warned) > 1
+
+
+def test_the_link_cited_is_the_source_tying_the_subject_to_the_bridge():
+    # The bridge pointer may land where the bridge is said again, not on the link.
+    for reader in (
+        Reader(bridge=("Varnelle", "s2")),
+        Reader(wrong=None, bridge=("Varnelle", "s2")),
+    ):
+        outcome, _ = ask(reader=reader)
+        assert (outcome.answer, set(outcome.cited)) == ("1432", {"s1", "s2"})
+
+
+def test_before_the_bridge_is_read_the_warning_says_it_is_searched():
+    _, trace = run(HELD, CoreNetModel(Core(), Reader()), lambda q: [LIVES, BRASK])
+    first = next(s for s in trace if s["state"] == "evaluate")
+    assert first["warning"] == "the answer 1610 is not said about Varnelle: search Varnelle"
+
+
+def test_the_link_is_not_read_again():
+    born = Hit("s1", "Notes", "Orlan Teste, born in 1873, lives in Varnelle.", 0.9)
+
+    class Narrow(Reader):
+        def read(self, question, excerpts):
+            if any("1873" in h.body for h in excerpts) and not any(
+                "Brask" in h.body for h in excerpts
+            ):
+                return ("1873", "s1")  # the subject's own year, were the link read again
+            return super().read(question, excerpts)
+
+    outcome, _ = ask(hits=(born, FOUNDED, BRASK), reader=Narrow())
+    assert outcome.answer == "1432"
+
+
+def test_the_second_reading_is_judged_before_it_is_stated():
+    people = Hit("s2", "Census", "Varnelle has 300 inhabitants.", 0.9)  # no founding year
+
+    class Judge(Core):
+        def prob_enough(self, question, excerpts):
+            return 0.9 if any("Brask" in h.body for h in excerpts) else 0.1
+
+    model = CoreNetModel(Judge(), Reader(right=("300", "s2")))
+    outcome, _ = run(HELD, model, lambda q: [LIVES, people, BRASK])
+    assert (outcome.answer, outcome.exit) == (None, Exit.NOT_FOUND)
+
+
+def test_a_comparison_is_left_to_core_bridge():
+    class Options(Reader):
+        whole = 0
+
+        def read(self, question, excerpts):
+            self.whole += question == COMPARE  # each option is read, never the bare question
+            return ("1610", "s3") if question.endswith("Brask") else ("1432", "s2")
+
+    reader = Options()
+    outcome, warnings = ask(COMPARE, reader=reader)
+    assert (outcome.answer, warnings, reader.whole) == ("Varnelle", [], 0)
