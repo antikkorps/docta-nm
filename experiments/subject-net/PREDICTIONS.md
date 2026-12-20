@@ -88,3 +88,68 @@ scores stay reported side by side either way.
    bridge, when the Evaluate core says enough.
 6. `test` chain accuracy, core_net ≥ core_bridge + 10 points. 70 %
 7. Warnings on answerable one-hop questions: under 3 % of them. 75 %
+
+## Reading of the first measure (stopped after one seed)
+
+Run at e7c5deb (e958ea1 plus a type narrowing, no behaviour change). The
+measure was stopped once seed 1 of `val` and of `test` were scored: the cause
+below is a defect of the code, and four more hours would have measured it
+four more times.
+
+core_bridge reproduces the tour on seed 1 to the decimal (`val` chain 47.9,
+retrieve 82.5, overall 70.1, abstention F1 79.4).
+
+| seed 1 | chain, core_bridge | chain, core_net | overall | abstention F1 |
+|---|---|---|---|---|
+| `val` | 47.9 | 51.0 | 70.1 → 71.2 | 79.4 → 79.9 |
+| `test` | 53.4 | 57.7 | 72.8 → 74.2 | 79.1 → 79.6 |
+
+Prediction 1 (and 2, 6) missed on this seed: +3.1 on `val`, +4.3 on `test`,
+where 10 was predicted. Retrieve is the same to the decimal (82.5), the
+comparisons too (79.5), and 0.4 % of answerable one-hop questions are warned
+(17 of 4,302): predictions 3, 4, 5 and 7 hold on this seed.
+
+Why. Of the 4,165 answerable chains of `val`, 46.0 % are warned; 26.3 % are
+warned, read again at every evaluation, and still end as not found. Replayed
+on what the loop gathered (`judged.py`, 400 of them): the second reading is
+right 99 % of the time, and the Evaluate core refuses it every time. It was
+handed the bridge's sentences alone. It was taught that a chain is enough
+with its link: without the link sentence it says, rightly, not enough. The
+calibration before the measure did not play that judgment (it said so), and
+the judgment was added after the code review without a measure of its own.
+
+| second reading judged on | answerable (400) | no source answers (400) |
+|---|---|---|
+| the bridge's sentences alone | 0 stated | 0 stated |
+| everything read | 396 right, 4 wrong | 392 wrong |
+| the bridge's sentences and its link | 289 right, 0 wrong | 0 stated |
+
+A judgment is needed (everything read lets 98 % of the unanswerable chains
+through: the sentence that misled the first reading passes for the missing
+fact), and it must see the link.
+
+## Second measure: the second reading judged with its link
+
+One change: the Evaluate core judges every sentence naming the bridge (its
+link and what is said of it); the Read core still reads the bridge's
+sentences without the link. Same data, same cores, five seeds, same rule.
+The corrected model, played on the warned questions of `val` seed 1: 295 of
+400 answerable chains now right, none wrong; 0 of 400 unanswerable answered.
+That would put `val` chain accuracy near 71 on that seed.
+
+Predictions (odds):
+
+1. `val` chain accuracy, core_net ≥ core_bridge + 10 points. 90 %
+2. `val` chain accuracy, core_net ≥ 65. 70 %
+3. `val` retrieve accuracy within 1 point of core_bridge. 90 %
+4. Comparisons: the same accuracy to the decimal. 95 %
+5. `val` abstention F1 not more than 2 points under core_bridge. 85 %
+6. `test` chain accuracy, core_net ≥ core_bridge + 10 points. 75 %
+7. Warnings on answerable one-hop questions: under 3 % of them. 90 %
+8. `val` false abstention on chains falls by 15 points or more. 70 %
+
+Watched, from the review of the change: the judgment sees more than is read.
+A link sentence that itself carries a value of the asked kind, or a sentence
+naming both the bridge and the subject, could make the Evaluate core say
+enough on a chain no source answers. The count of unanswerable two-hop
+questions answered, with and without the net, is read next to the rule.
