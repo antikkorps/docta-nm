@@ -42,6 +42,10 @@ pub struct Options {
     /// as one ("..., and ...", crate::joined); 0 writes none, and moves no
     /// other draw.
     pub joined_weight: f64,
+    /// Share of the sentences no frame or common form took written in a
+    /// verbal form (crate::verbal_forms), val and ood in their own held-out
+    /// ones; 0 writes none, and moves no other draw.
+    pub verbal_weight: f64,
 }
 
 /// Words a name never spells in this run: those the common forms, the
@@ -260,6 +264,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     let openers = crate::openers::draws(world.seed, opts.opener_weight);
     let hedges = crate::hedges::draws(world.seed, opts.hedge_weight);
     let joins = crate::joined::draws(world.seed, opts.joined_weight);
+    let verbal = crate::verbal_forms::draws(world.seed, opts.verbal_weight, wording);
     let writing = Writing {
         wording,
         mentions: &mentions,
@@ -268,6 +273,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         openers: &openers,
         hedges: &hedges,
         joins: &joins,
+        verbal: &verbal,
     };
     let mut srcs = sources::write(&world, &withheld, writing, &mut rng);
     let mut questions =

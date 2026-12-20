@@ -99,7 +99,7 @@ impl<'a> Claim<'a> {
         let (pred, wording) = (self.fact.pred, self.writing.wording);
         let own = templates::sentence(pred, subj, &wrong, wording, rng);
         // As a true sentence would be: in a shared frame as often.
-        let written = match self.writing.frames.pick(pred, wording) {
+        let written = match self.shared(pred) {
             Some(t) => templates::Written {
                 text: templates::fill(&t, subj, &wrong),
                 template: t,
@@ -144,6 +144,27 @@ impl<'a> Claim<'a> {
             facts: Vec::new(),
             false_claims: vec![(self.fact.id.clone(), self.wrong.clone())],
             copy_of: None,
+        }
+    }
+
+    /// The shared clause a false claim is written in, if any: a frame or a
+    /// verbal form at a true sentence's odds, or a modal would mark the true
+    /// side of a contradiction. A common form never writes a false claim
+    /// (step 1 left that out); its draw still takes its share here, so a
+    /// verbal form is as frequent on both sides.
+    fn shared(&self, pred: crate::model::Pred) -> Option<String> {
+        let (how, wording) = (self.writing, self.writing.wording);
+        let framed = how.frames.pick(pred, wording);
+        let verbal = how.verbal.pick(pred, wording);
+        if framed.is_some() {
+            return framed;
+        }
+        // No verbal form drawn (always so at weight 0): no common draw
+        // either, and every byte stays what it was.
+        let verbal = verbal?;
+        match how.common.pick(pred, wording) {
+            Some(_) => None,
+            None => Some(verbal),
         }
     }
 
