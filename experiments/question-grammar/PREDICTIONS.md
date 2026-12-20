@@ -82,3 +82,114 @@ reference: the chains' own work).
   `comparison-wordings/diagnose.py`.
 
 No full tour while a prediction is missed.
+
+## G0 read (2026-12-19 18:47)
+
+Data built from 19c940f. In every split 50.0 to 50.3 % of the questions are
+said in a form and nothing else moved.
+
+**G0 held.** Share of train's answerable questions reaching Read's
+examples, bare against the lowest and the highest form:
+
+| primitive | bare | lowest form | highest form |
+|---|---|---|---|
+| retrieve | 81.2 | 78.4 (", kindly?") | 81.7 |
+| chain | 97.3 | 96.8 | 98.0 |
+| compare | 82.6 | 79.5 ("Simply answer: ") | 83.2 |
+
+The largest gap is 3.1 points, under the floor of 5. On comparisons twelve
+forms of sixteen sit under the bare questions, by 0.1 to 3.1 points: small,
+on one side more often than not, and noted for the search's own work.
+
+What the absolute shares mean (asked by Franck, read the same evening): the
+one-hop share counts the questions with a trap, 17.8 % of them, which Read
+never receives (weighing a trap is Confront's step). Without them a one-hop
+question reaches Read 98.5 times in 100, a chain 97.3. A comparison's 82.1
+is the search's own limit: the excerpts of both options are needed, and
+17.9 % are labelled not enough. G0 compares each form with the bare
+questions of its primitive, so its reading stands.
+
+## Reading (2026-12-19 20:29)
+
+Arm run from 19c940f, seeds 2 and 3, three epochs. Reference: role-1 (the
+same recipe without the forms).
+
+**G1 missed.** Lowest of val's nine bare one-hop wordings (the seat's
+except where said):
+
+| seed | epoch 2 | epoch 3 | reference, epochs 2 and 3 |
+|---|---|---|---|
+| 2 | 94.1 (birth year) | 98.1 | 77.2, 87.1 |
+| 3 | 82.0 | 86.9 | 82.5, 88.0 |
+
+Held on seed 2, missed on seed 3, where the seat reads as it did without
+the forms. The seat, bare, over the three epochs: 88.0, 99.3, 98.1 on seed
+2; 92.9, 82.0, 86.9 on seed 3.
+
+**G2 held.** Epoch 3, seen forms against bare, fifteen wordings: the
+largest gap under the bare questions is 1.3 points on seed 2 and 1.0 on
+seed 3; on the seat the seen forms are 1.1 under on seed 2 and 3.6 over on
+seed 3.
+
+**G3 missed on one cell of thirty.** Epoch 3, val's own forms against the
+seen ones: the seat on seed 2, 89.7 against 97.0 (39 questions, four
+wrong). Every other cell is within 2.6 points; the seat on seed 3 is 0.8
+under.
+
+**G4 held.** val's six comparisons at epochs 2 and 3: bare 98.8 to 100.0,
+seen forms 98.9 to 100.0, on both seeds.
+
+Reported, not predicted:
+
+- val exact answer, all of val, epochs 1, 2, 3: seed 2 83.5, 86.9, 87.6;
+  seed 3 83.3, 84.5, 85.7 (reference, on a val wholly bare: 86.1, 86.0,
+  86.7 and 86.5, 86.5, 87.1).
+- Epoch 1 is lower than the reference on some wordings: the guild 49.2 on
+  seed 2 (bare), "lies higher" 87.6 on seed 3. Both are above 98 from
+  epoch 2.
+- A form is read as said around its clause: where a clause is read, it is
+  read bare, in a seen form and in a form never read alike.
+
+What follows, as written: forms are read, and do not steady an unseen
+clause on every seed. No tour. Next: what the seat's wrong answers are,
+then the clause itself varied.
+
+## Diagnosis of the seat (2026-12-19, after the reading)
+
+`wrong.py`, seed 3's kept core, val's seat wording ("Which city is the
+seat of X?", 474 examples, 55 wrong): 51 of the 55 words read stand in a
+sentence that does not name the subject: another guild's name (24),
+another guild's seat (14), a person's home (9).
+
+`by_sentence.py` sorts the same examples by how val's sources state the
+fact. They state it two ways: "Y ... is the seat of X" (the question's own
+word again) and "X ... sits in Y" (none of its words).
+
+| core | "is the seat of X" (n=101) | "X sits in Y" (n=349) |
+|---|---|---|
+| forms, seed 2 | 100.0 | 100.0 |
+| forms, seed 3 | 100.0 | 86.2 |
+| role, no form, seed 2 | 100.0 | 87.4 |
+| role, no form, seed 3 | 100.0 | 87.4 |
+| no role, no form, seeds 1 to 5 | 100.0 on each | 99.1, 95.1, 78.5, 86.5, 73.6 |
+
+Nine cores of nine read the sentence that echoes the question; what moves
+from seed to seed and from epoch to epoch is the sentence that does not.
+val's other one-hop wordings that named a low score (the guild, the home)
+are always stated with the question's word again, and are read at 100.0
+where a sentence names both.
+
+Train does not lack sentences without an echo (72 % of its seat questions,
+76 % of its population questions). But there the question's phrase and the
+sentence's phrase are both seen, a few of each per predicate, and can be
+learnt as pairs. On val both are new: "is the seat of" and "sits in" were
+never read together or apart, and only the subject and the kind asked (a
+city) lead to the answer. Some seeds learn that way of reading, some do
+not.
+
+So the weakness left is not in how a question is said. It is reading a
+fact whose relation is worded in a way never met, by the subject and the
+kind asked alone.
+
+Also seen, smaller: when no sentence names both the subject and the answer
+(a pronoun, 24 examples), 29 to 71 % are read.
