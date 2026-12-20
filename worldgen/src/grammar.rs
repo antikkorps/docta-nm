@@ -59,6 +59,7 @@ pub fn seen_sentences(pred: Pred) -> Vec<String> {
     seen.extend(crate::shared_frames::frame_forms(pred));
     seen.extend(crate::common_forms::forms(pred));
     seen.extend(crate::verbal_forms::forms(pred));
+    seen.extend(crate::more_clauses::forms(pred));
     seen
 }
 
@@ -107,7 +108,7 @@ pub fn lower_opening(sentence: &str) -> String {
 }
 
 /// Every form of a clause: each frame, without and with the parenthetical.
-fn forms(clause: &str) -> Vec<String> {
+pub(crate) fn forms(clause: &str) -> Vec<String> {
     let mut variants = vec![(clause.to_string(), None)];
     variants.extend(with_parentheticals(clause));
     variants

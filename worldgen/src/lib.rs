@@ -19,6 +19,8 @@ pub mod liars;
 pub mod mention_draws;
 pub mod mentions;
 pub mod model;
+pub mod more_clause_list;
+pub mod more_clauses;
 pub mod more_comparisons;
 pub mod more_questions;
 pub mod names;

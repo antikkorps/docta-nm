@@ -193,6 +193,31 @@ mod tests {
         }
     }
 
+    /// The added clauses' words go into `extra` when the clauses are written.
+    #[test]
+    fn no_name_spells_an_added_clause_word_when_the_clauses_are_on() {
+        use crate::split::Wording;
+        let wordings = [Wording::Seen, Wording::ValHeld, Wording::OodHeld];
+        let clauses = crate::model::Pred::ALL.into_iter().flat_map(|p| {
+            wordings
+                .into_iter()
+                .flat_map(move |w| crate::more_clauses::added(w, p))
+        });
+        let on = crate::more_clauses::excluded_names(0.25);
+        let mut could = Vec::new();
+        for clause in clauses {
+            for w in clause.split(|c: char| !c.is_ascii_alphabetic()) {
+                let w = w.to_ascii_lowercase();
+                let excluded = !is_allowed(&w) || on.contains(&w.as_str());
+                if (4..=12).contains(&w.len()) && spellable(&w, 0) && !excluded {
+                    could.push(w);
+                }
+            }
+        }
+        assert!(could.is_empty(), "a name could spell {could:?}");
+        assert!(crate::more_clauses::excluded_names(0.0).is_empty());
+    }
+
     /// The common forms' words go into `extra` when the forms are written.
     #[test]
     fn no_name_spells_a_common_form_word_when_the_forms_are_on() {

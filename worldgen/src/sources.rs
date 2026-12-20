@@ -47,6 +47,7 @@ pub struct Writing<'a> {
     pub hedges: &'a crate::draws::WeightedDraws,
     pub joins: &'a crate::draws::WeightedDraws,
     pub verbal: &'a FrameDraws,
+    pub clauses: &'a FrameDraws,
     pub dates: &'a crate::dates::Draws,
 }
 
@@ -220,17 +221,20 @@ fn sentence<R: Rng>(
 }
 
 /// The shared clause drawn for a sentence stating `pred`, if any, and the
-/// family it is of: a frame, else a common form, else a verbal form. Each
+/// family it is of: a frame, else a common form, else a verbal form, else
+/// an added clause. Each
 /// family draws for every sentence, taken or not, so no family's weight
 /// moves another's share or draws.
 pub(crate) fn shared<'a>(pred: Pred, how: Writing<'a>) -> (Option<String>, &'a FrameDraws) {
     let framed = how.frames.pick(pred, how.wording);
     let common = how.common.pick(pred, how.wording);
     let verbal = how.verbal.pick(pred, how.wording);
-    match (framed, common) {
-        (Some(t), _) => (Some(t), how.frames),
-        (None, Some(t)) => (Some(t), how.common),
-        (None, None) => (verbal, how.verbal),
+    let added = how.clauses.pick(pred, how.wording);
+    match (framed, common, verbal) {
+        (Some(t), _, _) => (Some(t), how.frames),
+        (None, Some(t), _) => (Some(t), how.common),
+        (None, None, Some(t)) => (Some(t), how.verbal),
+        (None, None, None) => (added, how.clauses),
     }
 }
 

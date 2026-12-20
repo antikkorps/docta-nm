@@ -46,6 +46,11 @@ pub struct Options {
     /// verbal form (crate::verbal_forms), val and ood in their own held-out
     /// ones; 0 writes none, and moves no other draw.
     pub verbal_weight: f64,
+    /// Share of the sentences no frame, common form or verbal form took
+    /// written in one of their relation's added clauses
+    /// (crate::more_clauses), val and ood in their own; 0 writes none, and
+    /// moves no other draw.
+    pub clause_weight: f64,
     /// Share of the sentences giving a year after "in", "since" or "to" that
     /// write it as a date (crate::dates), val and ood in their own forms; 0
     /// writes none, and moves no other draw.
@@ -90,6 +95,7 @@ pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
     if opts.date_weight > 0.0 {
         words.extend(crate::dates::WORDS);
     }
+    words.extend(crate::more_clauses::excluded_names(opts.clause_weight));
     if opts.question_weight > 0.0 {
         words.extend(crate::more_questions::WORDS);
     }
@@ -299,6 +305,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     let hedges = crate::hedges::draws(world.seed, opts.hedge_weight);
     let joins = crate::joined::draws(world.seed, opts.joined_weight);
     let verbal = crate::verbal_forms::draws(world.seed, opts.verbal_weight, wording);
+    let clauses = crate::more_clauses::draws(world.seed, opts.clause_weight, wording);
     let stated: Vec<i64> = world.facts.iter().filter_map(|f| f.obj.as_int()).collect();
     let dates = crate::dates::Draws::new(world.seed, opts.date_weight, wording, &stated);
     let writing = Writing {
@@ -310,6 +317,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         hedges: &hedges,
         joins: &joins,
         verbal: &verbal,
+        clauses: &clauses,
         dates: &dates,
     };
     let mut srcs = sources::write(&world, &withheld, writing, &mut rng);
