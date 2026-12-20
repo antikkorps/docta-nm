@@ -26,7 +26,8 @@ One change against the question-grammar arm (qg-1): `--clause-weight
 the ten leads and six closes included (the twenty forms are the next
 step, not this one). Read as qg-1: all training data, `--overlap`, 3
 epochs, date roles, asked role, seeds 3 and 4, the two where the reference
-reads the seat worst; each epoch's core is kept (`keep_epochs.py`, which
+reads the seat worst; code: branch `relation-clauses-arm`, commit 813eeaf
+(the two relation-clauses commits on `read-hidden-words`); each epoch's core is kept (`keep_epochs.py`, which
 changes nothing to the training). References: qg-1's seed 3 and
 hide-1's reference seed 4, same recipe on qg-1's data.
 
