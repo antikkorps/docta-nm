@@ -31,7 +31,9 @@ class CoreNetModel(CoreBridgeModel):
         q, read = framing.question, list(evidence)
         self.warning = None
         first = None if compared(q) else self.reader.read(q, read)
-        bridge = self.unchecked(q, read, first) if first and stated(first[0]) else None
+        if not first or not stated(first[0]):
+            return super().answer(framing, evidence)
+        bridge = self.unchecked(q, read, first)
         if bridge is None:
             return super().answer(framing, evidence)
         name, link = bridge
