@@ -131,12 +131,11 @@ fn test_asks_parts_too() {
     assert!(parts > 5, "{parts} part questions in test");
 }
 
-/// RECIPE above is a hand copy: the loop of record must really set the weight.
+/// RECIPE above is the recipe the step's arm trained on. The loop of record
+/// holds only what a full tour has played: it takes the weight with the
+/// tour that plays it, and this test turns with it.
 #[test]
-fn the_loop_of_record_sets_the_weight() {
+fn the_loop_of_record_waits_for_a_full_tour_to_set_the_weight() {
     let recipe = include_str!("../../recipes/loop.toml");
-    assert!(
-        recipe.contains(r#""--date-part-weight", "0.5""#),
-        "recipes/loop.toml"
-    );
+    assert!(!recipe.contains("--date-part-weight"), "recipes/loop.toml");
 }
