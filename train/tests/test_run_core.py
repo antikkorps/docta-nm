@@ -14,9 +14,10 @@ def models_for(tmp_path, monkeypatch, reader_exists, *extra):
     return [m.name for m in run_core.build_models(args)]
 
 
-def test_a_read_core_brings_core_read_and_core_bridge(tmp_path, monkeypatch):
+def test_a_read_core_brings_the_three_models_that_read(tmp_path, monkeypatch):
     names = models_for(tmp_path, monkeypatch, True)
-    assert names == ["core_evaluate", "core_chain", "core_read", "core_bridge"]
+    # core_net beside core_bridge: the score with the net never hides the one without.
+    assert names == ["core_evaluate", "core_chain", "core_read", "core_bridge", "core_net"]
 
 
 def test_confront_weighs_disagreements_in_the_read_models(tmp_path, monkeypatch):
@@ -29,13 +30,13 @@ def test_confront_weighs_disagreements_in_the_read_models(tmp_path, monkeypatch)
         reader = ["--reader", str(tmp_path / "read.pt")]
         args = run_core.parse_args(["data/test.jsonl", *reader, *extra])
         read_models = run_core.build_models(args)[2:]
-        assert [m.name for m in read_models] == ["core_read", "core_bridge"]
+        assert [m.name for m in read_models] == ["core_read", "core_bridge", "core_net"]
         assert all(isinstance(m, Confronted) == confronted for m in read_models)
         assert all(isinstance(m, ReadConfronted) == ("read" in extra) for m in read_models)
 
 
 def test_without_a_read_core_its_models_old_predictions_go(tmp_path, monkeypatch):
-    for name in ("core_read", "core_bridge"):
+    for name in ("core_read", "core_bridge", "core_net"):
         (tmp_path / f"{name}.jsonl").write_text("{}\n")
     assert models_for(tmp_path, monkeypatch, False) == ["core_evaluate", "core_chain"]
     assert not list(tmp_path.glob("core_*.jsonl"))

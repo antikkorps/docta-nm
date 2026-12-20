@@ -1,0 +1,118 @@
+"""core_net: the answer must be said about the subject or the bridge the core
+read; if not, a warning and the core reads again."""
+
+from docta_orchestrator.loop import run
+from docta_orchestrator.search import Hit
+from docta_orchestrator.states import Exit
+from docta_train.net_model import CoreNetModel
+
+LIVES = Hit("s1", "Notes on Orlan Teste", "Orlan Teste lives in Varnelle.", 0.9)
+FOUNDED = Hit("s2", "Annals of Varnelle", "Varnelle was founded in 1432.", 0.9)
+BRASK = Hit("s3", "Annals of Brask", "Brask was founded in 1610.", 0.9)
+HELD = "In what year was the city Orlan Teste resides in founded?"  # no seen link wording
+ONE_HOP = "In what year was Brask founded?"
+
+
+class Core:
+    def prob_enough(self, question, excerpts):
+        return 0.9
+
+
+class Reader:
+    """Misreads while Brask's sentence is under its eyes; reads the bridge right."""
+
+    def __init__(self, wrong=("1610", "s3"), right=("1432", "s2"), bridge=("Varnelle", "s1")):
+        self.wrong, self.right, self.next = wrong, right, bridge
+        self.bridges = 0
+
+    def read(self, question, excerpts):
+        misled = self.wrong and any("Brask" in h.body for h in excerpts)
+        found = self.wrong if misled else self.right
+        return found if found and found[1] in {h.source_id for h in excerpts} else None
+
+    def bridge(self, question, excerpts):
+        self.bridges += 1
+        return self.next if self.next and self.next[1] in {h.source_id for h in excerpts} else None
+
+
+def ask(question=HELD, hits=(LIVES, FOUNDED, BRASK), reader=None):
+    outcome, trace = run(question, CoreNetModel(Core(), reader or Reader()), lambda q: list(hits))
+    warnings = [s["warning"] for s in trace if s["state"] == "evaluate" and "warning" in s]
+    return outcome, warnings
+
+
+def test_an_answer_said_of_another_entity_is_warned_and_read_again():
+    outcome, warnings = ask()
+    assert (outcome.answer, set(outcome.cited)) == ("1432", {"s1", "s2"})
+    assert warnings == ["the answer 1610 is not said about Varnelle: read again"]
+
+
+def test_an_answer_said_of_the_bridge_raises_no_warning():
+    outcome, warnings = ask(reader=Reader(wrong=None))
+    assert (outcome.answer, set(outcome.cited), warnings) == ("1432", {"s1", "s2"}, [])
+
+
+def test_a_one_hop_answer_said_of_the_subject_is_left_alone():
+    reader = Reader()
+    outcome, warnings = ask(ONE_HOP, reader=reader)
+    assert (outcome.answer, outcome.cited, warnings) == ("1610", ("s3",), [])
+    assert reader.bridges == 0  # nothing to check further: the bridge is not read
+
+
+def test_an_answer_in_a_pronoun_sentence_about_the_bridge_holds():
+    founded = Hit(
+        "s2", "Annals", "Varnelle is large. In the archives, it was founded in 1432.", 0.9
+    )
+    outcome, warnings = ask(hits=(LIVES, founded), reader=Reader(wrong=None))
+    assert (outcome.answer, warnings) == ("1432", [])
+
+
+def test_the_bridge_is_searched_before_reading_again():
+    searched = []
+
+    def search(query):
+        searched.append(query)
+        return [LIVES, BRASK] if len(searched) == 1 else [FOUNDED]
+
+    outcome, _ = run(HELD, CoreNetModel(Core(), Reader()), search)
+    assert searched[1] == "Varnelle" and outcome.answer == "1432"
+
+
+def test_reading_the_bridge_again_as_the_answer_is_no_answer():
+    reader = Reader(right=("Varnelle", "s1"))
+    outcome, warnings = ask(reader=reader)
+    assert outcome.exit == Exit.NOT_FOUND and outcome.answer is None
+
+
+def test_with_no_bridge_read_core_bridge_decides():
+    # 1610 is tied to nothing asked: core_bridge refuses it, the net adds nothing.
+    outcome, warnings = ask(reader=Reader(bridge=None))
+    assert (outcome.exit, warnings) == (Exit.NOT_FOUND, [])
+
+
+def test_the_link_and_the_value_may_share_a_source():
+    both = Hit("s1", "Notes", "Orlan Teste lives in Varnelle. Varnelle was founded in 1432.", 0.9)
+    outcome, warnings = ask(hits=(both, BRASK), reader=Reader(right=("1432", "s1")))
+    assert (outcome.answer, outcome.cited, len(warnings)) == ("1432", ("s1",), 1)
+
+
+def test_nothing_is_read_again_while_only_the_link_names_the_bridge():
+    born = Hit("s1", "Notes", "Orlan Teste, born in 1873, lives in Varnelle.", 0.9)
+    # Read again on the link alone, the core would answer the subject's own year.
+    outcome, _ = ask(hits=(born, BRASK), reader=Reader(right=("1873", "s1")))
+    assert (outcome.answer, outcome.exit) == (None, Exit.NOT_FOUND)
+
+
+def test_a_warning_belongs_to_the_evaluation_that_read():
+    class Tiring(Core):
+        asked = 0
+
+        def prob_enough(self, question, excerpts):
+            self.asked += 1
+            return 0.9 if self.asked == 1 else 0.1  # enough once, then never
+
+    model = CoreNetModel(Tiring(), Reader())
+    _, trace = run(HELD, model, lambda q: [LIVES, BRASK])
+    evaluations = [s for s in trace if s["state"] == "evaluate"]
+    warned = ["warning" in s for s in evaluations]
+    assert warned[0] and not any(warned[1:]) and len(warned) > 1

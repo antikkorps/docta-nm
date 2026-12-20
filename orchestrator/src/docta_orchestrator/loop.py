@@ -129,7 +129,9 @@ def _evaluate(work: Work, env: Env) -> tuple[State, Work]:
     enough = v.enough and bool(work.evidence)
     out_of_rounds = not enough and work.round_ >= env.max_rounds
     why = v.exit or (Exit.NOT_FOUND if out_of_rounds else None)
-    env.log(State.EVALUATE, enough=enough, exit=why)
+    # Written only when there is one: a trace without a net stays as it was.
+    warned = {"warning": v.warning} if v.warning else {}
+    env.log(State.EVALUATE, enough=enough, exit=why, **warned)
     if why is Exit.NOT_FOUND and _hint_pending(work, env):
         return State.PLAN, work
     if why:
