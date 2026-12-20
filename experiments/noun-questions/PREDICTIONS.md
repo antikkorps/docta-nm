@@ -68,3 +68,50 @@ rc-1's R5 table on the held clause.
 - N1 missed: the core does not read the noun even when the noun was asked;
   read what it answers and under which lead before anything else.
 - N2 or N3 missed: the forms cost elsewhere; read by wording where.
+
+## Reading (2026-12-20)
+
+Run nq-1, code 2f52965. Data checked before training: val is rc-1's byte
+for byte (worlds and Read examples); each lead is asked 4,365 to 4,596
+times in train and never in val; 167,867 train examples (rc-1: 167,890).
+Seed 3 kept epoch 2, seed 4 kept epoch 3.
+
+| asked bare on qg-1's val, epochs 2 / 3 | seed 3 | seed 4 | rc-1 seed 3 | rc-1 seed 4 |
+|---|---|---|---|---|
+| "What is the guild of {s}?" | 98.9 / 98.4 | 99.1 / 94.7 | 41.0 / 38.0 | 95.2 / 89.2 |
+| "What was the founding year of {s}?" | 100.0 / 99.3 | 100.0 / 99.6 | 99.6 / 100.0 | 97.6 / 99.6 |
+| "What was the birth year of {s}?" | 99.8 / 100.0 | 99.1 / 100.0 | 99.5 / 99.3 | 98.6 / 99.5 |
+| all bare questions, kept core | 88.3 | 87.2 | 84.6 | 88.0 |
+
+- **N1 missed, by 0.3 point on one of four cores**: the guild question is
+  at 94.7 at epoch 3 of seed 4, threshold 95; 98.4 to 99.1 on the three
+  others.
+- **N2 held.**
+- **N3 held on seed 3 (88.3, threshold 86.0), missed on seed 4** (87.2,
+  0.8 under rc-1's 88.0, 0.5 allowed). The difference is in the final
+  answers of chains ("... the founding year of the city that holds the
+  seat of {s}?" 38.8 to 26.0, "... of the city that is home to {s}?" 63.5
+  to 58.9), which move as much the other way on seed 3 (57.1 to 64.3,
+  35.7 to 41.3); the one-hop questions and the comparisons are level or
+  above.
+
+Read with no prediction:
+
+- Comparisons asked bare: 98.3 or above on the four cores ("which lies
+  higher" 99.7 and 100.0 on seed 3, where rc-1 read 77.6 and 87.3).
+- The seat with no echo, kept cores: 98.9 and 99.7 (rc-1: 94.6 and 99.4).
+- A wording still falls at one epoch: on seed 3 at epoch 3, "Which city is
+  the home of {s}?" reads at 67.6 and the seat at 88.8 (99.5 and 97.8 at
+  epoch 2, the kept one).
+- Held clause (rc-1's R5 table, final answers, seeds 3 and 4): member_of
+  100.0 and 100.0, based_in 99.4 and 100.0, lives_in 96.0 and 97.6,
+  born_in 99.2 and 99.0, height 99.8 and 100.0, elevation 88.4 and 85.8,
+  members 87.2 and 87.5, founded_in 83.5 and 82.5, population 77.4 and
+  85.2.
+
+So the forms do what they were written for: the guild question is read as
+asking a name on every core (94.7 at the lowest), and the hypothesis is
+supported there. The weakness itself is not gone: an unseen question
+wording still falls at one epoch of one seed, now on another wording. The
+lowest numbers left are the final answers of chains asked bare (26 to 78),
+which no arm of this chantier has treated; they are read next.
