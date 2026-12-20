@@ -204,3 +204,36 @@ better with hidden words on every seed for the seat but still between
 By the rule written before the runs, the option is not proposed as
 having held everything: F1 and F3 each missed once. It is proposed to
 Franck with that said, as the better recipe on this evidence.
+
+## Dose: 0.1 and 0.3
+
+Franck's question: hiding words also makes the reading harder; is the
+option safe? Only one share was run. Two more, 0.1 and 0.3, on seeds 3
+and 4 (the two where the reference reads the seat worst), same data and
+recipe; their references and their 0.2 cores exist. Written before the
+runs:
+
+- **D1.** The seat where the source does not echo the question, kept
+  core, rises with the share: at 0.1 it is at 90 or above on both seeds
+  (reference 86.2 and 79.4; 0.2 gives 100.0 and 98.3); at 0.3 at 97 or
+  above.
+- **D2.** At 0.1 the lowest bare one-hop wording at epoch 2 is at 85 or
+  above on both seeds (reference 82.0 and 76.9; 0.2 gives 92.2 and 97.3).
+- **D3.** 0.3 starts to cost: val's exact answer at epoch 1 is under
+  0.2's on both seeds (84.3 and 84.3), and the kept core's is not above
+  0.2's (87.4 and 87.4).
+
+What follows (Franck, 2026-12-20: "if it is not conclusive, we raise the
+grammar and the vocabulary"):
+
+- D1 to D3 hold: the effect follows the share as the diagnosis says; the
+  share kept is the lowest one that holds the seat at 97 with no cell
+  lost, and it is proposed to Franck with the curve.
+- The curve is not ordered (0.1 no better than the reference, or 0.3
+  under 0.2 on the seat, or the three shares apart by less than the seeds
+  are): not conclusive. Hidden words are left aside and the work goes to
+  the data: more question forms and more relation phrases.
+
+Also read with it: seed 4 retrained at 0.2 with each epoch's core kept,
+to see what "which lies higher" reads at epoch 3 (96.4 in the first run).
+The graphics chip does not repeat a run exactly, so the cell may differ.
