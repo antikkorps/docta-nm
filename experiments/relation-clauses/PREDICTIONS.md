@@ -75,3 +75,59 @@ On the new val:
   clause and why before anything else.
 - R5 missed for a relation: its added clause for val is read by words the
   core knows too little; read which, before judging the others.
+
+## Reading (2026-12-20)
+
+Run rc-1, code 813eeaf. Seed 3 kept epoch 3, seed 4 kept epoch 2.
+
+A fault in the measures was found on the first reading and fixed before
+this one: `by_clause.py` and `by_wording.py` read a chain's first hop with
+the answer head, so every such example counted as wrong. They now read it
+with the bridge head, as training does, and `by_clause.py` splits its rows
+by head. Check: the first hops read at 98 to 100, as the training log
+says. The rows the predictions name (questions asked bare in one hop,
+comparisons, final answers) were not touched by the fault.
+
+| | seed 3 | seed 4 | |
+|---|---|---|---|
+| R1 seat, no echo (ref 86.2, 79.4) | 94.6 | 99.4 | missed on seed 3 |
+| R2 lowest one-hop wording, epochs 2 / 3 | 41.0 / 38.0 | 95.2 / 79.4 | missed |
+| R3 lowest comparison, epochs 2 / 3 | 77.6 / 87.3 | 99.2 / 99.2 | missed on seed 3 |
+| R4 all bare questions, arm − reference | 84.6 − 86.9 | 88.0 − 87.1 | missed on seed 3 |
+
+R5, final answers where val's added clause states the fact (arm, with the
+reference in brackets):
+
+| relation | seed 3 | seed 4 |
+|---|---|---|
+| founded_in | 82.8 (33.5) | 74.9 (65.4) |
+| population | 89.1 (38.5) | 90.2 (57.2) |
+| based_in | 84.3 (95.6) | 99.4 (91.8) |
+| born_in | 99.3 (98.3) | 99.2 (99.5) |
+| lives_in | 99.2 (96.0) | 98.0 (94.4) |
+| member_of | 21.5 (98.3) | 94.0 (62.2) |
+| elevation | 84.7 (83.4) | 86.7 (87.7) |
+| members | 75.8 (83.6) | 88.0 (78.1) |
+| height | 100.0 (100.0) | 100.0 (100.0) |
+
+R5 is missed: six relations under 90 on seed 3, three on seed 4.
+
+What the wordings say:
+
+- The lowest wording of seed 3 is a question, not a sentence: "What is the
+  guild of {s}?", the question wording held for val, at 38.0 where its
+  reference reads 99.1. The sentence does not matter: on the new val the
+  arm reads this question at 26.8 over ordinary sentences and at 21.5 where
+  "{s} serves {o}." states the fact; rewriting that sentence with a seen
+  clause ("serves in", "answers to", "is part of") leaves it at 24. The
+  core answers a number, often the member count of the right guild.
+- Seed 3 also loses "which lies higher" (77.6, 87.3; reference 99.7) and
+  "which has more members" at epoch 3 (94.1).
+- Seed 4 reads the seat at 98.1 at epoch 2 and 79.4 at epoch 3; the kept
+  core is the epoch-2 one.
+
+So the added clauses help where they were aimed (the seat on both seeds,
+founded_in and population on the held clause), and the weakness is not
+removed: a wording never seen in training, question or sentence, is still
+read right on one seed or epoch and wrong on another, and it now shows on
+other wordings. The hypothesis is not supported as written.

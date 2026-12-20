@@ -4,7 +4,8 @@ Usage (from the worktree that trained the cores):
   uv run python experiments/relation-clauses/by_clause.py READ_VAL MODEL...
 Each example whose answer stands in a sentence written by one of val's
 added clauses (worldgen's more_clause_list.rs) is counted under its
-relation; every other example with an answer under "other". The clause is
+relation; every other example with an answer under "other"; the rows are
+split by what is read, a final answer or a chain's next name. The clause is
 told from the sentence's words, which a hedge, a date or an aside may
 stretch; the answer sorts the examples here, no model reads it.
 """
@@ -48,12 +49,15 @@ def main(read_val: str, *models: str) -> int:
     for model in models:
         core, tally = ReadPredictor(Path(model)), collections.defaultdict(lambda: [0, 0])
         for e, how in asked:
-            got = core.read(e.question, e.excerpts)
-            tally[how][0] += (got and got[0]) == e.answer
-            tally[how][1] += 1
+            # A chain's first hop is read by the bridge head; the answer head
+            # on it would point at the final answer and count as wrong.
+            point = core.bridge if e.head == "bridge" else core.read
+            got = point(e.question, e.excerpts)
+            tally[how, e.head][0] += (got and got[0]) == e.answer
+            tally[how, e.head][1] += 1
         print(model, f"n={len(asked)}")
-        for how, (right, n) in sorted(tally.items()):
-            print(f"  {how:12} {100 * right / n:5.1f}  n={n}")
+        for (how, head), (right, n) in sorted(tally.items()):
+            print(f"  {how:12} {head:7} {100 * right / n:5.1f}  n={n}")
     return 0
 
 

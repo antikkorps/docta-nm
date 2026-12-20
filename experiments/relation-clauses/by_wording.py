@@ -26,9 +26,12 @@ def main(read_val: str, seen: str, *models: str) -> int:
     for model in models:
         core, tally = ReadPredictor(Path(model)), collections.defaultdict(lambda: [0, 0])
         for e, clause in bare:
-            got = core.read(e.question, e.excerpts)
-            tally[clause][0] += (got and got[0]) == e.answer
-            tally[clause][1] += 1
+            # A chain's first hop is read by the bridge head, as in training.
+            point = core.bridge if e.head == "bridge" else core.read
+            got = point(e.question, e.excerpts)
+            for row in (clause, "(all bare questions)"):
+                tally[row][0] += (got and got[0]) == e.answer
+                tally[row][1] += 1
         print(model, f"n={len(bare)}")
         for clause, (right, n) in sorted(tally.items()):
             print(f"  {clause[:66]:66} {100 * right / n:5.1f}  n={n}")
