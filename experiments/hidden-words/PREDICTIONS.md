@@ -253,3 +253,46 @@ run it was the reverse (epoch 3 better for the seat, and preferred by the
 loss). So keeping the core by val's loss instead of val's exactness is
 not supported: between epochs 2 and 3 the two measures differ by less
 than two runs of one seed do.
+
+## Reading: dose
+
+The seat where the source does not echo the question, kept core:
+
+| Share | s3 | s4 |
+|---|---|---|
+| 0 (reference) | 86.2 | 79.4 |
+| 0.1 | 100.0 | 100.0 |
+| 0.2 | 100.0 | 98.3 |
+| 0.3 | 98.0 | 100.0 |
+
+- **D1 held.** 0.1 gives 100.0 and 100.0; 0.3 gives 98.0 and 100.0.
+- **D2 held.** At 0.1 the lowest bare one-hop wording at epoch 2 is 94.3
+  and 98.5.
+- **D3 missed.** At 0.3, val's exact answer at epoch 1 is under 0.2's on
+  seed 3 (80.0 against 84.3) and over it on seed 4 (85.5 against 84.3).
+  The kept cores are not above 0.2's (87.0 and 86.3 against 87.4 and
+  87.4).
+
+The curve is not ordered: every share reads the seat between 98 and 100,
+and the shares differ by less than two runs of one seed do. So the dose
+says nothing about the mechanism beyond "any hiding is enough for the
+seat".
+
+A cost that the predictions did not name, found by listing every
+comparison under 95 after epoch 1, on all cores. With hidden words, "which
+lies higher" falls on seed 4: 59.1 at epoch 3 at 0.1 (89.8 at epoch 2),
+57.2 at epoch 2 at 0.3 (91.2 at epoch 3), 96.4 at epoch 3 in the first
+0.2 run. Among the five references the lowest comparison after epoch 1 is
+92.1; seed 4's reference reads that wording at 100.0 at epochs 2 and 3.
+The rule that keeps the core avoided the fall at 0.1 (epoch 2 kept), not
+at 0.3 (epoch 3 kept, 91.2). Two cores of ten with hidden words fall that
+way, none of five without. The likely reason, not tested: a comparison
+has to tell which of several numbers is the one asked, and the words that
+say it ("metres", "elevation") are among those hidden.
+
+By the rule written before the runs, this is not conclusive: the curve is
+not ordered. With the cost on comparisons, hidden words are left aside
+(the option stays in the code, off), and the work goes to the data: more
+question forms and more relation phrases (Franck, 2026-12-20). What the
+arms leave as knowledge: the seat's weakness is a learnt pairing of
+phrases, since any means that breaks the pairing removes it.
