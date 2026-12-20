@@ -67,7 +67,7 @@ lines under a new version, and its GitHub Release carries the reference scores.
   wordings of its predicate ("Where does {s} live?", "How large is the
   population of {s}?", "What guild does {s} belong to?"). No added wording is
   `val`'s or `ood`'s, which do not change; no source moves. 0, the default,
-  asks none. The loop of record sets it at 0.5
+  asks none. The loop of record will set it at 0.5 with the next full tour
   (`experiments/question-wordings`). The rules read them from a list of
   their own (`more_questions` in the seen templates, where the "What"
   forms now stand too), so the real-text and delexicalised question

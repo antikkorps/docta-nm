@@ -335,12 +335,11 @@ fn the_export_holds_every_wording() {
     }
 }
 
-/// RECIPE above is a hand copy: the loop of record must really set the weight.
+/// RECIPE above is the recipe the step's arm trained on. The loop of record
+/// holds only what a full tour has played: it takes the weight with the
+/// tour that plays it, and this test turns with it.
 #[test]
-fn the_loop_of_record_sets_the_weight() {
+fn the_loop_of_record_waits_for_a_full_tour_to_set_the_weight() {
     let recipe = include_str!("../../recipes/loop.toml");
-    assert!(
-        recipe.contains(r#""--question-weight", "0.5""#),
-        "recipes/loop.toml"
-    );
+    assert!(!recipe.contains("--question-weight"), "recipes/loop.toml");
 }
