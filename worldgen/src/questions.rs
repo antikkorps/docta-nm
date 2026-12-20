@@ -238,8 +238,10 @@ impl<'a> Ctx<'a> {
     /// a noun form first (crate::noun_questions: before "What", or its
     /// leads would ask the two city links half as often as the guild), else
     /// "What is the ... of" (crate::what_names: the two city links, which
-    /// no seen chain ends on), else an added wording (crate::more_questions). Every stream draws every time, so none
-    /// moves with another.
+    /// no seen chain ends on), else an added wording
+    /// (crate::more_questions). Every stream draws every time, so none
+    /// moves with another; a trap's fresh question replays each stream's
+    /// first coins, as said on Ctx.
     fn reworded(&self, pred: Pred, subj: &Written) -> Option<Written> {
         if self.wording != Wording::Seen {
             return None;

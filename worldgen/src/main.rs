@@ -91,7 +91,7 @@ struct Args {
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     question_weight: f64,
     /// Share of train's and test's questions asking a name that are asked
-    /// as a lead and their predicate's noun ("Do you know the guild of
+    /// as a lead and their predicate's noun ("You know the guild of
     /// {s}?"), a question asking a number a quarter as often, so no lead
     /// goes with one kind of answer. 0, the default, asks none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]

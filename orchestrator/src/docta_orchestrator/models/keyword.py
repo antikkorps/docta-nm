@@ -39,7 +39,7 @@ _ASKING = re.compile(r"\b(which|what|who|where|how)\b(?: (is the (?:home|headqua
 # A lead and the noun of what is asked (worldgen's noun_questions): the noun
 # tells the kind, whatever asking word the lead or a chain's link holds.
 _NOUN = re.compile(
-    r"\b(?:which is|do you know|can you tell me|could you tell me|may i ask|would you name)"
+    r"\b(?:which is|you know|we need|we want|find me|get me)"
     r" the (guild|home city|headquarters city)?"
 )
 

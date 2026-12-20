@@ -1,6 +1,6 @@
 //! "{lead} {noun} of {s}?": a question built from two parts, a lead and the
 //! noun of what is asked. Train asked "What is the ... of {s}?" for a number
-//! three times in four and for a name with two nouns only ("home city",
+//! 16,630 times, for a name 4,929 times and for a name with two nouns only ("home city",
 //! "headquarters city"), so a core read val's own "What is the guild of
 //! {s}?" as asking a number on one seed and not on another
 //! (experiments/relation-clauses, 2026-12-20). Here a share of train's and
@@ -8,6 +8,11 @@
 //! predicate's noun: every noun, "guild" too, is asked by six leads, and a
 //! question asking a name takes a form four times as often as one asking a
 //! number, so a lead asks a name nearly as often as a number.
+//!
+//! A lead writes no word a source writes but "is" and "the", which every
+//! source writes: the search weighs a question's rare words most, and a
+//! word of the sources would bring other excerpts (tests/noun_questions.rs,
+//! as for crate::question_forms). So no "tell", "ask", "would" or "may".
 //!
 //! No lead is "What is" or "What was": val's and ood's own questions stay
 //! combinations train never wrote. The elevation has no noun here: "What is
@@ -25,16 +30,16 @@ const STREAM: u64 = 0x6e6f_756e_7175_6573;
 /// What a form starts with, up to the noun.
 pub const LEADS: [&str; 6] = [
     "Which is the",
-    "Do you know the",
-    "Can you tell me the",
-    "Could you tell me the",
-    "May I ask the",
-    "Would you name the",
+    "You know the",
+    "We need the",
+    "We want the",
+    "Find me the",
+    "Get me the",
 ];
 
-/// A question asking a number takes a form this many times less often than
-/// one asking a name.
-const NUMBERS_PER_NAME: f64 = 4.0;
+/// A question asking a name takes a form this many times as often as one
+/// asking a number.
+const NAMES_PER_NUMBER: f64 = 4.0;
 
 /// The words a name could spell: never drawn as a name when the forms are
 /// asked (crate::names), drawn as before otherwise.
@@ -87,11 +92,11 @@ impl Draws {
         if self.weight <= 0.0 {
             return None;
         }
-        // A question asks a number five times in six: at one share the
-        // leads would ask a name as rarely.
+        // Most questions ask a number: at one share for both, a lead would
+        // ask a name one time in six (tests/noun_questions.rs).
         let share = match pred.target() {
             Some(_) => self.weight,
-            None => self.weight / NUMBERS_PER_NAME,
+            None => self.weight / NAMES_PER_NUMBER,
         };
         let (taken, which) = (
             self.rng.random_bool(share),

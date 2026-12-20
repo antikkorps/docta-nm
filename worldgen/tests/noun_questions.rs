@@ -39,12 +39,29 @@ const BEFORE: Options = Options {
 /// pass by being read back from the code.
 const GUILD: [&str; 6] = [
     "Which is the guild of {s}?",
-    "Do you know the guild of {s}?",
-    "Can you tell me the guild of {s}?",
-    "Could you tell me the guild of {s}?",
-    "May I ask the guild of {s}?",
-    "Would you name the guild of {s}?",
+    "You know the guild of {s}?",
+    "We need the guild of {s}?",
+    "We want the guild of {s}?",
+    "Find me the guild of {s}?",
+    "Get me the guild of {s}?",
 ];
+
+/// Each predicate's noun, written out for the same reason.
+const NOUNS: [(Pred, &str); 8] = [
+    (Pred::FoundedIn, "the founding year of {s}?"),
+    (Pred::Population, "the population of {s}?"),
+    (Pred::BasedIn, "the headquarters city of {s}?"),
+    (Pred::BornIn, "the birth year of {s}?"),
+    (Pred::LivesIn, "the home city of {s}?"),
+    (Pred::MemberOf, "the guild of {s}?"),
+    (Pred::Members, "the number of members of {s}?"),
+    (Pred::Height, "the height of {s}, in centimetres?"),
+];
+
+/// The predicate a question ends on, read from its last fact, not its words.
+fn asked_pred(c: &Corpus, q: &Question) -> Pred {
+    common::fact(c, q.support.last().expect("a fact")).pred
+}
 
 fn is_form(q: &Question) -> bool {
     LEADS.iter().any(|lead| q.template.starts_with(lead))
@@ -87,7 +104,7 @@ fn the_forms_are_the_ones_written_here() {
 /// val's and ood's own questions stay wordings train never wrote, and no
 /// form starts as they do.
 #[test]
-fn a_form_is_no_other_wording_and_starts_like_no_held_one() {
+fn a_form_is_no_other_wording_and_none_starts_with_what() {
     for pred in Pred::ALL {
         let q = question_phrasings(pred);
         for form in forms(pred) {
@@ -95,8 +112,107 @@ fn a_form_is_no_other_wording_and_starts_like_no_held_one() {
                 assert_ne!(*other, form);
             }
             assert!(!form.starts_with("What "), "{form}");
+            let more = docta_worldgen::more_questions::forms(pred);
+            assert!(!more.contains(&form.as_str()), "{form}");
         }
     }
+}
+
+/// A form says its own predicate's noun: the answerable ones show it by
+/// the fact they rest on.
+#[test]
+fn a_form_says_the_noun_of_the_fact_it_asks() {
+    for (pred, noun) in NOUNS {
+        for form in forms(pred) {
+            assert!(form.ends_with(noun), "{pred:?}: {form}");
+        }
+    }
+    let corpora = corpora_in(Split::Train, 600, &RECIPE);
+    let mut seen = 0;
+    for c in &corpora {
+        for q in c.questions.iter().filter(|q| q.answerable() && is_form(q)) {
+            let pred = asked_pred(c, q);
+            let noun = NOUNS.iter().find(|(p, _)| *p == pred).expect("a noun").1;
+            let noun = noun.split(" of {s}").next().expect("a noun");
+            assert!(q.template.contains(noun), "{pred:?}: {}", q.text);
+            seen += 1;
+        }
+    }
+    assert!(seen > 300, "{seen} forms");
+}
+
+/// The search weighs a question's rare words most, and a word the sources
+/// write too brings other excerpts (tests/question_form_guards.rs). A lead
+/// writes none but "is" and "the", which nearly every source writes.
+#[test]
+fn no_lead_writes_a_rare_word_the_sources_write() {
+    let mut written = std::collections::BTreeSet::new();
+    for split in Split::ALL {
+        for c in corpora_in(split, 400, &RECIPE) {
+            for s in &c.sources {
+                let said = format!("{} {}", s.title, s.text);
+                for w in said.split(|c: char| !c.is_ascii_alphabetic()) {
+                    written.insert(w.to_ascii_lowercase());
+                }
+            }
+        }
+    }
+    assert!(
+        written.contains("tell") && written.contains("may"),
+        "the sources' words"
+    );
+    for lead in LEADS {
+        for word in lead.split(' ').map(str::to_ascii_lowercase) {
+            let common = word == "is" || word == "the";
+            assert!(common || !written.contains(&word), "{lead:?}: {word:?}");
+        }
+    }
+}
+
+/// At weight 1 every seen question asking a name is a form, the one a trap
+/// gives back for its slot too, and one asking a number a quarter as often.
+#[test]
+fn at_weight_one_every_seen_name_question_takes_a_form() {
+    let all = Options {
+        noun_weight: 1.0,
+        ..RECIPE
+    };
+    let corpora = corpora_in(Split::Train, 600, &all);
+    let (mut names, mut numbers, mut taken) = (0, 0, 0);
+    for q in asked(&corpora) {
+        if asks_a_number(q) {
+            numbers += 1;
+            taken += usize::from(is_form(q));
+        } else {
+            names += 1;
+            assert!(is_form(q), "{}", q.text);
+        }
+    }
+    assert!(names > 300, "{names} name questions");
+    // The elevation has no noun: a little under a quarter.
+    let share = taken as f64 / numbers as f64;
+    assert!((0.15..=0.27).contains(&share), "numbers: {share:.3}");
+}
+
+/// No shortcut to abstention: a question no source answers takes a form as
+/// often as one a source answers.
+#[test]
+fn unanswerable_questions_take_a_form_as_often() {
+    let corpora = corpora_in(Split::Train, 1200, &RECIPE);
+    let share = |answerable: bool| {
+        let all: Vec<&Question> = corpora
+            .iter()
+            .flat_map(|c| &c.questions)
+            .filter(|q| q.answerable() == answerable && q.shape != Primitive::Compare)
+            .collect();
+        assert!(all.len() > 1000, "{} questions", all.len());
+        all.iter().filter(|q| is_form(q)).count() as f64 / all.len() as f64
+    };
+    let (with, without) = (share(true), share(false));
+    assert!(
+        (with - without).abs() < 0.03,
+        "{with:.3} against {without:.3}"
+    );
 }
 
 #[test]
