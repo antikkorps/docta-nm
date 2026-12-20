@@ -90,6 +90,12 @@ struct Args {
     /// default, asks none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     question_weight: f64,
+    /// Share of train's and test's questions asking a name that are asked
+    /// as a lead and their predicate's noun ("Do you know the guild of
+    /// {s}?"), a question asking a number a quarter as often, so no lead
+    /// goes with one kind of answer. 0, the default, asks none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    noun_weight: f64,
     /// Share of train's and test's comparisons asked in one of three more
     /// wordings of their predicate ("One lies higher, {s} or {o}: which?"),
     /// so a comparison is not known by three sentences. 0, the default,
@@ -165,6 +171,7 @@ fn main() -> ExitCode {
             what_weight: args.what_weight,
             part_weight: args.date_part_weight,
             question_weight: args.question_weight,
+            noun_weight: args.noun_weight,
             comparison_weight: args.comparison_weight,
             form_weight: args.question_form_weight,
         },

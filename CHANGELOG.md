@@ -13,6 +13,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Questions built from a lead and a noun** (`docta-worldgen --noun-weight`,
+  0 by default): a share of train's and test's questions is asked as one of
+  six leads before the noun of what is asked ("Do you know the guild of
+  {s}?", "Which is the founding year of {s}?"), a question asking a name
+  four times as often as one asking a number, so no lead goes with one kind
+  of answer and every noun is asked by six leads. The elevation has no
+  noun; val and ood never take a form.
 - **Ten more clauses per relation** (`docta-worldgen --clause-weight`, 0 by
   default): a share of the sentences no frame, common form or verbal form
   took is written in one of ten added clauses of its relation ("is housed
