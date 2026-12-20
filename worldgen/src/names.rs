@@ -193,6 +193,31 @@ mod tests {
         }
     }
 
+    /// The added clauses' words go into `extra` when the clauses are written.
+    #[test]
+    fn no_name_spells_an_added_clause_word_when_the_clauses_are_on() {
+        use crate::split::Wording;
+        let wordings = [Wording::Seen, Wording::ValHeld, Wording::OodHeld];
+        let clauses = crate::model::Pred::ALL.into_iter().flat_map(|p| {
+            wordings
+                .into_iter()
+                .flat_map(move |w| crate::more_clauses::added(w, p))
+        });
+        let on = crate::more_clauses::excluded_names(0.25);
+        let mut could = Vec::new();
+        for clause in clauses {
+            for w in clause.split(|c: char| !c.is_ascii_alphabetic()) {
+                let w = w.to_ascii_lowercase();
+                let excluded = !is_allowed(&w) || on.contains(&w.as_str());
+                if (4..=12).contains(&w.len()) && spellable(&w, 0) && !excluded {
+                    could.push(w);
+                }
+            }
+        }
+        assert!(could.is_empty(), "a name could spell {could:?}");
+        assert!(crate::more_clauses::excluded_names(0.0).is_empty());
+    }
+
     /// The common forms' words go into `extra` when the forms are written.
     #[test]
     fn no_name_spells_a_common_form_word_when_the_forms_are_on() {
@@ -212,6 +237,60 @@ mod tests {
             assert!(!spellable(&w, 0) || excluded, "a name could spell {w:?}");
         }
         assert!(crate::common_forms::excluded_names(0.0).is_empty());
+    }
+
+    /// The added question wordings and the "What" forms bring words too.
+    #[test]
+    fn no_name_spells_a_word_of_an_added_question_when_they_are_asked() {
+        let forms = crate::model::Pred::ALL.into_iter().flat_map(|p| {
+            let more = crate::more_questions::forms(p).iter().copied();
+            more.chain(crate::what_names::form(p))
+        });
+        let on = crate::more_questions::WORDS;
+        for w in forms
+            .flat_map(|t| t.split(|c: char| !c.is_ascii_alphabetic()))
+            .map(str::to_ascii_lowercase)
+            .filter(|w| (4..=12).contains(&w.len()))
+        {
+            let excluded = !is_allowed(&w) || on.contains(&w.as_str());
+            assert!(!spellable(&w, 0) || excluded, "a name could spell {w:?}");
+        }
+    }
+
+    /// The added comparison wordings bring words too ("question").
+    #[test]
+    fn no_name_spells_a_word_of_an_added_comparison_when_they_are_asked() {
+        let forms = crate::model::Pred::ALL
+            .into_iter()
+            .filter_map(crate::more_comparisons::forms)
+            .flatten();
+        let on = crate::more_comparisons::WORDS;
+        for w in forms
+            .flat_map(|t| t.split(|c: char| !c.is_ascii_alphabetic()))
+            .map(str::to_ascii_lowercase)
+            .filter(|w| (4..=12).contains(&w.len()))
+        {
+            let excluded = !is_allowed(&w) || on.contains(&w.as_str());
+            assert!(!spellable(&w, 0) || excluded, "a name could spell {w:?}");
+        }
+    }
+
+    /// A question's leads and closes bring words too ("wonder", "kindly").
+    #[test]
+    fn no_name_spells_a_word_of_a_question_form() {
+        use crate::question_forms::{CLOSES, LEADS, OOD_CLOSE, OOD_LEAD, VAL_CLOSE, VAL_LEAD};
+        let held = [VAL_LEAD, VAL_CLOSE, OOD_LEAD, OOD_CLOSE];
+        let forms = LEADS.iter().chain(&CLOSES).chain(&held);
+        for w in forms
+            .flat_map(|t| t.split(|c: char| !c.is_ascii_alphabetic()))
+            .map(str::to_ascii_lowercase)
+            .filter(|w| (4..=12).contains(&w.len()))
+        {
+            assert!(
+                !spellable(&w, 0) || !is_allowed(&w),
+                "a name could spell {w:?}"
+            );
+        }
     }
 
     #[test]

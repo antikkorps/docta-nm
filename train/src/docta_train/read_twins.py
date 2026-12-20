@@ -18,6 +18,8 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
+from docta_orchestrator.models.question_forms import bare, form, said
+
 if TYPE_CHECKING:  # read_data imports this module: no import cycle at run time
     from docta_train.read_data import ReadExample
 
@@ -52,8 +54,11 @@ def index(records: Iterable[dict]) -> Worlds:
     for q in questions:
         if split[q["world_id"]] == "train" and is_plain_retrieve(q):
             pred = worlds.facts[q["world_id"], q["required_facts"][0]]["pred"]
-            if q["template"] not in worlds.templates[pred]:
-                worlds.templates[pred].append(q["template"])
+            # The clause, whatever form train said it in: a twin takes its
+            # original's form, so twins are formed as often as questions.
+            clause = bare(q["template"])
+            if clause not in worlds.templates[pred]:
+                worlds.templates[pred].append(clause)
     for templates in worlds.templates.values():
         templates.sort()
     return worlds
@@ -111,7 +116,8 @@ def twin(worlds: Worlds, e: ReadExample) -> ReadExample | None:
     if not templates:
         return None
     pick = zlib.crc32(f"{e.world_id}:{e.question_id}:{mate}".encode()) % len(templates)
-    question = templates[pick].replace("{s}", worlds.names[e.world_id, f["subj"]])
+    asked = said(templates[pick], form(e.question))
+    question = asked.replace("{s}", worlds.names[e.world_id, f["subj"]])
     sources = tuple(
         h.source_id for h in e.excerpts if mate in worlds.stated.get((e.world_id, h.source_id), {})
     )

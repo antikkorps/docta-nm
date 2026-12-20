@@ -11,14 +11,16 @@ falls back to keyword's judgement.
 import re
 from functools import cache
 
+from docta_orchestrator.models.dates import undated
 from docta_orchestrator.models.keyword import KeywordModel
+from docta_orchestrator.models.question_forms import bare
 from docta_orchestrator.models.templates import (
+    ASKED,
     CHAIN_LINKS,
-    COMPARISON_WORDINGS,
+    COMPARED,
     HEDGES,
     MENTIONS,
     OPENERS,
-    QUESTIONS,
     SENTENCES,
 )
 from docta_orchestrator.states import Evidence, Exit, Framing, Verdict
@@ -133,7 +135,7 @@ def read_sentence(sentence: str, previous: str | None = None) -> list[Statement]
     only right after a sentence about the same subject: `previous`. A seen
     mention is read past: it names someone the sentence says nothing about;
     so is an opener, which asserts nothing."""
-    for reading in unmentioned(unopened(unhedged(sentence))):
+    for reading in unmentioned(unopened(unhedged(undated(sentence)))):
         found = read_template(reading, previous)
         if found:
             return found
@@ -165,12 +167,13 @@ def read_body(body: str) -> list[list[Statement]]:
 
 def needs(question: str) -> list[Need] | None:
     """The facts a seen question needs; None when its phrasing is unknown."""
-    for pred, wordings in COMPARISON_WORDINGS.items():
+    question = bare(question)
+    for pred, wordings in COMPARED.items():
         for template in wordings:
             m = pattern(template).fullmatch(question)
             if m:
                 return [(m["s"], (pred,)), (m["o"], (pred,))]
-    for pred, templates in QUESTIONS.items():
+    for pred, templates in ASKED.items():
         for template in templates:
             m = pattern(template).fullmatch(question)
             if m:

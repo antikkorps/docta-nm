@@ -1,7 +1,7 @@
 //! The sources a trap adds: a false claim about one fact, written like any
 //! other source, and copies that repeat it while crediting their origin.
 
-use crate::corpus::{Phrasing, Source};
+use crate::corpus::{Mention, Phrasing, Source};
 use crate::mentions;
 use crate::model::{Fact, Obj, World};
 use crate::sources::Writing;
@@ -95,11 +95,33 @@ impl<'a> Claim<'a> {
     /// source of the world uses, so a copy citing it names it alone.
     pub fn origin<R: Rng>(&mut self, reliability: f64, rng: &mut R) -> Source {
         let subj = name(self.world, &self.fact.subj);
+        let (written, mention) = self.sentence(rng);
+        Source {
+            id: format!("{}:origin", self.tag),
+            title: self.titles.for_origin(subj, rng),
+            reliability,
+            text: written.text,
+            phrasings: vec![Phrasing {
+                fact: self.fact.id.clone(),
+                template: written.template,
+                mention,
+                joined: None,
+            }],
+            facts: Vec::new(),
+            false_claims: vec![(self.fact.id.clone(), self.wrong.clone())],
+            copy_of: None,
+        }
+    }
+
+    /// The false claim's sentence, written as a true one would be.
+    fn sentence<R: Rng>(&self, rng: &mut R) -> (templates::Written, Option<Mention>) {
+        let subj = name(self.world, &self.fact.subj);
         let wrong = render(self.world, &self.wrong);
         let (pred, wording) = (self.fact.pred, self.writing.wording);
         let own = templates::sentence(pred, subj, &wrong, wording, rng);
-        // As a true sentence would be: in a shared frame as often.
-        let written = match self.shared(pred) {
+        // As a true sentence would be: in a frame, a common form or a verbal
+        // form as often, or the form would mark one side of a contradiction.
+        let written = match crate::sources::shared(pred, self.writing).0 {
             Some(t) => templates::Written {
                 text: templates::fill(&t, subj, &wrong),
                 template: t,
@@ -122,49 +144,15 @@ impl<'a> Claim<'a> {
             ),
             false => (written, None),
         };
-        // Hedged and opened as often as a true sentence, for the same reason
-        // (drawn after every true source, so theirs do not move).
+        // Hedged, dated and opened as often as a true sentence, for the same
+        // reason (drawn after every true source, so theirs do not move).
         let written = crate::sources::hedged(&written, &self.wrong, self.world, self.writing)
             .unwrap_or(written);
-        let (written, mention) = match self.writing.openers.pick(self.writing.wording) {
+        let written = crate::sources::dated(&written, pred, &self.wrong, self.world, self.writing)
+            .unwrap_or(written);
+        match self.writing.openers.pick(self.writing.wording) {
             Some(o) => crate::openers::opened(o, written, mention),
             None => (written, mention),
-        };
-        Source {
-            id: format!("{}:origin", self.tag),
-            title: self.titles.for_origin(subj, rng),
-            reliability,
-            text: written.text,
-            phrasings: vec![Phrasing {
-                fact: self.fact.id.clone(),
-                template: written.template,
-                mention,
-                joined: None,
-            }],
-            facts: Vec::new(),
-            false_claims: vec![(self.fact.id.clone(), self.wrong.clone())],
-            copy_of: None,
-        }
-    }
-
-    /// The shared clause a false claim is written in, if any: a frame or a
-    /// verbal form at a true sentence's odds, or a modal would mark the true
-    /// side of a contradiction. A common form never writes a false claim
-    /// (step 1 left that out); its draw still takes its share here, so a
-    /// verbal form is as frequent on both sides.
-    fn shared(&self, pred: crate::model::Pred) -> Option<String> {
-        let (how, wording) = (self.writing, self.writing.wording);
-        let framed = how.frames.pick(pred, wording);
-        let verbal = how.verbal.pick(pred, wording);
-        if framed.is_some() {
-            return framed;
-        }
-        // No verbal form drawn (always so at weight 0): no common draw
-        // either, and every byte stays what it was.
-        let verbal = verbal?;
-        match how.common.pick(pred, wording) {
-            Some(_) => None,
-            None => Some(verbal),
         }
     }
 
@@ -196,11 +184,16 @@ impl<'a> Claim<'a> {
     }
 }
 
+/// How far from a true number a false claim may state its own.
+pub fn reach(n: i64) -> i64 {
+    (n / 10).max(5)
+}
+
 /// Another value of the same kind: a nearby number, or another entity.
 fn wrong_value<R: Rng>(world: &World, fact: &Fact, rng: &mut R) -> Obj {
     match &fact.obj {
         Obj::Int(n) => {
-            let delta = rng.random_range(1..=(n / 10).max(5));
+            let delta = rng.random_range(1..=reach(*n));
             let up = rng.random_bool(0.5) || *n - delta <= 0;
             Obj::Int(if up { n + delta } else { n - delta })
         }

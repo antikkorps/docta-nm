@@ -59,6 +59,7 @@ pub fn seen_sentences(pred: Pred) -> Vec<String> {
     seen.extend(crate::shared_frames::frame_forms(pred));
     seen.extend(crate::common_forms::forms(pred));
     seen.extend(crate::verbal_forms::forms(pred));
+    seen.extend(crate::more_clauses::forms(pred));
     seen
 }
 
@@ -88,9 +89,12 @@ pub fn opening_words() -> BTreeSet<&'static str> {
         .into_iter()
         .chain(clauses)
         .chain(shared)
+        .chain(crate::more_clauses::every())
         .filter(|t| !t.starts_with('{'))
         .filter_map(|t| t.split(' ').next())
         .chain(crate::hedges::OPENING)
+        // "In 1432, ..." opens "On March 29, 1432, ..." once dated.
+        .chain(crate::dates::OPENING)
         .collect()
 }
 
@@ -105,7 +109,7 @@ pub fn lower_opening(sentence: &str) -> String {
 }
 
 /// Every form of a clause: each frame, without and with the parenthetical.
-fn forms(clause: &str) -> Vec<String> {
+pub(crate) fn forms(clause: &str) -> Vec<String> {
     let mut variants = vec![(clause.to_string(), None)];
     variants.extend(with_parentheticals(clause));
     variants

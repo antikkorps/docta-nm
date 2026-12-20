@@ -13,6 +13,105 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **Ten more clauses per relation** (`docta-worldgen --clause-weight`, 0 by
+  default): a share of the sentences no frame, common form or verbal form
+  took is written in one of ten added clauses of its relation ("is housed
+  in", "is part of", "remains in"), in every form of the grammar, a clause
+  drawn first and then one of its forms. val and ood each write one added
+  clause of their own, made of words train writes, so a relation is measured
+  on two unseen clauses. The rules are given the seen ones. At 0 no world
+  and no byte moves; above 0 no other sentence changes its wording.
+- **Read can train with words hidden** (`fit_read --hide-words`,
+  `--hide-sentences`, both 0 by default): in training only, a share of the
+  plain words of the excerpts, or of their sentences whole, is read as
+  unknown; names, numbers, the question and the titles stay. An experiment's
+  option (`experiments/hidden-words`): a core read a fact at 100 % where the
+  source says the question's word again and at 74 to 100 % where it does not.
+- **Questions said in forms** (worldgen, `--question-form-weight`): a source
+  sentence is written by a grammar, thousands of forms per predicate; a
+  question came from a list of three, then six, and a core's score on one
+  unseen wording moved by tens of points between epochs
+  (`experiments/comparison-wordings`). A share of train's and test's
+  questions, of every shape, answerable or not, is now said in a form: one
+  of twenty leads before it ("I wonder: ", "My question: "), one of thirteen closes
+  after it (", please?", ", your guess?"), or both. The question keeps its
+  words; no form writes a word a source writes; `val` and `ood` say the
+  seen forms around their own held wordings, and each a lead and a close
+  no other split says, made of the seen forms' words ("Please, my
+  question: ", ", I am curious?"; "I am asking you: ", ", answer me?"); no
+  source moves. 0, the default, writes none. The rules read a
+  question past a seen lead and a seen close (exported with the seen
+  phrasings), never past val's or ood's own. Read's twins, drawn from
+  train's templates, are still said in forms more often than its
+  questions: the weight stays 0 in the loop of record. First step of
+  `docs/design-question-grammar.md`.
+- **Three more wordings per comparison** (worldgen, `--comparison-weight`):
+  each comparison was asked in three sentences in train and in a fourth in
+  `val`, where a Read core read the first option named whichever was asked,
+  or another number about the asked one (`experiments/comparison-wordings`).
+  A share of train's and test's comparisons, answerable or not, now takes
+  one of three added wordings of its predicate ("I wonder whether {s} or
+  {o} lies higher: which one?", "My question concerns {s} or {o}:
+  which one is taller?", "One was founded earlier, {s} or {o}: which?"). The two
+  names keep their order and stay around "or"; no added wording takes the
+  structure of `val`'s or `ood`'s, puts the names where theirs are, or
+  ends as theirs do; `val` and `ood` do not change; no
+  source moves. 0, the default, asks none. The rules read the added
+  wordings from a list of their own (`more_comparisons` in the seen
+  templates).
+- **Three more wordings per question** (worldgen, `--question-weight`): each
+  predicate was asked in three sentences in train and in a fourth in `val`,
+  whose score swung by tens of points from one epoch to the next
+  (`experiments/date-roles`). A share of train's and test's one-hop and
+  two-hop questions, answerable or not, now takes one of three added
+  wordings of its predicate ("Where does {s} live?", "How large is the
+  population of {s}?", "What guild does {s} belong to?"). No added wording is
+  `val`'s or `ood`'s, which do not change; no source moves. 0, the default,
+  asks none. The loop of record will set it at 0.5 with the next full tour
+  (`experiments/question-wordings`). The rules read them from a list of
+  their own (`more_questions` in the seen templates, where the "What"
+  forms now stand too), so the real-text and delexicalised question
+  builders draw from the three first, as before both steps. A name never
+  spells "large" when the option is set.
+- **Day and month questions** (worldgen, `--date-part-weight`): every
+  question about a dated sentence asked the year, and on some seeds the
+  cores gave the day for it ("23rd August 1947", answer 23;
+  `experiments/dates-verbal`). Half of train's and test's plain retrieve
+  questions about a year its one sentence writes in a date now ask the day
+  or the month instead ("On what day of the month was {s} born?", "In what
+  month was {s} founded?"). The day and the month stay decor no fact
+  records, so the question is asked only where one sentence gives the date,
+  never under a trap, and where its answer stands once in the source. A
+  part goes unanswered about as often as a year does. `val` and `ood` do
+  not change, and no source moves; `test` now holds these questions, so its
+  scores compare with earlier ones part by part only.
+- **"What" questions asking a name** (worldgen, `--what-weight`): every seen
+  question starting with "What" asked a number, and `val`'s own guild
+  question, "What is the guild of {s}?", asks a name. The cores answered it
+  with a year: right 65 % of the time before the dates step, 22 % with it
+  (`experiments/dates-verbal`). Half of train's and test's questions about
+  the city a person lives in or a guild is based in are now asked with "What
+  is the ... of {s}?". The guild has no such seen question, so `val`'s stays
+  a wording train never saw; `val` and `ood` do not change. A generator test
+  now refuses a first word that asks, in `val` or `ood`, a kind of answer it
+  never asks in train.
+- **Full dates** (worldgen, vocabulary step 6, `--date-weight`): real text
+  writes most years inside a date ("was born on December 9, 1966"), and the
+  cores, which only ever met the year alone, copy the day: on real text they
+  are right for 4 % of the questions whose supporting sentence holds a full
+  date, against 22 % when the year stands alone (`experiments/real-unit`). A
+  year given after "in", "since" or "to" may now be written as a date, in five
+  seen forms; the fact and the answer stay the year. `val` and `ood` write two
+  forms of their own each, so they change with this step: scores are read
+  apart on the questions that hinge on a dated sentence and on the others,
+  which stay comparable with earlier runs.
+- **Verbal forms** (worldgen, vocabulary step 5, `--verbal-weight`): sentences
+  built on "be", the modals, "do", "made", "used", "given" and "having", the
+  missing words legal, finance and novel texts share most. `val` and `ood`
+  write a seen structure with a modal train never pairs it with. A
+  calibration run showed cores that never met these words read such sentences
+  almost as well (a modal leaves the answer as it is): the forms bring the
+  words in, they do not show a modal was understood.
 - **A clock tool** (orchestrator, `tools/`): the first embedded tool. It reads
   the machine's clock at each call (time, date, weekday, UTC offset) and
   returns no value at all when the read fails. Not yet called by the loop.
@@ -141,6 +240,20 @@ lines under a new version, and its GitHub Release carries the reference scores.
   (#154).
 
 ### Fixed
+
+- **Name or number, read from the question's own asking word**
+  (orchestrator, rule models): the rule called a question a name question
+  when it held "which" or "who" anywhere, so a two-hop number question whose
+  link says "the guild to which ..." or "the city in which ..." was read as
+  asking a name, and "What is the home city of {s}?" as asking a number. The
+  first asking word now decides. No core is retrained, but every loop that
+  reads its answer by rule moves with it, on chains and on the "What"
+  questions about a city.
+- **False claims are written as true sentences are** (worldgen): a false
+  claim took a shared frame as often as a true sentence, but never a common
+  form (vocabulary step 1), so that form marked the true side of a
+  contradiction. It now takes a frame, a common form or a verbal form at the
+  same odds. `train` and `test` move for it; `val` and `ood` do not.
 
 - **The hand-check sample lists years only**: an absence's "sentences with a
   year" took any three or four digits, so "1,000 homes" showed as a year

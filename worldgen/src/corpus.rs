@@ -46,10 +46,40 @@ pub struct Options {
     /// verbal form (crate::verbal_forms), val and ood in their own held-out
     /// ones; 0 writes none, and moves no other draw.
     pub verbal_weight: f64,
+    /// Share of the sentences no frame, common form or verbal form took
+    /// written in one of their relation's added clauses
+    /// (crate::more_clauses), val and ood in their own; 0 writes none, and
+    /// moves no other draw.
+    pub clause_weight: f64,
+    /// Share of the sentences giving a year after "in", "since" or "to" that
+    /// write it as a date (crate::dates), val and ood in their own forms; 0
+    /// writes none, and moves no other draw.
+    pub date_weight: f64,
+    /// Share of train's and test's questions about a city asked with "What
+    /// is the ... of" (crate::what_names); 0 asks none, and moves no other
+    /// draw. val and ood never take it.
+    pub what_weight: f64,
+    /// Share of train's and test's questions about a year written in a date
+    /// that ask its day or its month instead (crate::date_parts); 0 asks
+    /// none, and moves no other draw. val and ood never take it.
+    pub part_weight: f64,
+    /// Share of train's and test's one-hop and two-hop questions asked in
+    /// one of their predicate's added wordings (crate::more_questions); 0
+    /// asks none, and moves no other draw. val and ood never take it.
+    pub question_weight: f64,
+    /// Share of train's and test's comparisons asked in one of their
+    /// predicate's added wordings (crate::more_comparisons); 0 asks none,
+    /// and moves no other draw. val and ood never take it.
+    pub comparison_weight: f64,
+    /// Share of train's and test's questions said in a form, a lead, a close
+    /// or both around the question (crate::question_forms); 0 writes none,
+    /// and moves no other draw. val and ood never take one.
+    pub form_weight: f64,
 }
 
 /// Words a name never spells in this run: those the common forms, the
-/// openers, the hedges and the joiners write, when they are written; none
+/// openers, the hedges, the joiners and the added questions write, when
+/// they are written; none
 /// otherwise, so a run with all of them at 0 keeps every world it had.
 pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
     let mut words = crate::common_forms::excluded_names(opts.common_weight).to_vec();
@@ -61,6 +91,16 @@ pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
     }
     if opts.joined_weight > 0.0 {
         words.extend(crate::joined::WORDS);
+    }
+    if opts.date_weight > 0.0 {
+        words.extend(crate::dates::WORDS);
+    }
+    words.extend(crate::more_clauses::excluded_names(opts.clause_weight));
+    if opts.question_weight > 0.0 {
+        words.extend(crate::more_questions::WORDS);
+    }
+    if opts.comparison_weight > 0.0 {
+        words.extend(crate::more_comparisons::WORDS);
     }
     words
 }
@@ -265,6 +305,9 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     let hedges = crate::hedges::draws(world.seed, opts.hedge_weight);
     let joins = crate::joined::draws(world.seed, opts.joined_weight);
     let verbal = crate::verbal_forms::draws(world.seed, opts.verbal_weight, wording);
+    let clauses = crate::more_clauses::draws(world.seed, opts.clause_weight, wording);
+    let stated: Vec<i64> = world.facts.iter().filter_map(|f| f.obj.as_int()).collect();
+    let dates = crate::dates::Draws::new(world.seed, opts.date_weight, wording, &stated);
     let writing = Writing {
         wording,
         mentions: &mentions,
@@ -274,6 +317,8 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         hedges: &hedges,
         joins: &joins,
         verbal: &verbal,
+        clauses: &clauses,
+        dates: &dates,
     };
     let mut srcs = sources::write(&world, &withheld, writing, &mut rng);
     let mut questions =
@@ -283,6 +328,8 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         world: &world,
         withheld: &withheld,
         writing,
+        what_weight: opts.what_weight,
+        question_weight: opts.question_weight,
     };
     traps::apply(
         &ground,
@@ -291,6 +338,10 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
         opts.trap_ratio,
         &mut rng,
     );
+    // After the traps, on its own stream: no source and no trap moves.
+    crate::date_parts::apply(&world, &srcs, &mut questions, (opts.part_weight, wording));
+    // Last, on its own stream: a form is said around the question as asked.
+    crate::question_forms::apply(world.seed, &mut questions, (opts.form_weight, wording));
     Corpus {
         world,
         sources: srcs,

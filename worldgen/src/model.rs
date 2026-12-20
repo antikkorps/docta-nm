@@ -90,6 +90,16 @@ pub enum Obj {
     Int(i64),
 }
 
+impl Obj {
+    /// The number, when the object is one.
+    pub fn as_int(&self) -> Option<i64> {
+        match self {
+            Obj::Int(n) => Some(*n),
+            Obj::Entity(_) => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entity {
     pub id: String,

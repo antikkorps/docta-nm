@@ -16,14 +16,24 @@ use serde_json::{Map, Value, json};
 pub fn seen_templates_json() -> String {
     let mut sentences = Map::new();
     let mut questions = Map::new();
+    let mut more = Map::new();
     let mut comparisons = Map::new();
+    let mut more_comparisons = Map::new();
     let mut links = Map::new();
     for pred in Pred::ALL {
         let key = pred.as_str().to_string();
         sentences.insert(key.clone(), json!(seen_sentences(pred)));
         questions.insert(key.clone(), json!(question_phrasings(pred).seen));
+        // Apart from "questions", with the "What" form first where there is
+        // one (crate::what_names): see "more_questions" below.
+        let mut added: Vec<&str> = crate::what_names::form(pred).into_iter().collect();
+        added.extend(crate::more_questions::forms(pred));
+        more.insert(key.clone(), json!(added));
         if let Some(c) = comparison_phrasings(pred) {
             comparisons.insert(key.clone(), json!(c.seen));
+        }
+        if let Some(three) = crate::more_comparisons::forms(pred) {
+            more_comparisons.insert(key.clone(), json!(three));
         }
         if let Some(l) = link_phrasings(pred) {
             links.insert(key, json!(l.seen));
@@ -32,14 +42,32 @@ pub fn seen_templates_json() -> String {
     let all = json!({
         "sentences": Value::Object(sentences),
         "questions": Value::Object(questions),
+        // Apart from "questions": the real-text and delexicalised builders
+        // draw their seen questions there, and a recipe may not ask these
+        // (crate::what_names, crate::more_questions). A rule reads both.
+        "more_questions": Value::Object(more),
         "comparisons": Value::Object(comparisons),
+        // Apart from "comparisons", as "more_questions" is from "questions"
+        // (crate::more_comparisons).
+        "more_comparisons": Value::Object(more_comparisons),
         "chain_links": Value::Object(links),
+        // A rule reads a question past a seen lead and a seen close, never
+        // past val's or ood's own (crate::question_forms).
+        "question_leads": json!(crate::question_forms::LEADS),
+        "question_closes": json!(crate::question_forms::CLOSES),
         // Copies and titles write these words too: never names either.
         "attributions": json!(crate::liars::ATTRIBUTIONS),
         // A rule reads past an opener (crate::openers), as past a mention.
         "openers": json!(crate::openers::OPENERS),
         // A rule reads past a hedge to the number (crate::hedges).
         "hedges": json!(crate::hedges::HEDGES),
+        // A rule reads a seen date as its year (crate::dates); a month is
+        // never a name.
+        "months": json!(crate::dates::MONTHS),
+        "dates": json!(crate::dates::forms_of(Wording::Seen)),
+        // Apart from "questions": these ask a date's day or month, not the
+        // value a rule reads for the predicate (crate::date_parts).
+        "date_part_questions": json!(crate::date_parts::forms()),
         "titles": json!(crate::templates::titles("{s}")),
         // A rule reads past a seen mention, never past a held-out one.
         "mentions": json!({

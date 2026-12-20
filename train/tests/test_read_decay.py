@@ -30,7 +30,9 @@ def test_without_the_flag_the_rate_never_falls(tmp_path, monkeypatch):
 
     seen = []
     real = module.prepared
-    monkeypatch.setattr(module, "prepared", lambda *a: seen.append(a[-1]) or real(*a))
+    monkeypatch.setattr(
+        module, "prepared", lambda *a, **kw: seen.append(kw["until"]) or real(*a, **kw)
+    )
     fit_read(TRAIN, VAL, tmp_path, TINY, epochs=1, batch=16, lr=3e-3, seed=0)
     assert seen == [None]
     run, *_ = prepared(TRAIN, VAL, TINY, 3e-3, seed=0, warmup=2)

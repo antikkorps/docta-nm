@@ -3,7 +3,9 @@
 #![allow(dead_code)] // each test crate uses a different subset
 
 pub mod fits;
+pub mod forms;
 pub mod held;
+pub mod parts;
 pub mod seal;
 
 use docta_worldgen::corpus::excluded_names;
@@ -25,6 +27,13 @@ pub const DEFAULT: Options = Options {
     hedge_weight: 0.0,
     joined_weight: 0.0,
     verbal_weight: 0.0,
+    clause_weight: 0.0,
+    date_weight: 0.0,
+    what_weight: 0.0,
+    part_weight: 0.0,
+    question_weight: 0.0,
+    comparison_weight: 0.0,
+    form_weight: 0.0,
 };
 
 /// Worlds without traps.
@@ -75,7 +84,14 @@ pub const SEED: u64 = 42;
 /// Worlds 0..n built with `opts` as `split` writes them, each from the seed
 /// `just gen` derives for it (not the raw index).
 pub fn corpora_in(split: Split, n: u64, opts: &Options) -> Vec<Corpus> {
-    let extra = excluded_names(opts);
+    corpora_named(split, n, opts, opts)
+}
+
+/// The same with the names `names` leaves: two recipes compared on the very
+/// same worlds, though one excludes names the other would draw.
+#[allow(dead_code)]
+pub fn corpora_named(split: Split, n: u64, opts: &Options, names: &Options) -> Vec<Corpus> {
+    let extra = excluded_names(names);
     (0..n)
         .map(|i| {
             let world = generate_excluding(&format!("w_{i:06}"), world_seed(SEED, i), &extra);

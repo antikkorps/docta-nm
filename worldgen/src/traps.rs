@@ -26,6 +26,11 @@ pub struct Ground<'a> {
     /// False claims are written like true sentences: mentions and frames
     /// as often, on their own streams.
     pub writing: Writing<'a>,
+    /// The share of "What" questions (crate::what_names), for the question a
+    /// trap gives back.
+    pub what_weight: f64,
+    /// The share of added wordings (crate::more_questions), for the same.
+    pub question_weight: f64,
 }
 
 /// Sets a trap on at most `round(ratio × eligible)` questions, eligible being
@@ -87,9 +92,14 @@ fn swap_slot<R: Rng>(
     let Some(k) = slot else { return false };
     let (world, hidden) = (ground.world, ground.withheld);
     let asked = (&*questions, contested);
-    let Some(mut fresh) =
-        ask::fresh_retrieve(world, sources, hidden, ground.writing.wording, asked, rng)
-    else {
+    let how = ask::Asking {
+        wording: ground.writing.wording,
+        what_weight: ground.what_weight,
+        question_weight: ground.question_weight,
+        // A trap gives back a one-hop question, never a comparison.
+        comparison_weight: 0.0,
+    };
+    let Some(mut fresh) = ask::fresh_retrieve(world, sources, hidden, how, asked, rng) else {
         return false;
     };
     fresh.id = questions[k].id.clone();

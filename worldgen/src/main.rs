@@ -63,6 +63,45 @@ struct Args {
     /// write their own held-out ones. 0, the default, writes none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     verbal_weight: f64,
+    /// Share of the sentences no frame, common form or verbal form took
+    /// written in one of ten added clauses of their relation ("is housed
+    /// in", "is part of"); val and ood write one of their own. 0, the
+    /// default, writes none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    clause_weight: f64,
+    /// Share of the sentences giving a year after "in", "since" or "to" that
+    /// write it as a date ("on December 9, 1966"); val and ood write forms
+    /// of their own. 0, the default, writes none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    date_weight: f64,
+    /// Share of train's and test's questions about a city asked with "What
+    /// is the ... of", so "What" does not always ask a number. 0, the
+    /// default, asks none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    what_weight: f64,
+    /// Share of train's and test's questions about a year written in a date
+    /// that ask its day or its month instead, so a date's numbers are told
+    /// apart. 0, the default, asks none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    date_part_weight: f64,
+    /// Share of train's and test's one-hop and two-hop questions asked in
+    /// one of three more wordings of their predicate ("When was {s}
+    /// founded?"), so a predicate is not known by three sentences. 0, the
+    /// default, asks none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    question_weight: f64,
+    /// Share of train's and test's comparisons asked in one of three more
+    /// wordings of their predicate ("One lies higher, {s} or {o}: which?"),
+    /// so a comparison is not known by three sentences. 0, the default,
+    /// asks none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    comparison_weight: f64,
+    /// Share of train's and test's questions said in a form: a lead before
+    /// the question ("I wonder: "), a close after it (", please?"), or both,
+    /// so a question is not known by its first and last words. 0, the
+    /// default, writes none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    question_form_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -121,6 +160,13 @@ fn main() -> ExitCode {
             hedge_weight: args.hedge_weight,
             joined_weight: args.joined_weight,
             verbal_weight: args.verbal_weight,
+            clause_weight: args.clause_weight,
+            date_weight: args.date_weight,
+            what_weight: args.what_weight,
+            part_weight: args.date_part_weight,
+            question_weight: args.question_weight,
+            comparison_weight: args.comparison_weight,
+            form_weight: args.question_form_weight,
         },
     };
     match write(&cfg, &args.out) {
