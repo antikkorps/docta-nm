@@ -112,6 +112,14 @@ lines under a new version, and its GitHub Release carries the reference scores.
   calibration run showed cores that never met these words read such sentences
   almost as well (a modal leaves the answer as it is): the forms bring the
   words in, they do not show a modal was understood.
+- **A clock tool** (orchestrator, `tools/`): the first embedded tool. It reads
+  the machine's clock at each call (time, date, weekday, UTC offset) and
+  returns no value at all when the read fails. Not yet called by the loop.
+- **Calculation tools** (orchestrator, `tools/calc.py`): the four operations
+  on exact fractions (0.1 + 0.2 is 0.3; only a quotient is ever cut, and
+  says so; numbers up to 40 characters) and the gap between two dates in days and whole years. Outside
+  their domain they return no value, only the reason. Not yet called by the
+  loop.
 - **Six seen wordings per chain link** (worldgen): `based_in`, `lives_in` and
   `member_of` each had one seen wording, against three for every question.
   On test, where links are worded as in training, the loop answered 77 % of
