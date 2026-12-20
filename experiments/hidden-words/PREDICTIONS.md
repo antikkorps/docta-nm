@@ -237,3 +237,19 @@ grammar and the vocabulary"):
 Also read with it: seed 4 retrained at 0.2 with each epoch's core kept,
 to see what "which lies higher" reads at epoch 3 (96.4 in the first run).
 The graphics chip does not repeat a run exactly, so the cell may differ.
+
+## Reading: seed 4 retrained, each epoch kept
+
+The run did not repeat the first one (val's exactness 85.49, 88.14, 87.91
+against 85.41, 88.21, 88.18), as expected from the graphics chip. "Which
+lies higher" is not low this time: the lowest comparison at epoch 3 is
+98.3. The 96.4 of the first run is therefore within what one seed gives
+on two runs, and cannot be read further.
+
+The seat where the source does not echo the question, by epoch: 86.0,
+100.0, 98.9. Here epoch 2 is the best state for the seat, while val's
+loss prefers epoch 3 (0.235 against 0.237). On seed 1 of the five-seed
+run it was the reverse (epoch 3 better for the seat, and preferred by the
+loss). So keeping the core by val's loss instead of val's exactness is
+not supported: between epochs 2 and 3 the two measures differ by less
+than two runs of one seed do.
