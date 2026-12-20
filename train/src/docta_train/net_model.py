@@ -5,8 +5,9 @@ can check without reading for the core: the answer is said in a sentence
 about the question's subject (one hop), or about the bridge the core itself
 pointed at (a chain). If it is not, the model warns, the trace keeps the
 warning, and the core reads again, this time only the sentences about that
-bridge, and the Evaluate core judges that reading. Code never picks the
-answer: the core reads both times.
+bridge, and the Evaluate core judges what that reading stands on: the
+bridge's sentences and its link to the subject. Code never picks the answer:
+the core reads both times.
 
 No link wording is read: a held-out link is checked like a seen one.
 """
@@ -37,12 +38,13 @@ class CoreNetModel(CoreBridgeModel):
         if bridge is None:
             return super().answer(framing, evidence)
         name, link = bridge
-        if holds(naming(read, set(name.split())), first):
+        about = naming(read, set(name.split()))  # every sentence naming the bridge, its link among them
+        if holds(about, first):
             return first[0], tuple(dict.fromkeys((link, first[1])))
         beyond = naming(read, set(name.split()), without=frozenset(capitalised_words(q)))
         does = f"read again about {name}" if beyond else f"search {name}"
         self.warning = f"the answer {first[0]} is not said about {name}: {does}"
-        return self.again(q, beyond, name, link) if beyond else None
+        return self.again(q, about, beyond, name, link) if beyond else None
 
     def unchecked(self, q: str, read: list[Hit], first: tuple[str, str]) -> tuple[str, str] | None:
         """The bridge to check the answer against, with the source of its link
@@ -56,12 +58,16 @@ class CoreNetModel(CoreBridgeModel):
             return None
         return bridge[0], next(s for n, s in links(q, tuple(read)) if n == bridge[0])
 
-    def again(self, q: str, beyond: list[Hit], name: str, link: str) -> Found | None:
+    def again(
+        self, q: str, about: list[Hit], beyond: list[Hit], name: str, link: str
+    ) -> Found | None:
         """The answer read on the sentences about the bridge alone, its link
         left out: read again, the link would give the subject's own value.
-        Judged like any reading before it is stated; the bridge read back is
-        no answer."""
-        if self.core.prob_enough(q, beyond) < self.threshold:
+        Judged first, on purpose on more than is read: every sentence naming
+        the bridge, its link among them. A chain is not enough without its
+        link, and the sentence the first answer came from is not there to
+        pass for the missing fact. The bridge read back is no answer."""
+        if self.core.prob_enough(q, about) < self.threshold:
             return None
         second = self.reader.read(q, beyond)
         if not second or not stated(second[0]) or second[0] == name:

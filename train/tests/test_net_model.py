@@ -164,6 +164,31 @@ def test_the_second_reading_is_judged_before_it_is_stated():
     assert (outcome.answer, outcome.exit) == (None, Exit.NOT_FOUND)
 
 
+def test_the_second_reading_is_judged_with_the_link_it_stands_on():
+    class Judge(Core):
+        """As the Evaluate core was taught: a chain is enough with its link."""
+
+        def prob_enough(self, question, excerpts):
+            return 0.9 if any("lives in" in h.body for h in excerpts) else 0.1
+
+    model = CoreNetModel(Judge(), Reader())
+    outcome, _ = run(HELD, model, lambda q: [LIVES, FOUNDED, BRASK])
+    assert outcome.answer == "1432"
+
+
+def test_the_second_reading_is_judged_without_what_misled_the_first():
+    judged = []
+
+    class Judge(Core):
+        def prob_enough(self, question, excerpts):
+            judged.append([h.body for h in excerpts])
+            return 0.9
+
+    run(HELD, CoreNetModel(Judge(), Reader()), lambda q: [LIVES, FOUNDED, BRASK])
+    # The whole reading first, then the link and the bridge: Brask's year is gone.
+    assert judged[:2] == [[LIVES.body, FOUNDED.body, BRASK.body], [LIVES.body, FOUNDED.body]]
+
+
 def test_a_comparison_is_left_to_core_bridge():
     class Options(Reader):
         whole = 0
