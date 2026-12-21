@@ -38,7 +38,8 @@ class CoreNetModel(CoreBridgeModel):
         if bridge is None:
             return super().answer(framing, evidence)
         name, link = bridge
-        about = naming(read, set(name.split()))  # every sentence naming the bridge, its link among them
+        # Every sentence naming the bridge, its link among them.
+        about = naming(read, set(name.split()))
         if holds(about, first):
             return first[0], tuple(dict.fromkeys((link, first[1])))
         beyond = naming(read, set(name.split()), without=frozenset(capitalised_words(q)))
