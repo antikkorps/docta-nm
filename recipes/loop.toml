@@ -12,7 +12,9 @@ args = ["--seed", "42", "--worlds", "20000", "--split-ratio", "0.7,0.1,0.1,0.1",
         "--unanswerable-ratio", "0.33", "--max-hops", "2", "--mention-rate", "0",
         "--frame-weight", "0.25", "--common-weight", "0.25", "--opener-weight", "0.25",
         "--hedge-weight", "0.25", "--joined-weight", "0.25", "--verbal-weight", "0.25",
-        "--date-weight", "0.5", "--what-weight", "0.5"]
+        "--date-weight", "0.5", "--what-weight", "0.5", "--date-part-weight", "0.5",
+        "--question-weight", "0.5", "--comparison-weight", "0.5",
+        "--question-form-weight", "0.5", "--clause-weight", "0.25", "--noun-weight", "0.5"]
 
 # Evaluate: label-A examples, then counterfactual pairs on train (joined-pairs).
 [evaluate]
@@ -22,10 +24,11 @@ fit = ["--epochs", "8", "--threads", "2", "--overlap", "--keep-epochs", "--clip"
 device = "mps"
 kept_epoch = 8
 
-# Read: the examples Evaluate judged enough, plus clause-mate twins (read-twins).
+# Read: the examples Evaluate judged enough, plus clause-mate twins (read-twins);
+# a date's parts and a comparison's asked option each carry their role.
 [read]
 data = ["--twins"]
-fit = ["--overlap", "--epochs", "3", "--threads", "2"]
+fit = ["--overlap", "--epochs", "3", "--threads", "2", "--date-roles", "--asked-role"]
 device = "mps"
 
 [loop]
