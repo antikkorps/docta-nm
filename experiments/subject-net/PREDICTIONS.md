@@ -266,3 +266,39 @@ naming the subject brings in. It gives a point of chains back for that.
 No measure of its own on five seeds: the full tour reads it, core_bridge
 beside core_net. On other data and cores, so the tie's own effect is what
 this sample shows, not what the tour will show.
+
+## A second judgment when everything read is refused
+
+Where the lead comes from: an outside assistant reading the public code
+noticed that when the Evaluate core refuses everything read, the net never
+runs (`bridge_model.evaluate`). That is the block left above: the bridge
+searched and read, the Evaluate core never saying enough.
+
+The change. Refused on everything read, the Evaluate core judges once more
+the bridge's sentences and its link alone, once the bridge was read. Enough
+there, the verdict is narrow: only an answer said of that bridge may be
+stated (the first reading if it is said of it, else the reading again), no
+answer said of the subject alone, no weighing of what the rest of the
+reading says of other names; the trace says "not enough on everything read,
+enough on {bridge} and its link". core_net only.
+
+Calibration off the loop, `val` seed 1, the what-names cores, questions dug
+and refused on everything read: 82 of 385 answerable chains judged enough
+the second time, all read right; 0 of 400 chains no source answers.
+
+In the loop, the same 2,500 `val` questions as above, against the pronoun
+tie alone:
+
+| | chains right (1,200) | chains wrong | unanswerable two-hop answered (800) | one hop, unanswerable one hop |
+|---|---|---|---|---|
+| the pronoun tie | 80.4 % | 0.3 % | 0.6 % | 79.0 %, 1.0 % |
+| with the second judgment, first version | 83.1 % | 0.3 % | 0.8 % | the same |
+| with the second judgment, after the review | 83.1 % | 0.3 % | 0.8 % | the same |
+
+The review found that under Confront a narrow verdict could be handed to the
+weighing of sources, which then stated another name's fact: the first
+version's line above was measured with that defect. Fixed with a test
+that reproduces it; on this sample the numbers do not move (the same 32
+chains recovered, all right; the one unanswerable chain newly answered is
+not that defect's). No five-seed measure of its own yet: it is run on the
+forms tour's cores once the tour is read, core_net with and without it.
