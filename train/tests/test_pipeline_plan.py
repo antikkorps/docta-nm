@@ -63,6 +63,13 @@ def test_a_loop_uses_its_seeds_cores_at_the_kept_epoch(tmp_path):
     assert loop.needs == ("evaluate-s2", "read-s2")
 
 
+def test_a_loop_scores_the_net_beside_the_model_without_it(tmp_path):
+    loop = next(s for s in steps(tmp_path) if s.name == "loop-val-s1")
+    out = tmp_path / "loop" / "val" / "s1"
+    scored = " ".join(str(word) for command in loop.commands for word in command)
+    assert str(out / "core_bridge.jsonl") in scored and str(out / "core_net.jsonl") in scored
+
+
 def test_each_step_has_its_own_marker_and_log(tmp_path):
     all_steps = steps(tmp_path)
     assert len({s.done for s in all_steps}) == len(all_steps)

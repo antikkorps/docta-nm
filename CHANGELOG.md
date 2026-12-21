@@ -28,8 +28,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
   pointed at. If it is not, a warning is written in the trace (`warning`, in
   the evaluate step), the bridge is searched if only its link was read, and
   the core reads again the sentences about that bridge alone; the Evaluate
-  core judges that second reading. Code never answers, and no link wording
-  is read. Both scores stay side by side.
+  core judges that second reading on the bridge's sentences and its link.
+  Code never answers, and no link wording is read. Both scores stay side by
+  side, in `just core` and in the retrain-all pipeline. On the what-names
+  tour's cores (medians, 5 seeds), chains go from 46.7% to 74.9% on `val`
+  and from 51.9% to 71.9% on `test`, abstention F1 from 79.2% to 84.7% and
+  from 79.1% to 83.9%; `ood` not measured yet.
 - **Ten more clauses per relation** (`docta-worldgen --clause-weight`, 0 by
   default): a share of the sentences no frame, common form or verbal form
   took is written in one of ten added clauses of its relation ("is housed
