@@ -78,3 +78,28 @@ next step is vocabulary drawn from real text.
 9. The rule holds. 70 %
 
 `ood` is not in the tour's splits; reading it is a separate decision.
+
+## Launch note
+
+Launched 2026-12-21 13:01 from `dev` at ce5feaf (the net, the recipe and
+these protocols merged), root `runs/forms-1`, the pipeline's own database.
+
+## `ood`, read once
+
+Decided at launch: `ood` is read too. Not by the recipe (its splits stay
+`test` and `val`): once the tour is read on `val` and `test`, the loop is
+run once on `ood` with the tour's kept cores, five seeds, the three read
+models side by side. Nothing is tuned between the two readings, and
+nothing after on what `ood` shows: it is the measure of generalisation,
+reported next to `test`.
+
+Written before any core of the tour exists. `ood` holds out its sentence,
+question and link wordings and its chain combinations; core_net reads no
+link wording, core_read does.
+
+Predictions (odds), medians over five seeds:
+
+- O1. `ood` chain accuracy, core_net above core_read. 75 %
+- O2. `ood` chain accuracy, core_net ≥ 30. 45 %
+- O3. `ood` abstention F1, core_net not under core_bridge. 75 %
+- O4. `ood` overall accuracy, core_net above core_read. 65 %
