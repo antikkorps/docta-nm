@@ -200,3 +200,69 @@ What is left. On `val`, a quarter of the answerable chains still end as not
 found, and on `test` core_net stays 5.3 points under core_read, the model
 that knows the seen link wordings. `ood` is not read here: it waits for a
 full tour.
+
+## What is left on `val` chains, and a tie by pronoun
+
+Diagnosis on the second measure's traces, `val` seed 1 (ground truth only
+labels). Of the 4,165 answerable chains, 995 still end as not found. Two
+blocks hold nine in ten of them:
+
+- 503 (12.1 %) stop at the first evaluation: no name is searched. Replayed,
+  300 of them: the link's source was not found by the search in 93; in 194
+  it was read, but the link is said without naming the subject ("Kimias
+  Zaezousvol ... Robith is guild to her."), and in 184 of those the core
+  points at the true bridge, which code refuses because no sentence naming
+  the subject brings it in; in 13 the core points elsewhere.
+- 389 (9.3 %) search the bridge and read everything, and the Evaluate core
+  never says enough (300 replayed: the bridge pointed right in 297, the
+  reading on the bridge's sentences right in 260; enough on everything read
+  in 0, on the link and the bridge in 58). The Evaluate core never saw
+  these link wordings: left to the full tour, whose recipe adds question
+  forms it was never trained on.
+
+The tie. A run starts at a sentence naming the question's subject with no
+pronoun of its own. In it, a sentence that names one name, holds a
+third-person pronoun and states no number ("Varnelle is his home.") ties
+that name to the subject. Sentences naming no one go on; any other sentence
+naming someone ends the run. core_net only; core_bridge and the keyword
+baselines keep their rule. The pronouns are a closed list of grammar words,
+the same in every split, not a wording of the generator.
+
+Calibration on what the first search returned (1,000 questions per family,
+`val` seed 1; the core's pointer, kept or not by each tie):
+
+| tie | chains: true bridge searched | chains: another name searched | unanswerable two-hop: a name searched |
+|---|---|---|---|
+| a sentence naming the subject (today) | 85.2 % | 2.4 % | 66.9 % |
+| the sentence after one naming the subject | 92.8 % | 2.9 % | 76.2 % |
+| any later sentence of the source | 93.1 % | 3.0 % | 78.3 % |
+| a pronoun run from the subject | 93.1 % | 2.6 % | 73.4 % |
+
+The pronoun run finds as many true bridges as the loosest tie, with the
+fewest other names and the fewest searches on questions no source answers.
+
+In the loop, on 2,500 `val` questions of seed 1 (the same cores; before =
+the second measure's own decisions on these questions; core_bridge gives
+the same 2,500 decisions in every run):
+
+| | chains right (1,200) | chains wrong | unanswerable two-hop answered (800) | one hop right (300) |
+|---|---|---|---|---|
+| before | 76.1 % | 0.4 % | 0.4 % | 79.0 % |
+| every pronoun sentence goes on about the subject | 80.2 % | 1.7 % | 2.4 % | 78.7 % |
+| a pronoun sentence ties its names, unless it states a number | 81.4 % | 0.4 % | 0.6 % | 78.7 % |
+| the tie above (after the review) | 80.4 % | 0.3 % | 0.6 % | 79.0 % |
+
+The first version was wrong and is not kept: it took "It is known that
+Folel has a founding year of 1790." for a sentence about the subject, and
+another entity's fact passed for the subject's. The second still tied names
+no fact gives the subject on 50 of 3,000 chains' own sources (the review's
+count: "It is said that Kel is guild to Brask." after the subject's
+sentence; "Kel is guild to him. Dorn is his home." read as Kel's home), and
+lost a right answer when a pronoun sentence said a fact of a bridge already
+tied by name. The tie kept: 0 such names on the chains' own sources (15 of
+3,000 over every source of the world), 208 of the 248 bridges no sentence
+naming the subject brings in. It gives a point of chains back for that.
+
+No measure of its own on five seeds: the full tour reads it, core_bridge
+beside core_net. On other data and cores, so the tie's own effect is what
+this sample shows, not what the tour will show.
