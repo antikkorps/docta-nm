@@ -153,3 +153,50 @@ A link sentence that itself carries a value of the asked kind, or a sentence
 naming both the bridge and the subject, could make the Evaluate core say
 enough on a chain no source answers. The count of unanswerable two-hop
 questions answered, with and without the net, is read next to the rule.
+
+## Reading of the second measure
+
+Run at f95e112, five seeds, the what-names tour's data and cores, core_bridge
+and core_net in the same execution. Medians over the five seeds:
+
+| | chain | false abstention on chains | retrieve | compare | overall | abstention F1 |
+|---|---|---|---|---|---|---|
+| `val` core_read | 24.6 | 26.6 | 82.8 | 79.5 | 63.8 | 79.7 |
+| `val` core_bridge | 46.7 | 50.0 | 80.1 | 79.5 | 69.9 | 79.2 |
+| `val` core_net | 74.9 | 24.1 | 80.1 | 79.5 | 77.3 | 84.7 |
+| `test` core_read | 77.2 | 18.3 | 88.8 | 78.5 | 81.6 | 84.6 |
+| `test` core_bridge | 51.9 | 37.8 | 85.9 | 78.5 | 72.4 | 79.1 |
+| `test` core_net | 71.9 | 19.4 | 85.9 | 78.5 | 79.3 | 83.9 |
+
+Chain accuracy by seed, core_bridge → core_net: `val` 47.9 → 75.5, 42.0 →
+68.3, 49.1 → 76.9, 46.7 → 74.9, 44.3 → 65.0; `test` 53.4 → 75.5, 46.8 → 63.0,
+50.1 → 71.5, 51.9 → 73.8, 52.5 → 71.9.
+
+The rule holds: on `val`, chain accuracy +28.2 (10 asked), overall accuracy
++7.4, abstention F1 +5.5, chain accuracy higher on five seeds of five.
+core_net replaces core_bridge in what a tour reports; both stay side by side.
+
+Predictions:
+
+1. Held: +28.2.
+2. Held: 74.9 (lowest seed 65.0).
+3. Held: the same to 0.1 point on every seed.
+4. Held: no comparison answered differently, on any seed, `val` or `test`.
+5. Held: +5.5.
+6. Held: +20.0.
+7. Held: 0.4 to 2.2 % on `val`, 0.2 to 0.5 % on `test`.
+8. Held: −25.9 points.
+
+All eight held, the first seven given 70 to 95 %: after the calibration on
+the corrected code the odds could have been higher.
+
+Watched: unanswerable two-hop questions that get an answer, core_bridge →
+core_net, by seed: `val` 39 → 7, 113 → 105, 40 → 20, 39 → 30, 95 → 73 (of
+2,125); `test` 165 → 96, 164 → 118, 142 → 91, 136 → 74, 161 → 95 (of 1,931).
+Fewer on every seed: the judgment on the link and the bridge is stricter
+than the one on everything read, and the holes the review named do not show.
+
+What is left. On `val`, a quarter of the answerable chains still end as not
+found, and on `test` core_net stays 5.3 points under core_read, the model
+that knows the seen link wordings. `ood` is not read here: it waits for a
+full tour.
