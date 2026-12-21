@@ -213,6 +213,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Changed
 
+- **The loop of record takes what the arms played** (`recipes/loop.toml`
+  and its sums): day and month questions, three more question wordings,
+  comparison wordings and question forms at 0.5, ten more clauses per
+  relation at 0.25, questions built from a lead and a noun at 0.5; Read
+  reads date roles and the asked-option role. Every split is written anew,
+  `val` and `ood` included. Scores wait for the full tour
+  (`experiments/forms-tour`).
 - **Real-text absences judged on the article's own dates**: the hand check
   of 150 labels (`realtext.sample`) found 13 of 50 natural absences wrong,
   nearly all where the article dates the event with another year than the
