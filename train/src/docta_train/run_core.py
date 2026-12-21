@@ -16,11 +16,14 @@ from docta_orchestrator.search import search
 from docta_train.bridge_model import CoreBridgeModel
 from docta_train.confront_core import (
     ConfrontedBridgeModel,
+    ConfrontedNetModel,
     ConfrontedReadModel,
     ReadConfrontedBridgeModel,
     ReadConfrontedModel,
+    ReadConfrontedNetModel,
 )
 from docta_train.core_model import CoreChainModel, CoreEvaluateModel
+from docta_train.net_model import CoreNetModel
 from docta_train.predictor import Predictor
 from docta_train.read_model import CoreReadModel
 from docta_train.reader import ReadPredictor
@@ -34,16 +37,16 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument("--traces", type=Path, default=Path("data/traces"))
     p.add_argument("--threshold", type=float, default=0.5)
     p.add_argument("--reader", type=Path, default=Path("models/core_read/model.pt"),
-                   help="a Read core; when it exists, core_read and core_bridge run")  # fmt: skip
+                   help="a Read core; with it, the three models that read run")  # fmt: skip
     p.add_argument("--confront", nargs="?", const="rule", choices=("rule", "read"),
-                   help="core_read and core_bridge weigh disagreeing sources, read by "
+                   help="the models that read weigh disagreeing sources, read by "
                         "templates (rule) or by the cores (read)")  # fmt: skip
     p.add_argument("--human", type=Path,
                    help="run the human-correction protocol into this directory")  # fmt: skip
     return p.parse_args(argv)
 
 
-READ_MODELS = ("core_read", "core_bridge")  # the models that need a Read core
+READ_MODELS = ("core_read", "core_bridge", "core_net")  # the models that need a Read core
 
 
 def build_models(args: argparse.Namespace) -> list:
@@ -51,10 +54,10 @@ def build_models(args: argparse.Namespace) -> list:
     models = [CoreEvaluateModel(core, args.threshold), CoreChainModel(core, args.threshold)]
     if args.reader.exists():
         reader = ReadPredictor(args.reader)
-        read, bridge = {"rule": (ConfrontedReadModel, ConfrontedBridgeModel),
-                        "read": (ReadConfrontedModel, ReadConfrontedBridgeModel),
-                        None: (CoreReadModel, CoreBridgeModel)}[args.confront]  # fmt: skip
-        models += [read(core, reader, args.threshold), bridge(core, reader, args.threshold)]
+        reading = {"rule": (ConfrontedReadModel, ConfrontedBridgeModel, ConfrontedNetModel),
+                   "read": (ReadConfrontedModel, ReadConfrontedBridgeModel, ReadConfrontedNetModel),
+                   None: (CoreReadModel, CoreBridgeModel, CoreNetModel)}[args.confront]  # fmt: skip
+        models += [model(core, reader, args.threshold) for model in reading]
     else:
         # Every core_*.jsonl (or protocol file) is scored: an old run must not
         # pass for this one.

@@ -11,7 +11,7 @@ from docta_train.pipeline.recipe import Recipe
 
 PY = ("uv", "run", "python", "-m")
 SPLITS = ("train", "val", "test", "ood")
-CORES = ("core_evaluate", "core_read", "core_bridge", "core_chain")
+CORES = ("core_evaluate", "core_read", "core_bridge", "core_net", "core_chain")
 
 
 @dataclass(frozen=True)

@@ -22,6 +22,20 @@ lines under a new version, and its GitHub Release carries the reference scores.
   no rare word the sources write. The elevation has no noun; val and ood
   never take a form. The keyword baseline reads the noun after a lead, and
   the forms join the seen wordings the rules read.
+- **`core_net`, a net under the answer** (`just core`, beside `core_bridge`):
+  once the Read core has answered, code checks that the answer is said in a
+  sentence about the question's subject or about the bridge the core itself
+  pointed at. If it is not, a warning is written in the trace (`warning`, in
+  the evaluate step), the bridge is searched if only its link was read, and
+  the core reads again the sentences about that bridge alone; the Evaluate
+  core judges that second reading on the bridge's sentences and its link.
+  Code never answers, and no link wording is read. A link said with a
+  pronoun ("Varnelle is his home." after a sentence naming the subject) ties
+  the bridge to the subject for `core_net`. Both scores stay side by
+  side, in `just core` and in the retrain-all pipeline. On the what-names
+  tour's cores (medians, 5 seeds), chains go from 46.7% to 74.9% on `val`
+  and from 51.9% to 71.9% on `test`, abstention F1 from 79.2% to 84.7% and
+  from 79.1% to 83.9%; `ood` not measured yet.
 - **Ten more clauses per relation** (`docta-worldgen --clause-weight`, 0 by
   default): a share of the sentences no frame, common form or verbal form
   took is written in one of ten added clauses of its relation ("is housed

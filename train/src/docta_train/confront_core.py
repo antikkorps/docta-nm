@@ -17,6 +17,7 @@ from docta_orchestrator.search import Hit
 from docta_orchestrator.states import Confrontation, Evidence, Exit, Framing
 
 from docta_train.bridge_model import CoreBridgeModel
+from docta_train.net_model import CoreNetModel
 from docta_train.read_model import CoreReadModel, stated
 
 
@@ -66,6 +67,10 @@ class ConfrontedBridgeModel(Confronted, CoreBridgeModel):
     pass
 
 
+class ConfrontedNetModel(Confronted, CoreNetModel):
+    pass
+
+
 class ReadConfronted(Confronted):
     """Who says what, read by the cores instead of templates: the Evaluate
     core judges each source alone (does it state the asked fact?), the Read
@@ -94,4 +99,8 @@ ReadConfrontedModel = ReadConfronted
 
 
 class ReadConfrontedBridgeModel(ReadConfronted, CoreBridgeModel):
+    pass
+
+
+class ReadConfrontedNetModel(ReadConfronted, CoreNetModel):
     pass

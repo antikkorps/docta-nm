@@ -44,6 +44,9 @@ class Verdict:
 
     enough: bool
     exit: Exit | None = None
+    # What a check found wrong with a first reading, before the core read
+    # again: the trace keeps it, so a net never hides what the core misread.
+    warning: str | None = None
 
 
 @dataclass(frozen=True)
