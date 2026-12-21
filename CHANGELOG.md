@@ -29,7 +29,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
   the evaluate step), the bridge is searched if only its link was read, and
   the core reads again the sentences about that bridge alone; the Evaluate
   core judges that second reading on the bridge's sentences and its link.
-  Code never answers, and no link wording is read. Both scores stay side by
+  Code never answers, and no link wording is read. A link said with a
+  pronoun ("Varnelle is his home." after a sentence naming the subject) ties
+  the bridge to the subject for `core_net`. Both scores stay side by
   side, in `just core` and in the retrain-all pipeline. On the what-names
   tour's cores (medians, 5 seeds), chains go from 46.7% to 74.9% on `val`
   and from 51.9% to 71.9% on `test`, abstention F1 from 79.2% to 84.7% and

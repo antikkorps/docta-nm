@@ -2,7 +2,7 @@
 
 from docta_orchestrator.loop import run
 from docta_orchestrator.models import KeywordModel
-from docta_orchestrator.models.net import groups, holds, naming
+from docta_orchestrator.models.net import groups, holds, naming, pronoun_links
 from docta_orchestrator.search import Hit
 from docta_orchestrator.states import Verdict
 
@@ -72,3 +72,50 @@ def test_sentences_naming_a_word_to_leave_out_are_dropped():
     hit = Hit("s1", "Notes", "Orlan Teste lives in Varnelle. Varnelle was founded in 1432.", 0.9)
     kept = naming([hit], {"Varnelle"}, without=frozenset({"Orlan", "Teste"}))
     assert [h.body for h in kept] == ["Varnelle was founded in 1432."]
+
+
+ASKED = "Where does Orlan Teste live?"
+
+
+def tied(body):
+    return [
+        (n, cut.body, said)
+        for n, cut, said in pronoun_links(ASKED, [Hit("s1", "Notes", body, 0.9)])
+    ]
+
+
+def test_a_pronoun_sentence_ties_the_name_it_brings_in_to_the_subject():
+    assert tied("Brask is old. Orlan Teste is a mason. He is 41. Varnelle is his home.") == [
+        (
+            "Varnelle",
+            "Orlan Teste is a mason. He is 41. Varnelle is his home.",
+            "Varnelle is his home.",
+        )
+    ]
+
+
+def test_a_sentence_naming_the_subject_needs_no_pronoun_tie():
+    assert tied("Orlan Teste keeps his home in Varnelle.") == []
+
+
+def test_a_sentence_saying_the_subject_of_someone_else_starts_no_run():
+    # "him" is whoever the text was about: Dorn is his home, not Orlan Teste's.
+    assert tied("Orlan Teste is guild to him. Dorn is his home.") == []
+
+
+def test_a_sentence_naming_two_ties_neither_to_the_subject():
+    assert tied("Orlan Teste is a mason. It is said that Kel is guild to Brask.") == []
+
+
+def test_a_pronoun_after_another_entity_ties_nothing_to_the_subject():
+    assert tied("Orlan Teste is a mason. Brask is old. Its guild is Kel.") == []
+
+
+def test_a_sentence_stating_a_number_ties_nothing_and_ends_the_run():
+    body = "Orlan Teste is a mason. It is said that Brask was founded in 1610. Kel is its guild."
+    assert tied(body) == []
+
+
+def test_the_group_holding_a_sentence_can_be_left_out():
+    hit = Hit("s1", "Notes", "Orlan Teste is a mason. Varnelle is his home. He is 41.", 0.9)
+    assert naming([hit], {"Varnelle"}, leaving=("Varnelle is his home.",)) == []

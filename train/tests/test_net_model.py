@@ -4,6 +4,7 @@ read; if not, a warning and the core reads again."""
 from docta_orchestrator.loop import run
 from docta_orchestrator.search import Hit
 from docta_orchestrator.states import Exit
+from docta_train.bridge_model import CoreBridgeModel
 from docta_train.net_model import CoreNetModel
 
 LIVES = Hit("s1", "Notes on Orlan Teste", "Orlan Teste lives in Varnelle.", 0.9)
@@ -187,6 +188,48 @@ def test_the_second_reading_is_judged_without_what_misled_the_first():
     run(HELD, CoreNetModel(Judge(), Reader()), lambda q: [LIVES, FOUNDED, BRASK])
     # The whole reading first, then the link and the bridge: Brask's year is gone.
     assert judged[:2] == [[LIVES.body, FOUNDED.body, BRASK.body], [LIVES.body, FOUNDED.body]]
+
+
+MASON = Hit("s1", "Notes on Orlan Teste", "Orlan Teste is a mason. He lives in Varnelle.", 0.9)
+
+
+def test_a_link_said_with_a_pronoun_ties_the_bridge_to_the_subject():
+    outcome, warnings = ask(hits=(MASON, FOUNDED, BRASK))
+    assert (outcome.answer, set(outcome.cited)) == ("1432", {"s1", "s2"})
+    assert warnings == ["the answer 1610 is not said about Varnelle: read again about Varnelle"]
+
+
+def test_what_a_pronoun_says_of_the_subject_is_not_said_of_the_bridge():
+    born = Hit("s1", "Notes", "Orlan Teste is a mason. Varnelle is his home. He is 41.", 0.9)
+    reader = Reader(wrong=None, right=("41", "s1"))
+    outcome, _ = ask(hits=(born, FOUNDED), reader=reader)
+    assert outcome.answer is None  # 41 is his age, in the link's own group
+
+
+def test_a_pronoun_link_is_judged_from_the_sentence_naming_the_subject():
+    judged = []
+
+    class Judge(Core):
+        def prob_enough(self, question, excerpts):
+            judged.append([h.body for h in excerpts])
+            return 0.9
+
+    run(HELD, CoreNetModel(Judge(), Reader()), lambda q: [MASON, FOUNDED, BRASK])
+    assert judged[1] == [MASON.body, FOUNDED.body]
+
+
+def test_a_bridge_tied_by_name_keeps_what_a_pronoun_sentence_says_of_it():
+    # "it is recorded" holds a pronoun: the bridge's own fact is no link to leave out.
+    mixed = Hit(
+        "s2", "Annals", "Orlan Teste is 41. Varnelle, it is said, is old. It dates to 1432.", 0.9
+    )
+    outcome, _ = ask(hits=(LIVES, mixed, BRASK))
+    assert outcome.answer == "1432"
+
+
+def test_core_bridge_stays_as_it_was_on_a_pronoun_link():
+    model = CoreBridgeModel(Core(), Reader())
+    assert model.next_name(HELD, [MASON, FOUNDED]) is None
 
 
 def test_a_comparison_is_left_to_core_bridge():

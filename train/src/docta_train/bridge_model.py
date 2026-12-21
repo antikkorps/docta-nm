@@ -14,7 +14,7 @@ which steers the search, but the answer and its citations stand on sources.
 
 import re
 
-from docta_orchestrator.models.dig import links, revealed
+from docta_orchestrator.models.dig import links
 from docta_orchestrator.models.keyword import Found, capitalised_words, compared
 from docta_orchestrator.models.templates import TEMPLATE_WORDS
 from docta_orchestrator.search import Hit
@@ -49,10 +49,14 @@ class CoreBridgeModel(CoreReadModel):
         said. A chain cites its link; a one-hop answer, or a link in the
         answer's own source, nothing more."""
         said = answer_sentences(read, found)
-        for name, source in links(question, tuple(read)):
+        for name, source in self.links(question, read):
             if name != found[0] and any(re.search(rf"\b{re.escape(name)}\b", s) for s in said):
                 return () if source == found[1] else (source,)
         return None
+
+    def links(self, question: str, read: list[Hit]) -> list[tuple[str, str]]:
+        """Each name a sentence about the subject brings in, with its source."""
+        return links(question, tuple(read))
 
     def next_name(self, question: str, read: list[Hit]) -> tuple[str, str] | None:
         """A name the core points at that the question does not hold: one to
@@ -67,7 +71,7 @@ class CoreBridgeModel(CoreReadModel):
         # The bridge pointer always lands somewhere: only a name a sentence
         # about the subject brings in leads where the question asked (and is
         # what the Evaluate core was taught to judge after a dig).
-        return found if found[0] in revealed(question, tuple(read)) else None
+        return found if found[0] in {n for n, _ in self.links(question, read)} else None
 
     def evaluate(self, framing: Framing, evidence: Evidence) -> Verdict:
         q, read = framing.question, list(evidence)
