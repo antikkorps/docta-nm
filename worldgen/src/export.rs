@@ -26,8 +26,13 @@ pub fn seen_templates_json() -> String {
         questions.insert(key.clone(), json!(question_phrasings(pred).seen));
         // Apart from "questions", with the "What" form first where there is
         // one (crate::what_names): see "more_questions" below.
-        let mut added: Vec<&str> = crate::what_names::form(pred).into_iter().collect();
-        added.extend(crate::more_questions::forms(pred));
+        let mut added: Vec<String> = crate::what_names::form(pred)
+            .into_iter()
+            .chain(crate::more_questions::forms(pred).iter().copied())
+            .map(str::to_string)
+            .collect();
+        // Last, so the lists a recipe without them reads keep their order.
+        added.extend(crate::noun_questions::forms(pred));
         more.insert(key.clone(), json!(added));
         if let Some(c) = comparison_phrasings(pred) {
             comparisons.insert(key.clone(), json!(c.seen));

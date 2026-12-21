@@ -143,12 +143,24 @@
       "What is the headquarters city of {s}?",
       "Where is {s} based?",
       "Where does {s} have its seat?",
-      "In what city is {s} based?"
+      "In what city is {s} based?",
+      "Which is the headquarters city of {s}?",
+      "You know the headquarters city of {s}?",
+      "We need the headquarters city of {s}?",
+      "We want the headquarters city of {s}?",
+      "Find me the headquarters city of {s}?",
+      "Get me the headquarters city of {s}?"
     ],
     "born_in": [
       "In which year did {s} first see the light of day?",
       "In which year was {s} born?",
-      "Which year saw the birth of {s}?"
+      "Which year saw the birth of {s}?",
+      "Which is the birth year of {s}?",
+      "You know the birth year of {s}?",
+      "We need the birth year of {s}?",
+      "We want the birth year of {s}?",
+      "Find me the birth year of {s}?",
+      "Get me the birth year of {s}?"
     ],
     "elevation": [
       "How high does {s} lie, in metres?",
@@ -158,33 +170,69 @@
     "founded_in": [
       "In which year did {s} come into being?",
       "In which year was {s} founded?",
-      "Which year saw the founding of {s}?"
+      "Which year saw the founding of {s}?",
+      "Which is the founding year of {s}?",
+      "You know the founding year of {s}?",
+      "We need the founding year of {s}?",
+      "We want the founding year of {s}?",
+      "Find me the founding year of {s}?",
+      "Get me the founding year of {s}?"
     ],
     "height": [
       "How tall does {s} stand, in centimetres?",
       "What height does {s} reach, in centimetres?",
-      "What does {s} measure, in centimetres?"
+      "What does {s} measure, in centimetres?",
+      "Which is the height of {s}, in centimetres?",
+      "You know the height of {s}, in centimetres?",
+      "We need the height of {s}, in centimetres?",
+      "We want the height of {s}, in centimetres?",
+      "Find me the height of {s}, in centimetres?",
+      "Get me the height of {s}, in centimetres?"
     ],
     "lives_in": [
       "What is the home city of {s}?",
       "Where does {s} live?",
       "In what city does {s} live?",
-      "What city does {s} call home?"
+      "What city does {s} call home?",
+      "Which is the home city of {s}?",
+      "You know the home city of {s}?",
+      "We need the home city of {s}?",
+      "We want the home city of {s}?",
+      "Find me the home city of {s}?",
+      "Get me the home city of {s}?"
     ],
     "member_of": [
       "What guild does {s} belong to?",
       "To which guild does {s} belong?",
-      "Which guild counts {s} among its members?"
+      "Which guild counts {s} among its members?",
+      "Which is the guild of {s}?",
+      "You know the guild of {s}?",
+      "We need the guild of {s}?",
+      "We want the guild of {s}?",
+      "Find me the guild of {s}?",
+      "Get me the guild of {s}?"
     ],
     "members": [
       "How many members does {s} count?",
       "How large is the membership of {s}?",
-      "How many people does {s} count as members?"
+      "How many people does {s} count as members?",
+      "Which is the number of members of {s}?",
+      "You know the number of members of {s}?",
+      "We need the number of members of {s}?",
+      "We want the number of members of {s}?",
+      "Find me the number of members of {s}?",
+      "Get me the number of members of {s}?"
     ],
     "population": [
       "How many residents does {s} have?",
       "How large is the population of {s}?",
-      "What is the number of people living in {s}?"
+      "What is the number of people living in {s}?",
+      "Which is the population of {s}?",
+      "You know the population of {s}?",
+      "We need the population of {s}?",
+      "We want the population of {s}?",
+      "Find me the population of {s}?",
+      "Get me the population of {s}?"
     ]
   },
   "openers": [

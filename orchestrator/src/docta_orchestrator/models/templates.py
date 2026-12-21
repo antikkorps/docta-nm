@@ -14,8 +14,8 @@ _SEEN = json.loads((Path(__file__).with_name("templates_seen.json")).read_text(e
 
 SENTENCES: dict[str, list[str]] = _SEEN["sentences"]
 QUESTIONS: dict[str, list[str]] = _SEEN["questions"]
-# The wordings a recipe may ask beside those (worldgen's --what-weight and
-# --question-weight). Apart from QUESTIONS: realtext and delex draw their seen
+# The wordings a recipe may ask beside those (worldgen's --what-weight,
+# --question-weight and --noun-weight). Apart from QUESTIONS: realtext and delex draw their seen
 # questions there, and must not write a wording the loop was not trained on.
 MORE_QUESTIONS: dict[str, list[str]] = _SEEN["more_questions"]
 # Every wording a seen question may take: what a rule must recognise.

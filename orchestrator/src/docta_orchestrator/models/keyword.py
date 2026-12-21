@@ -36,12 +36,21 @@ def capitalised_words(text: str) -> list[str]:
 # The question's own asking word is its first one: a later "which" or
 # "where" belongs to a chain's link ("the guild to which X belongs").
 _ASKING = re.compile(r"\b(which|what|who|where|how)\b(?: (is the (?:home|headquarters) city|\w+))?")
+# A lead and the noun of what is asked (worldgen's noun_questions): the noun
+# tells the kind, whatever asking word the lead or a chain's link holds.
+_NOUN = re.compile(
+    r"\b(?:which is|you know|we need|we want|find me|get me)"
+    r" the (guild|home city|headquarters city)?"
+)
 
 
 def asked_kind(question: str) -> str:
     """A name after "who", "where", "which" (but "which year") and "what
     city", "what guild", "what is the home (or headquarters) city"; a number
-    otherwise."""
+    otherwise. After a lead of the noun questions, a name for the guild and
+    the two cities, a number for any other noun."""
+    if noun := _NOUN.search(question.lower()):
+        return "name" if noun.group(1) else "number"
     found = _ASKING.search(question.lower())
     if not found:
         return "number"

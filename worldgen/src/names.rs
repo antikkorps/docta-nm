@@ -244,12 +244,22 @@ mod tests {
     fn no_name_spells_a_word_of_an_added_question_when_they_are_asked() {
         let forms = crate::model::Pred::ALL.into_iter().flat_map(|p| {
             let more = crate::more_questions::forms(p).iter().copied();
+            let nouns = crate::noun_questions::forms(p);
             more.chain(crate::what_names::form(p))
+                .map(str::to_string)
+                .chain(nouns)
         });
-        let on = crate::more_questions::WORDS;
+        let on: Vec<&str> = crate::more_questions::WORDS
+            .into_iter()
+            .chain(crate::noun_questions::WORDS)
+            .collect();
         for w in forms
-            .flat_map(|t| t.split(|c: char| !c.is_ascii_alphabetic()))
-            .map(str::to_ascii_lowercase)
+            .flat_map(|t| {
+                t.split(|c: char| !c.is_ascii_alphabetic())
+                    .map(str::to_string)
+                    .collect::<Vec<_>>()
+            })
+            .map(|w| w.to_ascii_lowercase())
             .filter(|w| (4..=12).contains(&w.len()))
         {
             let excluded = !is_allowed(&w) || on.contains(&w.as_str());

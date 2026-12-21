@@ -31,6 +31,8 @@ pub struct Ground<'a> {
     pub what_weight: f64,
     /// The share of added wordings (crate::more_questions), for the same.
     pub question_weight: f64,
+    /// The share of noun forms (crate::noun_questions), for the same.
+    pub noun_weight: f64,
 }
 
 /// Sets a trap on at most `round(ratio × eligible)` questions, eligible being
@@ -96,6 +98,7 @@ fn swap_slot<R: Rng>(
         wording: ground.writing.wording,
         what_weight: ground.what_weight,
         question_weight: ground.question_weight,
+        noun_weight: ground.noun_weight,
         // A trap gives back a one-hop question, never a comparison.
         comparison_weight: 0.0,
     };

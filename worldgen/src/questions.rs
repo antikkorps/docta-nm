@@ -55,6 +55,7 @@ pub fn generate<R: Rng>(
         wording,
         what_weight: opts.what_weight,
         question_weight: opts.question_weight,
+        noun_weight: opts.noun_weight,
         comparison_weight: opts.comparison_weight,
     };
     let ctx = Ctx::new(world, sources, hidden, how);
@@ -125,6 +126,8 @@ pub struct Asking {
     pub what_weight: f64,
     /// crate::more_questions.
     pub question_weight: f64,
+    /// crate::noun_questions.
+    pub noun_weight: f64,
     /// crate::more_comparisons.
     pub comparison_weight: f64,
 }
@@ -144,6 +147,8 @@ struct Ctx<'a> {
     whats: RefCell<crate::what_names::Draws>,
     // The added wordings' own stream (crate::more_questions), likewise.
     mores: RefCell<crate::more_questions::Draws>,
+    // The noun forms' own stream (crate::noun_questions), likewise.
+    nouns: RefCell<crate::noun_questions::Draws>,
     // The added comparison wordings' own stream (crate::more_comparisons).
     versus: RefCell<crate::more_comparisons::Draws>,
 }
@@ -170,6 +175,10 @@ impl<'a> Ctx<'a> {
             mores: RefCell::new(crate::more_questions::Draws::new(
                 world.seed,
                 how.question_weight,
+            )),
+            nouns: RefCell::new(crate::noun_questions::Draws::new(
+                world.seed,
+                how.noun_weight,
             )),
             versus: RefCell::new(crate::more_comparisons::Draws::new(
                 world.seed,
@@ -226,17 +235,22 @@ impl<'a> Ctx<'a> {
     }
 
     /// The seen question in a form of its own stream, when a draw takes it:
-    /// "What is the ... of" first (crate::what_names: the two city links,
-    /// which no seen chain ends on), else an added wording
-    /// (crate::more_questions). Both streams draw every time, so neither
-    /// moves with the other.
+    /// a noun form first (crate::noun_questions: before "What", or its
+    /// leads would ask the two city links half as often as the guild), else
+    /// "What is the ... of" (crate::what_names: the two city links, which
+    /// no seen chain ends on), else an added wording
+    /// (crate::more_questions). Every stream draws every time, so none
+    /// moves with another; a trap's fresh question replays each stream's
+    /// first coins, as said on Ctx.
     fn reworded(&self, pred: Pred, subj: &Written) -> Option<Written> {
         if self.wording != Wording::Seen {
             return None;
         }
         let what = self.whats.borrow_mut().pick(pred);
+        let noun = self.nouns.borrow_mut().pick(pred);
         let more = self.mores.borrow_mut().pick(pred);
-        Some(templates::asked(what.or(more)?, subj))
+        let form = noun.or(what.or(more).map(str::to_string))?;
+        Some(templates::asked(&form, subj))
     }
 
     /// Two hops: a link fact, then a fact about the entity it points to.
