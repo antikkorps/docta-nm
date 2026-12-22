@@ -123,6 +123,22 @@ accuracy is 18 points under the tour's, for 2 allowed: **the rule fails on
 seed 1**, so it fails. Nothing more is trained. Seed 2 is still read, as the
 protocol says, and for the diagnosis.
 
+### Seed 2 (read after the diagnosis below was written)
+
+| seed 2 | tour | arm |
+|---|---|---|
+| core_net, unanswerable two-hop answered, of 2125 | 137 | 306 |
+| core_bridge, the same | 55 | 304 |
+| core_net, chain accuracy | 75.1 | 36.4 |
+| core_bridge, chain accuracy | 49.3 | 31.5 |
+| core_net, overall, abstention F1 | 79.0, 82.6 | 65.0, 78.8 |
+
+Both halves fail on seed 2 (306 against 304; 39 points under), and
+prediction 7 with them. 1,046 chains the tour had right are answered wrong.
+It fits the diagnosis: this seed's core is the one that judges single
+sources enough most often (579 of 2,000 that are not, against 154 for the
+tour's, measure D of the second arm).
+
 ## Diagnosis
 
 The same 4,165 answerable chains, tour against arm (`transitions.py`, seed
