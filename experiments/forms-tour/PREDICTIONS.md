@@ -183,3 +183,48 @@ reading lets through answers no source supports. It is treated next, with
 a diagnosis on these traces before any change. The second judgment
 (054bacc, measured on these cores in `experiments/subject-net`) can only
 add acceptances; its rule caps what it may add here.
+
+### Diagnosis of prediction 8 (same day)
+
+On the traces, ground truth only labelling the rows.
+
+What is stated. Of the unanswerable two-hop questions core_net answers
+after a warning on `val`, the answer is a fact of the bridge it pointed, and
+that bridge is the true one: 258 of 272 on seed 1, 110 of 124 on seed 2, 33
+of 43 on seed 4. The core finds the right entity and states another of its
+numbers: the population is asked and no source gives it, the founding year
+is stated (113 times on seed 1); the founding year is asked, the number of
+members is stated (71 times on seed 2). Which pair is confused changes with
+the seed.
+
+Where it was strict before. Unanswerable questions answered, medians, the
+what-names cores (second measure) → this tour:
+
+| | one hop | two hops |
+|---|---|---|
+| `val` core_bridge | 1.5 → 2.3 | 1.9 → 4.5 |
+| `val` core_net | 1.5 → 2.4 | 1.4 → 9.6 |
+| `test` core_bridge | 5.1 → 6.6 | 8.3 → 7.8 |
+| `test` core_net | 5.1 → 6.7 | 4.9 → 7.4 |
+
+One hop hardly moves; the rise is in the net's second reading.
+
+Which core. `narrow.py`, on 400 warned questions of each kind (`val` seed 1,
+this tour's traces), gives the same excerpts to the two Evaluate cores of
+seed 1: the sentences naming the bridge, its link included, what the loop
+hands the core after a second reading.
+
+| Evaluate core | answerable: enough | no source answers: enough |
+|---|---|---|
+| the what-names tour's | 203 | 1 |
+| this tour's | 314 | 130 |
+
+This tour's Evaluate core accepts far more of these narrow readings, the
+right ones and the unsupported ones alike. Neither core was ever trained on
+such excerpts: a bridge's sentences and its link, with no other source
+around. The what-names cores happened to be strict there; these are not.
+
+What it calls for: Evaluate examples of that shape in its training data,
+of both labels (the bridge's sentences state the asked fact, or state its
+other facts only), measured off the loop with `narrow.py` before a tour.
+The loop's rule on unanswerable two-hop questions is then read again.
