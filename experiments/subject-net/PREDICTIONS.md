@@ -302,3 +302,39 @@ that reproduces it; on this sample the numbers do not move (the same 32
 chains recovered, all right; the one unanswerable chain newly answered is
 not that defect's). No five-seed measure of its own yet: it is run on the
 forms tour's cores once the tour is read, core_net with and without it.
+
+### The five-seed measure, written before it runs
+
+Written 2026-12-22, before any loop of the forms tour was read.
+
+The measure. The forms tour (`runs/forms-1`, `dev` at ce5feaf) gives core_net
+without the second judgment. The loop is run again on the same cores and the
+same data with `dev` at 054bacc, five seeds, `val` and `test`: core_net with
+it. Nothing is trained.
+
+Control before reading. core_read and core_bridge do not change between the
+two commits: their predictions must be the same, question for question, in
+both runs. If they differ, the comparison is not read until the difference
+is explained.
+
+Rule. The second judgment stays if, medians over five seeds, on `val` and on
+`test` alike:
+
+- core_net's chain accuracy is up by at least 1 point;
+- unanswerable two-hop questions answered are not up by more than 0.5 point;
+- core_net's overall accuracy is not down, and its abstention F1 is not more
+  than 0.5 point under.
+
+If it fails on either split, core_net goes back to the tour's behaviour.
+
+Predictions (odds), medians over five seeds, with against without:
+
+- S1. `val` chain accuracy up by 2 points or more. 70 %
+- S2. `test` chain accuracy up by 1.5 points or more. 60 %
+- S3. Unanswerable two-hop questions answered up by no more than 0.3 point
+  on both splits. 75 %
+- S4. The rule holds. 70 %
+
+`ood` after it. The single reading of `ood` written in the forms tour's
+protocol uses the code this rule keeps: 054bacc if the rule holds, ce5feaf
+if it does not. Its predictions O1 to O4 stay as written, with no new odds.
