@@ -338,3 +338,48 @@ Predictions (odds), medians over five seeds, with against without:
 `ood` after it. The single reading of `ood` written in the forms tour's
 protocol uses the code this rule keeps: 054bacc if the rule holds, ce5feaf
 if it does not. Its predictions O1 to O4 stay as written, with no new odds.
+
+### Reading of the five-seed measure (2026-12-22)
+
+Run at 054bacc on the forms tour's cores and data: `test` on the Ryzen,
+`val` seeds 1 to 3 on the Mac and 4, 5 on the Ryzen. Read with
+`compare.py`, written and calibrated before the runs ended.
+
+Control. core_read and core_bridge answer every question as in the tour, on
+the ten runs and on both machines: 0 of 19,026 `val` questions and 0 of
+17,307 `test` questions differ, for each seed and each model.
+
+core_net, without → with the second judgment, seeds 1 to 5, then the
+medians:
+
+| | `val` | `test` |
+|---|---|---|
+| chain | 77.4 → 78.1, 75.1 → 77.2, 77.6 → 80.0, 71.9 → 73.7, 80.4 → 81.2: 77.4 → 78.1 | 76.9 → 78.4, 69.6 → 71.3, 76.1 → 77.1, 69.6 → 73.6, 77.9 → 79.2: 76.1 → 77.1 |
+| overall | 81.0 → 81.2 | 80.7 → 81.0 |
+| abstention F1 | 84.8 → 85.2 | 83.9 → 84.1 |
+| unanswerable two-hop answered, % | 16.8 → 17.2, 6.4 → 7.6, 9.6 → 10.3, 4.8 → 5.1, 11.3 → 11.6: 9.6 → 10.3 | 7.4 → 7.7, 11.6 → 15.5, 4.9 → 5.2, 3.5 → 3.9, 10.5 → 11.3: 7.4 → 7.7 |
+
+**The rule fails on `val`.** Between the two medians, chain accuracy is up
+by 0.7 point where 1 was asked, and unanswerable two-hop questions answered
+are up by 0.7 point where 0.5 at most was allowed. On `test` it holds (+1.0
+and +0.3). Overall accuracy and abstention F1 are up on both.
+
+The rule's wording left two readings, and they disagree: the difference
+between the medians (above), or the median of the five per-seed differences
+(`val` chain +1.8, unanswerable +0.4: it would hold). The first is the one
+the script was written with before the results, and the one every tour is
+read by; Franck decided for it on 2026-12-22. A rule written from now on
+says which of the two it means.
+
+So core_net goes back to the tour's behaviour: the second judgment leaves
+`dev`. The gain on chains is real on every seed (+0.7 to +4.0) and small;
+it is paid in answers no source supports, the weakness the forms tour's
+reading found in this same judgment. Once the Evaluate core is trained on
+what the net hands it (`experiments/narrow-judged`), the second judgment
+may be measured again, with that core and a protocol of its own.
+
+Predictions: S1 missed (+0.7 on `val`, 2 predicted). S2 missed (+1.0 on
+`test`, 1.5 predicted). S3 missed (+0.7 on `val`, 0.3 allowed). S4 missed.
+Four of four, given 60 to 75 %: the calibration on 2,500 questions of one
+seed (chains +2.7 points, unanswerable +0.2) did not carry to five seeds
+and other cores. The `ood` reading uses ce5feaf.
