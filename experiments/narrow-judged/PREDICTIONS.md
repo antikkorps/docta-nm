@@ -13,13 +13,20 @@ example has that shape.
 
 ## The arm
 
-`docta_train.narrow_examples` (branch `narrow-judged`) builds, from each
+`docta_train.narrow_examples` (branch `narrow-judged`, 54e5e52) builds, from each
 Evaluate example of a chain whose link was read and tied by code, what the
 loop would hand the core there (the net's own `views`), labelled enough only
 when the link and the sentence stating the answer are both in it. On the
 tour's data: 64,259 examples on `train` (37,559 enough; 13,614 not enough on
 a chain that has an answer; 13,086 on a chain no source answers), 9,450 on
 `val`.
+
+Balanced apart. Training balances labels within each question shape and
+round. Narrow examples are a round of their own (found on a smoke run:
+mixed into the first round they changed which ordinary examples were
+drawn). Checked on the arm's data, seed 1: the 142,374 ordinary examples
+drawn are the tour's, to the example, and 41,574 narrow ones are added,
+half of each label.
 
 Training: the tour's Evaluate data (`runs/forms-1/data/pairs/train.jsonl`)
 with the narrow `train` examples appended; `val` as the tour's, so the
