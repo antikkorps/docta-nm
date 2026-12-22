@@ -169,3 +169,76 @@ Predictions (odds):
 If 2 holds, the per-source view is the first thing a retrain must cover
 (single sources of a chain, judged not enough). If 3 holds, the abstentions
 are diagnosed next on these traces, where Confront no longer hides them.
+
+## Second arm: single sources judged too
+
+Written before it trains. The split of measure C by population (seed 1,
+two-hop validation examples, 300 per cell) shows the first arm's core is
+stricter everywhere, not only on the narrow view: readings labelled enough
+are accepted 85 % of the time against 98 %, those labelled not enough 45 %
+against 60 %. Two causes, then: Confront's single sources, and a lower
+recall on whole readings. This arm treats the first, alone.
+
+**Data.** The first arm's, plus two kinds of example from the same train
+readings (`docta_train.single_examples`, commit 839f85d of `narrow-judged`):
+
+- each source read that carries a hop of a two-hop question (one the
+  chain stands on, or one about its bridge), alone: enough only when it is
+  the one source stating both hops (133,840 not enough, 1,053 enough:
+  balanced, 2,088 are drawn);
+- since those are a handful, the same judgment at scale: for an answerable
+  chain read with its two sources and another, the two joined as one source
+  (enough), and each joined with another one (not enough), each in a drawn
+  order (25,579 and 51,158; 51,158 are drawn, 54 and 56 words at the
+  median). The other source is a hard one when one was read: beside the
+  link, a source stating the asked kind of fact of someone else; beside the
+  fact, a source naming the subject (the subject is named in 98 % of the
+  drawn "not enough", 100 % of the "enough").
+
+Each kind is balanced as a round of its own; the 169,962 examples the first
+arm drew are drawn unchanged (checked). 223,208 examples in all. Same fit
+as the tour, seeds 1 and 2.
+
+**Measures**, on validation examples built the same way, 2,000 per label
+at most. References: tour's core, then first arm's, seed 1 and seed 2.
+
+| | seed 1 | seed 2 |
+|---|---|---|
+| D, single source, not enough, accepted of 2000 | 273, 304 | 154, 579 |
+| D, single source, enough, accepted of 150 | 141, 139 | 132, 150 |
+| E, joined, not enough, accepted of 2000 | 875, 881 | 700, 1378 |
+| E, joined, enough, accepted of 2000 | 1880, 1902 | 1680, 1989 |
+
+A, B and C as for the first arm.
+
+**Rule.** The arm goes on to the loop if, on both seeds: D not enough is
+accepted 100 times at most and D enough 120 times at least; A, no source
+answers, 20 of 400 at most; C not more than 1 point under the tour's
+reference. In the loop (`val`, code ce5feaf, the tour's Read cores), the
+rule is the first arm's: core_net answers no more unanswerable two-hop
+questions than core_bridge in the same run, and its chain accuracy is not
+more than 2 points under the tour's (77.4 and 75.1).
+
+**Predictions (odds)**
+
+1. D, not enough: 100 at most on both seeds. 70 %
+2. D, enough: 120 at least on both seeds. 65 %
+3. E, not enough: under 300 on both seeds. 60 %
+4. A, no source answers: 20 at most on both seeds. 65 %
+5. C within 1 point of the tour's reference on both seeds. 75 %
+6. In the loop, seed 1: core_net's chain accuracy at 68 or more (the wrong
+   answers Confront made come back). 55 %
+7. In the loop, seed 1: chain accuracy within 2 points of 77.4. 15 %: the
+   recall on whole readings is not treated here.
+8. In the loop, seed 1: core_net answers no more unanswerable two-hop
+   questions than core_bridge. 60 %
+
+An independent review of the first version of these examples (commit
+b0fc159) found no wrong label and two weaknesses in what was drawn: single
+sources about neither hop filled the draw, and the other source of a joined
+"no" was seldom a hard one. Both were corrected before training (the fit
+started on the first version was stopped after minutes and its output
+deleted); the numbers above are the corrected data's.
+
+If 6 holds and 7 fails, the next arm treats the recall on whole readings;
+its cause is diagnosed first on the traces of the check without Confront.
