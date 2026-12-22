@@ -22,6 +22,8 @@ NAME = re.compile(r"\b[A-Z][a-z]+\b")
 NUMBER = re.compile(r"\d+")
 CF_ROUND = re.compile(r"#cf([12])$")  # see docta_train.counterfactual
 NARROW = "#narrow"  # see docta_train.narrow_examples
+SINGLE = "#single"  # see docta_train.single_examples
+JOINED = "#joined"  # see docta_train.single_examples
 
 
 def shape(question: str) -> str:
@@ -85,12 +87,17 @@ def rounds(examples: Sequence[Example]) -> list[int]:
     A counterfactual copy says its source's round in its id (`q7#cf2`):
     balanced with its own round, its excerpt count tells nothing. A narrow
     example (`q7#narrow`) is a round of its own, 3: cut to a bridge's
-    sentences, it is balanced apart and leaves the other draws as they were."""
+    sentences, it is balanced apart and leaves the other draws as they were.
+    A single-source example (`q7#single`) is another, 4, for the same reason,
+    and one joining two sources (`q7#joined`), 5: twice as long as a source."""
     seen: set[tuple[str, str]] = set()
     out = []
     for e in examples:
         if e.question_id.endswith(NARROW):
             out.append(3)
+            continue
+        if e.question_id.endswith((SINGLE, JOINED)):
+            out.append(4 if e.question_id.endswith(SINGLE) else 5)
             continue
         copied = CF_ROUND.search(e.question_id)
         if copied:
