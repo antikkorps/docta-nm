@@ -87,3 +87,85 @@ still accepted) before any other training.
 6. The first part of the rule holds. 50 %
 7. In the loop, if run: core_net answers no more unanswerable two-hop
    questions than core_bridge on both seeds. 60 %
+
+## Reading of the first part (2026-12-22)
+
+Arm trained at commit 2454940 of `narrow-judged`, 169,962 train examples.
+Reference, then arm.
+
+| | seed 1 | seed 2 |
+|---|---|---|
+| A, no source answers, accepted of 400 | 130 → 6 | 73 → 11 |
+| A, answerable, accepted of 400 | 314 → 340 | 262 → 393 |
+| B, label not enough, accepted | 714 → 13 | 235 → 33 |
+| B, label enough, accepted | 1693 → 1927 | 1278 → 1996 |
+| C | 86.4 → 88.8 | 85.9 → 87.3 |
+
+The first part of the rule holds on both seeds. Predictions 1 to 6 held.
+
+## Reading of the loop, seed 1 (2026-12-22)
+
+`val`, code ce5feaf (the second judgment's rule failed: `dev` went back to
+the tour's code), the tour's Read core, the arm's Evaluate core. Tour, then
+arm, read with `forms-tour/blocks.py` and the scores.
+
+| seed 1 | tour | arm |
+|---|---|---|
+| core_net, unanswerable two-hop answered, of 2125 | 356 | 124 |
+| core_bridge, the same | 139 | 144 |
+| core_net, chain accuracy | 77.4 | 59.4 |
+| core_bridge, chain accuracy | 48.1 | 37.9 |
+| core_net, overall, abstention F1 | 81.0, 83.4 | 75.3, 83.3 |
+
+core_net answers fewer unanswerable two-hop questions than core_bridge
+(124 against 144): that half holds on this seed, as prediction 7 says. Chain
+accuracy is 18 points under the tour's, for 2 allowed: **the rule fails on
+seed 1**, so it fails. Nothing more is trained. Seed 2 is still read, as the
+protocol says, and for the diagnosis.
+
+## Diagnosis
+
+The same 4,165 answerable chains, tour against arm (`transitions.py`, seed
+1, core_net): 2,190 right in both; 575 right then abstained; 460 right then
+wrong; 286 gained.
+
+The wrong answers come from Confront, not from the net. The loop runs with
+`--confront read`: unless `split_chain` knows the chain's wording, the
+Evaluate core judges each source alone, and two sources judged enough with
+two values make a dispute that Confront weighs. The answer is then the
+weighed claim: the net is never asked, and the trace holds no warning where
+the tour's held one on the same reading. On `val`, `split_chain` knows none
+of 600 two-hop questions (its known limit). Replayed on what the tour's loop
+read first (`disputed.py`, seed 1, 600 questions): the tour's core judges
+248 single sources enough on 415 answerable chains and sees a dispute on 22
+(5 %); the arm's core judges 394 enough and sees a dispute on 100 (24 %); on
+185 unanswerable ones, 4 against 28. The arm's examples taught the core to
+accept a short view that states a value; measure C never shows it a source
+alone on a chain.
+
+Not explained yet: 200 chains the tour's core judged enough at once and the
+arm's core never does, though core_bridge's verdicts are more often enough
+with the arm's core in every cell (one or two sources, second source read at
+once or not).
+
+## Check: the loop without Confront
+
+Written before it runs. One run each, `val`, seed 1, code ce5feaf, the
+tour's Read core, no `--confront`: the tour's Evaluate core, then the arm's.
+A measure for the diagnosis, not a recipe: it says how much of the loss is
+Confront's per-source judgment, so what a retrain must teach.
+
+Predictions (odds):
+
+1. Tour's core, core_net chain accuracy within 2 points of 77.4 (Confront
+   weighs little there). 75 %
+2. Arm's core, core_net chain accuracy at 68 or more (the 460 wrong answers
+   come back, about 11 points). 60 %
+3. Arm's core, core_net chain accuracy still more than 2 points under the
+   tour's core in the same setting (the abstentions are another cause). 75 %
+4. Arm's core, core_net answers no more unanswerable two-hop questions than
+   core_bridge. 65 %
+
+If 2 holds, the per-source view is the first thing a retrain must cover
+(single sources of a chain, judged not enough). If 3 holds, the abstentions
+are diagnosed next on these traces, where Confront no longer hides them.
