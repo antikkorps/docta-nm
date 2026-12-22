@@ -103,3 +103,83 @@ Predictions (odds), medians over five seeds:
 - O2. `ood` chain accuracy, core_net ≥ 30. 45 %
 - O3. `ood` abstention F1, core_net not under core_bridge. 75 %
 - O4. `ood` overall accuracy, core_net above core_read. 65 %
+
+## Reading (2026-12-22)
+
+The tour ended 2026-12-22 14:02, nothing failed, nothing skipped. Medians
+over five seeds, the range in brackets.
+
+| | chain | retrieve | overall | abstention F1 |
+|---|---|---|---|---|
+| `val` core_read | 25.2 (24.7–27.8) | 87.9 (82.4–90.5) | 65.8 (63.5–66.2) | 80.1 (77.6–80.6) |
+| `val` core_bridge | 49.3 (48.1–51.5) | 84.9 (79.5–87.1) | 72.3 (70.5–73.2) | 79.5 (77.7–79.8) |
+| `val` core_net | 77.4 (71.9–80.4) | 85.1 (79.5–87.1) | 81.0 (79.0–82.5) | 84.8 (82.6–85.5) |
+| `test` core_read | 76.6 (67.0–79.2) | 87.1 (82.4–88.9) | 80.7 (76.0–82.3) | 84.1 (81.8–84.9) |
+| `test` core_bridge | 52.8 (49.6–53.9) | 84.1 (79.8–86.1) | 72.9 (68.8–73.4) | 78.9 (78.0–79.2) |
+| `test` core_net | 76.1 (69.6–77.9) | 84.1 (79.8–86.1) | 80.7 (75.4–81.0) | 83.9 (81.8–84.1) |
+
+**The rule holds.** core_net, `val`: overall 81.0 against a floor of 76.3,
+abstention F1 84.8 against 82.7. `test`: 80.7 against 78.3, 83.9 against
+81.9. The recipe stays the loop of record. On `test`, core_net now equals
+core_read overall (80.7 both) without reading a link wording; it was 2.3
+points under on the what-names cores.
+
+Predictions:
+
+1. Held: `val` chain, core_net 77.4.
+2. Held: 77.4 against 49.3 for core_bridge.
+3. Held, barely: 5.8 % (see below).
+4. Held: 84.8.
+5. Held: 85.1.
+6. Held: 76.1.
+7. Held: 80.7.
+8. **Missed**, and by the wrong sign on `val`: core_net answers more
+   unanswerable two-hop questions than core_bridge on five seeds of five
+   (see below). On `test`, fewer on three seeds of five.
+9. Held.
+
+### The answerable chains that end as not found
+
+Counted from the traces by `blocks.py` (ground truth only labels the rows).
+Calibrated first on the traces the 9.3 % came from (the what-names cores,
+`val` seed 1): it gives the same 389 chains.
+
+core_net, share of the answerable chains, seeds 1 to 5, then the median:
+
+| | `val` | `test` |
+|---|---|---|
+| dug, never enough | 2.5, 9.9, 6.2, 5.4, 5.8: **5.8** | 4.4, 6.6, 6.3, 11.4, 4.7: 6.3 |
+| no name searched | 7.4, 7.5, 6.4, 8.3, 5.5: 7.4 | 3.3, 4.5, 3.5, 3.7, 3.0: 3.5 |
+| dug, a warning, not found | 5.5, 5.6, 4.7, 9.4, 3.2: 5.5 | 7.8, 9.3, 8.5, 11.4, 5.8: 8.5 |
+
+The block that decides the next step is under 6 % on `val`, so the rule
+written above sends the next step away from vocabulary for the Evaluate
+core. It is read with two cautions: the margin is 0.2 point, and the
+reference was one seed where this tour shows the block moving from 2.5 to
+9.9 between seeds. What can be said: more question forms did give the
+Evaluate core link wordings it lacked (the same seed 1 went from 9.3 to
+2.5), not evenly across seeds. The three blocks are now of the same size;
+none holds most of what is left.
+
+### Unanswerable two-hop questions answered
+
+Of 2,125 on `val` and 1,931 on `test`, seeds 1 to 5, then the median:
+
+| | `val` | `test` |
+|---|---|---|
+| core_bridge | 139, 55, 95, 91, 105: 95 (4.5 %) | 174, 149, 150, 107, 164: 150 (7.8 %) |
+| core_net | 356, 137, 204, 103, 240: 204 (9.6 %) | 143, 224, 94, 68, 203: 143 (7.4 %) |
+
+Split by the path that answered: without a warning, core_net answers fewer
+than core_bridge on every seed and both splits (`val` seed 1: 84 against
+139). What it adds comes after a warning: the net warns, the core reads
+again about the bridge, and the Evaluate core accepts that second reading
+(`val` seed 1: 272 of the 356). The net's abstention F1 is 5 points over
+core_bridge's all the same, because it is the answerable chains no longer
+refused that lift it, not better abstention on these questions.
+
+This is a weakness of the loop of record: the judgment of the second
+reading lets through answers no source supports. It is treated next, with
+a diagnosis on these traces before any change. The second judgment
+(054bacc, measured on these cores in `experiments/subject-net`) can only
+add acceptances; its rule caps what it may add here.
