@@ -26,6 +26,7 @@ from docta_orchestrator.search import Hit
 
 from docta_train.chain_truth import Bridge, Key, chain_bridges
 from docta_train.evaluate_data import Example, read_examples, write_examples
+from docta_train.shortcut import NARROW
 
 
 def enough(question: dict, judged: tuple[Hit, ...]) -> bool:
@@ -65,9 +66,8 @@ def narrow_examples(
             continue
         seen.add((key, judged))
         label = enough(questions[key], judged)
-        yield dataclasses.replace(
-            e, question_id=f"{e.question_id}#narrow", excerpts=judged, label=label
-        )
+        qid = f"{e.question_id}{NARROW}"
+        yield dataclasses.replace(e, question_id=qid, excerpts=judged, label=label)
 
 
 def main(argv: list[str]) -> int:

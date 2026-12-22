@@ -114,3 +114,23 @@ def test_counterfactual_copies_are_left_alone():
     # A copy's text was edited: ground truth no longer says what it holds.
     copy = Example("w1", "q1#cf0", "train", CHAIN, (LINK, FACT, OTHER), False)
     assert list(narrow_examples([copy], {("w1", "q1"): question()}, BRIDGES)) == []
+
+
+def test_narrow_examples_are_balanced_apart_and_leave_the_other_draws_alone():
+    # Mixed into a round, they would change which ordinary examples are
+    # drawn, and their short excerpts would tell the label.
+    from docta_train.shortcut import balance, rounds
+
+    ordinary = [Example("w1", f"q{i}", "train", CHAIN, (LINK, FACT), i % 3 == 0) for i in range(30)]
+    narrow = [Example("w1", f"q{i}#narrow", "train", CHAIN, (FACT,), i % 2 == 0) for i in range(10)]
+    assert set(rounds(ordinary + narrow)[30:]) == {3}
+    kept = balance(ordinary + narrow, seed=0)
+    assert [e for e in kept if "#" not in e.question_id] == balance(ordinary, seed=0)
+    labels = [e.label for e in kept if e.question_id.endswith("#narrow")]
+    assert labels.count(True) == labels.count(False) == 5
+
+
+def test_a_narrow_example_built_here_is_one_balancing_knows():
+    from docta_train.shortcut import rounds
+
+    assert rounds(narrowed([LINK, FACT, OTHER])) == [3]
