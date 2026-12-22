@@ -9,6 +9,10 @@ loop would hand the core there, enough only when the link and the sentence
 stating the answer are both in it. Ground truth labels, and picks the
 bridge; the core's input is text the search returned, cut by code.
 
+Only the narrow examples are written. They go after every other step that
+reads Evaluate examples by question id (counterfactual pairs, Read's data):
+appended to what the fit reads, and nowhere else.
+
 `python -m docta_train.narrow_examples data/train.jsonl data/evaluate/train.jsonl --out OUT`
 """
 
@@ -21,6 +25,7 @@ from pathlib import Path
 
 from docta_orchestrator.jsonl import read_records
 from docta_orchestrator.models.dig import links
+from docta_orchestrator.models.keyword import capitalised_words
 from docta_orchestrator.models.net import pronoun_links, views
 from docta_orchestrator.search import Hit
 
@@ -30,14 +35,16 @@ from docta_train.shortcut import NARROW
 
 
 def enough(question: dict, judged: tuple[Hit, ...]) -> bool:
-    """The link's source and the answer's are both there, and the answer is
-    still said once the sources are cut to the bridge's sentences."""
+    """Both hops are still said once the sources are cut to the bridge's
+    sentences: the link's source still names the subject, and the answer's
+    own source still holds the answer. Said elsewhere, neither counts."""
     if not question["answerable"]:
         return False
-    read = {h.source_id for h in judged}
+    link, fact = question["required_sources"][0], question["required_sources"][-1]
+    subject = set(capitalised_words(question["text"]))
     said = rf"\b{re.escape(str(question['answer']))}\b"
-    whole = set(question["required_sources"]) <= read
-    return whole and any(re.search(said, h.body) for h in judged)
+    linked = any(h.source_id == link and subject & set(capitalised_words(h.body)) for h in judged)
+    return linked and any(h.source_id == fact and re.search(said, h.body) for h in judged)
 
 
 def tied(question: str, read: tuple[Hit, ...]) -> set[str]:
@@ -61,8 +68,11 @@ def narrow_examples(
             continue
         if name not in tied(e.question, e.excerpts):
             continue  # the loop never judges a bridge its code cannot tie
-        judged = tuple(views(e.question, list(e.excerpts), name)[0])
-        if not judged or judged == e.excerpts or (key, judged) in seen:
+        about, _, beyond = views(e.question, list(e.excerpts), name)
+        judged = tuple(about)
+        # Nothing read about the bridge beyond its link: the loop searches
+        # it instead of judging, and a link alone would always be a "no".
+        if not beyond or judged == e.excerpts or (key, judged) in seen:
             continue
         seen.add((key, judged))
         label = enough(questions[key], judged)
@@ -76,6 +86,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("examples", type=Path, help="its Evaluate examples")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.out.resolve() == args.examples.resolve():
+        print(f"error: {args.examples} would be overwritten by --out", file=sys.stderr)
+        return 2
     records = [r for _, r in read_records(args.worlds)]
     questions = {(r["world_id"], r["question_id"]): r for r in records if r["type"] == "question"}
     found = narrow_examples(read_examples(args.examples), questions, chain_bridges(records))

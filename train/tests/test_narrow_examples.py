@@ -81,10 +81,56 @@ def test_a_chain_no_source_answers_is_never_enough_whatever_the_text_holds():
 def test_no_example_for_a_bridge_code_does_not_tie_to_the_subject():
     # The loop only judges a bridge a sentence about the subject brings in.
     # Here the pronoun sentence follows one about someone else: cut to the
-    # bridge's sentences, the link would be a "her" no one can resolve.
+    # bridge's sentences, the link would be a "his" no one can resolve.
     untied = "Orlan Teste is a mason. Kel is a smith. Varnelle is his home."
     link = Hit("s2", "Notes", untied, 0.7)
     assert narrowed([link, FACT, OTHER]) == []
+
+
+def test_no_example_when_nothing_is_said_of_the_bridge_beyond_its_link():
+    # The loop judges a bridge only once something is read about it: a link
+    # alone, always "not enough", would let the excerpt count tell the label.
+    far = Hit("s9", "Atlas", "Dorn is far. Brask is near.", 0.5)
+    assert narrowed([LINK, far], label=False) == []
+
+
+def test_the_link_must_still_be_said_in_what_is_kept():
+    # Another sentence ties the bridge to the subject, so the pronoun link's
+    # own run is not kept: "Varnelle is his home." alone links no one.
+    link = Hit("s2", "Notes", "Orlan Teste is a mason. Varnelle is his home. Brask is far.", 0.7)
+    aside = Hit("s5", "Letters", "Varnelle bores Orlan Teste. Dorn is far.", 0.6)
+    [e] = narrowed([link, FACT, aside])
+    assert Hit("s2", "Notes", "Varnelle is his home.", 0.7) in e.excerpts
+    assert e.label is False
+
+
+def test_the_answer_said_by_another_source_does_not_stand_for_its_sentence():
+    # The sentence stating the ruler names him and not the city, so it is
+    # cut; the ruler named elsewhere about the city is not the asked fact.
+    asked = "Who rules the city where Orlan Teste lives?"
+    fact = Hit("s1", "Chronicle", "Varnelle is old. Its ruler is Kel Dorn.", 0.9)
+    aside = Hit("s3", "Ledger", "Kel Dorn once left Varnelle. Brask is far.", 0.8)
+    [e] = narrowed([LINK, fact, aside], question(answer="Kel Dorn", text=asked))
+    assert e.label is False
+
+
+def test_two_questions_may_share_a_narrow_reading():
+    q2 = dict(question(), question_id="q2")
+    read = [Example("w1", qid, "train", CHAIN, (LINK, FACT, OTHER), True) for qid in ("q1", "q2")]
+    questions = {("w1", "q1"): question(), ("w1", "q2"): q2}
+    bridges = {**BRIDGES, ("w1", "q2"): ("Varnelle", "s2")}
+    found = narrow_examples(read, questions, bridges)
+    assert [e.question_id for e in found] == ["q1#narrow", "q2#narrow"]
+
+
+def test_the_cli_refuses_to_write_over_the_examples_it_reads(tmp_path, capsys):
+    from docta_train.narrow_examples import main
+
+    path = tmp_path / "train.jsonl"
+    path.write_text("kept\n")
+    assert main([str(tmp_path / "worlds.jsonl"), str(path), "--out", str(path)]) == 2
+    assert path.read_text() == "kept\n"
+    assert "would be overwritten" in capsys.readouterr().err
 
 
 def test_no_example_when_the_link_was_not_read():
