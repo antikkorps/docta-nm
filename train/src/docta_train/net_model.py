@@ -17,7 +17,7 @@ the bridge to the subject as one naming both does.
 from dataclasses import replace
 
 from docta_orchestrator.models.keyword import Found, capitalised_words, compared
-from docta_orchestrator.models.net import holds, naming, pronoun_links
+from docta_orchestrator.models.net import holds, naming, pronoun_links, views
 from docta_orchestrator.search import Hit
 from docta_orchestrator.states import Evidence, Framing, Verdict
 
@@ -39,28 +39,12 @@ class CoreNetModel(CoreBridgeModel):
         if bridge is None:
             return super().answer(framing, evidence)
         name, link = bridge
-        words, asked = set(name.split()), frozenset(capitalised_words(q))
-        # A pronoun link names the bridge alone, so it stays among the bridge's
-        # sentences: it is left out, and judged from the sentence naming the subject.
-        cuts, said = self.pronoun_link(q, read, name)
-        about = naming(read, words, leaving=said)
+        judged, about, beyond = views(q, read, name)
         if holds(about, first):
             return first[0], tuple(dict.fromkeys((link, first[1])))
-        beyond = naming(read, words, without=asked, leaving=said)
         does = f"read again about {name}" if beyond else f"search {name}"
         self.warning = f"the answer {first[0]} is not said about {name}: {does}"
-        judged = [*cuts, *about]
         return self.again(q, judged, beyond, name, link) if beyond else None
-
-    def pronoun_link(self, q: str, read: list[Hit], name: str) -> tuple[list[Hit], tuple[str, ...]]:
-        """The bridge's link when only pronoun sentences say it: the sources
-        cut from the subject's sentence down to them, and those sentences.
-        Nothing for a bridge a sentence naming the subject brings in: what a
-        pronoun sentence says of it then is a fact of the bridge."""
-        if any(n == name for n, _ in super().links(q, read)):
-            return [], ()
-        found = [(cut, said) for n, cut, said in pronoun_links(q, read) if n == name]
-        return [cut for cut, _ in found], tuple(said for _, said in found)
 
     def links(self, question: str, read: list[Hit]) -> list[tuple[str, str]]:
         """As core_bridge, and a name a pronoun sentence brings in about the

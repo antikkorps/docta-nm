@@ -7,7 +7,7 @@ model may warn the core and let it read again.
 
 import re
 
-from docta_orchestrator.models.dig import proper_names
+from docta_orchestrator.models.dig import links, proper_names
 from docta_orchestrator.models.keyword import capitalised_words
 from docta_orchestrator.search import Hit
 
@@ -88,3 +88,26 @@ def pronoun_links(question: str, read: list[Hit]) -> list[tuple[str, Hit, str]]:
                 cut = Hit(hit.source_id, hit.title, body, hit.reliability)
                 found.append((brings(sentence), cut, sentence))
     return [(n, cut, said) for n, cut, said in found if n and not subject & set(n.split())]
+
+
+def pronoun_link(q: str, read: list[Hit], name: str) -> tuple[list[Hit], tuple[str, ...]]:
+    """The bridge's link when only pronoun sentences say it: the sources
+    cut from the subject's sentence down to them, and those sentences.
+    Nothing for a bridge a sentence naming the subject brings in: what a
+    pronoun sentence says of it then is a fact of the bridge."""
+    if any(n == name for n, _ in links(q, tuple(read))):
+        return [], ()
+    found = [(cut, said) for n, cut, said in pronoun_links(q, read) if n == name]
+    return [cut for cut, _ in found], tuple(said for _, said in found)
+
+
+def views(q: str, read: list[Hit], name: str) -> tuple[list[Hit], list[Hit], list[Hit]]:
+    """What is judged about a bridge (its sentences and its link to the
+    subject), the bridge's sentences, and those read again (the link left
+    out). A pronoun link names the bridge alone, so it stays among the
+    bridge's sentences: it is left out of them, and judged from the
+    sentence naming the subject."""
+    words, asked = set(name.split()), frozenset(capitalised_words(q))
+    cuts, said = pronoun_link(q, read, name)
+    about = naming(read, words, leaving=said)
+    return [*cuts, *about], about, naming(read, words, without=asked, leaving=said)
