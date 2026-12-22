@@ -42,20 +42,14 @@ class Confronted(CoreReadModel):
     def disputed(self, question: str, evidence: Evidence) -> list[Claim]:
         return disputed(question, evidence)
 
-    def weighed(self, framing: Framing, evidence: Evidence) -> list[Claim]:
-        """The claims to weigh. None under a narrow verdict (core_net): what
-        was judged enough is one bridge's sentences, and what the rest of
-        the reading says of other names is no claim against them."""
-        return [] if getattr(self, "narrow", False) else self.disputed(framing.question, evidence)
-
     def confront(self, framing: Framing, evidence: Evidence) -> Confrontation:
-        found = self.weighed(framing, evidence)
+        found = self.disputed(framing.question, evidence)
         if found and weigh(found) is None:
             return Confrontation(exit=Exit.CONTRADICTION)
         return Confrontation()
 
     def answer(self, framing: Framing, evidence: Evidence) -> Found | None:
-        found = self.weighed(framing, evidence)
+        found = self.disputed(framing.question, evidence)
         if not found:
             return super().answer(framing, evidence)
         settled = weigh(found)
