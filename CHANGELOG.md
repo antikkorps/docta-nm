@@ -31,10 +31,7 @@ lines under a new version, and its GitHub Release carries the reference scores.
   core judges that second reading on the bridge's sentences and its link.
   Code never answers, and no link wording is read. A link said with a
   pronoun ("Varnelle is his home." after a sentence naming the subject) ties
-  the bridge to the subject for `core_net`, and when the Evaluate core refuses
-  everything read, it judges once more the bridge's sentences and its link
-  alone (a narrow verdict, said in the trace: only an answer said of that
-  bridge may then be stated). Both scores stay side by
+  the bridge to the subject for `core_net`. Both scores stay side by
   side, in `just core` and in the retrain-all pipeline. On the what-names
   tour's cores (medians, 5 seeds), chains go from 46.7% to 74.9% on `val`
   and from 51.9% to 71.9% on `test`, abstention F1 from 79.2% to 84.7% and

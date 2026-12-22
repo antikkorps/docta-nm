@@ -9,10 +9,6 @@ bridge, and the Evaluate core judges what that reading stands on: the
 bridge's sentences and its link to the subject. Code never picks the answer:
 the core reads both times.
 
-When the Evaluate core refuses everything read, it judges once more the
-bridge's sentences and its link alone; enough there, the verdict is narrow:
-only an answer said of that bridge may be stated, and the trace says so.
-
 No link wording is read: a held-out link is checked like a seen one. A link
 said with a pronoun ("Orlan Teste is a mason. Varnelle is his home.") ties
 the bridge to the subject as one naming both does.
@@ -32,34 +28,29 @@ from docta_train.read_model import stated
 class CoreNetModel(CoreBridgeModel):
     name = "core_net"
     warning: str | None = None  # of the last answer read
-    narrow = False  # the last verdict stands on the bridge and its link alone
 
     def answer(self, framing: Framing, evidence: Evidence) -> Found | None:
         q, read = framing.question, list(evidence)
         self.warning = None
         first = None if compared(q) else self.reader.read(q, read)
-        bridge = self.unchecked(q, read, first) if first and stated(first[0]) else None
-        if bridge is None or not first:
-            # Only the whole reading, judged enough, lets core_bridge decide alone.
-            return None if self.narrow else super().answer(framing, evidence)
+        if not first or not stated(first[0]):
+            return super().answer(framing, evidence)
+        bridge = self.unchecked(q, read, first)
+        if bridge is None:
+            return super().answer(framing, evidence)
         name, link = bridge
-        judged, about, beyond = self.views(q, read, name)
-        if holds(about, first):
-            return first[0], tuple(dict.fromkeys((link, first[1])))
-        does = f"read again about {name}" if beyond else f"search {name}"
-        self.warning = f"the answer {first[0]} is not said about {name}: {does}"
-        return self.again(q, judged, beyond, name, link) if beyond else None
-
-    def views(self, q: str, read: list[Hit], name: str) -> tuple[list[Hit], list[Hit], list[Hit]]:
-        """What the Evaluate core judges about a bridge (its sentences and its
-        link to the subject), the bridge's sentences, and those read again
-        (the link left out). A pronoun link names the bridge alone, so it
-        stays among the bridge's sentences: it is left out of them, and
-        judged from the sentence naming the subject."""
         words, asked = set(name.split()), frozenset(capitalised_words(q))
+        # A pronoun link names the bridge alone, so it stays among the bridge's
+        # sentences: it is left out, and judged from the sentence naming the subject.
         cuts, said = self.pronoun_link(q, read, name)
         about = naming(read, words, leaving=said)
-        return [*cuts, *about], about, naming(read, words, without=asked, leaving=said)
+        if holds(about, first):
+            return first[0], tuple(dict.fromkeys((link, first[1])))
+        beyond = naming(read, words, without=asked, leaving=said)
+        does = f"read again about {name}" if beyond else f"search {name}"
+        self.warning = f"the answer {first[0]} is not said about {name}: {does}"
+        judged = [*cuts, *about]
+        return self.again(q, judged, beyond, name, link) if beyond else None
 
     def pronoun_link(self, q: str, read: list[Hit], name: str) -> tuple[list[Hit], tuple[str, ...]]:
         """The bridge's link when only pronoun sentences say it: the sources
@@ -81,8 +72,7 @@ class CoreNetModel(CoreBridgeModel):
         """The bridge to check the answer against, with the source of its link
         to the subject. None when the answer is said of the subject itself
         (one hop: the bridge is not even read) or when no bridge is pointed
-        at: core_bridge decides alone, unless the verdict is narrow (no
-        answer then)."""
+        at: core_bridge decides alone."""
         if holds(naming(read, set(capitalised_words(q))), first):
             return None
         bridge = self.next_name(q, read)
@@ -107,25 +97,6 @@ class CoreNetModel(CoreBridgeModel):
         return second[0], tuple(dict.fromkeys((link, second[1])))
 
     def evaluate(self, framing: Framing, evidence: Evidence) -> Verdict:
-        self.warning, self.narrow = None, False
+        self.warning = None
         verdict = super().evaluate(framing, evidence)
-        name = None if verdict.enough else self.enough_about(framing.question, list(evidence))
-        if name:
-            self.narrow = True
-            if self.answer(framing, evidence):
-                said = f"not enough on everything read, enough on {name} and its link"
-                return Verdict(True, warning="; ".join(filter(None, (said, self.warning))))
-            self.narrow = False
         return replace(verdict, warning=self.warning)
-
-    def enough_about(self, q: str, read: list[Hit]) -> str | None:
-        """The bridge, once read, if the Evaluate core says enough on its
-        sentences and its link alone: refused on everything read, a chain may
-        still be whole in them (measured: one in five of such refusals, none
-        of those on a chain no source answers)."""
-        bridge = None if compared(q) else self.next_name(q, read)
-        if bridge is None:
-            return None
-        judged, _, beyond = self.views(q, read, bridge[0])
-        enough = beyond and self.core.prob_enough(q, judged) >= self.threshold
-        return bridge[0] if enough else None

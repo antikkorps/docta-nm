@@ -1,13 +1,10 @@
 """core_net: the answer must be said about the subject or the bridge the core
 read; if not, a warning and the core reads again."""
 
-import re
-
 from docta_orchestrator.loop import run
 from docta_orchestrator.search import Hit
 from docta_orchestrator.states import Exit
 from docta_train.bridge_model import CoreBridgeModel
-from docta_train.confront_core import ReadConfrontedNetModel
 from docta_train.net_model import CoreNetModel
 
 LIVES = Hit("s1", "Notes on Orlan Teste", "Orlan Teste lives in Varnelle.", 0.9)
@@ -233,62 +230,6 @@ def test_a_bridge_tied_by_name_keeps_what_a_pronoun_sentence_says_of_it():
 def test_core_bridge_stays_as_it_was_on_a_pronoun_link():
     model = CoreBridgeModel(Core(), Reader())
     assert model.next_name(HELD, [MASON, FOUNDED]) is None
-
-
-class Distracted(Core):
-    """Says not enough while Brask's sentence is among what it judges."""
-
-    def prob_enough(self, question, excerpts):
-        return 0.1 if any("Brask" in h.body for h in excerpts) else 0.9
-
-
-def test_refused_on_everything_read_the_bridge_and_its_link_are_judged_alone():
-    model = CoreNetModel(Distracted(), Reader())
-    outcome, trace = run(HELD, model, lambda q: [LIVES, FOUNDED, BRASK])
-    assert (outcome.answer, set(outcome.cited)) == ("1432", {"s1", "s2"})
-    said = [s["warning"] for s in trace if s["state"] == "evaluate" and "warning" in s]
-    assert said[-1].startswith("not enough on everything read, enough on Varnelle and its link")
-
-
-def test_the_second_judgment_answers_nothing_said_of_the_subject_alone():
-    # 41 is said of Orlan Teste: only the whole reading could let it through.
-    aged = Hit("s1", "Notes", "Orlan Teste, 41, lives in Varnelle.", 0.9)
-    reader = Reader(wrong=None, right=("41", "s1"))
-    outcome, _ = run(HELD, CoreNetModel(Distracted(), reader), lambda q: [aged, FOUNDED, BRASK])
-    assert (outcome.answer, outcome.exit) == (None, Exit.NOT_FOUND)
-
-
-def test_an_answer_said_of_the_bridge_still_needs_the_second_judgment():
-    class Never(Core):
-        def prob_enough(self, question, excerpts):
-            return 0.1
-
-    # Read right at once, of the bridge: nothing but the judgment stands in the way.
-    outcome, _ = run(HELD, CoreNetModel(Never(), Reader(wrong=None)), lambda q: [LIVES, FOUNDED])
-    assert (outcome.answer, outcome.exit) == (None, Exit.NOT_FOUND)
-
-
-def test_a_narrow_verdict_is_not_handed_to_the_weighing_of_sources():
-    """Under Confront, two years read of two cities pass for a dispute; the
-    whole reading refused, only the bridge's own year was judged enough."""
-    weak = Hit("s2", "Annals of Varnelle", "Varnelle was founded in 1432.", 0.5)
-
-    class Core:
-        def prob_enough(self, question, excerpts):
-            if len(excerpts) == 1:  # each annal, read alone, states a founding year
-                return 0.9 if "founded" in excerpts[0].body else 0.1
-            return 0.1 if any("Brask" in h.body for h in excerpts) else 0.9
-
-    class Each(Reader):
-        def read(self, question, excerpts):
-            if len(excerpts) == 1:
-                year = re.search(r"\d+", excerpts[0].body)
-                return (year.group(), excerpts[0].source_id) if year else None
-            return super().read(question, excerpts)
-
-    model = ReadConfrontedNetModel(Core(), Each())
-    outcome, _ = run(HELD, model, lambda q: [LIVES, weak, BRASK])
-    assert (outcome.answer, set(outcome.cited)) == ("1432", {"s1", "s2"})
 
 
 def test_a_comparison_is_left_to_core_bridge():
