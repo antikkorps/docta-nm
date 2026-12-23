@@ -78,7 +78,8 @@ class ReadConfronted(Confronted):
 
     Known limit, accepted (Franck, 2026-12-13): chains are told apart by
     `split_chain`, which knows only seen link wordings, so an ood chain may be
-    confronted as if it asked one fact. Measured on ood before it is relied on."""
+    confronted as if it asked one fact. Measured on ood before it is relied on.
+    `ReadConfrontedNetModel` tells a chain its own way."""
 
     def disputed(self, question: str, evidence: Evidence) -> list[Claim]:
         if compared(question) or split_chain(question):

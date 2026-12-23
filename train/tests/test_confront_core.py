@@ -160,3 +160,31 @@ def test_read_confront_still_weighs_one_hop_when_a_bridge_is_pointed_at():
     assert ask_net("In what year was Orlan Teste born?", (BORN, BORN_CLOSE, LIVES)).exit == (
         Exit.CONTRADICTION
     )
+
+
+NEIGHBOUR = Hit("n1", "Notes on Varnelle", "Varnelle trades with Brask. Brask is old.", 0.9)
+
+
+@dataclass
+class Misled:
+    """On several sources, reads `whole`; on one, its year. Points at `points`."""
+
+    whole: tuple[str, str]
+    points: tuple[str, str] | None
+
+    def read(self, question, excerpts):
+        if len(excerpts) > 1:
+            return self.whole
+        return Pointing().read(question, excerpts)
+
+    def bridge(self, question, excerpts):
+        return self.points
+
+
+def test_read_confront_weighs_unless_both_halves_of_the_nets_test_hold():
+    # Not a chain: nothing stated is read with a bridge pointed at, or the
+    # answer is not said of the subject but no bridge is pointed at.
+    for reader in (Misled(("old", "n1"), ("Brask", "n1")), Misled(("1610", "s4"), None)):
+        model = ReadConfrontedNetModel(Core(), reader)
+        outcome = run(QUESTION, model, lambda q: [TRUE, CLOSE, NEIGHBOUR, OTHER])[0]
+        assert outcome.exit == Exit.CONTRADICTION
