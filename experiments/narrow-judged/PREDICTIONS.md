@@ -488,3 +488,34 @@ readings, so the change should move little; its traps do not depend on it.
 1. Chains within 1 point of 87.6. 70 %
 2. core_net answers at most 41 unanswerable two-hop questions. 60 %
 3. Traps within 0.3 point of 73.9. 90 %
+
+### Reading of the second arm, first part, seed 2 (2026-12-23)
+
+Training ended 05:00. Tour's core, first arm's, second arm's.
+
+| seed 2 | tour | first arm | second arm |
+|---|---|---|---|
+| D, single source, not enough, accepted of 2000 | 154 | 579 | 74 |
+| D, single source, enough, accepted of 150 | 132 | 150 | 139 |
+| E, joined, not enough, accepted of 2000 | 700 | 1378 | 667 |
+| E, joined, enough, accepted of 2000 | 1680 | 1989 | 1809 |
+| A, no source answers, accepted of 400 | 73 | 11 | 8 |
+| A, answerable, accepted of 400 | 262 | 393 | 389 |
+| B, label not enough, accepted of 2000 | 235 | 33 | 40 |
+| B, label enough, accepted of 2000 | 1278 | 1996 | 1946 |
+| C | 85.9 | 87.3 | 87.7 |
+
+**The first part of the rule holds on both seeds.** Predictions 1, 2, 4 and
+5 hold; 3 is missed on both seeds (721 and 667, not under 300).
+
+The single sources of one-hop questions on seed 2 (`one_hop_sources.py`,
+tour's core then second arm's): a false claim enough alone on 261 then 271
+of 289 contradictions and 906 then 903 of 938 false consensus; the asked
+fact on 259 then 269 of 293 and 206 then 210 of 228. The loss seen on seed
+1 is not there on seed 2: untaught, that judgment moves with the seed.
+
+**Seed 3 added**, written before it trains: two seeds that disagree do not
+say whether the second arm costs traps. Same data, same fit, seed 3, then
+the same measures and the loop on `val`. No rule hangs on it. Prediction:
+a false claim is enough alone at least as often as for the tour's core of
+seed 3, within 3 %, on both kinds of trap. 50 %
