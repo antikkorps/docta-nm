@@ -550,3 +550,98 @@ traps 9.6 points and retrieve 5.8 points under the tour's. It is the same
 thing as for the second arm's seed 1: how a single source of a one-hop
 question is judged is taught by no example and moves with the seed and the
 arm. The code change treats the chains; it does not treat that.
+
+### Reading of the second arm in the loop, seed 2, and of the extra cell (2026-12-23)
+
+`val`, code ce5feaf, the whole Confront; ended 06:39. core_net.
+
+| seed 2 | tour | second arm |
+|---|---|---|
+| chains right | 75.1 | 83.7 |
+| unanswerable two-hop answered (of 2,125) | 137 | 36 |
+| core_bridge, the same | 55 | 53 |
+| retrieve right | 79.5 | 81.9 |
+| comparisons right | 82.3 | 84.4 |
+| traps right | 73.9 | 75.9 |
+| traps, fooled | 18.2 | 17.0 |
+| overall | 79.0 | 83.3 |
+| abstention F1 | 82.6 | 86.7 |
+
+**The second arm's rule holds on both seeds**: core_net answers fewer
+unanswerable two-hop questions than core_bridge (41 against 58, 36 against
+53) and its chains are 10.2 and 8.6 points over the tour's. On seed 2 traps
+and retrieve are over the tour's, as the single sources of that seed said
+they would be; the loss on traps is seed 1's.
+
+The extra cell (second arm's core, seed 1, chains left to the net): chains
+88.1 (87.6 with the whole Confront), 36 unanswerable two-hop answered (41),
+traps 73.8 (73.9). Its three predictions hold; the change moves little for
+a core that no longer sees disputes in chains.
+
+**Correction** to the reading of seed 1 above. "No example of any arm
+teaches that case" was wrong as written: on a trap question a whole reading
+is labelled enough once any source stating its fact was read, true or
+false (`trap_claims`). What no example holds is one source of a one-hop
+question alone, which is what Confront hands the core. The label Confront
+needs is therefore the one the readings of traps already carry.
+
+## Third arm: single sources of one-hop questions judged too
+
+Written before it trains. Decided with Franck on 2026-12-23: the change of
+Confront is kept whatever the core (pull request after the whole test
+suite), and a third arm is trained; traps and retrieve enter the rule.
+Seed 3 of the second arm, started at 05:25, was stopped at 06:36 for it,
+its output deleted; its prediction is void.
+
+**Data.** The second arm's, plus one kind of example from the same train
+readings (`docta_train.stated_examples`, commit 098fb0c of `narrow-judged`):
+each source read for a one-hop question that compares nothing, alone;
+enough when it states the asked fact, true or false (for an undecidable
+trap, the contested fact of its subject). A source about neither the
+subject nor the asked kind of fact is left out. 40,072 enough and 127,145
+not enough are built (plain questions 22,965 and 77,475; traps 17,107 and
+15,871; unanswerable questions 33,799 not enough); balanced as a round of
+its own, 78,256 are drawn, and the 223,208 examples the second arm drew
+are drawn unchanged (checked, seeds 1 and 2). 301,464 examples in all.
+Among what is built, the subject is named in every "enough" and in 66 % of
+the "not enough". Same fit as the tour, seeds 1 and 2.
+
+**Measures.** A to E as before, and two more. References: tour's core then
+second arm's.
+
+| | seed 1 | seed 2 |
+|---|---|---|
+| F, a false claim enough alone, contradiction, of 289 | 282, 231 | 261, 271 |
+| F, a false claim enough alone, false consensus, of 938 | 932, 813 | 906, 903 |
+| F, the asked fact enough alone, plain one-hop, of 297 | 291, 273 | 270, 278 |
+| F, neither, enough alone, plain one-hop, of 1,200 | 17, 50 | 42, 37 |
+| G, built validation examples, enough, accepted of 2000 | 1939, 1806 | 1826, 1883 |
+| G, built validation examples, not enough, accepted of 2000 | 12, 54 | 90, 46 |
+
+F is `one_hop_sources.py` on the tour's first readings of the seed; G is
+`judge.py` on the validation examples built the same way.
+
+**Rule.** The arm goes on to the loop if, on both seeds: D as for the
+second arm (not enough 100 at most, enough 120 at least); A, no source
+answers, 20 of 400 at most; C not more than 1 point under the tour's
+reference; F, a false claim enough alone on 270 of 289 and 900 of 938 at
+least. In the loop (`val`, the tour's Read cores, the whole Confront at
+ce5feaf so that it compares to the two other arms), on both seeds: core_net
+answers no more unanswerable two-hop questions than core_bridge; its chain
+accuracy is not more than 2 points under the tour's (77.4, 75.1); its
+traps and its retrieve are not more than 1 point under the tour's (80.4 and
+85.3, 73.9 and 79.5).
+
+**Predictions (odds)**
+
+1. F, false claims: 270 and 900 at least on both seeds. 70 %
+2. F, the asked fact of a plain one-hop question: 280 of 297 at least on
+   both seeds. 65 %
+3. G: enough 1,900 at least and not enough 60 at most, both seeds. 65 %
+4. D, A and C hold as for the second arm, both seeds. 70 %
+5. Loop, chains at 82 or more on both seeds. 60 %
+6. Loop, traps not more than 1 point under the tour's on both seeds. 55 %
+7. Loop, retrieve not more than 1 point under the tour's on both seeds
+   (seed 1 asks for 84.3; the second arm has 81.9). 40 %
+8. Loop, core_net answers no more unanswerable two-hop questions than
+   core_bridge on both seeds. 70 %
