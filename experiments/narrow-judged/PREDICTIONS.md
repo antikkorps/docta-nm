@@ -427,3 +427,25 @@ On two-hop questions it sees 2 disputes of 600 where the tour's core sees
 sources of two-hop questions were taught, and the judgment of a single
 source of a one-hop question moved with them; no example of the arm holds
 that case.
+
+Each source of a one-hop first reading judged alone (`one_hop_sources.py`,
+300 questions per kind, seed 1), enough alone for the tour's core, the
+first arm's and the second arm's:
+
+| the source holds | tour | first arm | second arm |
+|---|---|---|---|
+| plain one-hop: the asked fact (297) | 291 | 273 | 273 |
+| plain one-hop: neither (1,200) | 17 | 20 | 50 |
+| contradiction: the asked fact (293) | 281 | 270 | 263 |
+| contradiction: a false claim on it (289) | 282 | 281 | 231 |
+| false consensus: the asked fact (228) | 223 | 214 | 204 |
+| false consensus: a false claim on it (938) | 932 | 932 | 813 |
+
+The second arm's core lets go of the sources that state a false claim: one
+in six is no longer enough alone, so Confront never weighs it against the
+truth. No example of any arm teaches that case: an ordinary reading is
+labelled by the sources the answer requires, and a false claim is none of
+them. The tour's core judged it right without having been taught to. What
+Confront asks the Evaluate core (does this source state the asked fact,
+true or not?) is not what its label says (is the answer supported?); that
+is a design question for the next step, not settled here.
