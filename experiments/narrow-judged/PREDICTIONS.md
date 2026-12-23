@@ -769,3 +769,26 @@ the third arm's Evaluate core, the tour's Read core, code c54885e.
    the second arm's did, so little is left for the change to give back.
 3. Traps and retrieve within 0.2 point of 79.9 and 86.4. 85 %
 4. core_net answers at most 20 unanswerable two-hop questions. 65 %
+
+#### Reading (2026-12-23)
+
+Ended 13:25. core_net, seed 1, the third arm's core; the whole Confront
+(ce5feaf), then `dev`'s loop (c54885e).
+
+| | whole Confront | `dev`'s loop |
+|---|---|---|
+| chains right | 82.2 | 82.2 |
+| unanswerable two-hop answered (of 2,125) | 20 | 19 |
+| traps right | 79.9 | 79.8 |
+| retrieve right | 86.4 | 86.4 |
+| overall | 84.3 | 84.3 |
+
+1. Holds, barely: the chains do not move.
+2. Missed, as expected: nothing is given back, since this core sees almost
+   no dispute in a chain to begin with.
+3. Holds: one trap question less, retrieve unchanged.
+4. Holds: 19.
+
+With a core taught to judge a single source, the change of Confront is a
+safety net that no longer has anything to catch; it stays for the cores
+that were not, and costs nothing here.
