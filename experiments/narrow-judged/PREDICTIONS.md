@@ -792,3 +792,31 @@ Ended 13:25. core_net, seed 1, the third arm's core; the whole Confront
 With a core taught to judge a single source, the change of Confront is a
 safety net that no longer has anything to catch; it stays for the cores
 that were not, and costs nothing here.
+
+### Reading of the third arm, first part, seed 2 (2026-12-23)
+
+Training ended 14:41. Tour's core, second arm's, third arm's.
+
+| seed 2 | tour | second arm | third arm | rule |
+|---|---|---|---|---|
+| F, false claim enough alone, contradiction, of 289 | 261 | 271 | 287 | 270 at least |
+| F, false claim enough alone, false consensus, of 938 | 906 | 903 | 930 | 900 at least |
+| F, asked fact enough alone, plain one-hop, of 297 | 270 | 278 | 291 | |
+| F, neither, enough alone, plain one-hop, of 1,200 | 42 | 37 | 1 | |
+| G, built examples, enough, accepted of 2000 | 1826 | 1883 | 1959 | |
+| G, built examples, not enough, accepted of 2000 | 68 | 59 | 6 | |
+| H, not enough holding both cues, accepted of 966 | 38 | 32 | 16 | |
+| D, single source of a chain, not enough, accepted of 2000 | 154 | 74 | 60 | 100 at most |
+| D, single source of a chain, enough, accepted of 150 | 132 | 139 | 140 | 120 at least |
+| E, joined, not enough, accepted of 2000 | 700 | 667 | 681 | |
+| A, no source answers, accepted of 400 | 73 | 8 | 7 | 20 at most |
+| A, answerable, accepted of 400 | 262 | 389 | 392 | |
+| B, label not enough, accepted of 2000 | 235 | 40 | 31 | |
+| B, label enough, accepted of 2000 | 1278 | 1946 | 1979 | |
+| C | 85.9 | 87.7 | 87.4 | 84.9 at least |
+
+**The first part of the rule holds on both seeds.** Predictions 1 to 4 hold
+on both. On this seed the tour's own core was the weak one on single
+sources of one-hop questions (261 of 289 false claims); the third arm's is
+over it on every line of F, as on seed 1: the judgment no longer moves
+with the seed. The loop of seed 2 started at 14:42.
