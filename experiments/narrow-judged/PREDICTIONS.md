@@ -519,3 +519,34 @@ say whether the second arm costs traps. Same data, same fit, seed 3, then
 the same measures and the loop on `val`. No rule hangs on it. Prediction:
 a false claim is enough alone at least as often as for the tour's core of
 seed 3, within 3 %, on both kinds of trap. 50 %
+
+### Reading of the check where Confront leaves a chain to the net, seed 2 (2026-12-23)
+
+`val`, first arm's core, branch `confront-chains`; ended 05:55. core_net.
+
+| seed 2 | tour, whole Confront | first arm, whole Confront | first arm, chains left |
+|---|---|---|---|
+| chains right | 75.1 | 36.4 | 84.5 |
+| unanswerable two-hop answered (of 2,125) | 137 | 306 | 52 |
+| retrieve right | 79.5 | 73.7 | 73.7 |
+| traps right | 73.9 | 64.3 | 64.3 |
+| overall | 79.0 | 65.0 | 80.8 |
+| abstention F1 | 82.6 | 78.8 | 85.3 |
+
+core_bridge, same run: 304 unanswerable two-hop answered.
+
+6. Holds: 84.5.
+7. Holds: 52 against 304.
+
+**The candidate rule holds on both seeds**: with the first arm's core,
+core_net answers fewer unanswerable two-hop questions than core_bridge (19
+against 144, 52 against 304), its chains are over the tour's (80.1 against
+77.4, 84.5 against 75.1), and traps and retrieve are within 0.1 point of the
+same core with the whole Confront.
+
+What that rule compares to is the same core, so it does not show this: on
+seed 2 the first arm's core itself, whatever Confront does with chains, has
+traps 9.6 points and retrieve 5.8 points under the tour's. It is the same
+thing as for the second arm's seed 1: how a single source of a one-hop
+question is judged is taught by no example and moves with the seed and the
+arm. The code change treats the chains; it does not treat that.
