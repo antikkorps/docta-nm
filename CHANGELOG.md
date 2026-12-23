@@ -227,6 +227,16 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Changed
 
+- **Confront leaves a chain to the net** (core_net with `--confront read`):
+  a question the net's own test marks as a chain (the answer read is not
+  said of the subject, and a bridge is pointed at) is no longer judged
+  source by source, where its two sources passed for two claims on one
+  fact and the weighed one skipped the net's check. On `val`, the tour's
+  cores, five seeds: chains right on every seed (+0.2 to +3.8 points,
+  median 77.4 to 77.9), overall 81.0 to 82.0, traps and retrieve within
+  0.1 point on every seed (`experiments/narrow-judged`). One-hop questions
+  are confronted as before.
+
 - **The loop of record takes what the arms played** (`recipes/loop.toml`
   and its sums): day and month questions, three more question wordings,
   comparison wordings and question forms at 0.5, ten more clauses per
