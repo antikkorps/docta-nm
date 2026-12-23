@@ -22,10 +22,10 @@ from docta_train.read_model import stated
 from docta_train.reader import ReadPredictor
 
 
-def kind(asked):
+def kind(asked, question):
     if asked.get("trap"):
         return "trap:" + asked["trap"]
-    if asked["primitive"] == "compare":
+    if compared(question):  # the unanswerable comparisons too
         return "compare"
     return f"{asked['hops']}-hop " + ("answerable" if asked["answerable"] else "unanswerable")
 
@@ -42,7 +42,7 @@ def sample(worlds, trace, n):
     random.Random(0).shuffle(traces)
     by = collections.defaultdict(list)
     for t in traces:
-        rows = by[kind(gold[t["world_id"], t["question_id"]])]
+        rows = by[kind(gold[t["world_id"], t["question_id"]], t["question"])]
         if len(rows) < n:
             rows.append(t)
     return by

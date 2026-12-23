@@ -389,3 +389,41 @@ value of the asked kind said of someone else, every core says enough about
 seven times in ten (nine in ten when a founding year is asked). The
 Evaluate core does not tie the value to the bridge; in the loop that is the
 net's work, which checks it in code.
+
+### Reading of the second arm in the loop, seed 1 (2026-12-23)
+
+`val`, code ce5feaf, the whole Confront, the tour's Read core; run on the
+Ryzen, ended 04:05. Tour, then second arm.
+
+| seed 1 | tour | second arm |
+|---|---|---|
+| core_net, chains right | 77.4 | 87.6 |
+| core_net, unanswerable two-hop answered (of 2,125) | 356 | 41 |
+| core_bridge, the same | 139 | 58 |
+| core_net, overall | 81.0 | 84.8 |
+| core_net, abstention F1 | 83.4 | 88.0 |
+| core_net, comparisons right | 80.0 | 84.9 |
+| core_net, retrieve right | 85.3 | 81.9 |
+| core_net, traps right (1,003) | 80.4 | 73.9 |
+| core_net, traps, fooled | 14.9 | 23.4 |
+| core_net, citation precision, recall | 93.3, 81.0 | 96.3, 85.5 |
+
+The rule holds on seed 1: core_net answers fewer unanswerable two-hop
+questions than core_bridge (41 against 58) and its chains are 10.2 points
+over the tour's. Predictions 6, 7 and 8 hold; 7 was given 15 %, and the
+reason given for it was wrong: the recall on whole readings came back with
+this arm (chains that dig and never get an enough: 103 for the tour, 464
+for the first arm, 173 here).
+
+**What the rule did not look at, and should have.** Traps lose 6.5 points
+and retrieve 3.4: the core is fooled by a false claim on 23.4 % of the
+traps against 14.9 %, and exits as undecidable on 71 % of the undecidable
+ones against 89 %. Confront only weighs the sources the Evaluate core
+judges enough alone; on the first readings (`chain_signal.py`, 300 per
+kind) this core sees a dispute on 591 of 841 traps where the tour's core
+sees 693, and on 38 of 300 one-hop answerable questions where it sees 14.
+On two-hop questions it sees 2 disputes of 600 where the tour's core sees
+21 and the first arm's 112: what the arm was built for. So the single
+sources of two-hop questions were taught, and the judgment of a single
+source of a one-hop question moved with them; no example of the arm holds
+that case.
