@@ -671,3 +671,29 @@ the tour's own loop, seed by seed, core_net.
 2. Median chain accuracy at 79 or more (77.4 for the tour). 65 %
 3. Traps and retrieve within 0.3 point of the tour's on every seed. 85 %
 4. Overall over the tour's on five seeds of five. 75 %
+
+#### Reading (2026-12-23)
+
+Seeds 2 to 5 ended 09:30. core_net, `val`, the tour's cores; the tour's own
+loop, then the same with chains left to the net; seeds 1 to 5, median first.
+
+| | tour | chains left to the net | by seed |
+|---|---|---|---|
+| chains right | 77.4 | 77.9 | +3.3, +0.6, +0.2, +3.8, +2.9 |
+| overall | 81.0 | 82.0 | +1.1, +0.2, +0.1, +1.2, +0.9 |
+| abstention F1 | 84.8 | 85.2 | +0.3, +0.1, 0.0, +0.4, +0.3 |
+| retrieve right | 85.1 | 85.1 | 0.0 on four seeds, -0.1 on one |
+| traps right | 79.7 | 79.7 | 0.0 on three seeds, -0.1 on two |
+| comparisons right | 82.5 | 82.5 | unchanged |
+| unanswerable two-hop answered (of 2,125) | 204 | 204 | -1, -3, 0, -19, -11 |
+
+1. Holds: chains over the tour's on five seeds of five.
+2. Missed: the median is 77.9, not 79. The gain is 3 points or more on
+   three seeds and under 1 on two (seeds 2 and 3), where Confront disputed
+   few chains to begin with; a median of gains is not the gain of medians.
+3. Holds: traps and retrieve within 0.1 point on every seed.
+4. Holds: overall over the tour's on five seeds of five.
+
+The change costs nothing measured and gains chains on every seed, with any
+of the three Evaluate cores tried. It does not treat the unanswerable
+two-hop questions answered: that is the arms' work.
