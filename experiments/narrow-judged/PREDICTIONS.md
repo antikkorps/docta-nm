@@ -757,3 +757,15 @@ The chains lost are answerable ones that dig and never get an "enough"
 (425, for 173 with the second arm and 103 with the tour): this core says
 enough less often on a whole reading, which is also why it answers 20
 unanswerable two-hop questions where the second arm's answers 41.
+
+### One more cell: the third arm's core with the loop of `dev`
+
+Written before it runs. The change of Confront is merged (c54885e); the
+loop that would go on five seeds is `dev`'s, not ce5feaf's. `val`, seed 1,
+the third arm's Evaluate core, the tour's Read core, code c54885e.
+
+1. Chains at 82.2 or more (the whole Confront's figure). 75 %
+2. Chains at 84 or more. 35 %: this core sees few disputes in chains, as
+   the second arm's did, so little is left for the change to give back.
+3. Traps and retrieve within 0.2 point of 79.9 and 86.4. 85 %
+4. core_net answers at most 20 unanswerable two-hop questions. 65 %
