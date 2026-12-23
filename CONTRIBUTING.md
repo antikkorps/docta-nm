@@ -10,6 +10,17 @@ design notes live in [`docs/`](docs/).
 By taking part you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
 Security problems go through [SECURITY.md](SECURITY.md), never a public issue.
 
+## Taking part, for now
+
+The project is at an early stage and participation is by invitation: issues,
+pull requests and comments are open to collaborators only. To propose
+something, contact the maintainer through their GitHub profile.
+
+Once invited: open an issue that describes the change before writing it, and
+accept the agreement below before your first pull request. A review or a
+suggestion from an account that has not accepted the agreement is hidden and
+not taken up.
+
 ## Licence and contributor agreement
 
 Docta-nm is dual-licensed: AGPL-3.0 for everyone, and a commercial licence

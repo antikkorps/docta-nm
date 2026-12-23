@@ -227,6 +227,8 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Changed
 
+- Participation is by invitation for now: issues, pull requests and comments
+  are open to collaborators only (see CONTRIBUTING).
 - **Confront leaves a chain to the net** (core_net with `--confront read`):
   a question the net's own test marks as a chain (the answer read is not
   said of the subject, and a bridge is pointed at) is no longer judged
