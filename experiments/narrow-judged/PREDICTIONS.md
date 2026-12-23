@@ -449,3 +449,42 @@ them. The tour's core judged it right without having been taught to. What
 Confront asks the Evaluate core (does this source state the asked fact,
 true or not?) is not what its label says (is the answer supported?); that
 is a design question for the next step, not settled here.
+
+### Reading of the check where Confront leaves a chain to the net, seed 1 (2026-12-23)
+
+`val`, branch `confront-chains` (10d11c3), the tour's Read core; run on the
+Ryzen, ended 04:25. core_net; the whole Confront, then chains left to the net.
+
+| seed 1 | tour's core | first arm's core |
+|---|---|---|
+| chains right | 77.4 → 80.7 | 59.4 → 80.1 |
+| unanswerable two-hop answered (of 2,125) | 356 → 355 | 124 → 19 |
+| retrieve right | 85.3 → 85.2 | 84.2 → 84.1 |
+| traps right | 80.4 → 80.3 | 78.2 → 78.1 |
+| overall | 81.0 → 82.0 | 75.3 → 82.0 |
+| abstention F1 | 83.4 → 83.7 | 83.3 → 85.8 |
+
+core_bridge is unchanged, as it must be (144 unanswerable two-hop answered
+with the first arm's core, 139 with the tour's).
+
+1. Holds: 80.7.
+2. Holds: 80.1.
+3. Holds: 19.
+4. Holds: 0.1 point under, both cores (one trap question each).
+5. Holds: 82.0.
+
+Both runs reach the bound composed with ground truth (80.7 and 80.1 on
+chains, 82.0 overall): the net's test finds the chains well enough for
+Confront. On seed 1 the candidate rule holds for the first arm's core:
+19 against 144, chains 2.7 points over the tour's, traps and retrieve 0.1
+under. Seed 2 runs.
+
+### One more cell: the second arm's core, chains left to the net
+
+Written before it runs. `val`, seed 1, branch `confront-chains`, the second
+arm's Evaluate core. That core already sees 2 disputes on 600 two-hop first
+readings, so the change should move little; its traps do not depend on it.
+
+1. Chains within 1 point of 87.6. 70 %
+2. core_net answers at most 41 unanswerable two-hop questions. 60 %
+3. Traps within 0.3 point of 73.9. 90 %
