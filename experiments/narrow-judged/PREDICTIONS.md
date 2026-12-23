@@ -219,8 +219,8 @@ it carries the traps (80 against 36) and 5 points of retrieve. All traps
 are one-hop questions.
 
 Upper bound, composed offline from these predictions with ground truth
-choosing the run (two-hop questions from the run without Confront, the rest
-from the run with it; a bound, not a loop): arm core, chains 80.1, traps
+choosing the run (`bound.py`: two-hop questions from the run without
+Confront, the rest from the run with it; a bound, not a loop): arm core, chains 80.1, traps
 78.2, retrieve 84.2, overall 82.0, F1 85.7; tour core, 80.7, 80.4, 85.3,
 82.0, 83.7.
 
@@ -228,8 +228,8 @@ from the run with it; a bound, not a loop): arm core, chains 80.1, traps
 
 Written before it runs. The loop has to tell a chain without ground truth
 and without a seen wording. Two signals were calibrated on the first
-readings of the tour's traces (300 questions per kind, seed 1, `val`),
-before any long run:
+readings of the tour's traces (`chain_signal.py`, 300 questions per kind, seed 1,
+`val`), before any long run:
 
 | fires on | a bridge is pointed at | the net's test |
 |---|---|---|
