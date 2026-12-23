@@ -820,3 +820,82 @@ on both. On this seed the tour's own core was the weak one on single
 sources of one-hop questions (261 of 289 false claims); the third arm's is
 over it on every line of F, as on seed 1: the judgment no longer moves
 with the seed. The loop of seed 2 started at 14:42.
+
+### Reading of the third arm in the loop, seed 2 (2026-12-23)
+
+`val`, code ce5feaf, the whole Confront; ended 15:36. core_net.
+
+| seed 2 | tour | second arm | third arm | rule |
+|---|---|---|---|---|
+| chains right | 75.1 | 83.7 | 86.1 | 73.1 at least |
+| unanswerable two-hop answered (of 2,125) | 137 | 36 | 24 | |
+| core_bridge, the same | 55 | 53 | 48 | core_net no more |
+| traps right | 73.9 | 75.9 | 80.8 | 72.9 at least |
+| traps, fooled | 18.2 | 17.0 | 14.0 | |
+| retrieve right | 79.5 | 81.9 | 87.1 | 78.5 at least |
+| comparisons right | 82.3 | 84.4 | 75.6 | |
+| overall | 79.0 | 83.3 | 82.9 | |
+| abstention F1 | 82.6 | 86.7 | 85.9 | |
+| citation precision, recall | 94.9, 79.1 | 96.8, 83.7 | 98.0, 82.2 | |
+
+**The rule holds on both seeds**: core_net answers fewer unanswerable
+two-hop questions than core_bridge (20 against 42, 24 against 48), chains
+are 4.8 and 11.0 points over the tour's, traps within 0.5 point on seed 1
+and 6.9 over on seed 2, retrieve 1.1 and 7.6 over. Predictions 5 to 8 hold
+on both seeds.
+
+**Not in the rule, and it moved: comparisons, on seed 2.** 6.7 points under
+the tour's, where seed 1 is 4.3 over. The loop abstains on 23.8 % of the
+comparisons it could answer (16.9 % for the tour, 15.2 % on seed 1). The
+cause is in the core: on 400 whole readings of comparisons labelled enough
+(the tour's `val` examples), this core says enough 362 times, where the
+tour's core of seed 2 says it 391 times, the second arm's 398 and this
+arm's seed 1 396. No example of the third arm is a comparison: as with
+single sources before it, a judgment the arm does not teach moved with the
+seed. Two seeds do not say whether it is this seed's or the arm's.
+
+## Third arm on five seeds
+
+Written before seeds 3 to 5 train. The arm holds its rule on two seeds; a
+recipe needs five, and the comparisons of seed 2 need three more to be
+read.
+
+**What runs.** The third arm's fit, seeds 3, 4 and 5, on the same data
+(`stated-1/data/pairs`, 292,328 examples drawn), at commit 302388b of
+`narrow-judged`. Then the loop with each seed's own Read core of the tour
+and `dev`'s code (c54885e, the change of Confront in), on `val` for the five
+seeds and on `test` for the five seeds. Seeds 1 and 2 are run again on
+`val` with that code, so that the five are read on the same loop; their
+figures above, with the whole Confront, stay as they are.
+
+The Read cores, the worlds and every other example are the tour's: only
+the Evaluate core changes, so the tour's own five seeds are the reference,
+seed by seed. `test` is read here for the first time for any arm, once.
+
+**Rule.** The arm becomes the recipe (`[evaluate] judged = ["narrow",
+"single", "stated"]`) if, on medians over five seeds, core_net:
+
+- on `val` and on `test`, overall and abstention F1 are not under the
+  tour's (81.0 and 84.8; 80.7 and 83.9);
+- on `val` and on `test`, chains, retrieve, traps and comparisons are each
+  not more than 1 point under the tour's (`val`: 77.4, 85.1, 79.7, 82.5);
+- core_net answers no more unanswerable two-hop questions than core_bridge
+  on at least four seeds of five, on `val` and on `test`.
+
+**Predictions (odds)**
+
+1. `val`, overall at 83 or more (median). 70 %
+2. `val`, chains at 82 or more. 65 %
+3. `val`, traps not more than 1 point under 79.7. 65 %
+4. `val`, comparisons not more than 1 point under 82.5. 50 %: one seed of
+   two is 6.7 under.
+5. `val`, core_net answers fewer unanswerable two-hop questions than
+   core_bridge on five seeds of five. 65 %
+6. `test`, overall at 82 or more. 55 %
+7. `test`, chains at 78 or more. 55 %
+8. The whole rule holds. 40 %
+
+If comparisons alone fail it, the next arm adds what this one lacks, whole
+readings of comparisons being already in the data: the cause is looked for
+in what the single-source examples changed for them before anything is
+added.
