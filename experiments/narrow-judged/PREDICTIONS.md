@@ -250,6 +250,14 @@ Change (branch `confront-chains`, from dev): for core_net with
 `--confront read`, a question the net's test marks as a chain is not judged
 source by source; the rest of Confront is untouched, core_bridge too.
 
+Known limits, found by the independent review of the change and left in on
+purpose, for the runs to measure: a one-hop trap is no longer confronted when
+the Read core, on everything read, lands on a neighbour's sentence while a
+bridge is pointed at, or when its answer is a name said by a pronoun
+sentence. On the first readings above that is 2 traps of 841 and 6 one-hop
+answerable questions of 300; the traps and retrieve scores are in the rule
+for that reason.
+
 Runs: `val`, the tour's Read cores; the tour's Evaluate core seed 1, the
 first arm's Evaluate core seeds 1 and 2 (seed 2 is the arm's worst: both
 halves of its rule failed).
