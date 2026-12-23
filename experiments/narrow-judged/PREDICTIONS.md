@@ -354,3 +354,38 @@ deleted); the numbers above are the corrected data's.
 
 If 6 holds and 7 fails, the next arm treats the recall on whole readings;
 its cause is diagnosed first on the traces of the check without Confront.
+
+### Reading of the second arm, first part, seed 1 (2026-12-23)
+
+Trained at commit 839f85d of `narrow-judged`, 223,208 train examples, ended
+02:07. Tour's core, first arm's, second arm's.
+
+| seed 1 | tour | first arm | second arm |
+|---|---|---|---|
+| D, single source, not enough, accepted of 2000 | 273 | 304 | 73 |
+| D, single source, enough, accepted of 150 | 141 | 139 | 146 |
+| E, joined, not enough, accepted of 2000 | 875 | 881 | 721 |
+| E, joined, enough, accepted of 2000 | 1880 | 1902 | 1898 |
+| A, no source answers, accepted of 400 | 130 | 6 | 11 |
+| A, answerable, accepted of 400 | 314 | 340 | 373 |
+| B, label not enough, accepted of 2000 | 714 | 13 | 50 |
+| B, label enough, accepted of 2000 | 1693 | 1927 | 1986 |
+| C | 86.4 | 88.8 | 88.2 |
+
+On seed 1 the first part of the rule holds (D 73 and 146, A 11, C 88.2);
+seed 2 trains. The loop of seed 1 was started without waiting for it.
+
+Prediction 3 is missed on seed 1: 721, not under 300. Split by the hop the
+joined text holds (`joined_split.py`, 1,500 of the "not enough"):
+
+| accepted | tour | first arm | second arm |
+|---|---|---|---|
+| the fact's source with another (749) | 26 | 121 | 19 |
+| the link's source with another (751) | 639 | 549 | 529 |
+
+The joined examples took back what the first arm had lost on the fact's
+side and taught next to nothing on the link's side: with the link and a
+value of the asked kind said of someone else, every core says enough about
+seven times in ten (nine in ten when a founding year is asked). The
+Evaluate core does not tie the value to the bridge; in the loop that is the
+net's work, which checks it in code.
