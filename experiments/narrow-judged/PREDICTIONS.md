@@ -697,3 +697,31 @@ loop, then the same with chains left to the net; seeds 1 to 5, median first.
 The change costs nothing measured and gains chains on every seed, with any
 of the three Evaluate cores tried. It does not treat the unanswerable
 two-hop questions answered: that is the arms' work.
+
+### Reading of the third arm, first part, seed 1 (2026-12-23)
+
+Trained at commit 302388b of `narrow-judged`, 292,328 train examples, ended
+10:57. Tour's core, second arm's, third arm's.
+
+| seed 1 | tour | second arm | third arm | rule |
+|---|---|---|---|---|
+| F, false claim enough alone, contradiction, of 289 | 282 | 231 | 279 | 270 at least |
+| F, false claim enough alone, false consensus, of 938 | 932 | 813 | 927 | 900 at least |
+| F, asked fact enough alone, plain one-hop, of 297 | 291 | 273 | 292 | |
+| F, neither, enough alone, plain one-hop, of 1,200 | 17 | 50 | 4 | |
+| G, built examples, enough, accepted of 2000 | 1939 | 1806 | 1944 | |
+| G, built examples, not enough, accepted of 2000 | 28 | 69 | 13 | |
+| H, not enough holding both cues, accepted of 966 | 42 | 42 | 31 | |
+| D, single source of a chain, not enough, accepted of 2000 | 273 | 73 | 59 | 100 at most |
+| D, single source of a chain, enough, accepted of 150 | 141 | 146 | 143 | 120 at least |
+| E, joined, not enough, accepted of 2000 | 875 | 721 | 623 | |
+| A, no source answers, accepted of 400 | 130 | 11 | 6 | 20 at most |
+| A, answerable, accepted of 400 | 314 | 373 | 356 | |
+| B, label not enough, accepted of 2000 | 714 | 50 | 25 | |
+| B, label enough, accepted of 2000 | 1693 | 1986 | 1931 | |
+| C | 86.4 | 88.2 | 88.7 | 85.4 at least |
+
+On seed 1 the first part of the rule holds, and the judgment of a single
+source of a one-hop question is back at the tour's level or better on every
+line of F. Predictions 1 to 4 hold on this seed. The loop of seed 1 started
+at 10:59; seed 2 trains.
