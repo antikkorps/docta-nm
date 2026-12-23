@@ -24,6 +24,7 @@ CF_ROUND = re.compile(r"#cf([12])$")  # see docta_train.counterfactual
 NARROW = "#narrow"  # see docta_train.narrow_examples
 SINGLE = "#single"  # see docta_train.single_examples
 JOINED = "#joined"  # see docta_train.single_examples
+STATED = "#stated"  # see docta_train.stated_examples
 
 
 def shape(question: str) -> str:
@@ -89,12 +90,16 @@ def rounds(examples: Sequence[Example]) -> list[int]:
     example (`q7#narrow`) is a round of its own, 3: cut to a bridge's
     sentences, it is balanced apart and leaves the other draws as they were.
     A single-source example (`q7#single`) is another, 4, for the same reason,
-    and one joining two sources (`q7#joined`), 5: twice as long as a source."""
+    and one joining two sources (`q7#joined`), 5: twice as long as a source.
+    A single source of a one-hop question (`q7#stated`) is round 6."""
     seen: set[tuple[str, str]] = set()
     out = []
     for e in examples:
         if e.question_id.endswith(NARROW):
             out.append(3)
+            continue
+        if e.question_id.endswith(STATED):
+            out.append(6)
             continue
         if e.question_id.endswith((SINGLE, JOINED)):
             out.append(4 if e.question_id.endswith(SINGLE) else 5)
