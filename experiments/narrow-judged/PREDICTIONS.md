@@ -655,3 +655,19 @@ traps and its retrieve are not more than 1 point under the tour's (80.4 and
    (seed 1 asks for 84.3; the second arm has 81.9). 40 %
 8. Loop, core_net answers no more unanswerable two-hop questions than
    core_bridge on both seeds. 70 %
+
+Launch note: the third arm's fit started 2026-12-23 07:16 on the Mac, seed 1
+then seed 2, after this protocol was pushed (dc5a022).
+
+### The change of Confront on the tour's five seeds
+
+Written after the runs were started (06:57, on the Ryzen) and before any
+of them ended: the change goes to a pull request, and a claim there needs
+more than one seed. `val`, branch `confront-chains` (10d11c3), the tour's
+Evaluate and Read cores, seeds 2 to 5; seed 1 is read above. Compared with
+the tour's own loop, seed by seed, core_net.
+
+1. Chains over the tour's on five seeds of five. 75 %
+2. Median chain accuracy at 79 or more (77.4 for the tour). 65 %
+3. Traps and retrieve within 0.3 point of the tour's on every seed. 85 %
+4. Overall over the tour's on five seeds of five. 75 %
