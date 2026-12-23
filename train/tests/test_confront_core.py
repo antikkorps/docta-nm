@@ -117,3 +117,74 @@ def test_too_close_to_call_reaches_confront_even_when_the_reader_reads_nothing()
     for model in (ConfrontedReadModel, ConfrontedBridgeModel):
         outcome = run(QUESTION, model(Core(), Blind()), lambda q: [TRUE, CLOSE])[0]
         assert outcome.exit == Exit.CONTRADICTION
+
+
+# A chain is not a dispute: its two sources state two facts, on purpose. The
+# net already tells a chain by the answer not being said of the subject while
+# a bridge is pointed at; Confront leaves those to it.
+from docta_train.confront_core import ReadConfrontedNetModel  # noqa: E402
+
+CHAIN = "In what year was the city Orlan Teste resides in founded?"  # no seen link wording
+LIVES = Hit("l1", "Notes on Orlan Teste", "Orlan Teste lives in Varnelle.", 0.9)
+BRASK = Hit("s9", "Annals of Brask", "Brask was founded in 1610.", 0.95)
+BORN = Hit("b1", "Notes on Orlan Teste", "Orlan Teste was born in 1432.", 0.9)
+BORN_CLOSE = Hit("b2", "Letters on Orlan Teste", "Orlan Teste was born in 1510.", 0.88)
+
+
+@dataclass
+class Pointing:
+    """Reads the first year under its eyes and points at Varnelle as the bridge."""
+
+    def read(self, question, excerpts):
+        years = [(h.body.rstrip(".").split()[-1], h.source_id) for h in excerpts]
+        return next((y for y in years if y[0].isdigit()), None)
+
+    def bridge(self, question, excerpts):
+        return next((("Varnelle", h.source_id) for h in excerpts if h is LIVES), None)
+
+
+def ask_net(question, hits):
+    model = ReadConfrontedNetModel(Core(), Pointing())
+    return run(question, model, lambda q: list(hits))[0]
+
+
+def test_read_confront_leaves_a_chain_to_the_net():
+    # Each city's source, judged alone, states "a founding year": confronted,
+    # the chain would exit as a contradiction. The net reads again instead.
+    outcome = ask_net(CHAIN, (BRASK, LIVES, TRUE))
+    assert (outcome.answer, set(outcome.cited), outcome.exit) == ("1432", {"l1", "s1"}, None)
+
+
+def test_read_confront_still_weighs_one_hop_when_a_bridge_is_pointed_at():
+    # The answer is said of the subject itself: one hop, whatever is pointed at.
+    assert ask_net("In what year was Orlan Teste born?", (BORN, BORN_CLOSE, LIVES)).exit == (
+        Exit.CONTRADICTION
+    )
+
+
+NEIGHBOUR = Hit("n1", "Notes on Varnelle", "Varnelle trades with Brask. Brask is old.", 0.9)
+
+
+@dataclass
+class Misled:
+    """On several sources, reads `whole`; on one, its year. Points at `points`."""
+
+    whole: tuple[str, str]
+    points: tuple[str, str] | None
+
+    def read(self, question, excerpts):
+        if len(excerpts) > 1:
+            return self.whole
+        return Pointing().read(question, excerpts)
+
+    def bridge(self, question, excerpts):
+        return self.points
+
+
+def test_read_confront_weighs_unless_both_halves_of_the_nets_test_hold():
+    # Not a chain: nothing stated is read with a bridge pointed at, or the
+    # answer is not said of the subject but no bridge is pointed at.
+    for reader in (Misled(("old", "n1"), ("Brask", "n1")), Misled(("1610", "s4"), None)):
+        model = ReadConfrontedNetModel(Core(), reader)
+        outcome = run(QUESTION, model, lambda q: [TRUE, CLOSE, NEIGHBOUR, OTHER])[0]
+        assert outcome.exit == Exit.CONTRADICTION

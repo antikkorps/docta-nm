@@ -78,7 +78,8 @@ class ReadConfronted(Confronted):
 
     Known limit, accepted (Franck, 2026-12-13): chains are told apart by
     `split_chain`, which knows only seen link wordings, so an ood chain may be
-    confronted as if it asked one fact. Measured on ood before it is relied on."""
+    confronted as if it asked one fact. Measured on ood before it is relied on.
+    `ReadConfrontedNetModel` tells a chain its own way."""
 
     def disputed(self, question: str, evidence: Evidence) -> list[Claim]:
         if compared(question) or split_chain(question):
@@ -103,4 +104,15 @@ class ReadConfrontedBridgeModel(ReadConfronted, CoreBridgeModel):
 
 
 class ReadConfrontedNetModel(ReadConfronted, CoreNetModel):
-    pass
+    """As ReadConfronted, and a chain is told apart as the net does it, with no
+    seen wording: the answer read is not said of the subject and a bridge is
+    pointed at. Its sources state two facts on purpose; judged one by one
+    they would pass for two claims on one fact, and the weighed one would
+    skip the net's check."""
+
+    def disputed(self, question: str, evidence: Evidence) -> list[Claim]:
+        read = list(evidence)
+        first = None if compared(question) else self.reader.read(question, read)
+        if first and stated(first[0]) and self.unchecked(question, read, first):
+            return []
+        return super().disputed(question, evidence)
