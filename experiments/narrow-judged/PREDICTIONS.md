@@ -594,17 +594,24 @@ Seed 3 of the second arm, started at 05:25, was stopped at 06:36 for it,
 its output deleted; its prediction is void.
 
 **Data.** The second arm's, plus one kind of example from the same train
-readings (`docta_train.stated_examples`, commit 098fb0c of `narrow-judged`):
+readings (`docta_train.stated_examples`, commit 302388b of `narrow-judged`):
 each source read for a one-hop question that compares nothing, alone;
 enough when it states the asked fact, true or false (for an undecidable
-trap, the contested fact of its subject). A source about neither the
-subject nor the asked kind of fact is left out. 40,072 enough and 127,145
-not enough are built (plain questions 22,965 and 77,475; traps 17,107 and
-15,871; unanswerable questions 33,799 not enough); balanced as a round of
-its own, 78,256 are drawn, and the 223,208 examples the second arm drew
-are drawn unchanged (checked, seeds 1 and 2). 301,464 examples in all.
-Among what is built, the subject is named in every "enough" and in 66 % of
-the "not enough". Same fit as the tour, seeds 1 and 2.
+trap, the contested fact of its subject). A "not enough" is kept whole
+when it names the subject and states the asked kind of fact of another,
+the one case that asks to tie the fact to the subject; one in three is
+kept when it holds one of the two; none when it holds neither. 40,072
+enough and 46,954 not enough are built; balanced as a round of its own,
+69,120 are drawn (of the "not enough" drawn, 14 % hold both cues, 54 % the
+subject only, 32 % the kind of fact only), and the 223,208 examples the
+second arm drew are drawn unchanged (checked, seeds 1 and 2). 292,328
+examples in all. Same fit as the tour, seeds 1 and 2.
+
+An independent review of the first version (commit 098fb0c) recomputed
+every label: 4 were wrong (an undecidable trap whose contested fact cannot
+be told, two questions of one world; they give no example now) and it
+found the "not enough" holding both cues to be 8 % of the draw, which is
+why the others are thinned. Corrected before training.
 
 **Measures.** A to E as before, and two more. References: tour's core then
 second arm's.
@@ -616,10 +623,13 @@ second arm's.
 | F, the asked fact enough alone, plain one-hop, of 297 | 291, 273 | 270, 278 |
 | F, neither, enough alone, plain one-hop, of 1,200 | 17, 50 | 42, 37 |
 | G, built validation examples, enough, accepted of 2000 | 1939, 1806 | 1826, 1883 |
-| G, built validation examples, not enough, accepted of 2000 | 12, 54 | 90, 46 |
+| G, built validation examples, not enough, accepted of 2000 | 28, 69 | 68, 59 |
+| H, not enough holding both cues, accepted of 966 | 42, 42 | 38, 32 |
 
 F is `one_hop_sources.py` on the tour's first readings of the seed; G is
-`judge.py` on the validation examples built the same way.
+`judge.py` on the validation examples built the same way; H is
+`stated_split.py` on the same. H says the cores already tie a one-hop fact
+to its subject (4 % accepted), unlike the two joined sources of measure E.
 
 **Rule.** The arm goes on to the loop if, on both seeds: D as for the
 second arm (not enough 100 at most, enough 120 at least); A, no source
