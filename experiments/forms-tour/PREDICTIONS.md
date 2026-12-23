@@ -104,6 +104,37 @@ Predictions (odds), medians over five seeds:
 - O3. `ood` abstention F1, core_net not under core_bridge. 75 %
 - O4. `ood` overall accuracy, core_net above core_read. 65 %
 
+### Reading of `ood` (2026-12-23)
+
+Run once, code ce5feaf, the tour's kept cores, `--confront read`; seeds 1 to
+3 on the Mac, 4 and 5 on the Ryzen, ended 01:47. Nothing was tuned on it.
+Medians over five seeds, the range in brackets.
+
+| `ood` | chain | retrieve | overall | abstention F1 |
+|---|---|---|---|---|
+| core_read | 22.8 (14.4–23.8) | 85.7 (84.8–90.2) | 62.8 (61.4–63.4) | 78.7 (78.0–79.6) |
+| core_bridge | 43.1 (21.4–47.0) | 82.1 (81.1–86.5) | 68.7 (62.5–69.5) | 78.1 (77.1–78.8) |
+| core_net | 60.8 (36.6–67.5) | 82.2 (81.3–86.7) | 75.0 (67.6–76.3) | 81.0 (80.2–82.6) |
+
+Traps right: 77.5, 77.3, 77.3. Comparisons: 80.2 for the three.
+
+- O1. Held: 60.8 against 22.8, on five seeds of five.
+- O2. Held: 60.8, and every seed is over 30 (the lowest, seed 3, is 36.6).
+- O3. Held: 81.0 against 78.1, on five seeds of five.
+- O4. Held: 75.0 against 62.8, on five seeds of five.
+
+On wordings and chain combinations no core saw, core_net keeps 60.8 % of
+the chains where it has 76.1 on `test`; core_read, which reads link
+wordings, falls from 76.6 to 22.8. Seed 3 is the weak one for the two
+models that dig (36.6 and 21.4).
+
+The weakness of prediction 8 is on `ood` too: core_net answers more
+unanswerable two-hop questions than core_bridge on five seeds of five
+(406, 462, 626, 321, 480 of 1,967 against 224, 213, 538, 249, 258;
+`blocks.py`). It is what `experiments/narrow-judged` treats; `ood` is read
+a second time only for the loop that comes out of it, with its own
+predictions written first.
+
 ## Reading (2026-12-22)
 
 The tour ended 2026-12-22 14:02, nothing failed, nothing skipped. Medians
