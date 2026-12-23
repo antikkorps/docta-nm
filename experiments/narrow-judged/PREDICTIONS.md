@@ -725,3 +725,35 @@ On seed 1 the first part of the rule holds, and the judgment of a single
 source of a one-hop question is back at the tour's level or better on every
 line of F. Predictions 1 to 4 hold on this seed. The loop of seed 1 started
 at 10:59; seed 2 trains.
+
+### Reading of the third arm in the loop, seed 1 (2026-12-23)
+
+`val`, code ce5feaf, the whole Confront, the tour's Read core. The run
+started at 10:59 was cut at 11:07 when the database's container restarted
+(a system package installed on that machine); started again at 11:08 from
+nothing, ended 12:02. core_net.
+
+| seed 1 | tour | second arm | third arm | rule |
+|---|---|---|---|---|
+| chains right | 77.4 | 87.6 | 82.2 | 75.4 at least |
+| unanswerable two-hop answered (of 2,125) | 356 | 41 | 20 | |
+| core_bridge, the same | 139 | 58 | 42 | core_net no more |
+| traps right | 80.4 | 73.9 | 79.9 | 79.4 at least |
+| traps, fooled | 14.9 | 23.4 | 13.7 | |
+| undecidable traps exited | 88.8 | 71.4 | 88.8 | |
+| retrieve right | 85.3 | 81.9 | 86.4 | 84.3 at least |
+| comparisons right | 80.0 | 84.9 | 84.3 | |
+| overall | 81.0 | 84.8 | 84.3 | |
+| abstention F1 | 83.4 | 88.0 | 87.0 | |
+| citation precision, recall | 93.3, 81.0 | 96.3, 85.5 | 98.1, 83.9 | |
+
+**The rule holds on seed 1**, traps and retrieve included. Predictions 5 to
+8 hold on this seed (7, retrieve, was given 40 %).
+
+Against the second arm: traps come back to the tour's level (the core is
+fooled less often than the tour's), retrieve is over the tour's, and
+chains are 5.4 points under the second arm's, still 4.8 over the tour's.
+The chains lost are answerable ones that dig and never get an "enough"
+(425, for 173 with the second arm and 103 with the tour): this core says
+enough less often on a whole reading, which is also why it answers 20
+unanswerable two-hop questions where the second arm's answers 41.
