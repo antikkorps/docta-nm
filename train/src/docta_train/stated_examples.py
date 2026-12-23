@@ -20,6 +20,7 @@ narrow and single ones.
 
 import argparse
 import dataclasses
+import random
 import sys
 from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
@@ -54,8 +55,11 @@ def stating(records: Iterable[dict]) -> dict[Key, Stating]:
                 by_pred.setdefault(preds[fact], set()).add(r["source_id"])
         elif r["hops"] == 1:
             assert world is not None, "a question before its world"
-            fact = asked_fact(r, world, contested) if r.get("trap") else None
-            fact = fact or next(iter(r["required_facts"]), None)
+            fact = next(iter(r["required_facts"]), None)
+            if r.get("trap"):
+                fact = asked_fact(r, world, contested)
+                if fact is None:  # which contested fact it asks cannot be told: no label
+                    continue
             said = by_fact.get(fact, set()) if fact else set()
             found[(r["world_id"], r["question_id"])] = (said, by_pred.get(preds.get(fact), set()))
     return found
@@ -68,31 +72,45 @@ def one_hop(e: Example, questions: Mapping[Key, dict]) -> dict | None:
     return asked if asked and asked["hops"] == 1 and not compared(e.question) else None
 
 
-def hard(hit: Hit, asked: dict, alike: set[str]) -> bool:
-    """What may pass for the asked fact: the subject named, or the same
-    kind of fact stated of someone else."""
+def hard(hit: Hit, asked: dict, alike: set[str]) -> int:
+    """What may pass for the asked fact: 1 for the subject named or the
+    asked kind of fact stated, 2 for both, 0 for neither."""
     subject = set(capitalised_words(asked["text"]))
-    return hit.source_id in alike or bool(subject & set(capitalised_words(hit.body)))
+    return (hit.source_id in alike) + bool(subject & set(capitalised_words(hit.body)))
+
+
+EASY = 1 / 3  # the share kept of the "no" holding one cue
+
+
+def kept(key: Key, hit: Hit, label: bool, cues: int, share: float) -> bool:
+    """Every "yes"; every "no" holding both cues, the only one that asks to
+    tie the fact to the subject, and one in twelve of what is built; a third
+    of the "no" holding one cue, so that a balanced draw is not all of them."""
+    if label or cues == 2:
+        return True
+    return cues == 1 and random.Random(f"{key[0]}:{key[1]}:{hit.source_id}").random() < share
 
 
 def stated_examples(
-    examples: Iterable[Example], questions: Mapping[Key, dict], said: Mapping[Key, Stating]
+    examples: Iterable[Example],
+    questions: Mapping[Key, dict],
+    said: Mapping[Key, Stating],
+    share: float = EASY,
 ) -> Iterator[Example]:
-    """One example per source read for a one-hop question, whatever round
-    read it."""
+    """One example per source kept among those read for a one-hop question,
+    whatever round read it."""
     seen: set[tuple[Key, Hit]] = set()
     for e in examples:
         key, asked = (e.world_id, e.question_id), one_hop(e, questions)
-        if asked is None:
+        if asked is None or key not in said:
             continue
-        states, alike = said.get(key, (set(), set()))
+        states, alike = said[key]
         for hit in e.excerpts:
-            # A source stating the fact states its kind of fact: it is among the hard.
-            if (key, hit) in seen or not hard(hit, asked, alike):
+            label = hit.source_id in states
+            if (key, hit) in seen or not kept(key, hit, label, hard(hit, asked, alike), share):
                 continue
             seen.add((key, hit))
             qid = f"{e.question_id}{STATED}"
-            label = hit.source_id in states
             yield dataclasses.replace(e, question_id=qid, excerpts=(hit,), label=label)
 
 
