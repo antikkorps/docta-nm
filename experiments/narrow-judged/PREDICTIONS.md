@@ -186,6 +186,94 @@ If 2 holds, the per-source view is the first thing a retrain must cover
 (single sources of a chain, judged not enough). If 3 holds, the abstentions
 are diagnosed next on these traces, where Confront no longer hides them.
 
+### Reading of the check (2026-12-23)
+
+`val`, seed 1, core_net; the runs with Confront are the tour's and the
+first arm's loop above.
+
+| | tour core, Confront | tour core, none | arm core, Confront | arm core, none |
+|---|---|---|---|---|
+| chains right | 77.4 | 80.7 | 59.4 | 80.1 |
+| unanswerable two-hop answered (of 2,125) | 356 | 355 | 124 | 12 |
+| retrieve right | 85.3 | 79.8 | 84.2 | 79.2 |
+| traps right (1,003) | 80.4 | 36.0 | 78.2 | 35.8 |
+| overall | 81.0 | 80.2 | 75.3 | 80.3 |
+| abstention F1 | 83.4 | 82.2 | 83.3 | 84.4 |
+
+core_bridge, arm core, no Confront: 34 unanswerable two-hop answered, chains
+45.7 (tour core: 109 and 50.0).
+
+1. Missed: the tour's core gains 3.3 points of chains without Confront, so
+   Confront already cost the tour's loop chains.
+2. Holds (80.1).
+3. Missed: the arm's core is 0.6 point under the tour's core, not more than
+   2. The abstentions are not another cause on this seed: without Confront
+   the arm's core loses nothing on chains and answers 12 unanswerable
+   two-hop questions where the tour's core answers 355.
+4. Holds (12 against 34).
+
+So on seed 1 the whole loss of the first arm in the loop is Confront's
+per-source judgment of two-hop questions, and the first arm does what it
+was built for once Confront leaves chains alone. Confront itself cannot go:
+it carries the traps (80 against 36) and 5 points of retrieve. All traps
+are one-hop questions.
+
+Upper bound, composed offline from these predictions with ground truth
+choosing the run (two-hop questions from the run without Confront, the rest
+from the run with it; a bound, not a loop): arm core, chains 80.1, traps
+78.2, retrieve 84.2, overall 82.0, F1 85.7; tour core, 80.7, 80.4, 85.3,
+82.0, 83.7.
+
+## Check: Confront leaves a chain to the net
+
+Written before it runs. The loop has to tell a chain without ground truth
+and without a seen wording. Two signals were calibrated on the first
+readings of the tour's traces (300 questions per kind, seed 1, `val`),
+before any long run:
+
+| fires on | a bridge is pointed at | the net's test |
+|---|---|---|
+| answerable chains | 282 | 277 |
+| unanswerable two-hop | 201 | 193 |
+| one-hop answerable | 164 | 6 |
+| one-hop unanswerable | 163 | 134 |
+| traps (841) | 408 | 2 |
+
+The first signal would take Confront away from half the traps: dropped. The
+net's test is the one core_net already applies before it checks an answer:
+the answer read is not said of the subject, and a bridge is pointed at.
+With it, the per-source disputes left on 600 two-hop first readings are 0
+for the tour's core (21 before) and 24 for the first arm's core (112
+before).
+
+Change (branch `confront-chains`, from dev): for core_net with
+`--confront read`, a question the net's test marks as a chain is not judged
+source by source; the rest of Confront is untouched, core_bridge too.
+
+Runs: `val`, the tour's Read cores; the tour's Evaluate core seed 1, the
+first arm's Evaluate core seeds 1 and 2 (seed 2 is the arm's worst: both
+halves of its rule failed).
+
+Rule for going further (a candidate to discuss, not a recipe yet): with the
+first arm's core, on both seeds, core_net answers no more unanswerable
+two-hop questions than core_bridge and its chain accuracy is not more than
+2 points under the tour's (77.4, 75.1); traps and retrieve are not more than
+1 point under the same core with the whole Confront.
+
+Predictions (odds):
+
+1. Tour's core, seed 1: chains at 79 or more. 80 %
+2. First arm's core, seed 1: chains at 78 or more. 75 %
+3. First arm's core, seed 1: core_net answers at most 80 unanswerable
+   two-hop questions (12 without Confront, 124 with it). 65 %
+4. Traps within 1 point of the same core with the whole Confront, both
+   cores, seed 1. 85 %
+5. First arm's core, seed 1: overall at 81.0 or more. 65 %
+6. First arm's core, seed 2: chains at 70 or more (36.4 with the whole
+   Confront). 55 %
+7. First arm's core, seed 2: core_net answers no more unanswerable two-hop
+   questions than core_bridge. 60 %
+
 ## Second arm: single sources judged too
 
 Written before it trains. The split of measure C by population (seed 1,
