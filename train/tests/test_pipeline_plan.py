@@ -92,3 +92,40 @@ def test_every_step_names_what_it_must_leave(tmp_path):
     assert tmp_path / "models" / "evaluate" / "s3" / "epoch-8.pt" in by["evaluate-s3"].outputs
     assert tmp_path / "models" / "read" / "s3" / "model.pt" in by["read-s3"].outputs
     assert tmp_path / "loop" / "val" / "s3" / "scores.json" in by["loop-val-s3"].outputs
+
+
+def judged_steps(tmp_path, kinds='["narrow", "single", "stated"]'):
+    recipe = tmp_path / "loop.toml"
+    recipe.write_text(RECIPE.read_text().replace("judged = []", f"judged = {kinds}"))
+    return plan(load(recipe), tmp_path, recipe)
+
+
+def test_without_judged_kinds_the_fit_reads_the_pairs_and_no_step_is_added(tmp_path):
+    assert load(RECIPE).evaluate.judged == ()
+    assert "judged" not in {s.name for s in steps(tmp_path)}
+
+
+def test_judged_kinds_add_a_step_after_the_pairs_and_the_fits_read_it(tmp_path):
+    all_steps = judged_steps(tmp_path)
+    names = [s.name for s in all_steps]
+    assert names[:5] == ["worldgen", "load", "evaluate-data", "pairs", "judged"]
+    by, d = {s.name: s for s in all_steps}, tmp_path / "data"
+    built = " ".join(by["judged"].argv)
+    assert "docta_train.judged " in built and "--kinds narrow single stated" in built
+    assert f"{d / 'worlds' / 'train.jsonl'} {d / 'pairs' / 'train.jsonl'}" in built
+    assert by["judged"].outputs == (d / "judged" / "train.jsonl", d / "judged" / "val.jsonl")
+    for name in ("evaluate-s2", "smoke"):
+        argv = by[name].argv
+        assert argv[argv.index("--data") + 1] == str(d / "judged")
+
+
+def test_judged_examples_stay_out_of_the_read_cores_data(tmp_path):
+    read = next(s for s in judged_steps(tmp_path) if s.name == "read-data")
+    data = tmp_path / "data"
+    assert str(data / "label") in read.argv
+    assert not any(str(data / kept) in word for kept in ("judged", "pairs") for word in read.argv)
+
+
+def test_an_unknown_judged_kind_is_refused_when_the_recipe_loads(tmp_path):
+    with pytest.raises(RecipeError, match="judged"):
+        judged_steps(tmp_path, '["narrow", "sideways"]')
