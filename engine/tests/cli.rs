@@ -50,12 +50,47 @@ fn a_wrong_call_or_a_wrong_line_is_an_error_in_one_line() {
 
 #[test]
 fn a_line_longer_than_the_core_could_read_is_refused_unread() {
-    // 64 tokens at most: 770 bytes. Ten megabytes with no line end.
+    // Ten megabytes with no line end, for a megabyte allowed.
     let out = run(&["evaluate", CORE], &"1, ".repeat(3_500_000));
     assert_eq!(out.status.code(), Some(1));
     assert!(
         String::from_utf8(out.stderr)
             .unwrap()
-            .contains("line 1: longer than 770 bytes")
+            .contains("line 1: longer than 1048576 bytes")
+    );
+}
+
+#[test]
+fn a_question_as_text_gives_the_ids_then_the_logit() {
+    let asked = r#"{"question": "Who founded Varnelle?", "excerpts": [{"title": "Atlas", "body": "Varnelle was founded in 1432."}]}"#;
+    let ids = run(&["tokens", CORE], &format!("{asked}\n"));
+    assert!(ids.status.success());
+    let ids = String::from_utf8(ids.stdout).unwrap();
+    assert!(
+        ids.starts_with("[1,") && ids.trim_end().ends_with(']'),
+        "{ids}"
+    );
+    let from_text = run(&["evaluate", CORE], &format!("{asked}\n")).stdout;
+    let from_ids = run(&["evaluate", CORE], &ids).stdout;
+    assert!(!from_text.is_empty());
+    assert_eq!(from_text, from_ids);
+}
+
+#[test]
+fn a_line_cut_inside_a_character_is_still_only_too_long() {
+    let out = run(&["evaluate", CORE], &"é".repeat(1 << 20));
+    assert_eq!(out.status.code(), Some(1));
+    let said = String::from_utf8(out.stderr).unwrap();
+    assert_eq!(said, "docta-engine: line 1: longer than 1048576 bytes\n");
+}
+
+#[test]
+fn a_line_that_is_no_question_says_so_once() {
+    let out = run(&["evaluate", CORE], "[1, 9]\n\n[1, 9]\n");
+    assert_eq!(out.status.code(), Some(1));
+    let said = String::from_utf8(out.stderr).unwrap();
+    assert_eq!(
+        said,
+        "docta-engine: line 2: not a question: EOF while parsing a value\n"
     );
 }

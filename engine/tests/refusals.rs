@@ -22,7 +22,7 @@ const SANE: Shape = Shape {
 
 fn tensors(s: Shape) -> Vec<(String, Vec<usize>)> {
     let mut all = vec![
-        ("tokens.weight".to_string(), vec![10, s.d]),
+        ("tokens.weight".to_string(), vec![12, s.d]),
         ("positions.weight".into(), vec![s.max_len, s.d]),
     ];
     for k in 0..s.layers.min(2) {
@@ -65,10 +65,12 @@ fn file(s: Shape, tensors: &[(String, Vec<usize>)]) -> Vec<u8> {
         .map(|(name, shape)| serde_json::json!({"name": name, "shape": shape}))
         .collect();
     let head = serde_json::json!({
-        "format": "docta-core-v1", "kind": "evaluate",
+        "format": "docta-core-v2", "kind": "evaluate",
         "config": {"d_model": s.d, "layers": s.layers, "heads": s.heads, "ff": s.ff,
-                   "max_len": s.max_len, "local_heads": 0, "overlap": false},
+                   "max_len": s.max_len, "local_heads": 0, "overlap": false, "name_runs": false},
         "marks": {"pad": 0, "src": 5, "body": 6, "stop": 7, "words_from": 8},
+        "vocab": ["<pad>", "<cls>", "<unk>", "<num>", "<name>", "<src>", "<body>", "<stop>",
+                  "<name_1>", "<name_2>", "<name_3>", "<name_4>"],
         "tensors": named,
     });
     let count = tensors
@@ -142,8 +144,8 @@ fn a_tensor_missing_misshapen_unknown_or_named_twice_is_refused() {
     let all = tensors(SANE);
     assert!(read(&all[..all.len() - 1]).contains("head.bias is missing"));
     let mut flat = all.clone();
-    flat[0].1 = vec![10, 4];
-    assert!(read(&flat).contains("tokens.weight is [10, 4], not [10, 8]"));
+    flat[0].1 = vec![12, 4];
+    assert!(read(&flat).contains("tokens.weight is [12, 4], not [12, 8]"));
     let extra = [all.clone(), vec![("junk".to_string(), vec![3])]].concat();
     assert!(read(&extra).contains("junk is not a tensor of this core"));
     let twice = [all.clone(), vec![all[0].clone()]].concat();

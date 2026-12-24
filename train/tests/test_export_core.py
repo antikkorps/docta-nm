@@ -6,7 +6,9 @@ import struct
 import torch
 from docta_train.export_core import export, main
 from docta_train.model import Config, CoreEvaluate
-from docta_train.words import BODY, PAD, SPECIAL, SRC, STOP
+from docta_train.words import BODY, FIXED, PAD, SPECIAL, SRC, STOP
+
+WORDS = [*FIXED, *(f"w{k}" for k in range(20 - len(FIXED)))]
 
 
 def saved(tmp_path, config=None):
@@ -14,7 +16,7 @@ def saved(tmp_path, config=None):
     torch.manual_seed(3)
     model = CoreEvaluate(config, vocab_size=20)
     path = tmp_path / "core.pt"
-    state = {"config": config.__dict__, "vocab": ["w"] * 20, "state": model.state_dict()}
+    state = {"config": config.__dict__, "vocab": WORDS, "state": model.state_dict()}
     torch.save(state, path)
     return path, model
 
@@ -41,7 +43,9 @@ def test_the_file_says_what_the_engine_must_not_guess(tmp_path):
     path, _ = saved(tmp_path)
     export(path, tmp_path / "core.bin")
     head, _ = read(tmp_path / "core.bin")
-    assert head["format"] == "docta-core-v1" and head["kind"] == "evaluate"
+    assert head["format"] == "docta-core-v2" and head["kind"] == "evaluate"
+    # The words, in id order: the engine makes the tokens itself.
+    assert head["vocab"] == WORDS
     assert head["config"]["heads"] == 2 and head["config"]["local_heads"] == 1
     marks = {"pad": PAD, "src": SRC, "body": BODY, "stop": STOP, "words_from": len(SPECIAL)}
     assert head["marks"] == marks

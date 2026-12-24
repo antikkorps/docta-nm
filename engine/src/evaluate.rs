@@ -3,11 +3,13 @@
 use crate::layer::{Layer, Norm};
 use crate::math::{add, dot};
 use crate::sentences::{overlap, sentence_ids};
+use crate::vocab::{Excerpt, Vocab, readable};
 use crate::weights::{Config, Error, Marks, Weights};
 
 pub struct Core {
     pub config: Config,
     marks: Marks,
+    vocab: Vocab,
     vocabulary: usize,
     tokens: Vec<f32>,
     positions: Vec<f32>,
@@ -16,6 +18,17 @@ pub struct Core {
     layers: Vec<Layer>,
     norm: Norm,
     head: (Vec<f32>, f32),
+}
+
+/// The core's words, refused unless there is one per row of its tokens.
+fn vocab_of(w: &mut Weights, rows: usize) -> Result<Vocab, Error> {
+    let vocab = Vocab::new(std::mem::take(&mut w.vocab), w.config.name_runs)?;
+    match vocab.len() {
+        words if words == rows => Ok(vocab),
+        words => Err(Error::Format(format!(
+            "{words} words for {rows} token rows"
+        ))),
+    }
 }
 
 impl Core {
@@ -31,8 +44,10 @@ impl Core {
         };
         let layers = (0..config.layers).map(|k| Layer::read(&mut w, k));
         let layers = layers.collect::<Result<_, _>>()?;
+        let vocab = vocab_of(&mut w, vocabulary)?;
         let core = Self {
             marks: w.marks,
+            vocab,
             vocabulary,
             tokens: w.take("tokens.weight", &[vocabulary, d])?,
             positions: w.take("positions.weight", &[config.max_len, d])?,
@@ -46,6 +61,18 @@ impl Core {
             config,
         };
         w.finish().map(|()| core)
+    }
+
+    /// The ids the core reads for a question and its excerpts, those that
+    /// fit whole.
+    pub fn tokens(&self, question: &str, excerpts: &[Excerpt]) -> Vec<u32> {
+        let read = readable(question, excerpts, self.config.max_len);
+        self.vocab.encode(question, read)
+    }
+
+    /// The logit of "what was read is enough" for a question and its excerpts.
+    pub fn enough(&self, question: &str, excerpts: &[Excerpt]) -> Result<f32, Error> {
+        self.logit(&self.tokens(question, excerpts))
     }
 
     /// The logit of "what was read is enough" for one question and its
