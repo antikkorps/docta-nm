@@ -59,6 +59,6 @@ fn a_file_that_is_not_a_whole_core_is_refused() {
     assert!(read(b"no line end").contains("no header line"));
     assert!(read(&CORE[..CORE.len() - 1]).contains("cut short"));
     assert!(read(&[CORE, &[0u8; 4]].concat()).contains("4 bytes after the last tensor"));
-    let other = String::from_utf8_lossy(CORE).replacen("docta-core-v1", "docta-core-v9", 1);
-    assert!(read(other.as_bytes()).contains("docta-core-v9 evaluate, not docta-core-v1"));
+    let other = String::from_utf8_lossy(CORE).replacen("docta-core-v2", "docta-core-v9", 1);
+    assert!(read(other.as_bytes()).contains("docta-core-v9 evaluate, not docta-core-v2"));
 }

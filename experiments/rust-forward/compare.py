@@ -31,15 +31,18 @@ from docta_train.predictor import Predictor
 from docta_train.reading import readable
 
 
-def drawn(core: Predictor, path: Path, n: int) -> list[list[int]]:
-    """Token ids of `n` examples, read whole as the loop serves them."""
+def drawn(core: Predictor, path: Path, n: int) -> tuple[list[list[int]], list[str]]:
+    """Token ids of `n` examples, read whole as the loop serves them, and
+    the same examples as the text the engine can be asked with."""
     examples = list(read_examples(path))
     random.Random(0).shuffle(examples)
-    ids = []
+    ids, texts = [], []
     for example in examples[:n]:
         excerpts = readable(example.question, example.excerpts, core.config.max_len)
         ids.append(core.vocab.encode(example.question, excerpts))
-    return ids
+        said = [{"title": h.title, "body": h.body} for h in example.excerpts]
+        texts.append(json.dumps({"question": example.question, "excerpts": said}))
+    return ids, texts
 
 
 def broken(core_file: Path, how: str) -> None:
@@ -67,8 +70,8 @@ def by_pytorch(core: Predictor, ids: list[list[int]]) -> tuple[list[float], floa
     return logits, time.perf_counter() - start
 
 
-def by_engine(engine: str, core_file: Path, ids: list[list[int]]) -> tuple[list[float], float]:
-    asked = "".join(json.dumps(seq) + "\n" for seq in ids)
+def by_engine(engine: str, core_file: Path, lines: list[str]) -> tuple[list[float], float]:
+    asked = "".join(line + "\n" for line in lines)
     start = time.perf_counter()
     run = subprocess.run(
         [engine, "evaluate", str(core_file)], input=asked, capture_output=True, text=True
@@ -87,6 +90,8 @@ def asked(argv: list[str]) -> argparse.Namespace:
     p.add_argument("n", type=int, nargs="?", default=2000)
     # A choice, so a mistyped calibration cannot run as the plain measure.
     p.add_argument("--break", dest="how", choices=("nudge", "global"))
+    # The engine is given the text and makes the tokens itself.
+    p.add_argument("--text", action="store_true")
     return p.parse_args(argv)
 
 
@@ -96,18 +101,19 @@ def main(argv: list[str]) -> None:
         args.checkpoint, args.examples, args.engine, args.n, args.how,
     )  # fmt: skip
     core = Predictor(Path(checkpoint))
-    ids = drawn(core, Path(examples), n)
+    ids, texts = drawn(core, Path(examples), n)
+    lines = texts if args.text else [json.dumps(seq) for seq in ids]
     with tempfile.TemporaryDirectory() as folder:
         core_file = Path(folder) / "core.bin"
         export(Path(checkpoint), core_file)
         if how:
             broken(core_file, how)
-        ours, engine_time = by_engine(engine, core_file, ids)
+        ours, engine_time = by_engine(engine, core_file, lines)
     theirs, torch_time = by_pytorch(core, ids)
     largest = max(abs(a - b) for a, b in zip(ours, theirs, strict=True))
     differ = sum((a > 0) != (b > 0) for a, b in zip(ours, theirs, strict=True))
     tokens = sorted(len(seq) for seq in ids)
-    name = f"{checkpoint}{' broken: ' + how if how else ''}"
+    name = f"{checkpoint}{' broken: ' + how if how else ''}{' from text' if args.text else ''}"
     print(f"{name}: {len(ids)} examples, {tokens[len(tokens) // 2]} tokens median")
     print(f"  longest {tokens[-1]} tokens")
     print(f"  largest difference of logits {largest:.2e}; decisions that differ {differ}")

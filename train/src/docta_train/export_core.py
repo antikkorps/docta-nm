@@ -1,9 +1,9 @@
 """A trained Evaluate core written for the Rust engine.
 
 PyTorch saves a pickle, which only Python reads safely. The engine reads a
-format of ours instead: one line of JSON (the core's shape, each tensor's
-name and size, and the token ids the sentence mask counts on), then every
-value as a little-endian `f32`, tensors in the order named.
+format of ours instead: one line of JSON (the core's shape, its vocabulary,
+each tensor's name and size, and the token ids the sentence mask counts
+on), then every value as a little-endian `f32`, tensors in the order named.
 
 `python -m docta_train.export_core CHECKPOINT OUT`
 """
@@ -19,7 +19,7 @@ import torch
 from docta_train.model import Config
 from docta_train.words import BODY, PAD, SPECIAL, SRC, STOP
 
-FORMAT = "docta-core-v1"
+FORMAT = "docta-core-v2"
 # The ids the engine's sentence mask and overlap flag are built on: written
 # with the weights so the engine never carries its own copy of them.
 MARKS = {"pad": PAD, "src": SRC, "body": BODY, "stop": STOP, "words_from": len(SPECIAL)}
@@ -38,6 +38,8 @@ def export(checkpoint: Path, out: Path) -> None:
         # its default, as it does when PyTorch loads it.
         "config": asdict(Config(**saved["config"])),
         "marks": MARKS,
+        # In id order: the engine makes the tokens itself (words.py).
+        "vocab": list(saved["vocab"]),
         "tensors": [{"name": n, "shape": list(t.shape)} for n, t in state.items()],
     }
     with out.open("wb") as file:

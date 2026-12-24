@@ -31,6 +31,17 @@ lines under a new version, and its GitHub Release carries the reference scores.
   program of 534 KB; 2.8 times PyTorch's time per example, untuned. Tokens,
   the Read core and the loop are not in it yet. Rule, predictions and
   reading: `experiments/rust-forward/PREDICTIONS.md`.
+- **The engine makes the tokens itself** (`words.py` in Rust: words,
+  numbers, names by rank, a date's roles, the asked option): `docta-engine
+  evaluate CORE` takes a question and its excerpts as text, `docta-engine
+  tokens CORE` gives the ids. A core's file now holds its vocabulary
+  (format `docta-core-v2`). The ids are Python's on every Unicode scalar
+  value in six contexts, on 29,535 examples of `val` with the Evaluate and
+  the Read vocabularies, and on 92,490 passages of real text. Rust's own
+  character predicates part from Python's on 12,326 scalar values (3 real
+  passages differed), so the engine carries tables generated from Python,
+  and a test keeps them in step. Rule, predictions and reading:
+  `experiments/rust-tokens/PREDICTIONS.md`.
 - **The loop can ask a Sourcier store in place of the database**
   (`run_core --sourcier PROGRAM STORES`): one store per world, read by the
   `sourcier` program, a model still seeing only `source_id`, `title`,
