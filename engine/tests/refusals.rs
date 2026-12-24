@@ -172,3 +172,39 @@ fn padding_is_refused_since_the_pass_reads_one_whole_sequence() {
     let why = core.logit(&[1, 0, 2]).unwrap_err().to_string();
     assert!(why.contains("token 0 is padding"), "{why}");
 }
+
+/// The header's kind rewritten, tensors as they were.
+fn of_kind(kind: &str, tensors: &[(String, Vec<usize>)]) -> String {
+    let bytes = file(SANE, tensors);
+    let text = String::from_utf8_lossy(&bytes).replacen("\"evaluate\"", &format!("\"{kind}\""), 1);
+    Core::read(text.as_bytes())
+        .err()
+        .expect("refused")
+        .to_string()
+}
+
+#[test]
+fn a_kind_and_its_pointers_must_agree() {
+    let bridge = [
+        ("bridge.weight".to_string(), vec![1, SANE.d]),
+        ("bridge.bias".to_string(), vec![1]),
+    ];
+    assert!(of_kind("read", &tensors(SANE)).contains("bridge.weight is missing"));
+    let both = [tensors(SANE), bridge.to_vec()].concat();
+    assert!(of_kind("evaluate", &both).contains("is not a tensor of this core"));
+    assert!(
+        of_kind("confront", &tensors(SANE))
+            .contains("confront, not docta-core-v2 evaluate or read")
+    );
+}
+
+#[test]
+fn marks_that_are_not_the_vocabulary_s_own_are_refused() {
+    let bytes = file(SANE, &tensors(SANE));
+    let moved = String::from_utf8_lossy(&bytes).replacen("\"body\":6", "\"body\":9", 1);
+    let why = Core::read(moved.as_bytes())
+        .err()
+        .expect("refused")
+        .to_string();
+    assert!(why.contains("marks"), "{why}");
+}

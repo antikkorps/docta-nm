@@ -3,6 +3,13 @@
 use docta_engine::{Core, Excerpt};
 use serde::Deserialize;
 
+impl Command {
+    /// Asked of a Read core; the others, but `tokens`, of an Evaluate core.
+    pub fn points(self) -> bool {
+        matches!(self, Command::Read | Command::Scores | Command::Copies)
+    }
+}
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum Command {
     Evaluate,
@@ -16,9 +23,8 @@ pub enum Command {
 
 #[derive(Deserialize)]
 struct Text {
-    /// The name the source is cited by; only `read` gives it back.
-    #[serde(default)]
-    source_id: String,
+    /// The name the source is cited by: needed where a source is cited.
+    source_id: Option<String>,
     title: String,
     body: String,
 }
@@ -41,7 +47,7 @@ fn excerpts(texts: &[Text]) -> Vec<Excerpt<'_>> {
     let mut out = Vec::new();
     for t in texts {
         out.push(Excerpt {
-            id: &t.source_id,
+            id: t.source_id.as_deref().unwrap_or(""),
             title: &t.title,
             body: &t.body,
         });
@@ -58,17 +64,19 @@ fn pointed(core: &Core, command: Command, asked: &Asked) -> Result<String, Strin
     else {
         return Err("a Read core takes a question and its excerpts, not ids".to_string());
     };
+    if texts.iter().any(|t| t.source_id.is_none()) {
+        return Err("an excerpt has no source_id to cite".to_string());
+    }
     let read = excerpts(texts);
+    let refused = |e: docta_engine::Error| e.to_string();
     let said = match command {
         Command::Scores => {
-            let scores = core.scores(&core.tokens(question, &read), *bridge);
-            serde_json::json!(scores.map_err(|e| e.to_string())?)
+            let ids = core.tokens(question, &read);
+            serde_json::json!(core.scores(&ids, *bridge).map_err(refused)?)
         }
-        Command::Copies => serde_json::json!(core.copies(question, &read)),
+        Command::Copies => serde_json::json!(core.copies(question, &read).map_err(refused)?),
         _ => {
-            let found = core
-                .point(question, &read, *bridge)
-                .map_err(|e| e.to_string())?;
+            let found = core.point(question, &read, *bridge).map_err(refused)?;
             serde_json::json!(found.map(|p| [p.text, p.source]))
         }
     };
@@ -86,7 +94,7 @@ pub fn answer(core: &Core, command: Command, line: &str) -> Result<String, Strin
     };
     let asked: Asked =
         serde_json::from_str(line).map_err(|e| format!("not a question: {}", why(e)))?;
-    if !matches!(command, Command::Evaluate | Command::Tokens) {
+    if command.points() {
         return pointed(core, command, &asked);
     }
     let ids = match &asked {

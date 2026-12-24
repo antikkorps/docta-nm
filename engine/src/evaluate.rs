@@ -78,6 +78,12 @@ impl Core {
         w.finish().map(|()| core)
     }
 
+    /// A Read core, which points at a word; otherwise an Evaluate core,
+    /// which judges whether what was read is enough.
+    pub fn points(&self) -> bool {
+        self.bridge.is_some()
+    }
+
     /// The ids the core reads for a question and its excerpts, those that
     /// fit whole.
     pub fn tokens(&self, question: &str, excerpts: &[Excerpt]) -> Vec<u32> {
@@ -121,7 +127,7 @@ impl Core {
     }
 
     /// Refused unless the core can read these ids as one whole sequence.
-    fn readable(&self, ids: &[u32]) -> Result<(), Error> {
+    pub(crate) fn whole(&self, ids: &[u32]) -> Result<(), Error> {
         if ids.is_empty() || ids.len() > self.config.max_len {
             let (n, most) = (ids.len(), self.config.max_len);
             return Err(Error::Input(format!(
@@ -144,7 +150,7 @@ impl Core {
 
     fn embed(&self, ids: &[u32]) -> Result<Vec<f32>, Error> {
         let d = self.config.d_model;
-        self.readable(ids)?;
+        self.whole(ids)?;
         let mut x = Vec::with_capacity(ids.len() * d);
         ids.iter()
             .for_each(|&id| x.extend_from_slice(&self.tokens[id as usize * d..][..d]));

@@ -15,6 +15,12 @@ pub struct Pointed {
     pub source: String,
 }
 
+/// Where a body word is among the tokens, the text copied there, its source.
+pub type Copy = (usize, String, String);
+
+pub const JUDGES: &str = "an Evaluate core judges, it does not point";
+pub const POINTS: &str = "a Read core points at a word, it does not judge";
+
 /// A word in the order the tokens are made, with the source whose body
 /// holds it: titles and the question are never an answer.
 type Aligned<'a> = Vec<(&'a str, Option<&'a str>)>;
@@ -77,39 +83,50 @@ fn first_best(scores: &[f32], allowed: &[bool]) -> Option<usize> {
 }
 
 impl Core {
+    fn second(&self) -> Result<&(Vec<f32>, f32), Error> {
+        let no_pointer = || Error::Input(JUDGES.into());
+        self.bridge.as_ref().ok_or_else(no_pointer)
+    }
+
     /// One score per token from one of the two pointers: what answers the
-    /// question, or (`bridge`) the name to search next.
+    /// question, or (`bridge`) the name to search next. Refused when a score
+    /// is not a number: weights can be finite and still overflow, and such a
+    /// core has no best word.
     pub fn scores(&self, ids: &[u32], bridge: bool) -> Result<Vec<f32>, Error> {
-        let no_pointer = || Error::Input("an Evaluate core judges, it does not point".into());
-        let second = self.bridge.as_ref().ok_or_else(no_pointer)?;
+        let second = self.second()?;
         let (weight, bias) = if bridge {
             (&second.0, second.1)
         } else {
             (&self.head.0, self.head.1)
         };
         let rows = self.norm.apply(&self.encoded(ids)?);
-        Ok(rows
+        let scores = rows
             .chunks_exact(self.config.d_model)
-            .map(|row| dot(row, weight) + bias)
-            .collect())
+            .map(|row| dot(row, weight) + bias);
+        let scores: Vec<f32> = scores.collect();
+        match scores.iter().all(|s| s.is_finite()) {
+            true => Ok(scores),
+            false => Err(Error::Input("the core's scores are not numbers".into())),
+        }
     }
 
     /// What every body word would give if the core pointed at it: where it
     /// is among the tokens, the text copied, its source.
-    pub fn copies(&self, question: &str, excerpts: &[Excerpt]) -> Vec<(usize, String, String)> {
+    pub fn copies(&self, question: &str, excerpts: &[Excerpt]) -> Result<Vec<Copy>, Error> {
+        self.second()?;
         let read = readable(question, excerpts, self.config.max_len);
+        let ids = self.vocab.encode(question, read);
+        self.whole(&ids)?;
         let words = aligned(question, read);
-        let allowed = candidates(&self.vocab.encode(question, read), self.marks);
-        let places = allowed
-            .iter()
-            .enumerate()
-            .filter(|&(_, &ok)| ok)
-            .map(|(at, _)| at);
+        let allowed = candidates(&ids, self.marks);
         let copy = |at: usize| match extract(&words, at) {
             (text, Some(source)) => Some((at, text, source.to_string())),
             _ => None,
         };
-        places.filter_map(copy).collect()
+        Ok((0..ids.len())
+            .filter(|&at| allowed[at])
+            .filter_map(copy)
+            .collect())
     }
 
     /// The answer, or the name to search next, copied at the best body word
@@ -120,15 +137,17 @@ impl Core {
         excerpts: &[Excerpt],
         bridge: bool,
     ) -> Result<Option<Pointed>, Error> {
-        let ids = self.tokens(question, excerpts);
+        let read = readable(question, excerpts, self.config.max_len);
+        let ids = self.vocab.encode(question, read);
         let scores = self.scores(&ids, bridge)?;
-        let allowed = candidates(&ids, self.marks);
-        let Some(at) = first_best(&scores, &allowed) else {
+        let Some(at) = first_best(&scores, &candidates(&ids, self.marks)) else {
             return Ok(None);
         };
-        let copies = self.copies(question, excerpts);
-        let found = copies.into_iter().find(|&(place, _, _)| place == at);
-        Ok(found.map(|(_, text, source)| Pointed { text, source }))
+        let (text, source) = extract(&aligned(question, read), at);
+        Ok(source.map(|source| Pointed {
+            text,
+            source: source.to_string(),
+        }))
     }
 }
 

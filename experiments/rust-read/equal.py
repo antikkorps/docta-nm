@@ -2,9 +2,11 @@
 
 `equal.py core ENGINE CHECKPOINT EXAMPLES.jsonl [N]`: N examples drawn by a
 fixed seed (2,000 by default), each asked of both pointers, a comparison
-given Read's way (one of its names said again). Prints the answers that
-differ, with the gap between PyTorch's two best scores there, the largest
-difference of scores over the candidates, and the time each takes.
+asked as it is and, when it compares, with each of its names said again.
+Prints the answers that differ, with the gap between PyTorch's two best
+scores there, what the sample holds, the largest difference of scores over
+every token, and the engine's time. PyTorch is not timed here: the script
+runs its model twice an asking (`compare.py` times a pass like for like).
 `equal.py copies ENGINE`: what is copied at a word, without a trained core:
 every Unicode scalar value as the word pointed at, inside a name and after
 one, Python's `extract` against the engine.
@@ -48,10 +50,19 @@ def line(question: str, hits, bridge: bool) -> str:
     return json.dumps(asked, ensure_ascii=False)
 
 
-def with_option(question: str) -> str:
-    """The question as Read gets a comparison: one of its names said again."""
-    runs = name_runs(question, True)
-    return f"{question} {' '.join(runs[-1])}" if " or " in question and runs else question
+def askings(question: str) -> list[str]:
+    """The question as the loop gives it to Read: as it is, and for a
+    comparison each of its names said again in turn (`read_model.py`)."""
+    runs = name_runs(question, True) if " or " in question else []
+    said = {" ".join(run) for run in runs}
+    return [question, *(f"{question} {option}" for option in sorted(said))]
+
+
+def shapes(k: int, excerpts: tuple) -> list[tuple]:
+    """The excerpts as searched; and for one example in ten, also none (no
+    body word to point at) and four times over (more than a core reads, so
+    the last are left out): `val` alone holds neither case."""
+    return [excerpts, (), excerpts * 4] if k % 10 == 0 else [excerpts]
 
 
 def by_pytorch(reader: ReadPredictor, question: str, hits, bridge: bool):
@@ -64,7 +75,19 @@ def by_pytorch(reader: ReadPredictor, question: str, hits, bridge: bool):
     best = scores[allowed].topk(min(2, int(allowed.sum()))).values.tolist()
     gap = best[0] - best[1] if len(best) == 2 else float("inf")
     found = reader.point(question, hits, bridge)
-    return (list(found) if found else None), scores.tolist(), allowed.tolist(), gap
+    return (list(found) if found else None), scores.tolist(), len(read) < len(hits), gap
+
+
+def kinds(answers: list, cut: list[bool]) -> str:
+    """What the sample holds, so that "0 differ" says of what."""
+    texts = [a[0] for a in answers if a]
+    numbers = sum(t.isdigit() for t in texts)
+    names = sum(" " in t for t in texts)
+    nothing = len(answers) - len(texts)
+    return (
+        f"{numbers} numbers, {names} names of several words, {len(texts) - numbers - names} "
+        f"other words, {nothing} with no answer; {sum(cut)} with an excerpt left unread"
+    )
 
 
 def core(binary: str, checkpoint: str, examples: str, n: int, folder: Path) -> None:
@@ -73,25 +96,30 @@ def core(binary: str, checkpoint: str, examples: str, n: int, folder: Path) -> N
     export(Path(checkpoint), folder / "core.bin")
     drawn = list(read_examples(Path(examples)))
     random.Random(0).shuffle(drawn)
-    asked = [(with_option(e.question), e.excerpts, b) for e in drawn[:n] for b in (False, True)]
+    asked = [
+        (q, hits, b)
+        for k, e in enumerate(drawn[:n])
+        for hits in shapes(k, e.excerpts)
+        for q in askings(e.question)
+        for b in (False, True)
+    ]
     lines = [line(*one) for one in asked]
     answers, spent = engine(binary, "read", folder / "core.bin", lines)
     scores, _ = engine(binary, "scores", folder / "core.bin", lines)
-    start = time.perf_counter()
     theirs = [by_pytorch(reader, *one) for one in asked]
-    torch_time = (time.perf_counter() - start) / len(asked)
     largest, differ = 0.0, []
-    for k, (found, expected, allowed, gap) in enumerate(theirs):
-        pairs = zip(scores[k], expected, allowed, strict=True)
-        largest = max([largest, *(abs(a - b) for a, b, ok in pairs if ok)])
+    for k, (found, expected, _, gap) in enumerate(theirs):
+        # Every token's score, not only the candidates'.
+        largest = max([largest, *(abs(a - b) for a, b in zip(scores[k], expected, strict=True))])
         if answers[k] != found:
             differ.append((gap, asked[k][2], answers[k], found))
     print(f"{checkpoint}: {len(asked)} askings; answers that differ {len(differ)}")
     for gap, bridge, ours, expected in differ[:5]:
         print(f"  bridge {bridge}: engine {ours}, PyTorch {expected}, two best {gap:.1e} apart")
+    print(f"  {kinds([t[0] for t in theirs], [t[2] for t in theirs])}")
     print(f"  largest difference of scores {largest:.2e}")
     each = 1000 * spent / len(asked)
-    print(f"  ms an asking: PyTorch {1000 * torch_time:.2f} (scores and answer), engine {each:.2f}")
+    print(f"  engine, ms an asking, its start and the core's loading counted: {each:.2f}")
 
 
 def copies(binary: str, folder: Path) -> None:
@@ -122,7 +150,8 @@ def copies(binary: str, folder: Path) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3 or sys.argv[1] not in ("core", "copies"):
+    short = len(sys.argv) < 3 or (sys.argv[1] == "core" and len(sys.argv) < 5)
+    if short or sys.argv[1] not in ("core", "copies"):
         raise SystemExit(__doc__)
     with tempfile.TemporaryDirectory() as tmp:
         if sys.argv[1] == "copies":

@@ -18,6 +18,6 @@ mod weights;
 mod words;
 
 pub use evaluate::Core;
-pub use read::Pointed;
+pub use read::{JUDGES, POINTS, Pointed};
 pub use vocab::{Excerpt, Vocab};
 pub use weights::{Config, Error, Marks};

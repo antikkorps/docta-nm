@@ -1,14 +1,14 @@
 //! `docta-engine evaluate CORE`: each line of standard input, a question with
 //! its excerpts (or token ids already made), gives one logit on standard
 //! output. `docta-engine read CORE` gives what a Read core copies where it
-//! points, with its source (`scores` and `copies` show what is behind it). `docta-engine tokens CORE` gives the ids the
-//! core would read.
+//! points, with its source (`scores` and `copies` show what is behind it).
+//! `docta-engine tokens CORE` gives the ids the core would read.
 //! The run stops at the first line it cannot answer, with that line's number.
 
 use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
 
-use docta_engine::Core;
+use docta_engine::{Core, JUDGES, POINTS};
 
 mod ask;
 
@@ -55,6 +55,11 @@ const LONGEST_LINE: u64 = 1 << 20;
 
 fn run(path: &str, command: Command) -> Result<(), String> {
     let core = core(path)?;
+    // Said before any line is read, as Python refuses the core when it loads.
+    if command != Command::Tokens && command.points() != core.points() {
+        let why = if core.points() { POINTS } else { JUDGES };
+        return Err(format!("{path}: {why}"));
+    }
     let (mut input, mut out) = (io::stdin().lock(), io::stdout().lock());
     let mut at = 0;
     loop {

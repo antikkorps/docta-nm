@@ -95,24 +95,80 @@ fn a_line_that_is_no_question_says_so_once() {
     );
 }
 
+const READ: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/read.core");
+const ASKED: &str = r#""question": "Who founded Varnelle?", "excerpts": [{"source_id": "s8", "title": "Atlas of Varnelle", "body": "Varnelle was founded in 1432 by Orlan Teste. The year is 1432."}]"#;
+
+fn said(command: &str, core: &str, line: &str) -> (Option<i32>, String, String) {
+    let out = run(&[command, core], &format!("{line}\n"));
+    let text = |bytes: Vec<u8>| String::from_utf8(bytes).unwrap();
+    (out.status.code(), text(out.stdout), text(out.stderr))
+}
+
 #[test]
 fn a_read_core_answers_what_it_copies_and_from_where() {
-    let core = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/read.core");
-    let asked = r#"{"question": "Who founded Varnelle?", "excerpts": [{"source_id": "s8", "title": "Atlas", "body": "Varnelle was founded in 1432."}]}"#;
-    let out = run(
-        &["read", core],
-        &format!("{asked}\n{{\"question\": \"?\", \"excerpts\": []}}\n"),
-    );
-    assert!(out.status.success());
-    let said = String::from_utf8(out.stdout).unwrap();
-    let lines: Vec<&str> = said.lines().collect();
-    let first: (String, String) = serde_json::from_str(lines[0]).unwrap();
-    assert!(
-        "Varnelle was founded in 1432".contains(&first.0) && first.1 == "s8",
-        "{said}"
-    );
+    let (code, answer, _) = said("read", READ, &format!("{{{ASKED}}}"));
+    assert_eq!(code, Some(0));
+    let (_, copies, _) = said("copies", READ, &format!("{{{ASKED}}}"));
+    let copies: Vec<(usize, String, String)> = serde_json::from_str(&copies).unwrap();
+    let (text, source): (String, String) = serde_json::from_str(&answer).unwrap();
+    // The answer is one of the body words' copies, from the source named.
+    assert!(copies.iter().any(|(_, t, s)| *t == text && *s == source) && source == "s8");
+    assert!(copies.iter().any(|(_, t, _)| t == "Orlan Teste"));
     // No body word to point at: nothing is answered, and it is said so.
-    assert_eq!(lines[1], "null");
-    let refused = run(&["read", core], "[1, 9]\n");
-    assert_eq!(refused.status.code(), Some(1));
+    assert_eq!(
+        said("read", READ, r#"{"question": "?", "excerpts": []}"#).1,
+        "null\n"
+    );
+}
+
+#[test]
+fn the_pointer_asked_is_the_one_that_answers() {
+    let scores = |bridge: bool| {
+        said(
+            "scores",
+            READ,
+            &format!("{{{ASKED}, \"bridge\": {bridge}}}"),
+        )
+        .1
+    };
+    let (answer, next): (Vec<f32>, Vec<f32>) = (
+        serde_json::from_str(&scores(false)).unwrap(),
+        serde_json::from_str(&scores(true)).unwrap(),
+    );
+    assert_eq!(answer.len(), next.len());
+    assert_ne!(answer, next);
+    assert_eq!(
+        scores(false),
+        said("scores", READ, &format!("{{{ASKED}}}")).1
+    );
+}
+
+#[test]
+fn a_core_is_refused_what_its_kind_does_not_answer_before_any_line() {
+    for command in ["read", "scores", "copies"] {
+        let (code, _, why) = said(command, CORE, "");
+        assert_eq!(code, Some(1), "{command}");
+        assert_eq!(
+            why,
+            format!("docta-engine: {CORE}: an Evaluate core judges, it does not point\n")
+        );
+    }
+    let (code, _, why) = said("evaluate", READ, "");
+    assert_eq!(
+        (code, why.contains("a Read core points at a word")),
+        (Some(1), true)
+    );
+}
+
+#[test]
+fn a_source_with_no_name_cannot_be_cited() {
+    let nameless = r#"{"question": "Who?", "excerpts": [{"title": "A", "body": "Kel Dorn"}]}"#;
+    let (code, _, why) = said("read", READ, nameless);
+    assert_eq!(code, Some(1));
+    assert!(
+        why.contains("line 1: an excerpt has no source_id to cite"),
+        "{why}"
+    );
+    assert_eq!(said("tokens", READ, nameless).0, Some(0));
+    assert_eq!(said("read", READ, "[1, 9]").0, Some(1));
 }

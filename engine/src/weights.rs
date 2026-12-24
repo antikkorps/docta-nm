@@ -74,6 +74,7 @@ impl Weights {
             }
         };
         head.config.check()?;
+        head.marks.check()?;
         let tensors = split(&bytes[end + 1..], head.tensors)?;
         Ok(Self {
             config: head.config,
