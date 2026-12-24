@@ -77,8 +77,8 @@ closed without a detailed review.
 
 ## External contributions
 
-Some paths steer the tooling rather than the research: `CLAUDE.md` (the
-instructions AI assistants follow on this repository), `.github/`, the
+Some paths steer the tooling rather than the research: `CLAUDE.md` and
+`AGENTS.md` (the instructions AI assistants follow on this repository), `.github/`, the
 `justfile`, dependency manifests and lock files, `db/`, `docker-compose.yml`.
 A change there can run code on contributors' machines or redirect an AI
 assistant, so `.github/CODEOWNERS` routes them to the maintainer for an

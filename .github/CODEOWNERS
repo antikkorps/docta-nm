@@ -5,6 +5,7 @@
 # reviews each one explicitly (see CONTRIBUTING.md, "External contributions").
 
 /CLAUDE.md              @antikkorps
+/AGENTS.md              @antikkorps
 /.claude/               @antikkorps
 /.github/               @antikkorps
 /justfile               @antikkorps
