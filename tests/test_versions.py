@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFESTS = [
     "worldgen/Cargo.toml",
+    "engine/Cargo.toml",
     "orchestrator/pyproject.toml",
     "eval/pyproject.toml",
     "train/pyproject.toml",

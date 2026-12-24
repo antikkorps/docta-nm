@@ -1,0 +1,67 @@
+"""A core's weights in the format the Rust engine reads."""
+
+import json
+import struct
+
+import torch
+from docta_train.export_core import export, main
+from docta_train.model import Config, CoreEvaluate
+from docta_train.words import BODY, PAD, SPECIAL, SRC, STOP
+
+
+def saved(tmp_path, config=None):
+    config = config or Config(d_model=8, layers=1, heads=2, ff=16, max_len=12, local_heads=1)
+    torch.manual_seed(3)
+    model = CoreEvaluate(config, vocab_size=20)
+    path = tmp_path / "core.pt"
+    state = {"config": config.__dict__, "vocab": ["w"] * 20, "state": model.state_dict()}
+    torch.save(state, path)
+    return path, model
+
+
+def read(path):
+    head, _, values = path.read_bytes().partition(b"\n")
+    return json.loads(head), values
+
+
+def test_the_file_names_every_tensor_then_holds_their_values_in_order(tmp_path):
+    path, model = saved(tmp_path)
+    export(path, tmp_path / "core.bin")
+    head, values = read(tmp_path / "core.bin")
+    state = model.state_dict()
+    assert [(t["name"], t["shape"]) for t in head["tensors"]] == [
+        (name, list(tensor.shape)) for name, tensor in state.items()
+    ]
+    flat = torch.cat([tensor.flatten() for tensor in state.values()])
+    assert len(values) == 4 * flat.numel()
+    assert list(struct.unpack(f"<{flat.numel()}f", values)) == flat.tolist()
+
+
+def test_the_file_says_what_the_engine_must_not_guess(tmp_path):
+    path, _ = saved(tmp_path)
+    export(path, tmp_path / "core.bin")
+    head, _ = read(tmp_path / "core.bin")
+    assert head["format"] == "docta-core-v1" and head["kind"] == "evaluate"
+    assert head["config"]["heads"] == 2 and head["config"]["local_heads"] == 1
+    marks = {"pad": PAD, "src": SRC, "body": BODY, "stop": STOP, "words_from": len(SPECIAL)}
+    assert head["marks"] == marks
+
+
+def test_a_core_saved_before_a_setting_existed_is_exported_with_its_default(tmp_path):
+    path, _ = saved(tmp_path)
+    state = torch.load(path, weights_only=True)
+    del state["config"]["overlap"], state["config"]["name_runs"]
+    torch.save(state, path)
+    export(path, tmp_path / "core.bin")
+    assert read(tmp_path / "core.bin")[0]["config"]["overlap"] is False
+
+
+def test_a_file_that_is_no_core_is_an_error_in_one_line(tmp_path, capsys):
+    (tmp_path / "x.pt").write_text("garbage")
+    assert main([str(tmp_path / "x.pt"), str(tmp_path / "out")]) == 1
+    assert capsys.readouterr().err.startswith("error: ")
+    assert main(["only-one"]) == 2
+    read_core = dict(torch.load(saved(tmp_path)[0], weights_only=True), kind="read")
+    torch.save(read_core, tmp_path / "read.pt")
+    assert main([str(tmp_path / "read.pt"), str(tmp_path / "out")]) == 1
+    assert "not an Evaluate core but a read one" in capsys.readouterr().err

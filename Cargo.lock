@@ -125,6 +125,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "docta-engine"
+version = "0.0.3"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "docta-worldgen"
 version = "0.0.3"
 dependencies = [

@@ -1,0 +1,10 @@
+[package]
+name = "docta-engine"
+version = "0.0.3"
+edition = "2024"
+license = "AGPL-3.0-only"
+description = "Serves a trained Docta-nm core: its forward pass, with no Python"
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
