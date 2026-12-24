@@ -1,6 +1,8 @@
 """Which models a run of the trained cores scores."""
 
 import docta_train.run_core as run_core
+import pytest
+from docta_orchestrator.sourcier import Unanswered
 
 
 def models_for(tmp_path, monkeypatch, reader_exists, *extra):
@@ -61,3 +63,54 @@ def test_the_human_protocol_refuses_a_real_text_folder(tmp_path, monkeypatch, ca
     monkeypatch.setattr(run_core, "build_models", lambda args: ["model"])
     assert run_core.main([str(tmp_path), "--human", str(tmp_path / "h")]) == 1
     assert "world split" in capsys.readouterr().err
+
+
+def test_a_sourcier_store_answers_in_place_of_the_database(tmp_path, monkeypatch):
+    """One store a world under the folder given; no database is opened."""
+    seen = {}
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(run_core, "build_models", lambda args: ["model"])
+    monkeypatch.setattr(run_core, "questions_of", lambda split: [])
+    monkeypatch.setattr(run_core.psycopg, "connect", lambda *a, **k: 1 / 0)
+    monkeypatch.setattr(
+        run_core, "run_models", lambda q, m, search_for, *rest: seen.update(search_for=search_for)
+    )
+    stores = tmp_path / "stores"
+    (stores / "w_1").mkdir(parents=True)
+    said = '{"file:w/s1.html": {"id": "s1", "reliability": 0.5}}'
+    (stores / "w_1" / "sources.json").write_text(said)
+    asked = ["x.jsonl", "--out", str(tmp_path / "out"),
+             "--sourcier", "bin/sourcier", str(stores), "--passage-bytes", "400"]  # fmt: skip
+    assert run_core.main(asked) == 0
+    store = seen["search_for"]("w_1").__self__
+    assert (str(store.binary), store.directory) == ("bin/sourcier", stores / "w_1")
+    assert store.options == ("--passage-bytes", "400")
+    assert store.known == {"file:w/s1.html": ("s1", 0.5)}
+
+
+def test_a_sourcier_run_needs_the_program_and_the_folder_of_stores(tmp_path, capsys):
+    assert run_core.main(["x.jsonl", "--sourcier", "bin/sourcier"]) == 2
+    assert "--sourcier takes the program, then the folder of stores" in capsys.readouterr().err
+
+
+def test_the_human_protocol_is_refused_with_a_sourcier_store(tmp_path, capsys):
+    """The protocol opens its own database search: the stores would not be asked."""
+    asked = ["x.jsonl", "--human", str(tmp_path / "h"), "--sourcier", "bin/sourcier", "stores"]
+    assert run_core.main(asked) == 2
+    assert "--human searches the database" in capsys.readouterr().err
+
+
+def test_only_a_store_that_does_not_answer_is_reported_in_one_line(tmp_path, monkeypatch, capsys):
+    """Another RuntimeError (a checkpoint of another shape) keeps its traceback."""
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.setattr(run_core, "questions_of", lambda split: [])
+    monkeypatch.setattr(
+        run_core, "build_models", lambda args: (_ for _ in ()).throw(Unanswered("gone"))
+    )
+    assert run_core.main(["x.jsonl", "--sourcier", "bin/sourcier", "stores"]) == 1
+    assert "error: gone" in capsys.readouterr().err
+    monkeypatch.setattr(
+        run_core, "build_models", lambda args: (_ for _ in ()).throw(RuntimeError("shape"))
+    )
+    with pytest.raises(RuntimeError, match="shape"):
+        run_core.main(["x.jsonl"])

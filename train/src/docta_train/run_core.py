@@ -12,6 +12,7 @@ import psycopg
 from docta_orchestrator.baseline import questions_of, run_models
 from docta_orchestrator.protocol import VARIANTS, run_on_split
 from docta_orchestrator.search import search
+from docta_orchestrator.sourcier import Store, Unanswered, known
 
 from docta_train.bridge_model import CoreBridgeModel
 from docta_train.confront_core import (
@@ -43,7 +44,20 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
                         "templates (rule) or by the cores (read)")  # fmt: skip
     p.add_argument("--human", type=Path,
                    help="run the human-correction protocol into this directory")  # fmt: skip
+    p.add_argument("--sourcier", nargs=argparse.REMAINDER, metavar="PROGRAM STORES [OPTION...]",
+                   help="last: search Sourcier stores, one a world under STORES, in place "
+                        "of the database; the options are the stores' limits")  # fmt: skip
     return p.parse_args(argv)
+
+
+def stores(program: str, folder: str, *options: str):
+    """A world's search in its Sourcier store, with what its filler said."""
+
+    def search_for(world_id: str):
+        directory = Path(folder) / world_id
+        return Store(Path(program), directory, options, known(directory)).search
+
+    return search_for
 
 
 READ_MODELS = ("core_read", "core_bridge", "core_net")  # the models that need a Read core
@@ -71,11 +85,22 @@ def build_models(args: argparse.Namespace) -> list:
     return models
 
 
+def unusable(args: argparse.Namespace, url: str | None) -> str | None:
+    """Why the run has nothing to search, if so."""
+    if args.sourcier is not None and len(args.sourcier) < 2:
+        return "--sourcier takes the program, then the folder of stores"
+    if args.sourcier is not None and args.human:
+        return "--human searches the database: it cannot be asked with --sourcier"
+    if not url and args.sourcier is None:
+        return "DATABASE_URL is not set (see .env.example)"
+    return None
+
+
 def main(argv: list[str]) -> int:
     args = parse_args(argv)
     url = os.environ.get("DATABASE_URL")
-    if not url:
-        print("error: DATABASE_URL is not set (see .env.example)", file=sys.stderr)
+    if why := unusable(args, url):
+        print(f"error: {why}", file=sys.stderr)
         return 2
     try:
         if args.human and args.split.is_dir():
@@ -88,10 +113,14 @@ def main(argv: list[str]) -> int:
             run_on_split(args.split, models[1:], args.human)
             return 0
         questions = questions_of(args.split)
-        with psycopg.connect(url, autocommit=True) as conn:
+        if args.sourcier is not None:
+            run_models(questions, models, stores(*args.sourcier), args.out, args.traces)
+            return 0
+        # Never empty here: unusable() refused a run with neither search.
+        with psycopg.connect(url or "", autocommit=True) as conn:
             search_for = lambda wid: lambda q: search(conn, wid, q)  # noqa: E731
             run_models(questions, models, search_for, args.out, args.traces)
-    except (OSError, ValueError, psycopg.Error) as e:
+    except (OSError, ValueError, Unanswered, psycopg.Error) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     return 0
