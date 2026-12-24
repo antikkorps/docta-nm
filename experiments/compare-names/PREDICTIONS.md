@@ -139,3 +139,33 @@ comparison-shaped answered 80, 83, 89, 104, 87.
    (78 of 3,912); the four others stay at 2 % or under. 65 %
 7. Seed 2's comparisons under the lowest of the four others by 1.5
    points or more. 65 %
+
+## Reading of `test` (five seeds, commit d12cba3, read once)
+
+core_net, reference → with the change, then each seed:
+
+| | median | by seed |
+|---|---|---|
+| overall | 83.7 → 89.3 | 88.4, 85.2, 89.5, 89.9, 89.3 |
+| abstention F1 | 86.9 → 91.3 | 90.7, 90.6, 91.9, 91.3, 91.7 |
+| chains, retrieve, traps | unchanged | identical on each seed |
+| comparisons | 80.0 → 96.3 | 96.3, 92.6, 95.7, 97.2, 96.6 (before: 80.0, 76.9, 79.8, 80.7, 80.0) |
+
+Answerable comparisons (3,912), abstained: 730, 724, 721, 703, 725 → 89,
+80, 89, 55, 75. Wrong: 54, 178, 69, 52, 56 → 55, 210, 81, 53, 57.
+Unanswerable questions shaped as a comparison (1,956) answered: 80, 83,
+89, 104, 87 → 102, 101, 108, 133, 102 (median 87 → 102).
+
+Predictions: 6 of 7 held. Comparisons 96.3 for 93; each seed gains 15.7
+to 16.6 for 10; chains, retrieve and traps identical; overall 89.3 for
+86.7; unanswerable answered 102 for 105 at most; seed 2 is 3.1 points
+under the lowest other for 1.5. Missed: prediction 6 said the four other
+seeds stay at 2 % wrong or under (78 of 3,912); seed 3 is at 81. Seed 2
+stays the highest, as said, at 210 (5.4 %).
+
+`test` confirms `val`: the gain is the abstentions that came from reading
+one source of two. What it costs is small and now measured on both splits:
+with both sources read, a few more comparisons are answered wrongly (seed
+2: +32, seed 3: +12, the others +1) and a few more unanswerable ones are
+answered (+15 on the median). Seed 2's wrong answers on `test` were there
+before the change (178) and are not explained by it.
