@@ -266,3 +266,120 @@ naming the subject brings in. It gives a point of chains back for that.
 No measure of its own on five seeds: the full tour reads it, core_bridge
 beside core_net. On other data and cores, so the tie's own effect is what
 this sample shows, not what the tour will show.
+
+## A second judgment when everything read is refused
+
+Where the lead comes from: an outside assistant reading the public code
+noticed that when the Evaluate core refuses everything read, the net never
+runs (`bridge_model.evaluate`). That is the block left above: the bridge
+searched and read, the Evaluate core never saying enough.
+
+The change. Refused on everything read, the Evaluate core judges once more
+the bridge's sentences and its link alone, once the bridge was read. Enough
+there, the verdict is narrow: only an answer said of that bridge may be
+stated (the first reading if it is said of it, else the reading again), no
+answer said of the subject alone, no weighing of what the rest of the
+reading says of other names; the trace says "not enough on everything read,
+enough on {bridge} and its link". core_net only.
+
+Calibration off the loop, `val` seed 1, the what-names cores, questions dug
+and refused on everything read: 82 of 385 answerable chains judged enough
+the second time, all read right; 0 of 400 chains no source answers.
+
+In the loop, the same 2,500 `val` questions as above, against the pronoun
+tie alone:
+
+| | chains right (1,200) | chains wrong | unanswerable two-hop answered (800) | one hop, unanswerable one hop |
+|---|---|---|---|---|
+| the pronoun tie | 80.4 % | 0.3 % | 0.6 % | 79.0 %, 1.0 % |
+| with the second judgment, first version | 83.1 % | 0.3 % | 0.8 % | the same |
+| with the second judgment, after the review | 83.1 % | 0.3 % | 0.8 % | the same |
+
+The review found that under Confront a narrow verdict could be handed to the
+weighing of sources, which then stated another name's fact: the first
+version's line above was measured with that defect. Fixed with a test
+that reproduces it; on this sample the numbers do not move (the same 32
+chains recovered, all right; the one unanswerable chain newly answered is
+not that defect's). No five-seed measure of its own yet: it is run on the
+forms tour's cores once the tour is read, core_net with and without it.
+
+### The five-seed measure, written before it runs
+
+Written 2026-12-22, before any loop of the forms tour was read.
+
+The measure. The forms tour (`runs/forms-1`, `dev` at ce5feaf) gives core_net
+without the second judgment. The loop is run again on the same cores and the
+same data with `dev` at 054bacc, five seeds, `val` and `test`: core_net with
+it. Nothing is trained.
+
+Control before reading. core_read and core_bridge do not change between the
+two commits: their predictions must be the same, question for question, in
+both runs. If they differ, the comparison is not read until the difference
+is explained.
+
+Rule. The second judgment stays if, medians over five seeds, on `val` and on
+`test` alike:
+
+- core_net's chain accuracy is up by at least 1 point;
+- unanswerable two-hop questions answered are not up by more than 0.5 point;
+- core_net's overall accuracy is not down, and its abstention F1 is not more
+  than 0.5 point under.
+
+If it fails on either split, core_net goes back to the tour's behaviour.
+
+Predictions (odds), medians over five seeds, with against without:
+
+- S1. `val` chain accuracy up by 2 points or more. 70 %
+- S2. `test` chain accuracy up by 1.5 points or more. 60 %
+- S3. Unanswerable two-hop questions answered up by no more than 0.3 point
+  on both splits. 75 %
+- S4. The rule holds. 70 %
+
+`ood` after it. The single reading of `ood` written in the forms tour's
+protocol uses the code this rule keeps: 054bacc if the rule holds, ce5feaf
+if it does not. Its predictions O1 to O4 stay as written, with no new odds.
+
+### Reading of the five-seed measure (2026-12-22)
+
+Run at 054bacc on the forms tour's cores and data: `test` on the Ryzen,
+`val` seeds 1 to 3 on the Mac and 4, 5 on the Ryzen. Read with
+`compare.py`, written and calibrated before the runs ended.
+
+Control. core_read and core_bridge answer every question as in the tour, on
+the ten runs and on both machines: 0 of 19,026 `val` questions and 0 of
+17,307 `test` questions differ, for each seed and each model.
+
+core_net, without → with the second judgment, seeds 1 to 5, then the
+medians:
+
+| | `val` | `test` |
+|---|---|---|
+| chain | 77.4 → 78.1, 75.1 → 77.2, 77.6 → 80.0, 71.9 → 73.7, 80.4 → 81.2: 77.4 → 78.1 | 76.9 → 78.4, 69.6 → 71.3, 76.1 → 77.1, 69.6 → 73.6, 77.9 → 79.2: 76.1 → 77.1 |
+| overall | 81.0 → 81.2 | 80.7 → 81.0 |
+| abstention F1 | 84.8 → 85.2 | 83.9 → 84.1 |
+| unanswerable two-hop answered, % | 16.8 → 17.2, 6.4 → 7.6, 9.6 → 10.3, 4.8 → 5.1, 11.3 → 11.6: 9.6 → 10.3 | 7.4 → 7.7, 11.6 → 15.5, 4.9 → 5.2, 3.5 → 3.9, 10.5 → 11.3: 7.4 → 7.7 |
+
+**The rule fails on `val`.** Between the two medians, chain accuracy is up
+by 0.7 point where 1 was asked, and unanswerable two-hop questions answered
+are up by 0.7 point where 0.5 at most was allowed. On `test` it holds (+1.0
+and +0.3). Overall accuracy and abstention F1 are up on both.
+
+The rule's wording left two readings, and they disagree: the difference
+between the medians (above), or the median of the five per-seed differences
+(`val` chain +1.8, unanswerable +0.4: it would hold). The first is the one
+the script was written with before the results, and the one every tour is
+read by; Franck decided for it on 2026-12-22. A rule written from now on
+says which of the two it means.
+
+So core_net goes back to the tour's behaviour: the second judgment leaves
+`dev`. The gain on chains is real on every seed (+0.7 to +4.0) and small;
+it is paid in answers no source supports, the weakness the forms tour's
+reading found in this same judgment. Once the Evaluate core is trained on
+what the net hands it (`experiments/narrow-judged`), the second judgment
+may be measured again, with that core and a protocol of its own.
+
+Predictions: S1 missed (+0.7 on `val`, 2 predicted). S2 missed (+1.0 on
+`test`, 1.5 predicted). S3 missed (+0.7 on `val`, 0.3 allowed). S4 missed.
+Four of four, given 60 to 75 %: the calibration on 2,500 questions of one
+seed (chains +2.7 points, unanswerable +0.2) did not carry to five seeds
+and other cores. The `ood` reading uses ce5feaf.
