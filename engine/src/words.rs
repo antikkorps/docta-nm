@@ -18,7 +18,7 @@ pub fn words(text: &str) -> Vec<&str> {
         } else {
             first.len_utf8()
         };
-        if end > first.len_utf8() || !is_space(first) {
+        if !is_space(first) {
             out.push(&rest[..end]);
         }
         rest = &rest[end..];

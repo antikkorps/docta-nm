@@ -44,6 +44,17 @@ def table(name: str, mirrors: str, accepts: Callable[[str], bool]) -> str:
     return f"/// {mirrors}.\npub const {name}: &[(u32, u32)] = &[\n{body}\n];\n"
 
 
+def lowering() -> str:
+    """What `str.lower` makes of each character outside ASCII that it
+    changes. Rust's own lowering follows a later Unicode (55 scalar values
+    part them), and a word outside ASCII is always one character."""
+    pairs = [(c, chr(c).lower()) for c in SCALARS if c > 0x7F and chr(c).lower() != chr(c)]
+    cells = [f'(0x{c:X}, "{"".join(f"\\u{{{ord(x):X}}}" for x in low)}")' for c, low in pairs]
+    rows = [", ".join(cells[k : k + 4]) + "," for k in range(0, len(cells), 4)]
+    body = "\n".join(f"    {row}" for row in rows)
+    return f"/// `str.lower`, outside ASCII.\npub const LOWER: &[(u32, &str)] = &[\n{body}\n];\n"
+
+
 def text() -> str:
     assert all(bool(SPACE.fullmatch(chr(c))) == chr(c).isspace() for c in SCALARS)
     head = (
@@ -52,7 +63,7 @@ def text() -> str:
         "Inclusive ranges, sorted.\n"
         "\n"
     )
-    return head + "\n".join(table(*one) for one in SETS)
+    return head + "\n".join([*(table(*one) for one in SETS), lowering()])
 
 
 if __name__ == "__main__":

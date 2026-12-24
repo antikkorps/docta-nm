@@ -37,10 +37,11 @@ lines under a new version, and its GitHub Release carries the reference scores.
   tokens CORE` gives the ids. A core's file now holds its vocabulary
   (format `docta-core-v2`). The ids are Python's on every Unicode scalar
   value in six contexts, on 29,535 examples of `val` with the Evaluate and
-  the Read vocabularies, and on 92,490 passages of real text. Rust's own
-  character predicates part from Python's on 12,326 scalar values (3 real
-  passages differed), so the engine carries tables generated from Python,
-  and a test keeps them in step. Rule, predictions and reading:
+  the Read vocabularies, and on 104,048 pieces of real text. Rust's own
+  character classes part from Python's on 12,326 scalar values and its
+  lowercasing on 55, so the engine carries tables generated from Python,
+  and tests keep the tables and the fixtures in step with it. Rule,
+  predictions and reading:
   `experiments/rust-tokens/PREDICTIONS.md`.
 - **The loop can ask a Sourcier store in place of the database**
   (`run_core --sourcier PROGRAM STORES`): one store per world, read by the

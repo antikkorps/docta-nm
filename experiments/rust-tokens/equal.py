@@ -16,6 +16,7 @@ involved for `scalars`.
 """
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -46,7 +47,11 @@ def core_file(folder: Path, vocab: list[str], config: Config) -> Path:
 
 def by_engine(engine: str, core: Path, asked: list[tuple[str, list[Hit]]]) -> list[list[int]]:
     lines = (
-        json.dumps({"question": q, "excerpts": [{"title": h.title, "body": h.body} for h in hits]})
+        # Raw UTF-8, as a program that asks the engine would send it.
+        json.dumps(
+            {"question": q, "excerpts": [{"title": h.title, "body": h.body} for h in hits]},
+            ensure_ascii=False,
+        )
         for q, hits in asked
     )
     run = subprocess.run(
@@ -67,17 +72,25 @@ def compare(engine: str, core: Path, vocab: Vocab, max_len: int, asked: list) ->
     return [k for k, (a, b) in enumerate(zip(ours, theirs, strict=True)) if a != b]
 
 
-def lowered() -> list[str]:
-    """Every lowercase form a single character can take: with them all in
-    the vocabulary, a character alone gets the id of its own lowering, so
-    `str.lower` is compared too."""
-    forms = {chr(c).lower() for c in range(0x110000) if not 0xD800 <= c <= 0xDFFF}
-    return sorted(f for f in forms if not f.isascii() and f.upper() != f)
+def lowering(engine: str, folder: Path) -> None:
+    """`str.lower` on every scalar value: the vocabulary holds every
+    character and every lowercase form, so a character alone gets the id of
+    whatever it is lowered to. A first version held only the forms Python
+    lowers to, and so could not see the engine lowering a character Python
+    leaves as it is (55 did)."""
+    points = [c for c in range(0x110000) if not 0xD800 <= c <= 0xDFFF and not chr(c).isascii()]
+    forms = {chr(c) for c in points} | {chr(c).lower() for c in points}
+    words = [*FIXED, "a", *sorted(forms)]
+    config = Config(d_model=2, layers=1, heads=1, ff=2, max_len=8, local_heads=0)
+    core = core_file(folder, words, config)
+    asked = [(f"a {chr(c)}", []) for c in points]
+    differ = compare(engine, core, Vocab(words), config.max_len, asked)
+    some = " ".join(f"U+{points[k]:04X}" for k in differ[:12])
+    print(f"lowering: {len(differ)} of {len(points)} scalar values differ; first: {some}")
 
 
 def scalars(engine: str, folder: Path) -> None:
     words = [*FIXED, *SIGNS, *DATE_ROLES, ASKED]
-    words += [w for w in lowered() if w not in words]
     config = Config(d_model=8, layers=1, heads=2, ff=8, max_len=32, local_heads=1)
     for runs in (False, True):
         config = Config(**{**config.__dict__, "name_runs": runs})
@@ -125,6 +138,16 @@ def lines_of(path: Path) -> list[str]:
     return [t for t in text.split("\n") if t.strip()]
 
 
+def pieces(path: str, most: int = 80) -> list[str]:
+    """The lines of a file in pieces of at most `most` words, spaces kept as
+    written: a longer excerpt would not fit a core and never be compared."""
+    out = []
+    for line in lines_of(Path(path)):
+        parts = re.findall(r"\S+\s*", line)
+        out += ["".join(parts[k : k + most]) for k in range(0, len(parts), most)]
+    return out
+
+
 def with_option(question: str) -> str:
     """The question as Read gets a comparison: one of its names said again."""
     runs = name_runs(question, True)
@@ -135,6 +158,7 @@ def main(argv: list[str]) -> None:
     mode, engine, rest = argv[0], argv[1], argv[2:]
     with tempfile.TemporaryDirectory() as folder:
         if mode == "scalars":
+            lowering(engine, Path(folder))
             return scalars(engine, Path(folder))
         core, vocab, max_len = trained(rest[0], Path(folder))
         if mode in ("examples", "asked"):
@@ -143,9 +167,12 @@ def main(argv: list[str]) -> None:
             asked = [(said(e.question), list(e.excerpts)) for e in examples]
             return report(rest[1], asked, compare(engine, core, vocab, max_len, asked))
         for path in rest[1:]:
-            lines = lines_of(Path(path))
-            asked = [(" ".join(t.split()[:6]) + "?", [Hit("s", t[:40], t, 0.5)]) for t in lines]
+            asked = [
+                (" ".join(t.split()[:6]) + "?", [Hit("s", t[:40], t, 0.5)]) for t in pieces(path)
+            ]
+            whole = sum(1 for q, hits in asked if readable(q, hits, max_len))
             report(path, asked, compare(engine, core, vocab, max_len, asked))
+            print(f"  read whole by the core: {whole} of {len(asked)}")
 
 
 if __name__ == "__main__":

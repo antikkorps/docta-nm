@@ -1,10 +1,10 @@
 //! What Python's patterns ask of a character (`\s`, `\d`, `\b`,
 //! `str.isdigit`, `str.isupper`, `str.lower`). The tokens must be Python's
-//! on every text, and Rust's own predicates are other sets (12,326 scalar
-//! values part them), so the answers come from tables generated from
-//! Python (`experiments/rust-tokens/tables.py`).
+//! on every text, and Rust's own predicates and lowering are other sets
+//! (12,326 scalar values part them), so every answer comes from tables
+//! generated from Python (`experiments/rust-tokens/tables.py`).
 
-use crate::unicode_tables::{DECIMAL, DIGIT, SPACE, UPPER, WORD};
+use crate::unicode_tables::{DECIMAL, DIGIT, LOWER, SPACE, UPPER, WORD};
 
 fn within(table: &[(u32, u32)], c: char) -> bool {
     let c = c as u32;
@@ -41,8 +41,16 @@ pub fn is_upper(c: char) -> bool {
     within(UPPER, c)
 }
 
-/// `str.lower`. Rust's own lowering: the measure over every scalar value
-/// found it equal to Python's.
+/// `str.lower`. A word outside ASCII is always one character (`WORD` in
+/// `reading.py`), so each character is lowered alone, from Python's table:
+/// Rust's own lowering knows capitals Python's Unicode does not.
 pub fn lower(word: &str) -> String {
-    word.to_lowercase()
+    let mut out = String::with_capacity(word.len());
+    for c in word.chars() {
+        match LOWER.binary_search_by_key(&(c as u32), |&(from, _)| from) {
+            Ok(at) => out.push_str(LOWER[at].1),
+            Err(_) => out.push(c.to_ascii_lowercase()),
+        }
+    }
+    out
 }

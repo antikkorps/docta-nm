@@ -11,6 +11,12 @@ use crate::unicode::lower;
 use crate::weights::Error;
 use crate::words::{is_number, starts_upper, words};
 
+/// The tokens every vocabulary starts with, in id order (`words.py`, `FIXED`).
+const FIXED: [&str; 12] = [
+    "<pad>", "<cls>", "<unk>", "<num>", "<name>", "<src>", "<body>", "<stop>", "<name_1>",
+    "<name_2>", "<name_3>", "<name_4>",
+];
+
 pub struct Excerpt<'a> {
     pub title: &'a str,
     pub body: &'a str,
@@ -47,26 +53,31 @@ pub struct Vocab {
 }
 
 impl Vocab {
-    /// The vocabulary a core was trained with, words in id order.
+    /// The vocabulary a core was trained with, words in id order. Refused
+    /// unless it is one `words.py` builds: the special tokens first, no word
+    /// twice, and both date roles or neither.
     pub fn new(words: Vec<String>, name_runs: bool) -> Result<Self, Error> {
-        let index: HashMap<String, u32> = words.into_iter().zip(0..).collect();
+        let lacks = |why: String| Error::Format(format!("the vocabulary {why}"));
+        for (at, token) in FIXED.iter().enumerate() {
+            if words.get(at).map(String::as_str) != Some(token) {
+                return Err(lacks(format!("lacks {token} at {at}")));
+            }
+        }
+        let mut index = HashMap::with_capacity(words.len());
+        for (word, id) in words.into_iter().zip(0..) {
+            if index.contains_key(&word) {
+                return Err(Error::Format(format!("{word} is in the vocabulary twice")));
+            }
+            index.insert(word, id);
+        }
         let id = |token: &str| index.get(token).copied();
-        let must = |token: &str| {
-            id(token).ok_or_else(|| Error::Format(format!("the vocabulary lacks {token}")))
-        };
-        for token in [
-            "<pad>", "<cls>", "<unk>", "<num>", "<name>", "<src>", "<body>", "<stop>",
-        ] {
-            must(token)?;
+        if id("<day>").is_some() != id("<year>").is_some() {
+            return Err(lacks("holds <day> without <year>, or <year> alone".into()));
         }
-        let mut ranks = [0; MAX_NAMES];
-        for (k, rank) in ranks.iter_mut().enumerate() {
-            *rank = must(&format!("<name_{}>", k + 1))?;
-        }
-        let day_year = id("<day>").zip(id("<year>"));
+        let ranks = [8, 9, 10, 11];
         Ok(Self {
             asked: id("<asked>"),
-            day_year,
+            day_year: id("<day>").zip(id("<year>")),
             ranks,
             name_runs,
             index,

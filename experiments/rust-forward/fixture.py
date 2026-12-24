@@ -15,11 +15,15 @@ import torch
 from docta_orchestrator.search import Hit
 from docta_train.export_core import export
 from docta_train.model import Config, CoreEvaluate, pad_batch
-from docta_train.words import BODY, FIXED, SPECIAL, SRC, STOP, Vocab
+from docta_train.reading import readable
+from docta_train.words import BODY, SPECIAL, SRC, STOP, Vocab
 from token_cases import CASES, VOCABS
 
 CLS = SPECIAL.index("<cls>")
-VOCAB = 40
+# The cores read the richest vocabulary of the token cases, so the same
+# hand-written texts can be asked of them from end to end.
+WORDS = VOCABS[2][1]
+VOCAB = len(WORDS)
 # Two shapes, so no branch of the pass goes unchecked: the flag and local
 # heads on, then both off with heads wide enough for the engine's wide sums
 # and a feed-forward width that is not a multiple of eight.
@@ -46,8 +50,7 @@ def sequence(rng: random.Random, max_len: int) -> list[int]:
 
 def write(out: Path, name: str, config: Config) -> None:
     model = CoreEvaluate(config, VOCAB).eval()
-    words = [*FIXED, *(f"w{k}" for k in range(VOCAB - len(FIXED)))]
-    state = {"config": config.__dict__, "vocab": words, "state": model.state_dict()}
+    state = {"config": config.__dict__, "vocab": list(WORDS), "state": model.state_dict()}
     torch.save(state, out / f"{name}.pt")
     export(out / f"{name}.pt", out / f"{name}.core")
     (out / f"{name}.pt").unlink()
@@ -58,6 +61,21 @@ def write(out: Path, name: str, config: Config) -> None:
         for ids in asked:
             logit = model(*pad_batch([list(ids)])).item()
             file.write(json.dumps({"ids": list(ids), "logit": logit}) + "\n")
+    texts(out, name, config, model)
+
+
+def texts(out: Path, name: str, config: Config, model: CoreEvaluate) -> None:
+    """Each hand-written case as the engine is asked it: the ids of the
+    excerpts that fit whole, and PyTorch's logit on them."""
+    vocab = Vocab(WORDS, config.name_runs)
+    with (out / f"{name}-text.jsonl").open("w", encoding="utf-8") as file, torch.no_grad():
+        for question, excerpts in CASES:
+            hits = [Hit("s", title, body, 0.5) for title, body in excerpts]
+            ids = vocab.encode(question, readable(question, hits, config.max_len))
+            row = {"question": question,
+                   "excerpts": [{"title": t, "body": b} for t, b in excerpts],
+                   "ids": ids, "logit": model(*pad_batch([ids])).item()}  # fmt: skip
+            file.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def tokens(out: Path) -> None:

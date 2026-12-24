@@ -1,6 +1,7 @@
 //! `docta-engine evaluate CORE`: each line of standard input, a question with
 //! its excerpts (or token ids already made), gives one logit on standard
 //! output. `docta-engine tokens CORE` gives the ids the core would read.
+//! The run stops at the first line it cannot answer, with that line's number.
 
 use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
@@ -27,7 +28,16 @@ enum Asked {
 }
 
 fn answer(core: &Core, tokens: bool, line: &str) -> Result<String, String> {
-    let asked: Asked = serde_json::from_str(line).map_err(|e| format!("not a question: {e}"))?;
+    // The line is already numbered: the parser's own "at line 1" is left out.
+    let why = |e: serde_json::Error| {
+        e.to_string()
+            .split(" at line ")
+            .next()
+            .unwrap_or("")
+            .to_string()
+    };
+    let asked: Asked =
+        serde_json::from_str(line).map_err(|e| format!("not a question: {}", why(e)))?;
     let ids = match asked {
         Asked::Ids(ids) => ids,
         Asked::Text { question, excerpts } => {
@@ -63,16 +73,23 @@ fn core(path: &str) -> Result<Core, String> {
 }
 
 /// The next line, refused past `most` bytes: a line is never read whole
-/// before its length is known to be one the core could take.
+/// before its length is known to be one the core could take. Read as bytes,
+/// so a cut inside a character is reported as a long line, not as bad text.
 fn line(input: &mut impl BufRead, most: u64) -> Result<Option<String>, String> {
-    let mut text = String::new();
+    let mut bytes = Vec::new();
     let mut limited = io::Read::take(&mut *input, most + 1);
-    let read = limited.read_line(&mut text).map_err(|e| e.to_string())?;
-    match read {
-        0 => Ok(None),
-        n if n as u64 > most && !text.ends_with('\n') => Err(format!("longer than {most} bytes")),
-        _ => Ok(Some(text)),
+    let read = limited
+        .read_until(b'\n', &mut bytes)
+        .map_err(|e| e.to_string())?;
+    if read == 0 {
+        return Ok(None);
     }
+    if read as u64 > most && bytes.last() != Some(&b'\n') {
+        return Err(format!("longer than {most} bytes"));
+    }
+    String::from_utf8(bytes)
+        .map(Some)
+        .map_err(|_| "not UTF-8 text".to_string())
 }
 
 /// A question with five excerpts is a few kilobytes; a megabyte is far

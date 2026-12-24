@@ -38,7 +38,8 @@ fn the_engine_gives_python_s_ids_on_every_case() {
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect();
-    assert_eq!(cases.len(), 57);
+    // Each case under each of the three vocabularies.
+    assert_eq!(cases.len() % 3, 0);
     for case in cases {
         let texts = case.excerpts.iter();
         let excerpts: Vec<Excerpt> = texts
@@ -62,5 +63,26 @@ fn a_vocabulary_without_the_special_tokens_is_refused() {
         .err()
         .unwrap()
         .to_string();
-    assert!(why.contains("the vocabulary lacks <cls>"), "{why}");
+    assert!(why.contains("the vocabulary lacks <cls> at 1"), "{why}");
+}
+
+fn fixed() -> Vec<String> {
+    let told: BTreeMap<String, Told> = serde_json::from_str(VOCABS).unwrap();
+    told["plain"].words[..12].to_vec()
+}
+
+fn refused(words: Vec<String>) -> String {
+    Vocab::new(words, false).err().expect("refused").to_string()
+}
+
+#[test]
+fn a_vocabulary_python_would_not_build_is_refused() {
+    let with = |more: &[&str]| [fixed(), more.iter().map(|w| w.to_string()).collect()].concat();
+    // Python reads a date's roles as soon as it has <day>, and fails on <year>.
+    assert!(refused(with(&["<day>"])).contains("<day> without <year>"));
+    assert!(refused(with(&["a", "a"])).contains("a is in the vocabulary twice"));
+    let mut moved = with(&["a"]);
+    moved.swap(1, 12);
+    assert!(refused(moved).contains("the vocabulary lacks <cls> at 1"));
+    assert!(Vocab::new(with(&["<year>", "<day>", "<asked>"]), true).is_ok());
 }

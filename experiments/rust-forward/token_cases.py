@@ -6,7 +6,7 @@ from docta_train.dates import DATE_ROLES
 from docta_train.words import ASKED, FIXED
 
 WORDS = ("'", ",", ":", "?", "a", "and", "born", "earlier", "founded", "in", "is", "of",
-         "on", "or", "the", "was", "which", "who", "year", "é", "–")  # fmt: skip
+         "on", "or", "the", "was", "which", "who", "year", "é", "–", "ɤ", "ƛ")  # fmt: skip
 # (name, words, whole-name ranks): the three ways a core reads tokens today.
 VOCABS = (
     ("plain", FIXED + WORDS, False),
@@ -45,4 +45,9 @@ CASES = (
     ("?", []),
     ("who is The Was of varnelle", [("the", "Was. The")]),
     ("Varnelle", [("Varnelle", "Varnelle")]),
+    # More than a small core reads whole: the last excerpts are left out.
+    ("Who founded Varnelle?", [ATLAS, BRIDGES, DATES, ATLAS]),
+    # Capitals a later Unicode gave to ɤ and ƛ: Python's tables do not know
+    # them, so they are unknown words, whatever the engine's compiler knows.
+    ("a \ua7cb \ua7dc ɤ?", [("\ua7cb", "x \ua7dc ƛ.")]),
 )
