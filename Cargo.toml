@@ -1,5 +1,5 @@
 [workspace]
-members = ["worldgen"]
+members = ["worldgen", "engine"]
 resolver = "3"
 
 # The worldgen guards generate thousands of worlds; unoptimised they took

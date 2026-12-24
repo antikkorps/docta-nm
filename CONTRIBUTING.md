@@ -134,7 +134,7 @@ assistants working on the repository follow.
    `CHANGELOG.md`, and set that version in `worldgen/Cargo.toml` and in
    `orchestrator/`, `eval/` and `train/` `pyproject.toml` (the root
    `pyproject.toml` is a virtual workspace with no version;
-   `tests/test_versions.py` checks the four agree). Then run `uv lock` and
+   `tests/test_versions.py` checks they agree). Then run `uv lock` and
    `cargo check` so `uv.lock` and `Cargo.lock` follow, and commit them too:
    CI installs with `--locked`. After `just core` and `just human` on test,
    `val` and `ood`, save the step snapshot of each trained model,
