@@ -30,6 +30,13 @@ def stated(answer: str) -> bool:
     return answer.isdigit() or answer[:1].isupper()
 
 
+def first_queries(question: str) -> list[str]:
+    """The question, then each name a comparison weighs: searched whole, a
+    comparison's five hits often all go to one option, and the other's
+    source is then never read (experiments/compare-names)."""
+    return [question, *(compared(question) or ())]
+
+
 class CoreReadModel(CoreChainModel):
     name = "core_read"
 
@@ -91,8 +98,10 @@ class CoreReadModel(CoreChainModel):
         return chain is not None and self.bridge(chain, list(evidence)) is not None
 
     def plan(self, framing: Framing, evidence: Evidence, round_: int) -> list[str]:
+        if round_ == 0:
+            return first_queries(framing.question)
         if round_ != 1:
-            return super().plan(framing, evidence, round_)  # the question, then nothing
+            return []
         chain = split_chain(framing.question)
         bridge = self.bridge(chain, list(evidence)) if chain else None
         return [bridge[0]] if bridge else []  # searched by its name, as dig does

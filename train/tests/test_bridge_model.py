@@ -159,3 +159,9 @@ def test_a_name_no_sentence_about_the_subject_brings_in_is_never_dug():
 
     stray = Hit("s3", "Annals", "Brask was founded in 1100.", 0.9)
     assert CoreBridgeModel(Core(), Stray()).plan(Framing(CHAIN), (LIVES, stray), round_=1) == []
+
+
+def test_a_comparison_searches_each_name_with_the_bridge_model_too():
+    asked = "Which was founded earlier, Brask or Varnelle?"
+    plan = CoreBridgeModel(Core(), Reader()).plan(Framing(asked), (), round_=0)
+    assert plan == [asked, "Brask", "Varnelle"]
