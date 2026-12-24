@@ -5,6 +5,7 @@ and OUT/log.jsonl. `--resume` adds `--epochs` more to the run in OUT.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import random
@@ -31,6 +32,16 @@ Data = list[tuple[list[int], float]]
 def encoded(examples: Sequence[Example], vocab: Vocab, max_len: int) -> Data:
     ids = whole([vocab.encode(e.question, e.excerpts) for e in examples], max_len)
     return [(i, float(e.label)) for i, e in zip(ids, examples, strict=True)]
+
+
+def content(*splits: Sequence[Example]) -> str:
+    """A digest of the examples as given, in their order."""
+    digest = hashlib.sha256()
+    for split in splits:
+        for example in split:
+            digest.update(repr(example).encode("utf-8"))
+        digest.update(b"\x00")
+    return digest.hexdigest()
 
 
 def batches(data: Data, size: int, rng: random.Random | None = None) -> list[Batch]:
@@ -71,8 +82,9 @@ def fit(
     require(train, "train")
     require(val, "val")
     out.mkdir(parents=True, exist_ok=True)
-    # With the vocabulary, a dataset regenerated at the same size is refused too.
-    data = {"seed": seed, "batch": batch, "train": len(train), "val": len(val)}
+    # Sizes and vocabulary cannot see a changed label or order: the content can.
+    data = {"seed": seed, "batch": batch, "train": len(train), "val": len(val),
+            "content": content(train, val)}  # fmt: skip
     steps = math.ceil(len(train) / batch)  # an epoch's steps, as batches() cuts it
     vocab = vocab or Vocab.build(train)  # from train only: val stays unseen
     vocab = Vocab(vocab.words, config.name_runs)

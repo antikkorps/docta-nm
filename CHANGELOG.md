@@ -11,6 +11,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ## [Unreleased]
 
+- `fit --resume` also refuses data whose content changed at the same size
+  and with the same vocabulary (a label, an order): the run records a digest
+  of its examples. A run saved before this is compared as before.
+- The README and the code say what *justified accuracy* checks: a right
+  answer with every required source cited, not that the cited text was read
+  rightly. Its name and its key in `scores.json` are unchanged.
+
 ### Added
 
 - **Questions built from a lead and a noun** (`docta-worldgen --noun-weight`,

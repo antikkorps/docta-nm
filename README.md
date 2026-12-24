@@ -178,7 +178,7 @@ Scores come by shape (retrieve, chain, compare) and by kind of absence (natural,
 
 - **`worldgen/`** (Rust) generates fictional worlds: invented names, entities and facts, sources written from English templates, and questions (`retrieve`, `chain`, `compare`, plus unanswerable `spot_missing`). Every entity has one fact no source states, and unanswerable questions take every shape, so neither mention counts nor wording give abstention away. Output is byte-identical for the same seed. No LLM is used anywhere.
 - **`orchestrator/`** (Python) loads the JSONL into Postgres, exposes `search(world_id, query, k)` (full-text search that never returns ground truth), and runs each question through an explicit state machine: Frame → Plan → Consult → Evaluate (back to Plan if needed) → Confront → Conclude, with exits `ill_posed_question`, `not_found` and `unresolved_contradiction`. Models only fill states; every run writes a trace to `data/traces/`.
-- **`eval/`** (Python) scores predictions: answer accuracy (raw and justified by its citations), citation precision and recall, and abstention precision, recall and F1, overall and by primitive and hops (and on real text by shape and kind of absence, with *supported* citations).
+- **`eval/`** (Python) scores predictions: answer accuracy (raw, and *justified*: the answer is right and every source it requires is cited, which does not check that the cited text was read rightly), citation precision and recall, and abstention precision, recall and F1, overall and by primitive and hops (and on real text by shape and kind of absence, with *supported* citations).
 
 Design notes and the phase 0 brief: [`docs/`](docs/).
 

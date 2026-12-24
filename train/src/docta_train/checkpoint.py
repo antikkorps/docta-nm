@@ -135,7 +135,10 @@ def resume(path: Path, config: Config, vocab: Vocab, lr: float | None, data: dic
         theirs = asdict(Config(**(saved.get("config") or {})))
     except TypeError as e:
         raise ResumeError(f"{path}: {e}: {RERUN}") from e
-    if [theirs, saved.get("vocab"), saved.get("data")] != [asdict(config), list(vocab.words), data]:
+    # A run saved before the content was recorded is compared on the rest.
+    said = saved.get("data") or {}
+    data = {key: value for key, value in data.items() if key in said or key != "content"}
+    if [theirs, saved.get("vocab"), said] != [asdict(config), list(vocab.words), data]:
         raise ResumeError(f"{path} was trained with another core or other data: {RERUN}")
     if "warmup" not in saved:
         raise ResumeError(f"{path} was saved by an earlier version: {RERUN}")
