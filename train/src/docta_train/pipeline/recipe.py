@@ -8,6 +8,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from docta_train.judged import KINDS
+
 
 class RecipeError(ValueError):
     pass
@@ -16,6 +18,7 @@ class RecipeError(ValueError):
 @dataclass(frozen=True)
 class Evaluate:
     pairs: tuple[str, ...]
+    judged: tuple[str, ...]  # kinds of examples judged alone, see docta_train.judged
     fit: tuple[str, ...]
     device: str
     kept_epoch: int
@@ -47,7 +50,7 @@ class Recipe:
 SECTIONS = {
     "": {"name", "seeds", "worldgen", "evaluate", "read", "loop"},
     "worldgen": {"args"},
-    "evaluate": {"pairs", "fit", "device", "kept_epoch"},
+    "evaluate": {"pairs", "judged", "fit", "device", "kept_epoch"},
     "read": {"data", "fit", "device"},
     "loop": {"splits", "args"},
 }
@@ -65,6 +68,16 @@ def _check_keys(raw: dict) -> None:
             raise RecipeError(f"{where}: unknown {sorted(unknown)}, missing {sorted(missing)}")
 
 
+def _kinds(asked: list[str]) -> tuple[str, ...]:
+    unknown = [k for k in asked if k not in KINDS]
+    if unknown:
+        raise RecipeError(f"[evaluate] judged: unknown {unknown}, known are {sorted(KINDS)}")
+    if len(set(asked)) != len(asked):
+        # Asked twice, a kind's examples would be read twice by the fit.
+        raise RecipeError(f"[evaluate] judged: a kind is asked twice in {asked}")
+    return tuple(asked)
+
+
 def load(path: Path) -> Recipe:
     raw = tomllib.loads(path.read_text())
     _check_keys(raw)
@@ -73,7 +86,13 @@ def load(path: Path) -> Recipe:
         name=raw["name"],
         seeds=tuple(raw["seeds"]),
         worldgen=tuple(raw["worldgen"]["args"]),
-        evaluate=Evaluate(tuple(ev["pairs"]), tuple(ev["fit"]), ev["device"], ev["kept_epoch"]),
+        evaluate=Evaluate(
+            tuple(ev["pairs"]),
+            _kinds(ev["judged"]),
+            tuple(ev["fit"]),
+            ev["device"],
+            ev["kept_epoch"],
+        ),
         read=Read(tuple(rd["data"]), tuple(rd["fit"]), rd["device"]),
         loop=Loop(tuple(lp["splits"]), tuple(lp["args"])),
     )

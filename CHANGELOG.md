@@ -246,6 +246,21 @@ lines under a new version, and its GitHub Release carries the reference scores.
   reads date roles and the asked-option role. Every split is written anew,
   `val` and `ood` included. Scores wait for the full tour
   (`experiments/forms-tour`).
+- **The Evaluate core also learns the views the loop hands it**
+  (`[evaluate] judged` in `recipes/loop.toml`, `docta_train.judged`): the
+  net and Confront show the core excerpts no search returns as such, a
+  bridge's sentences with its link, one source of a chain alone or two
+  joined, one source of a one-hop question alone. Each is now a training
+  example built from the pairs, with the label the excerpt alone supports;
+  `just retrain-all` builds them in a step of their own and the Read core's
+  data never sees them. On five seeds with the tour's Read cores, core_net,
+  medians, `test`: overall 80.7 to 83.7, abstention F1 83.9 to 86.9, chains
+  76.1 to 83.1, comparisons 79.9 to 80.0. On `ood`, read once, with
+  Confront leaving a chain to the net: overall 75.0 to 81.0, abstention F1
+  81.0 to 85.4, chains 60.8 to 74.1, comparisons 80.2 to 80.5. One seed of
+  five stays weak on `ood` chains (41.3), as in the tour, and one loses 7
+  points of comparisons on `val`, on a single wording held out of train
+  (`experiments/narrow-judged`).
 - **Real-text absences judged on the article's own dates**: the hand check
   of 150 labels (`realtext.sample`) found 13 of 50 natural absences wrong,
   nearly all where the article dates the event with another year than the

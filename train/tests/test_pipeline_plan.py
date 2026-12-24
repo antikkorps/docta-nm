@@ -1,5 +1,6 @@
 """The retrain-all plan: the recipe of record read, and every step it implies."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,7 @@ def test_an_unknown_key_is_refused(tmp_path):
 
 def test_data_comes_first_and_is_shared(tmp_path):
     names = [s.name for s in steps(tmp_path)]
-    data = ["worldgen", "load", "evaluate-data", "pairs", "read-data", "sums", "smoke"]
+    data = ["worldgen", "load", "evaluate-data", "pairs", "judged", "read-data", "sums", "smoke"]
     assert names[: len(data)] == data
     assert all(s.seed is None for s in steps(tmp_path)[: len(data)])
 
@@ -51,7 +52,7 @@ def test_a_fit_carries_the_recipe_and_its_seed(tmp_path):
     argv = " ".join(fit.argv)
     assert "docta_train.fit " in argv + " "
     assert "--seed 3" in argv and "--device mps" in argv and "--name-runs" in argv
-    assert str(tmp_path / "data" / "pairs") in argv
+    assert str(tmp_path / "data" / "judged") in argv
 
 
 def test_a_loop_uses_its_seeds_cores_at_the_kept_epoch(tmp_path):
@@ -92,3 +93,57 @@ def test_every_step_names_what_it_must_leave(tmp_path):
     assert tmp_path / "models" / "evaluate" / "s3" / "epoch-8.pt" in by["evaluate-s3"].outputs
     assert tmp_path / "models" / "read" / "s3" / "model.pt" in by["read-s3"].outputs
     assert tmp_path / "loop" / "val" / "s3" / "scores.json" in by["loop-val-s3"].outputs
+
+
+def judged_steps(tmp_path, kinds='["narrow", "single", "stated"]'):
+    recipe = tmp_path / "loop.toml"
+    text, swapped = re.subn(r"(?m)^judged = .*$", f"judged = {kinds}", RECIPE.read_text())
+    assert swapped == 1
+    recipe.write_text(text)
+    return plan(load(recipe), tmp_path, recipe)
+
+
+def test_the_recipe_of_record_asks_for_the_three_kinds():
+    assert load(RECIPE).evaluate.judged == ("narrow", "single", "stated")
+
+
+def test_without_judged_kinds_the_fit_reads_the_pairs_and_no_step_is_added(tmp_path):
+    by = {s.name: s for s in judged_steps(tmp_path, "[]")}
+    assert "judged" not in by
+    for name in ("evaluate-s2", "smoke"):
+        argv = by[name].argv
+        assert argv[argv.index("--data") + 1] == str(tmp_path / "data" / "pairs")
+
+
+def test_judged_kinds_add_a_step_after_the_pairs_and_the_fits_read_it(tmp_path):
+    all_steps = judged_steps(tmp_path)
+    names = [s.name for s in all_steps]
+    assert names[:5] == ["worldgen", "load", "evaluate-data", "pairs", "judged"]
+    by, d = {s.name: s for s in all_steps}, tmp_path / "data"
+    built = " ".join(by["judged"].argv)
+    assert "docta_train.judged " in built and "--kinds narrow single stated" in built
+    assert f"{d / 'worlds' / 'train.jsonl'} {d / 'pairs' / 'train.jsonl'}" in built
+    assert by["judged"].outputs == (d / "judged" / "train.jsonl", d / "judged" / "val.jsonl")
+    # val is the pairs' own: the judged examples are train's only.
+    copy = ("cp", str(d / "pairs" / "val.jsonl"), str(d / "judged" / "val.jsonl"))
+    assert by["judged"].commands[1] == copy
+    for name in ("evaluate-s2", "smoke"):
+        argv = by[name].argv
+        assert argv[argv.index("--data") + 1] == str(d / "judged")
+
+
+def test_judged_examples_stay_out_of_the_read_cores_data(tmp_path):
+    read = next(s for s in judged_steps(tmp_path) if s.name == "read-data")
+    data = tmp_path / "data"
+    assert str(data / "label") in read.argv
+    assert not any(str(data / kept) in word for kept in ("judged", "pairs") for word in read.argv)
+
+
+def test_a_judged_kind_asked_twice_is_refused_when_the_recipe_loads(tmp_path):
+    with pytest.raises(RecipeError, match="twice"):
+        judged_steps(tmp_path, '["narrow", "stated", "narrow"]')
+
+
+def test_an_unknown_judged_kind_is_refused_when_the_recipe_loads(tmp_path):
+    with pytest.raises(RecipeError, match="judged"):
+        judged_steps(tmp_path, '["narrow", "sideways"]')

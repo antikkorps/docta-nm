@@ -34,6 +34,24 @@ def _step(root: Path, name: str, *commands: tuple[str, ...], **kw) -> Step:
     return Step(name, commands, root / "done" / name, root / "logs" / f"{name}.log", **kw)
 
 
+def _fit_data(recipe: Recipe, root: Path) -> Path:
+    """What the Evaluate fit reads: the pairs, or the pairs and the examples
+    judged alone when the recipe asks for some."""
+    return root / "data" / ("judged" if recipe.evaluate.judged else "pairs")
+
+
+def _judged(recipe: Recipe, root: Path) -> list[Step]:
+    if not recipe.evaluate.judged:
+        return []
+    d, out = root / "data", _fit_data(recipe, root)
+    build = (*PY, "docta_train.judged", str(d / "worlds" / "train.jsonl"),
+             str(d / "pairs" / "train.jsonl"), "--out", str(out / "train.jsonl"),
+             "--kinds", *recipe.evaluate.judged)  # fmt: skip
+    copy_val = ("cp", str(d / "pairs" / "val.jsonl"), str(out / "val.jsonl"))
+    outputs = (out / "train.jsonl", out / "val.jsonl")
+    return [_step(root, "judged", build, copy_val, outputs=outputs)]
+
+
 def _data(recipe: Recipe, root: Path, recipe_path: Path) -> list[Step]:
     d = root / "data"
     w = [str(d / "worlds" / f"{s}.jsonl") for s in SPLITS]
@@ -53,6 +71,7 @@ def _data(recipe: Recipe, root: Path, recipe_path: Path) -> list[Step]:
         _step(root, "evaluate-data", (*PY, "docta_train.evaluate_data", *w, "--out", str(label)),
               outputs=tuple(label / f for f in two)),
         _step(root, "pairs", pairs, copy_val, outputs=tuple(d / "pairs" / f for f in two)),
+        *_judged(recipe, root),
         _step(root, "read-data", read, outputs=tuple(twins / f for f in two)),
         _step(root, "sums", (*PY, "docta_train.pipeline.sums", str(d), str(sums)),
               outputs=(sums,)),
@@ -76,7 +95,7 @@ def _smoke(recipe: Recipe, root: Path) -> Step:
         *PY,
         "docta_train.fit",
         "--data",
-        str(d / "pairs"),
+        str(_fit_data(recipe, root)),
         "--out",
         str(out / "evaluate"),
         "--device",
@@ -104,7 +123,8 @@ def _fits(recipe: Recipe, root: Path, k: int) -> list[Step]:
     d, m = root / "data", root / "models"
     ev, rd = m / "evaluate" / f"s{k}", m / "read" / f"s{k}"
     seed = ("--seed", str(k))
-    evaluate = (*PY, "docta_train.fit", "--data", str(d / "pairs"), "--out", str(ev), *seed,
+    data = str(_fit_data(recipe, root))
+    evaluate = (*PY, "docta_train.fit", "--data", data, "--out", str(ev), *seed,
                 "--device", recipe.evaluate.device, *recipe.evaluate.fit)  # fmt: skip
     read = (*PY, "docta_train.fit_read", "--data", str(d / "twins"), "--out", str(rd), *seed,
             "--device", recipe.read.device, *recipe.read.fit)  # fmt: skip
