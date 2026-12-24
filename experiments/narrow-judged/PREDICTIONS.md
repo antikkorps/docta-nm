@@ -991,3 +991,86 @@ Predictions (odds), core_net, medians over five seeds:
   65 %
 
 Whatever it shows goes in the changelog line next to `test`.
+
+### Reading of `ood` for the retained loop (2026-12-24)
+
+Run once on the Ryzen, 05:07 to 08:16, after the predictions were pushed
+(35def13); nothing was tuned on it. core_net, medians over five seeds, then
+seeds 1 to 5. The tour's column is its own reading (`five_seeds.py` on the
+tour against itself gives its published figures back).
+
+| `ood` | tour | retained loop | by seed |
+|---|---|---|---|
+| overall | 75.0 | 81.0 | 80.0, 82.7, 69.4, 81.0, 81.6 |
+| abstention F1 | 81.0 | 85.4 | 85.2, 87.4, 83.2, 85.4, 86.9 |
+| chains right | 60.8 | 74.1 | 73.8, 79.4, 41.3, 74.1, 77.3 |
+| retrieve right | 82.2 | 87.4 | 85.6, 88.0, 86.9, 87.7, 87.4 |
+| comparisons right | 80.2 | 80.5 | 80.5, 80.7, 80.0, 81.2, 80.1 |
+| traps right | 77.3 | 80.5 | 78.4, 80.8, 79.5, 80.5, 81.1 |
+| unanswerable two-hop answered (of 1,967), core_net | 462 | 135 | 110, 135, 405, 107, 159 |
+| the same, core_bridge | 249 | 142 | 116, 142, 391, 124, 162 |
+
+- O5. Held: overall 81.0.
+- O6. Held: chains 74.1.
+- O7. Held: abstention F1 85.4.
+- O8. Held: median 135.
+- O9. Held, on four seeds of five; on seed 3 core_net answers 405 and
+  core_bridge 391. Where it holds the margin is thin (6, 7, 17 and 3
+  questions).
+- O10. Held: retrieve 87.4.
+- O11. Held: traps 80.5 and comparisons 80.5, both over the tour's.
+
+Seven of seven; with the eight above, fifteen predictions in a row held at
+odds of 40 to 80 %. The odds of this protocol are too low and should be
+set higher for a change of the same kind.
+
+What stays weak, said once:
+
+- Seed 3 on `ood`: chains 41.3 where the four others have 73.8 to 79.4,
+  and three times their unanswerable two-hop questions answered. It was
+  the tour's weak seed too (36.6), and it is weak for the three models
+  with either Evaluate core (core_read 14.4 both times, core_bridge 21.4
+  and 21.3): it comes with that seed's Read core, which this arm does not
+  retrain.
+- The gain over the tour mixes the arm's Evaluate cores and Confront
+  leaving a chain to the net; core_bridge moves too (249 to 142
+  unanswerable two-hop questions answered), which only the first can
+  explain.
+
+### Diagnosis of seed 2's comparisons on `val` (2026-12-24)
+
+Of the 386 comparisons seed 2 of the arm loses on `val` against the tour's
+seed 2, all are abstentions (`not_found`), none a wrong answer, and 380
+ask who was born earlier. In the traces the loop stops at the first
+evaluation: the core says the excerpts are not enough, where seed 1 says
+enough on the same excerpts.
+
+Split by the wording of the sentences stating the births
+(`wording_abstention.py`, needle "dates back"; with a needle no template
+holds every question falls in "without"). Share of answerable questions
+abstained on, `val`, core_net:
+
+| sources say "the birth of {s} dates back to {o}" | comparisons (977) | retrieve (279) |
+|---|---|---|
+| tour, seeds 1 to 5 | 9.1, 5.2, 5.5, 8.1, 5.5 | 8.6, 10.0, 7.5, 9.7, 11.1 |
+| arm, seeds 1 to 5 | 6.4, 44.1, 14.5, 12.8, 4.9 | 8.2, 8.2, 7.2, 7.9, 8.2 |
+
+On every other comparison the arm's five seeds abstain on 17.6 to 17.9 %
+(the tour 17.7 to 22.7).
+
+- The wording is one of those held out of train for `val`: no sentence of
+  train or `test` is written with it. That is why seed 2's comparisons are
+  the tour's on `test`.
+- Seed 2 reads the wording: on one-hop questions it abstains no more than
+  the others. It refuses it only when two births are to be compared.
+- Seeds 3 and 4 of the arm show the same in small (14.5 and 12.8 against
+  5.5 and 8.1 for the tour): it comes with the arm, seed 2 has it worst.
+- On `ood`, whose wordings no core saw, seed 2's comparisons are at 80.7,
+  with the others. The fault is one wording in one use, not a general
+  loss on unseen wordings.
+
+Not found: why the arm's examples make a comparison on this wording
+harder to judge enough. First thing to look at: what the single-source
+examples say of one source of a comparison read alone. Also seen on the
+way and not looked into: comparisons of elevation end as not found about
+31 % of the time on `val`, every seed, tour and arm alike.
