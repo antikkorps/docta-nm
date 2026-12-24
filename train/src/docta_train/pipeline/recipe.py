@@ -72,6 +72,9 @@ def _kinds(asked: list[str]) -> tuple[str, ...]:
     unknown = [k for k in asked if k not in KINDS]
     if unknown:
         raise RecipeError(f"[evaluate] judged: unknown {unknown}, known are {sorted(KINDS)}")
+    if len(set(asked)) != len(asked):
+        # Asked twice, a kind's examples would be read twice by the fit.
+        raise RecipeError(f"[evaluate] judged: a kind is asked twice in {asked}")
     return tuple(asked)
 
 

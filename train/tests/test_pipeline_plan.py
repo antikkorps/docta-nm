@@ -110,8 +110,9 @@ def test_the_recipe_of_record_asks_for_the_three_kinds():
 def test_without_judged_kinds_the_fit_reads_the_pairs_and_no_step_is_added(tmp_path):
     by = {s.name: s for s in judged_steps(tmp_path, "[]")}
     assert "judged" not in by
-    argv = by["evaluate-s2"].argv
-    assert argv[argv.index("--data") + 1] == str(tmp_path / "data" / "pairs")
+    for name in ("evaluate-s2", "smoke"):
+        argv = by[name].argv
+        assert argv[argv.index("--data") + 1] == str(tmp_path / "data" / "pairs")
 
 
 def test_judged_kinds_add_a_step_after_the_pairs_and_the_fits_read_it(tmp_path):
@@ -123,6 +124,9 @@ def test_judged_kinds_add_a_step_after_the_pairs_and_the_fits_read_it(tmp_path):
     assert "docta_train.judged " in built and "--kinds narrow single stated" in built
     assert f"{d / 'worlds' / 'train.jsonl'} {d / 'pairs' / 'train.jsonl'}" in built
     assert by["judged"].outputs == (d / "judged" / "train.jsonl", d / "judged" / "val.jsonl")
+    # val is the pairs' own: the judged examples are train's only.
+    copy = ("cp", str(d / "pairs" / "val.jsonl"), str(d / "judged" / "val.jsonl"))
+    assert by["judged"].commands[1] == copy
     for name in ("evaluate-s2", "smoke"):
         argv = by[name].argv
         assert argv[argv.index("--data") + 1] == str(d / "judged")
@@ -133,6 +137,11 @@ def test_judged_examples_stay_out_of_the_read_cores_data(tmp_path):
     data = tmp_path / "data"
     assert str(data / "label") in read.argv
     assert not any(str(data / kept) in word for kept in ("judged", "pairs") for word in read.argv)
+
+
+def test_a_judged_kind_asked_twice_is_refused_when_the_recipe_loads(tmp_path):
+    with pytest.raises(RecipeError, match="twice"):
+        judged_steps(tmp_path, '["narrow", "stated", "narrow"]')
 
 
 def test_an_unknown_judged_kind_is_refused_when_the_recipe_loads(tmp_path):

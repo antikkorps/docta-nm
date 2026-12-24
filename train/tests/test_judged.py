@@ -13,8 +13,9 @@ PAIRS = [Example("w1", f"q{i}", "train", "In what year was Varnelle founded?", (
 
 def tagged(tag):
     def build(examples, records):
-        return [Example("w1", f"{e.question_id}#{tag}{len(records)}", "train", e.question,
-                        e.excerpts, False) for e in examples[:2]]  # fmt: skip
+        # The count of what it was handed is in the id: a builder fed more than the pairs shows.
+        return [Example("w1", f"{e.question_id}#{tag}{len(records)}of{len(examples)}", "train",
+                        e.question, e.excerpts, False) for e in examples[:2]]  # fmt: skip
 
     return build
 
@@ -24,7 +25,7 @@ BUILDERS = {"a": tagged("a"), "b": tagged("b")}
 
 def test_the_pairs_come_first_then_each_kind_in_the_order_asked():
     ids = [e.question_id for e in judged(PAIRS, [{}], ("b", "a"), BUILDERS)]
-    assert ids == ["q0", "q1", "q2", "q0#b1", "q1#b1", "q0#a1", "q1#a1"]
+    assert ids == ["q0", "q1", "q2", "q0#b1of3", "q1#b1of3", "q0#a1of3", "q1#a1of3"]
 
 
 def test_each_kind_is_built_from_the_pairs_alone():
