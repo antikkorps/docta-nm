@@ -959,3 +959,35 @@ What the figures do not settle:
 
 Next: the recipe change in its own pull request, then the second reading
 of `ood` for the retained loop, its predictions written first.
+
+## `ood`, second reading: the retained loop
+
+Written before any of it runs. The rule holds, so the loop that comes out
+of this protocol is the third arm's Evaluate cores, the tour's Read cores
+and `dev`'s code (c54885e). `ood` is read once for it, five seeds, as
+`experiments/forms-tour` announced; nothing was tuned on the first reading
+and nothing will be on this one.
+
+The reference is the tour's own reading of `ood` (code ce5feaf, core_net,
+medians): chains 60.8, retrieve 82.2, overall 75.0, abstention F1 81.0,
+traps 77.3, comparisons 80.2; unanswerable two-hop questions answered,
+of 1,967: 462 for core_net (321 to 626), 249 for core_bridge. Two things
+changed since, not one: the Evaluate cores, and Confront leaving a chain to
+the net; this reading does not tell them apart.
+
+Predictions (odds), core_net, medians over five seeds:
+
+- O5. Overall above 75.0. 80 %
+- O6. Chains at 65 or more. 55 %: the arm gained 7 points on `test`, but on
+  `ood` a chain is lost first on a link wording or a combination no core
+  saw, which the arm does not touch.
+- O7. Abstention F1 at 81.0 or more. 75 %
+- O8. Unanswerable two-hop questions answered: median under 231, half the
+  tour's. 65 %
+- O9. core_net answers no more of them than core_bridge on at least four
+  seeds of five. 55 %
+- O10. Retrieve at 82.2 or more. 70 %
+- O11. Traps and comparisons each not more than 1 point under the tour's.
+  65 %
+
+Whatever it shows goes in the changelog line next to `test`.
