@@ -61,3 +61,28 @@ are not read.
    plain loops against a tuned library.
 7. Start to first answer in 50 ms at most; Python with PyTorch takes more
    than 1 s. 80 %
+
+## Calibration (2026-12-24, on the Mac, before the measure)
+
+Code: branch `rust-forward`, commit 62e18d3. One core (`forms-1`, seed 1),
+200 examples of `val`.
+
+| the engine reads | largest difference | decisions that differ |
+|---|---|---|
+| the core as trained | 4.3e-06 | 0 |
+| one weight moved by 0.01 | 4.9e-04 | 0 |
+| local heads read as global | 1.0e+01 | 71 |
+
+The comparison moves when it should, but one moved weight stays under the
+1e-3 the rule allowed: that bound would have let it through. **The rule's
+bound is tightened to 1e-4 before the measure is read**; prediction 3 now
+stands on that bound.
+
+A first calibration was launched wrongly (the option reached the script
+as one word and was ignored, so all three lines were equal): the script
+now refuses an option it does not know.
+
+Seen while calibrating: the first engine took 51 ms an example for 3.6 by
+PyTorch on the Mac, since a sum in one running total cannot use wide
+registers. With eight running sums it takes 17.6 ms, same numbers. That
+was changed before the measure; the Ryzen's figures are the ones read.
