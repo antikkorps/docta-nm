@@ -899,3 +899,63 @@ If comparisons alone fail it, the next arm adds what this one lacks, whole
 readings of comparisons being already in the data: the cause is looked for
 in what the single-source examples changed for them before anything is
 added.
+
+### Reading of the third arm on five seeds (2026-12-24)
+
+Seed 5's loop on `test` ended 04:38. core_net, the tour's Read cores, the
+loop of `dev` (c54885e); the tour's own loop is the reference, as the rule
+says. Medians over five seeds, then the arm's seeds 1 to 5
+(`five_seeds.py`; run on the tour against itself it gives the rule's
+reference figures back, and counts more unanswerable two-hop questions
+answered by core_net than by core_bridge on every seed of the tour).
+
+| `val` | tour | arm | arm by seed |
+|---|---|---|---|
+| overall | 81.0 | 84.8 | 84.3, 82.9, 84.8, 85.5, 85.6 |
+| abstention F1 | 84.8 | 87.7 | 87.0, 85.9, 87.7, 87.9, 87.8 |
+| chains right | 77.4 | 84.7 | 82.2, 86.1, 84.4, 84.7, 86.1 |
+| retrieve right | 85.1 | 87.1 | 86.4, 87.1, 88.3, 89.0, 86.2 |
+| comparisons right | 82.5 | 82.8 | 84.3, 75.6, 81.4, 82.8, 84.4 |
+| traps right | 79.7 | 80.8 | 79.8, 80.8, 82.5, 82.2, 79.3 |
+| unanswerable two-hop answered (of 2,125), core_net and core_bridge | | | 19 and 42, 24 and 48, 45 and 61, 21 and 35, 25 and 47 |
+
+| `test` | tour | arm | arm by seed |
+|---|---|---|---|
+| overall | 80.7 | 83.7 | 82.9, 79.9, 84.1, 84.3, 83.7 |
+| abstention F1 | 83.9 | 86.9 | 86.3, 86.2, 87.5, 86.9, 87.2 |
+| chains right | 76.1 | 83.1 | 80.9, 76.1, 83.4, 83.1, 83.2 |
+| retrieve right | 84.1 | 87.9 | 87.7, 86.5, 89.2, 89.0, 87.9 |
+| comparisons right | 79.9 | 80.0 | 80.0, 76.9, 79.8, 80.7, 80.0 |
+| traps right | 80.7 | 82.5 | 82.5, 82.5, 83.9, 83.5, 81.9 |
+| unanswerable two-hop answered (of 1,931), core_net and core_bridge | | | 93 and 130, 95 and 134, 91 and 136, 85 and 123, 83 and 137 |
+
+**The rule holds**, on each of its three lines, on `val` and on `test`.
+
+1. Holds: `val` overall 84.8.
+2. Holds: `val` chains 84.7.
+3. Holds: `val` traps 80.8, over the tour's.
+4. Holds: `val` comparisons 82.8, over the tour's.
+5. Holds: fewer on five seeds of five.
+6. Holds: `test` overall 83.7.
+7. Holds: `test` chains 83.1.
+8. Holds.
+
+Eight of eight held with odds between 40 and 70 %: the odds were too low,
+those on comparisons most of all, set on one seed of two.
+
+What the figures do not settle:
+
+- Seed 2's comparisons on `val` (75.6) stay alone of five; the tour's own
+  seed 2 is at 82.3 there, so the drop belongs to this arm's seed 2. On
+  `test` seed 2 is the lowest for the tour too (76.6, the arm 76.9): there
+  it comes with the seed's other cores, not with the arm. One seed of five
+  can still lose 7 points of comparisons on `val`; the cause is not found.
+- Seed 2 is also the arm's lowest on `test` for chains (76.1, the others
+  80.9 to 83.4) and overall (79.9).
+- On `test` the unanswerable two-hop questions answered are 83 to 95 of
+  1,931, four times `val`'s share. core_net stays under core_bridge on
+  every seed, which is what the rule asks; the gap between the two splits
+  is not explained here.
+
+Next: the recipe change in its own pull request, then the second reading
+of `ood` for the retained loop, its predictions written first.
