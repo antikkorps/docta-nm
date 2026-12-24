@@ -112,8 +112,10 @@ class Counts:
         self.abstain_fp += p.abstained
         right = not p.abstained and gold.accepts(p.answer)
         self.correct += right
-        # Justified: the answer comes from evidence that establishes it, not
-        # from knowing it. Extra citations are scored by citation precision.
+        # Justified: a right answer with every required source cited, so not
+        # one from knowing it. It does not check that the cited text was read
+        # rightly, only that it was there. Extra citations are scored by
+        # citation precision.
         self.justified += right and gold.required_sources <= p.cited_sources
 
 
