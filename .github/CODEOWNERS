@@ -16,6 +16,7 @@
 /Cargo.toml             @antikkorps
 /Cargo.lock             @antikkorps
 /worldgen/Cargo.toml    @antikkorps
+/engine/Cargo.toml      @antikkorps
 /pyproject.toml         @antikkorps
 /*/pyproject.toml       @antikkorps
 /uv.lock                @antikkorps
