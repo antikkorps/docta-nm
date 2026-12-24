@@ -20,8 +20,9 @@ args = ["--seed", "42", "--worlds", "20000", "--split-ratio", "0.7,0.1,0.1,0.1",
 [evaluate]
 pairs = ["--share", "0.5", "--seed", "0"]
 # Examples judged alone, appended to the pairs for the fit (docta_train.judged):
-# "narrow", "single", "stated". None until a tour has played them.
-judged = []
+# views the loop hands the core and no search returns as such. Played by an
+# arm on five seeds, Evaluate alone retrained (experiments/narrow-judged).
+judged = ["narrow", "single", "stated"]
 fit = ["--epochs", "8", "--threads", "2", "--overlap", "--keep-epochs", "--clip", "1.0",
        "--decay", "--name-runs", "--dropout", "0.2", "--weight-decay", "0.1"]
 device = "mps"

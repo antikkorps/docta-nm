@@ -1,5 +1,6 @@
 """The retrain-all plan: the recipe of record read, and every step it implies."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,7 @@ def test_an_unknown_key_is_refused(tmp_path):
 
 def test_data_comes_first_and_is_shared(tmp_path):
     names = [s.name for s in steps(tmp_path)]
-    data = ["worldgen", "load", "evaluate-data", "pairs", "read-data", "sums", "smoke"]
+    data = ["worldgen", "load", "evaluate-data", "pairs", "judged", "read-data", "sums", "smoke"]
     assert names[: len(data)] == data
     assert all(s.seed is None for s in steps(tmp_path)[: len(data)])
 
@@ -51,7 +52,7 @@ def test_a_fit_carries_the_recipe_and_its_seed(tmp_path):
     argv = " ".join(fit.argv)
     assert "docta_train.fit " in argv + " "
     assert "--seed 3" in argv and "--device mps" in argv and "--name-runs" in argv
-    assert str(tmp_path / "data" / "pairs") in argv
+    assert str(tmp_path / "data" / "judged") in argv
 
 
 def test_a_loop_uses_its_seeds_cores_at_the_kept_epoch(tmp_path):
@@ -96,13 +97,21 @@ def test_every_step_names_what_it_must_leave(tmp_path):
 
 def judged_steps(tmp_path, kinds='["narrow", "single", "stated"]'):
     recipe = tmp_path / "loop.toml"
-    recipe.write_text(RECIPE.read_text().replace("judged = []", f"judged = {kinds}"))
+    text, swapped = re.subn(r"(?m)^judged = .*$", f"judged = {kinds}", RECIPE.read_text())
+    assert swapped == 1
+    recipe.write_text(text)
     return plan(load(recipe), tmp_path, recipe)
 
 
+def test_the_recipe_of_record_asks_for_the_three_kinds():
+    assert load(RECIPE).evaluate.judged == ("narrow", "single", "stated")
+
+
 def test_without_judged_kinds_the_fit_reads_the_pairs_and_no_step_is_added(tmp_path):
-    assert load(RECIPE).evaluate.judged == ()
-    assert "judged" not in {s.name for s in steps(tmp_path)}
+    by = {s.name: s for s in judged_steps(tmp_path, "[]")}
+    assert "judged" not in by
+    argv = by["evaluate-s2"].argv
+    assert argv[argv.index("--data") + 1] == str(tmp_path / "data" / "pairs")
 
 
 def test_judged_kinds_add_a_step_after_the_pairs_and_the_fits_read_it(tmp_path):
