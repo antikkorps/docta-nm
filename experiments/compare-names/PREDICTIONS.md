@@ -88,3 +88,54 @@ Set higher than this month's habit: fifteen in a row held at 40 to 80 %.
 7. Answerable comparisons wrong: 2 % or under on each seed. 70 %: seed 3
    is at 1.4 % today.
 8. The whole rule holds. 60 %
+
+## Reading on `val` (five seeds, commit d12cba3)
+
+core_net, reference → with the change, then each seed:
+
+| | median | by seed |
+|---|---|---|
+| overall | 84.8 → 89.3 | 88.8, 87.4, 89.3, 90.1, 90.1 |
+| abstention F1 | 87.7 → 91.4 | 90.5, 89.3, 91.4, 91.5, 91.4 |
+| chains | 84.7 → 84.7 | identical on each seed |
+| retrieve | 87.1 → 87.1 | identical on each seed |
+| comparisons | 82.8 → 96.6 | 97.9, 88.9, 95.0, 96.6, 98.1 (before: 84.3, 75.6, 81.4, 82.8, 84.4) |
+| traps | 80.8 → 80.8 | identical on each seed |
+
+Answerable comparisons (4,217), abstained: 688, 1,002, 723, 706, 617 →
+63, 438, 149, 127, 41. Wrong: 25, 29, 61, 20, 41 → 25, 31, 63, 18, 41.
+Unanswerable questions shaped as a comparison (2,069) answered: 41, 39,
+37, 34, 48 → 53, 46, 38, 44, 59 (median 39 → 46).
+
+The rule holds on every line: comparisons gain 13.3 to 13.8 points on
+each seed; chains, retrieve and traps do not move by one question; F1
+rises; the unanswerable answered stay under 60 on the median; no seed is
+over 2 % wrong (63 of 4,217 at most).
+
+Predictions: 8 of 8 held (96.6 for 92; 95.0 at least outside seed 2;
+seed 2 6.1 points under the lowest other; overall 89.3 for 86.8; chains
+and retrieve identical; 46 for 60; 1.5 % at most; the rule). Twenty-three
+in a row: the odds are still too low, and the next ones are set tighter.
+
+What stays: seed 2 still abstains on 438 comparisons, its birth wording;
+the search no longer explains it. Unanswerable comparisons answered rise
+by 7 on the median: with both sources read, a few more missing values
+are answered.
+
+## `test`, read once (written before the run ends)
+
+Same code, five seeds, started at 13:13 on 2026-12-24. Reference on
+`test` (the retained loop): overall 83.7, F1 86.9, chains 83.1, retrieve
+87.9, comparisons 80.0 (80.0, 76.9, 79.8, 80.7, 80.0), traps 82.5;
+answerable comparisons (3,912) wrong 54, 178, 69, 52, 56; unanswerable
+comparison-shaped answered 80, 83, 89, 104, 87.
+
+1. Comparisons, median at 93 or more. 75 %
+2. Comparisons gain 10 points or more on each seed. 75 %
+3. Chains, retrieve and traps identical on each seed. 95 %
+4. Overall, median at 86.7 or more. 75 %
+5. Unanswerable comparison-shaped answered: median 105 or under. 70 %
+6. Wrong answerable comparisons: seed 2 stays the highest and over 2 %
+   (78 of 3,912); the four others stay at 2 % or under. 65 %
+7. Seed 2's comparisons under the lowest of the four others by 1.5
+   points or more. 65 %
