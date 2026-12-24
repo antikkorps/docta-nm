@@ -20,7 +20,7 @@ from docta_orchestrator.models.templates import TEMPLATE_WORDS
 from docta_orchestrator.search import Hit
 from docta_orchestrator.states import Evidence, Exit, Framing, Verdict
 
-from docta_train.read_model import CoreReadModel, stated
+from docta_train.read_model import CoreReadModel, first_queries, stated
 
 
 class CoreBridgeModel(CoreReadModel):
@@ -86,7 +86,7 @@ class CoreBridgeModel(CoreReadModel):
     def plan(self, framing: Framing, evidence: Evidence, round_: int) -> list[str]:
         q = framing.question
         if round_ == 0:
-            return [q]
+            return first_queries(q)
         # One dig, never for a comparison: its options are read one by one.
         found = self.next_name(q, list(evidence)) if round_ == 1 and not compared(q) else None
         return [found[0]] if found else []

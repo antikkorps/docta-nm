@@ -110,3 +110,24 @@ def test_a_one_hop_answer_is_a_number_or_a_name():
 def test_the_second_search_is_the_bridge_by_its_name():
     model = CoreReadModel(Core(), READER)
     assert model.plan(Framing(CHAIN), (LIVES,), round_=1) == ["Varnelle"]
+
+
+def test_a_comparison_first_searches_the_question_then_each_name_it_weighs():
+    model = CoreReadModel(Core(), READER)
+    assert model.plan(Framing(COMPARE), (), round_=0) == [COMPARE, "Brask", "Varnelle"]
+
+
+def test_a_question_weighing_no_names_is_searched_alone():
+    model = CoreReadModel(Core(), READER)
+    assert model.plan(Framing(SECOND), (), round_=0) == [SECOND]
+    assert model.plan(Framing(CHAIN), (), round_=0) == [CHAIN]
+
+
+def test_a_comparison_whose_question_finds_one_option_reads_the_other_by_its_name():
+    # The whole question's hits can all be about one option: the other's
+    # source then comes from the search of its name alone.
+    def search(query):
+        return [BRASK] if query == "Brask" else [FOUNDED]
+
+    outcome = run(COMPARE, CoreReadModel(Core(), READER), search)[0]
+    assert (outcome.answer, set(outcome.cited)) == ("Varnelle", {"s2", "s3"})

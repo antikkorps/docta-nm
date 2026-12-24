@@ -20,6 +20,17 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **A comparison searches each name it weighs**, after the question itself:
+  asked whole, a comparison's five hits often went to one option and the
+  other's source was never read (both required sources among the hits for
+  85.2 % of `val` comparisons, 99.4 % with the names). In the loop, five
+  seeds, core_net: comparisons 82.8 → 96.6 on `val` and 80.0 → 96.3 on
+  `test`, overall 84.8 → 89.3 and 83.7 → 89.3, abstention F1 87.7 → 91.4 and
+  86.9 → 91.3; chains, retrieve and traps do not move by one question. The
+  cost, on `test`: unanswerable comparisons answered 87 → 102 on the median
+  (of 1,956), and wrong answers up by 1 to 32 a seed (of 3,912). `ood` was
+  not read again. Rule, predictions and readings:
+  `experiments/compare-names/`.
 - **Questions built from a lead and a noun** (`docta-worldgen --noun-weight`,
   0 by default): a share of train's and test's questions is asked as one of
   six leads before the noun of what is asked ("You know the guild of
