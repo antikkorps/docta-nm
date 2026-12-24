@@ -9,7 +9,7 @@ texts or a folder of notes can be read by the cores as they are, with no
 retraining. The change is in the search only: a model still sees
 `source_id`, `title`, `body` and `reliability`.
 
-Code: branch `sourcier-junction` (on `compare-names`), commit 78242d3:
+Code: branch `sourcier-junction` (on `compare-names`), commit 64d50e3:
 `docta_orchestrator.sourcier`, `run_core --sourcier`, and the scripts of
 this folder.
 
