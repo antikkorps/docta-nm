@@ -31,7 +31,7 @@ one at a time, and small cores trained from scratch (`train/`).
 - Roadmap and handoff (where each chantier stands, next steps, moving to another machine): docs/ROADMAP.md
 - The brief is written in French; the code base is **English only** (see rules).
 
-Stack: Rust 1.95 (edition 2024, `rust-toolchain.toml`) for `worldgen/`; Python 3.12
+Stack: Rust 1.95 (edition 2024, `rust-toolchain.toml`) for `worldgen/` and `engine/`; Python 3.12
 uv workspace for `orchestrator/` and `eval/`; Postgres `pgvector/pgvector:pg17`
 in Docker; psycopg 3; ruff; pytest; GitHub Actions (public GitHub repo).
 
@@ -91,7 +91,7 @@ roadmap in the living spec (phase 0 is done).
 - A PR that a user or contributor would notice adds its line under
   `Unreleased` in CHANGELOG.md.
 - One version for the whole repo (`0.0.x` for now): `tests/test_versions.py`
-  checks the four manifests match the latest released CHANGELOG section.
+  checks the five manifests match the latest released CHANGELOG section.
   Releases are tagged on `main` with a GitHub Release carrying the scores.
 
 ## Code structure
@@ -104,6 +104,7 @@ worldgen/            # Rust crate docta-worldgen (clap, serde, rand with the cha
 orchestrator/        # Python pkg docta_orchestrator: loader, state machine, search, fake models
 eval/                # Python pkg docta_eval: metrics, console table, JSON export
 train/               # Python pkg docta_train: Evaluate core (PyTorch), memory guard
+engine/              # Rust crate docta-engine: a trained core's forward pass, served without Python
 tests/               # repo-wide checks (one version everywhere)
 models/              # trained checkpoints — gitignored
 data/                # generated JSONL and traces/ — gitignored, never edit by hand
