@@ -10,6 +10,7 @@ truth (facts, required sources) is not written anywhere.
 
 import html
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -34,7 +35,9 @@ def worlds(path, limit):
 
 def write(folder, sources):
     """The files of one world and what is said of each page."""
-    (folder / "files").mkdir(parents=True, exist_ok=True)
+    # An earlier export may have left sources this one does not have.
+    shutil.rmtree(folder / "files", ignore_errors=True)
+    (folder / "files").mkdir(parents=True)
     said = {}
     for source in sources:
         page = f"<title>{html.escape(source['title'])}</title><p>{html.escape(source['text'])}</p>"
@@ -45,22 +48,27 @@ def write(folder, sources):
     (folder / "sources.json").write_text(json.dumps(said), encoding="utf-8")
 
 
-def read(binary, folder):
-    """Sourcier reads the files into the store beside them."""
+def read(binary, folder, expected):
+    """Sourcier reads the files into the store beside them, all of them: it
+    succeeds as soon as one file is read, so the count is checked here."""
     asked = ["find", "--store", str(folder), "--from-folder", str(folder / "files"),
              "--name", "w", "--time", "0", *OPTIONS, "--", "x"]  # fmt: skip
     run = subprocess.run([binary, *asked], capture_output=True, encoding="utf-8", check=False)
     if run.returncode != 0:
         raise SystemExit(f"sourcier failed on {folder.name}: {run.stderr.strip()}")
+    pages = json.loads(run.stdout.split("\n")[0])["pages"]
+    if pages != expected:
+        raise SystemExit(f"{folder.name}: {pages} pages read of {expected}: {run.stderr.strip()}")
 
 
 def main(argv):
     path, out, binary = argv[0], Path(argv[1]), argv[2]
     limit = int(argv[3]) if len(argv) > 3 else None
-    for world_id, sources in worlds(path, limit).items():
+    kept = worlds(path, limit)
+    for world_id, sources in kept.items():
         write(out / world_id, sources)
-        read(binary, out / world_id)
-    print(f"{len(list(out.iterdir()))} worlds under {out}")
+        read(binary, out / world_id, len(sources))
+    print(f"{len(kept)} worlds under {out}")
 
 
 if __name__ == "__main__":

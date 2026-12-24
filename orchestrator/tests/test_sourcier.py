@@ -3,10 +3,12 @@ prints what it was asked, so no test needs the real one."""
 
 import json
 import stat
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from docta_orchestrator import sourcier
 from docta_orchestrator.search import Hit
 from docta_orchestrator.sourcier import Store, known
 
@@ -21,12 +23,13 @@ HIT = {
 def program(tmp_path: Path, lines: list[dict], code: int = 0) -> Path:
     """A stand-in that records its arguments and prints `lines`."""
     script = tmp_path / "sourcier"
-    out = "\n".join(json.dumps(line) for line in lines)
+    # Written as the program writes: UTF-8, nothing escaped but what JSON must.
+    out = "\n".join(json.dumps(line, ensure_ascii=False) for line in lines) + "\n"
     script.write_text(
         f"#!{sys.executable}\nimport json, sys\n"
         f"open({str(tmp_path / 'asked.json')!r}, 'w').write(json.dumps(sys.argv[1:]))\n"
         f"sys.stderr.write('sourcier: it failed.\\n' if {code} else '')\n"
-        f"print({out!r})\nsys.exit({code})\n"
+        f"sys.stdout.buffer.write({out!r}.encode())\nsys.exit({code})\n"
     )
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
     return script
@@ -76,7 +79,7 @@ def test_a_question_with_no_word_asks_nothing(tmp_path):
 
 def test_a_program_that_fails_is_an_error_not_an_empty_answer(tmp_path):
     store = Store(program(tmp_path, [], code=3), tmp_path / "store")
-    with pytest.raises(RuntimeError, match="sourcier: it failed"):
+    with pytest.raises(sourcier.Unanswered, match="sourcier: it failed"):
         store.search("Varnelle")
     with pytest.raises(ValueError, match="k must be at least 1"):
         store.search("Varnelle", 0)
@@ -87,3 +90,18 @@ def test_the_options_of_the_store_are_given_at_each_question(tmp_path):
     Store(program_, tmp_path / "store", options=("--passage-bytes", "400")).search("a")
     asked = json.loads((tmp_path / "asked.json").read_text())
     assert asked[asked.index("--passage-bytes") + 1] == "400"
+
+
+def test_a_text_keeps_the_line_separators_it_holds(tmp_path):
+    text = "One line.\u2028Another.\u0085A third."
+    store = Store(program(tmp_path, [{"type": "search"}, HIT | {"text": text}]), tmp_path / "s")
+    assert [hit.body for hit in store.search("line")] == [text]
+
+
+def test_a_program_that_does_not_answer_in_time_is_the_same_error(tmp_path, monkeypatch):
+    def late(command, **given):
+        raise subprocess.TimeoutExpired(command, given["timeout"])
+
+    monkeypatch.setattr(sourcier.subprocess, "run", late)
+    with pytest.raises(sourcier.Unanswered, match="no answer after 60 s"):
+        Store(tmp_path / "sourcier", tmp_path / "store").search("Varnelle")

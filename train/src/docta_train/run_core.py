@@ -12,7 +12,7 @@ import psycopg
 from docta_orchestrator.baseline import questions_of, run_models
 from docta_orchestrator.protocol import VARIANTS, run_on_split
 from docta_orchestrator.search import search
-from docta_orchestrator.sourcier import Store, known
+from docta_orchestrator.sourcier import Store, Unanswered, known
 
 from docta_train.bridge_model import CoreBridgeModel
 from docta_train.confront_core import (
@@ -89,6 +89,8 @@ def unusable(args: argparse.Namespace, url: str | None) -> str | None:
     """Why the run has nothing to search, if so."""
     if args.sourcier is not None and len(args.sourcier) < 2:
         return "--sourcier takes the program, then the folder of stores"
+    if args.sourcier is not None and args.human:
+        return "--human searches the database: it cannot be asked with --sourcier"
     if not url and args.sourcier is None:
         return "DATABASE_URL is not set (see .env.example)"
     return None
@@ -118,7 +120,7 @@ def main(argv: list[str]) -> int:
         with psycopg.connect(url or "", autocommit=True) as conn:
             search_for = lambda wid: lambda q: search(conn, wid, q)  # noqa: E731
             run_models(questions, models, search_for, args.out, args.traces)
-    except (OSError, ValueError, RuntimeError, psycopg.Error) as e:
+    except (OSError, ValueError, Unanswered, psycopg.Error) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     return 0
