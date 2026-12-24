@@ -20,6 +20,16 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **The loop can ask a Sourcier store in place of the database**
+  (`run_core --sourcier PROGRAM STORES`): one store per world, read by the
+  `sourcier` program, a model still seeing only `source_id`, `title`,
+  `body` and `reliability`. Same cores, no retraining, five seeds on `val`,
+  core_net: overall 89.3 → 88.9, abstention F1 91.4 → 90.9, chains 84.7 →
+  83.2, retrieve 87.1 → 87.7, comparisons 96.6 → 96.4, traps 80.8 → 85.6
+  (false consensus 68.5 → 80.5, since identical texts come back once;
+  contradiction 94.0 → 91.3). Rule, predictions and reading:
+  `experiments/sourcier-junction/PREDICTIONS.md`.
+
 - **A comparison searches each name it weighs**, after the question itself:
   asked whole, a comparison's five hits often went to one option and the
   other's source was never read (both required sources among the hits for
