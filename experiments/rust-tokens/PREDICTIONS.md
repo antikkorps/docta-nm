@@ -113,3 +113,41 @@ Predictions so far: 1 holds; 2 is missed (12,326 for fewer than 2,000: I
 had not counted the word characters of the name boundary); 3 holds; 4 is
 missed by 3 passages. Measure 4, the cost and the rule follow with the
 Ryzen's figures.
+
+## Correction after an independent review (2026-12-24, commit 4117b54)
+
+The line above that says "0 scalar values differ, lowercasing included" was
+wrong. The measure's vocabulary held only the lowercase forms Python lowers
+to, so it could not see the engine lowering a character that Python leaves
+as it is. A reviewer given only the diff found it by running both: Rust's
+`to_lowercase` follows a later Unicode than Python 3.12 and lowers 55
+scalar values Python does not (U+A7CB to ɤ, U+A7DC to ƛ, and others).
+
+What changed:
+
+- Lowercasing now comes from a table generated from Python, like the five
+  character classes. A word outside ASCII is always one character, so each
+  character is lowered alone.
+- The measure was remade: the vocabulary holds every scalar value outside
+  ASCII and every lowercase form, so a character alone gets the id of
+  whatever it is lowered to. Calibrated by putting Rust's own lowering
+  back: 55 of 1,111,936 differ. With the table: 0.
+- The engine is asked in raw UTF-8, not in escaped JSON as before.
+- Real text is cut into pieces of at most 80 words, so every piece is read
+  whole by the core: 104,048 pieces, all compared in full, 0 differ. Before,
+  a passage too long for the core was dropped on both sides and only its
+  six-word question was compared; how many were is not known.
+- A vocabulary Python would not build is refused (special tokens out of
+  place, a word twice, one date role without the other), instead of giving
+  other ids than Python.
+- The path from text is now in the engine's own tests (ids of the excerpts
+  that fit whole, then the logit), and a test keeps the token fixtures equal
+  to what `words.py` writes today.
+
+Also by that reviewer, all equal: 192,000 generated cases mixing names,
+months, ordinals, digits of several scripts, spaces of six kinds and
+several question marks, under eight vocabulary shapes.
+
+Left as it is and said in the program's own text: the run stops at the
+first line it cannot answer; a lone surrogate, which is not a scalar value,
+is refused where Python would read it.
