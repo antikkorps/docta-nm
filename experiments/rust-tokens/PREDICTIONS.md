@@ -69,3 +69,47 @@ fails it: the cause is found and removed, not counted.
 6. The tokens add less than 200 KB to the stripped binary. 75 %
 7. Tokens and pass together stay within 1.1 times the pass alone per
    example. 70 %
+
+## Reading of measures 1 to 3 (2026-12-24, on the Mac, commit 6c16e8f)
+
+Six contexts were run, not the four announced: on each side of a name and
+at the opening of a question were added before the first run.
+
+**With Rust's standard predicates alone** (first complete run):
+
+- Measure 1: 12,326 scalar values differ somewhere. Alone or inside a word,
+  about 1,120 to 1,300 (numbers Python does not count as digits, four
+  control characters Python counts as spaces); on either side of a name,
+  12,198 (what a word character is).
+- Measure 2: 0 of 29,535 examples differ, with the Evaluate vocabulary, with
+  the Read vocabulary, and with the Read vocabulary on questions that name
+  an option again.
+- Measure 3: 3 of 92,490 real passages differ, all in the cities corpus;
+  0 in the GDPR half (736), DORA (1,712), the Fed report (239), the novel
+  (3,503) and the languages corpus (19,824).
+
+**With tables generated from Python** (`experiments/rust-tokens/tables.py`,
+Unicode 15.0.0: space, decimal, digit, word character, uppercase): 0 scalar
+values differ, lowercasing included (the vocabulary of the measure holds
+every lowercase form a single character can take); 0 examples; 0 real
+passages.
+
+Calibration, each break seen by the hand-written fixture; on 2,000 examples
+of `val`, Evaluate vocabulary then Read vocabulary:
+
+| broken on purpose | examples that differ |
+|---|---|
+| a rank given to the next name | 2,000 and 396 |
+| a number read as a word | 1,995 and 1,995 |
+| a day's role dropped | 0 and 696 |
+| the asked option ignored | 0 and 2,000 |
+| whole names not joined | 1,356 and 0 |
+| an opening word never read as a name | 0 and 0 |
+
+The last line is a limit of the measure on `val`: no question there opens
+on a name the vocabulary lacks. Only the fixture covers that branch.
+
+Predictions so far: 1 holds; 2 is missed (12,326 for fewer than 2,000: I
+had not counted the word characters of the name boundary); 3 holds; 4 is
+missed by 3 passages. Measure 4, the cost and the rule follow with the
+Ryzen's figures.
