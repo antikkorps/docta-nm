@@ -151,3 +151,28 @@ several question marks, under eight vocabulary shapes.
 Left as it is and said in the program's own text: the run stops at the
 first line it cannot answer; a lone surrogate, which is not a scalar value,
 is refused where Python would read it.
+
+## Reading of measure 4 and of the cost (2026-12-24, on the Ryzen, commit 4117b54)
+
+Five Evaluate cores, 2,000 examples of `val` each, the engine given the
+text: largest difference of logits 9.7e-06, 2.9e-05, 1.1e-05, 8.8e-06 and
+8.1e-06, no decision differs. These are the figures of `rust-forward` to
+the last digit: the ids are the same, so the pass is.
+
+| | pass alone (ids given) | tokens and pass (text given) |
+|---|---|---|
+| ms an example, seed 1 | 20.67 | 20.60 |
+| stripped binary | 534 KB | 711 KB |
+
+**The rule holds**: no id differs in measures 1, 2 and 3 as remade after
+the review, and measure 4 keeps its bound.
+
+Predictions: five of seven. 1 holds (differences with Rust's own
+predicates). 2 is missed (12,326 scalar values for fewer than 2,000).
+3 holds. 4 is missed (3 real passages differed at the first run). 5 holds.
+6 holds narrowly (177 KB added for 200 allowed; the tables are most of
+it). 7 holds (the tokens cost nothing measurable beside the pass).
+
+What the predictions did not ask and the review showed: my first measure
+of lowercasing could not see its own blind spot. An equality measure is
+now calibrated on each thing it claims, lowercasing included.
