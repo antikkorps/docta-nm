@@ -4,7 +4,7 @@
 //! (12,326 scalar values part them), so every answer comes from tables
 //! generated from Python (`experiments/rust-tokens/tables.py`).
 
-use crate::unicode_tables::{DECIMAL, DIGIT, LOWER, SPACE, UPPER, WORD};
+use crate::unicode_tables::{ALPHA, DECIMAL, DIGIT, LOWER, SPACE, UPPER, WORD};
 
 fn within(table: &[(u32, u32)], c: char) -> bool {
     let c = c as u32;
@@ -39,6 +39,11 @@ pub fn is_word(c: char) -> bool {
 /// `str.isupper` on one character.
 pub fn is_upper(c: char) -> bool {
     within(UPPER, c)
+}
+
+/// `str.isalpha` on one character.
+pub fn is_alpha(c: char) -> bool {
+    within(ALPHA, c)
 }
 
 /// `str.lower`. A word outside ASCII is always one character (`WORD` in

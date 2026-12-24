@@ -44,6 +44,7 @@ fn the_engine_gives_python_s_ids_on_every_case() {
         let texts = case.excerpts.iter();
         let excerpts: Vec<Excerpt> = texts
             .map(|t| Excerpt {
+                id: "",
                 title: &t.title,
                 body: &t.body,
             })

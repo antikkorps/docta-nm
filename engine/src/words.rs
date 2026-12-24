@@ -2,7 +2,7 @@
 //! (`WORD`) and `shortcut.py` (`NAME`) cut them. Written by hand: two small
 //! patterns do not justify a regular expression library.
 
-use crate::unicode::{is_decimal, is_digit, is_space, is_upper, is_word};
+use crate::unicode::{is_alpha, is_decimal, is_digit, is_space, is_upper, is_word};
 
 /// `WORD.findall`: runs of ASCII letters, runs of digits, and any other
 /// character that is not a space, alone.
@@ -29,6 +29,11 @@ pub fn words(text: &str) -> Vec<&str> {
 /// `str.isdigit`: every character is a digit, and there is one.
 pub fn is_number(word: &str) -> bool {
     !word.is_empty() && word.chars().all(is_digit)
+}
+
+/// `str.isalpha`: every character is a letter, and there is one.
+pub fn is_letters(word: &str) -> bool {
+    !word.is_empty() && word.chars().all(is_alpha)
 }
 
 pub fn starts_upper(word: &str) -> bool {

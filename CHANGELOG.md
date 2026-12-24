@@ -43,6 +43,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
   and tests keep the tables and the fixtures in step with it. Rule,
   predictions and reading:
   `experiments/rust-tokens/PREDICTIONS.md`.
+- **The engine serves the Read core too** (`docta-engine read CORE`): it
+  scores every token, takes the best body word and copies the number or
+  the name that stands there with its source, for the answer or for the
+  name to search next. `export_core` writes a Read core with its second
+  pointer. Rule, predictions and reading:
+  `experiments/rust-read/PREDICTIONS.md`.
 - **The loop can ask a Sourcier store in place of the database**
   (`run_core --sourcier PROGRAM STORES`): one store per world, read by the
   `sourcier` program, a model still seeing only `source_id`, `title`,

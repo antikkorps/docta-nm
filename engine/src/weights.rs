@@ -54,6 +54,8 @@ pub struct Weights {
     pub marks: Marks,
     /// The core's words, in id order.
     pub vocab: Vec<String>,
+    /// A Read core: it points at a word instead of judging what was read.
+    pub points: bool,
     tensors: BTreeMap<String, Tensor>,
 }
 
@@ -63,16 +65,21 @@ impl Weights {
         let end = end.ok_or_else(|| Error::Format("no header line".into()))?;
         let head: Head = serde_json::from_slice(&bytes[..end])
             .map_err(|e| Error::Format(format!("header: {e}")))?;
-        if head.format != FORMAT || head.kind != "evaluate" {
-            let found = format!("{} {}", head.format, head.kind);
-            return Err(Error::Format(format!("{found}, not {FORMAT} evaluate")));
-        }
+        let points = match (head.format.as_str(), head.kind.as_str()) {
+            (FORMAT, "evaluate") => false,
+            (FORMAT, "read") => true,
+            (format, kind) => {
+                let known = format!("{FORMAT} evaluate or read");
+                return Err(Error::Format(format!("{format} {kind}, not {known}")));
+            }
+        };
         head.config.check()?;
         let tensors = split(&bytes[end + 1..], head.tensors)?;
         Ok(Self {
             config: head.config,
             marks: head.marks,
             vocab: head.vocab,
+            points,
             tensors,
         })
     }

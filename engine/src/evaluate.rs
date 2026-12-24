@@ -1,4 +1,5 @@
-//! The Evaluate core: token ids in, the logit of "this is enough" out.
+//! A core read from its file, and the Evaluate core's answer: token ids in,
+//! the logit of "this is enough" out. The Read core's answer is in `read.rs`.
 
 use crate::layer::{Layer, Norm};
 use crate::math::{add, dot};
@@ -8,16 +9,18 @@ use crate::weights::{Config, Error, Marks, Weights};
 
 pub struct Core {
     pub config: Config,
-    marks: Marks,
-    vocab: Vocab,
+    pub(crate) marks: Marks,
+    pub(crate) vocab: Vocab,
     vocabulary: usize,
     tokens: Vec<f32>,
     positions: Vec<f32>,
     /// Two rows: a word the question does not hold, then one it does.
     shared: Option<Vec<f32>>,
     layers: Vec<Layer>,
-    norm: Norm,
-    head: (Vec<f32>, f32),
+    pub(crate) norm: Norm,
+    pub(crate) head: (Vec<f32>, f32),
+    /// A Read core's second pointer: the name to search next.
+    pub(crate) bridge: Option<(Vec<f32>, f32)>,
 }
 
 /// The core's words, refused unless there is one per row of its tokens.
@@ -31,20 +34,31 @@ fn vocab_of(w: &mut Weights, rows: usize) -> Result<Vocab, Error> {
     }
 }
 
+/// A Read core's second pointer, absent from an Evaluate core.
+fn second_pointer(w: &mut Weights, d: usize) -> Result<Option<(Vec<f32>, f32)>, Error> {
+    if !w.points {
+        return Ok(None);
+    }
+    Ok(Some((
+        w.take("bridge.weight", &[1, d])?,
+        w.take("bridge.bias", &[1])?[0],
+    )))
+}
+
 impl Core {
     /// A core from the bytes `docta_train.export_core` wrote.
     pub fn read(bytes: &[u8]) -> Result<Self, Error> {
         let mut w = Weights::read(bytes)?;
         let config = w.config.clone();
         let (d, vocabulary) = (config.d_model, w.rows("tokens.weight")?);
-        let shared = if config.overlap {
-            Some(w.take("shared.weight", &[2, d])?)
-        } else {
-            None
-        };
+        let shared = config
+            .overlap
+            .then(|| w.take("shared.weight", &[2, d]))
+            .transpose()?;
         let layers = (0..config.layers).map(|k| Layer::read(&mut w, k));
         let layers = layers.collect::<Result<_, _>>()?;
         let vocab = vocab_of(&mut w, vocabulary)?;
+        let bridge = second_pointer(&mut w, d)?;
         let core = Self {
             marks: w.marks,
             vocab,
@@ -58,6 +72,7 @@ impl Core {
                 w.take("head.weight", &[1, d])?,
                 w.take("head.bias", &[1])?[0],
             ),
+            bridge,
             config,
         };
         w.finish().map(|()| core)
@@ -79,6 +94,20 @@ impl Core {
     /// excerpts, as token ids (`words.py`): the sign is the decision at a
     /// threshold of one half.
     pub fn logit(&self, ids: &[u32]) -> Result<f32, Error> {
+        if self.bridge.is_some() {
+            return Err(Error::Input(
+                "a Read core points at a word, it does not judge".into(),
+            ));
+        }
+        let x = self.encoded(ids)?;
+        // Only the first token (<cls>) is read by the head.
+        let first = self.norm.apply(&x[..self.config.d_model]);
+        Ok(dot(&first, &self.head.0) + self.head.1)
+    }
+
+    /// Each token read in context, one row of `d_model` values per token,
+    /// before the last norm.
+    pub(crate) fn encoded(&self, ids: &[u32]) -> Result<Vec<f32>, Error> {
         let mut x = self.embed(ids)?;
         let sentence = sentence_ids(ids, self.marks);
         let local = self.config.local_heads;
@@ -88,9 +117,7 @@ impl Core {
         for layer in &self.layers {
             layer.apply(&mut x, self.config.heads, &sees);
         }
-        // Only the first token (<cls>) is read by the head.
-        let first = self.norm.apply(&x[..self.config.d_model]);
-        Ok(dot(&first, &self.head.0) + self.head.1)
+        Ok(x)
     }
 
     /// Refused unless the core can read these ids as one whole sequence.

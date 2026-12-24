@@ -89,6 +89,7 @@ fn asked_as_text(file: &[u8], lines: &str) -> usize {
         let texts = case.excerpts.iter();
         let excerpts: Vec<_> = texts
             .map(|t| Excerpt {
+                id: "",
                 title: &t.title,
                 body: &t.body,
             })

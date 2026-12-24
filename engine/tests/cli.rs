@@ -94,3 +94,25 @@ fn a_line_that_is_no_question_says_so_once() {
         "docta-engine: line 2: not a question: EOF while parsing a value\n"
     );
 }
+
+#[test]
+fn a_read_core_answers_what_it_copies_and_from_where() {
+    let core = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/read.core");
+    let asked = r#"{"question": "Who founded Varnelle?", "excerpts": [{"source_id": "s8", "title": "Atlas", "body": "Varnelle was founded in 1432."}]}"#;
+    let out = run(
+        &["read", core],
+        &format!("{asked}\n{{\"question\": \"?\", \"excerpts\": []}}\n"),
+    );
+    assert!(out.status.success());
+    let said = String::from_utf8(out.stdout).unwrap();
+    let lines: Vec<&str> = said.lines().collect();
+    let first: (String, String) = serde_json::from_str(lines[0]).unwrap();
+    assert!(
+        "Varnelle was founded in 1432".contains(&first.0) && first.1 == "s8",
+        "{said}"
+    );
+    // No body word to point at: nothing is answered, and it is said so.
+    assert_eq!(lines[1], "null");
+    let refused = run(&["read", core], "[1, 9]\n");
+    assert_eq!(refused.status.code(), Some(1));
+}
