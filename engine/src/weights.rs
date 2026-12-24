@@ -40,10 +40,37 @@ pub struct Config {
 /// The token ids the sentence mask and the overlap flag count on.
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub struct Marks {
+    pub pad: u32,
     pub src: u32,
     pub body: u32,
     pub stop: u32,
     pub words_from: u32,
+}
+
+impl Config {
+    /// Refused unless the pass can run on it. The upper bounds are far above
+    /// any core we train (128 wide, 576 tokens): they keep a file's header
+    /// from asking for arithmetic that overflows or memory without end.
+    fn check(&self) -> Result<(), Error> {
+        let within = |name: &str, value: usize, most: usize| match value {
+            v if (1..=most).contains(&v) => Ok(()),
+            v => Err(Error::Format(format!("{name} is {v}, not 1 to {most}"))),
+        };
+        within("d_model", self.d_model, 4096)?;
+        within("ff", self.ff, 65_536)?;
+        within("layers", self.layers, 64)?;
+        within("max_len", self.max_len, 65_536)?;
+        if self.heads == 0
+            || !self.d_model.is_multiple_of(self.heads)
+            || self.local_heads >= self.heads
+        {
+            let (heads, local) = (self.heads, self.local_heads);
+            return Err(Error::Format(format!(
+                "{heads} heads ({local} local) do not fit the width"
+            )));
+        }
+        Ok(())
+    }
 }
 
 #[derive(Deserialize)]
@@ -82,6 +109,7 @@ impl Weights {
             let found = format!("{} {}", head.format, head.kind);
             return Err(Error::Format(format!("{found}, not {FORMAT} evaluate")));
         }
+        head.config.check()?;
         let tensors = split(&bytes[end + 1..], head.tensors)?;
         Ok(Self {
             config: head.config,
@@ -101,11 +129,37 @@ impl Weights {
         Ok(tensor.values)
     }
 
+    /// Every tensor must have been taken: one the pass does not know would
+    /// be weights silently left out.
+    pub fn finish(self) -> Result<(), Error> {
+        match self.tensors.keys().next() {
+            Some(name) => Err(Error::Format(format!(
+                "{name} is not a tensor of this core"
+            ))),
+            None => Ok(()),
+        }
+    }
+
     /// The first size of a tensor: the vocabulary is read off the weights.
     pub fn rows(&self, name: &str) -> Result<usize, Error> {
         let tensor = self.tensors.get(name);
         let first = tensor.and_then(|t| t.shape.first().copied());
         first.ok_or_else(|| Error::Format(format!("{name} is missing")))
+    }
+}
+
+/// A tensor's values, refused if one is not a number: it would turn every
+/// logit into NaN with no error anywhere.
+fn numbers(name: &str, bytes: &[u8]) -> Result<Vec<f32>, Error> {
+    let floats = bytes
+        .chunks_exact(4)
+        .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]));
+    let floats: Vec<f32> = floats.collect();
+    match floats.iter().all(|v| v.is_finite()) {
+        true => Ok(floats),
+        false => Err(Error::Format(format!(
+            "{name} holds a value that is not a number"
+        ))),
     }
 }
 
@@ -118,16 +172,11 @@ fn split(mut values: &[u8], named: Vec<Named>) -> Result<BTreeMap<String, Tensor
             .filter(|&n| n <= values.len());
         let bytes = bytes.ok_or_else(|| Error::Format(format!("{name} is cut short")))?;
         let (own, rest) = values.split_at(bytes);
-        let floats = own
-            .chunks_exact(4)
-            .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]));
-        tensors.insert(
-            name,
-            Tensor {
-                shape,
-                values: floats.collect(),
-            },
-        );
+        if tensors.contains_key(&name) {
+            return Err(Error::Format(format!("{name} is named twice")));
+        }
+        let own = numbers(&name, own)?;
+        tensors.insert(name, Tensor { shape, values: own });
         values = rest;
     }
     if !values.is_empty() {

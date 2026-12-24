@@ -9,17 +9,20 @@ value as a little-endian `f32`, tensors in the order named.
 """
 
 import json
+import pickle
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 import torch
 
-from docta_train.words import BODY, SPECIAL, SRC, STOP
+from docta_train.model import Config
+from docta_train.words import BODY, PAD, SPECIAL, SRC, STOP
 
 FORMAT = "docta-core-v1"
 # The ids the engine's sentence mask and overlap flag are built on: written
 # with the weights so the engine never carries its own copy of them.
-MARKS = {"src": SRC, "body": BODY, "stop": STOP, "words_from": len(SPECIAL)}
+MARKS = {"pad": PAD, "src": SRC, "body": BODY, "stop": STOP, "words_from": len(SPECIAL)}
 
 
 def export(checkpoint: Path, out: Path) -> None:
@@ -31,7 +34,9 @@ def export(checkpoint: Path, out: Path) -> None:
     head = {
         "format": FORMAT,
         "kind": kind,
-        "config": saved["config"],
+        # Through Config, so a core saved before a setting existed carries
+        # its default, as it does when PyTorch loads it.
+        "config": asdict(Config(**saved["config"])),
         "marks": MARKS,
         "tensors": [{"name": n, "shape": list(t.shape)} for n, t in state.items()],
     }
@@ -48,7 +53,7 @@ def main(argv: list[str]) -> int:
         return 2
     try:
         export(Path(argv[0]), Path(argv[1]))
-    except (OSError, ValueError, KeyError) as e:
+    except (OSError, ValueError, KeyError, TypeError, pickle.UnpicklingError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     return 0

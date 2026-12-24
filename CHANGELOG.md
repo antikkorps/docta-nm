@@ -20,6 +20,17 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **A first piece of the Rust engine** (`engine/`, crate `docta-engine`): the
+  Evaluate core's forward pass, from token ids to its logit, in code of ours
+  with no inference library. `python -m docta_train.export_core` writes a
+  core's weights in a format of ours; `docta-engine evaluate CORE` answers
+  one line of ids with one logit. On five trained cores and 2,000 examples
+  of `val` each, the largest difference with PyTorch is 2.9e-05 and no
+  decision differs. One core, one question: 0.01 s from start to answer
+  against 1.33 s for Python with PyTorch, 8 MB of memory against 265 MB, a
+  program of 534 KB; 2.8 times PyTorch's time per example, untuned. Tokens,
+  the Read core and the loop are not in it yet. Rule, predictions and
+  reading: `experiments/rust-forward/PREDICTIONS.md`.
 - **The loop can ask a Sourcier store in place of the database**
   (`run_core --sourcier PROGRAM STORES`): one store per world, read by the
   `sourcier` program, a model still seeing only `source_id`, `title`,

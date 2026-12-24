@@ -4,6 +4,9 @@
 use crate::math::{add, dot, layer_norm, linear, softmax};
 use crate::weights::{Config, Error, Weights};
 
+/// Whether a head may attend from one token to another: (head, from, to).
+pub type Sees<'a> = dyn Fn(usize, usize, usize) -> bool + 'a;
+
 struct Linear {
     weight: Vec<f32>,
     bias: Vec<f32>,
@@ -65,7 +68,7 @@ impl Layer {
 
     /// `x` (one row of `d` values per token) after this layer. `sees(head,
     /// from, to)` says whether a head may attend from one token to another.
-    pub fn apply(&self, x: &mut [f32], heads: usize, sees: &dyn Fn(usize, usize, usize) -> bool) {
+    pub fn apply(&self, x: &mut [f32], heads: usize, sees: &Sees) {
         let d = self.out.bias.len();
         let read = self.attend(&self.before_attention.apply(x), heads, sees);
         add(x, &linear(&read, &self.out.weight, &self.out.bias, d));
@@ -89,12 +92,7 @@ impl Layer {
 
     /// Each token's read of the others, heads side by side, before the
     /// output projection.
-    fn attend(
-        &self,
-        x: &[f32],
-        heads: usize,
-        sees: &dyn Fn(usize, usize, usize) -> bool,
-    ) -> Vec<f32> {
+    fn attend(&self, x: &[f32], heads: usize, sees: &Sees) -> Vec<f32> {
         let d = self.out.bias.len();
         let (width, length) = (d / heads, x.len() / d);
         // One row per token: its query, key and value, each `d` wide.
@@ -105,23 +103,21 @@ impl Layer {
         };
         let mut out = vec![0.0; x.len()];
         let mut shares = vec![0.0; length];
-        for head in 0..heads {
-            for from in 0..length {
-                for (to, share) in shares.iter_mut().enumerate() {
-                    let score = dot(part(from, 0, head), part(to, 1, head)) / (width as f32).sqrt();
-                    *share = if sees(head, from, to) {
-                        score
-                    } else {
-                        f32::NEG_INFINITY
-                    };
-                }
-                softmax(&mut shares);
-                let read = &mut out[from * d + head * width..][..width];
-                for (to, &share) in shares.iter().enumerate() {
-                    read.iter_mut()
-                        .zip(part(to, 2, head))
-                        .for_each(|(r, v)| *r += share * v);
-                }
+        for (head, from) in (0..heads).flat_map(|h| (0..length).map(move |f| (h, f))) {
+            for (to, share) in shares.iter_mut().enumerate() {
+                let score = dot(part(from, 0, head), part(to, 1, head)) / (width as f32).sqrt();
+                *share = if sees(head, from, to) {
+                    score
+                } else {
+                    f32::NEG_INFINITY
+                };
+            }
+            softmax(&mut shares);
+            let read = &mut out[from * d + head * width..][..width];
+            for (to, &share) in shares.iter().enumerate() {
+                read.iter_mut()
+                    .zip(part(to, 2, head))
+                    .for_each(|(r, v)| *r += share * v);
             }
         }
         out

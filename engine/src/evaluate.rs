@@ -24,9 +24,6 @@ impl Core {
         let mut w = Weights::read(bytes)?;
         let config = w.config.clone();
         let (d, vocabulary) = (config.d_model, w.rows("tokens.weight")?);
-        if config.heads == 0 || d % config.heads != 0 || config.local_heads >= config.heads {
-            return Err(Error::Format("heads do not fit the core's width".into()));
-        }
         let shared = if config.overlap {
             Some(w.take("shared.weight", &[2, d])?)
         } else {
@@ -34,7 +31,7 @@ impl Core {
         };
         let layers = (0..config.layers).map(|k| Layer::read(&mut w, k));
         let layers = layers.collect::<Result<_, _>>()?;
-        Ok(Self {
+        let core = Self {
             marks: w.marks,
             vocabulary,
             tokens: w.take("tokens.weight", &[vocabulary, d])?,
@@ -47,7 +44,8 @@ impl Core {
                 w.take("head.bias", &[1])?[0],
             ),
             config,
-        })
+        };
+        w.finish().map(|()| core)
     }
 
     /// The logit of "what was read is enough" for one question and its
@@ -68,8 +66,8 @@ impl Core {
         Ok(dot(&first, &self.head.0) + self.head.1)
     }
 
-    fn embed(&self, ids: &[u32]) -> Result<Vec<f32>, Error> {
-        let d = self.config.d_model;
+    /// Refused unless the core can read these ids as one whole sequence.
+    fn readable(&self, ids: &[u32]) -> Result<(), Error> {
         if ids.is_empty() || ids.len() > self.config.max_len {
             let (n, most) = (ids.len(), self.config.max_len);
             return Err(Error::Input(format!(
@@ -79,6 +77,20 @@ impl Core {
         if let Some(id) = ids.iter().find(|&&id| id as usize >= self.vocabulary) {
             return Err(Error::Input(format!("token {id} is not in its vocabulary")));
         }
+        if ids.contains(&self.marks.pad) {
+            // PyTorch hides padding from every head; this pass reads one
+            // sequence whole and has no such mask.
+            let pad = self.marks.pad;
+            return Err(Error::Input(format!(
+                "token {pad} is padding, which one sequence never holds"
+            )));
+        }
+        Ok(())
+    }
+
+    fn embed(&self, ids: &[u32]) -> Result<Vec<f32>, Error> {
+        let d = self.config.d_model;
+        self.readable(ids)?;
         let mut x = Vec::with_capacity(ids.len() * d);
         ids.iter()
             .for_each(|&id| x.extend_from_slice(&self.tokens[id as usize * d..][..d]));

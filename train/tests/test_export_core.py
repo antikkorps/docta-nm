@@ -4,9 +4,9 @@ import json
 import struct
 
 import torch
-from docta_train.export_core import export
+from docta_train.export_core import export, main
 from docta_train.model import Config, CoreEvaluate
-from docta_train.words import BODY, SPECIAL, SRC, STOP
+from docta_train.words import BODY, PAD, SPECIAL, SRC, STOP
 
 
 def saved(tmp_path, config=None):
@@ -43,4 +43,25 @@ def test_the_file_says_what_the_engine_must_not_guess(tmp_path):
     head, _ = read(tmp_path / "core.bin")
     assert head["format"] == "docta-core-v1" and head["kind"] == "evaluate"
     assert head["config"]["heads"] == 2 and head["config"]["local_heads"] == 1
-    assert head["marks"] == {"src": SRC, "body": BODY, "stop": STOP, "words_from": len(SPECIAL)}
+    marks = {"pad": PAD, "src": SRC, "body": BODY, "stop": STOP, "words_from": len(SPECIAL)}
+    assert head["marks"] == marks
+
+
+def test_a_core_saved_before_a_setting_existed_is_exported_with_its_default(tmp_path):
+    path, _ = saved(tmp_path)
+    state = torch.load(path, weights_only=True)
+    del state["config"]["overlap"], state["config"]["name_runs"]
+    torch.save(state, path)
+    export(path, tmp_path / "core.bin")
+    assert read(tmp_path / "core.bin")[0]["config"]["overlap"] is False
+
+
+def test_a_file_that_is_no_core_is_an_error_in_one_line(tmp_path, capsys):
+    (tmp_path / "x.pt").write_text("garbage")
+    assert main([str(tmp_path / "x.pt"), str(tmp_path / "out")]) == 1
+    assert capsys.readouterr().err.startswith("error: ")
+    assert main(["only-one"]) == 2
+    read_core = dict(torch.load(saved(tmp_path)[0], weights_only=True), kind="read")
+    torch.save(read_core, tmp_path / "read.pt")
+    assert main([str(tmp_path / "read.pt"), str(tmp_path / "out")]) == 1
+    assert "not an Evaluate core but a read one" in capsys.readouterr().err

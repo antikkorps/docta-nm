@@ -5,8 +5,11 @@ use docta_engine::Core;
 
 const CORE: &[u8] = include_bytes!("fixtures/tiny.core");
 const ASKED: &str = include_str!("fixtures/tiny.jsonl");
+// No overlap flag, no local head, wider heads, one layer.
+const PLAIN: &[u8] = include_bytes!("fixtures/plain.core");
+const PLAIN_ASKED: &str = include_str!("fixtures/plain.jsonl");
 
-fn asked() -> Vec<(Vec<u32>, f32)> {
+fn asked(lines: &str) -> Vec<(Vec<u32>, f32)> {
     let line = |text: &str| {
         let row: serde_json::Value = serde_json::from_str(text).unwrap();
         let ids = row["ids"]
@@ -16,20 +19,24 @@ fn asked() -> Vec<(Vec<u32>, f32)> {
             .map(|id| id.as_u64().unwrap() as u32);
         (ids.collect(), row["logit"].as_f64().unwrap() as f32)
     };
-    ASKED.lines().map(line).collect()
+    lines.lines().map(line).collect()
 }
 
 #[test]
 fn the_engine_gives_pytorch_s_logit_on_every_sequence() {
-    let core = Core::read(CORE).unwrap();
-    let rows = asked();
-    assert_eq!(rows.len(), 40);
-    for (ids, expected) in rows {
-        let got = core.logit(&ids).unwrap();
-        assert!(
-            (got - expected).abs() < 1e-5,
-            "{ids:?}: {got} for {expected}"
-        );
+    for (file, lines) in [(CORE, ASKED), (PLAIN, PLAIN_ASKED)] {
+        let core = Core::read(file).unwrap();
+        let rows = asked(lines);
+        // Six odd shapes, one of full length, forty drawn.
+        assert_eq!(rows.len(), 47);
+        assert_eq!(rows[6].0.len(), core.config.max_len);
+        for (ids, expected) in rows {
+            let got = core.logit(&ids).unwrap();
+            assert!(
+                (got - expected).abs() < 1e-5,
+                "{ids:?}: {got} for {expected}"
+            );
+        }
     }
 }
 

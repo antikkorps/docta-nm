@@ -2,7 +2,8 @@
 
 Draws N examples by a fixed seed, gives the same token ids to both, and
 prints the largest difference of logits, the decisions that differ and the
-time each takes an example, on one thread.
+time each takes an example, on one thread. The engine's time counts its
+start and the reading of the ids as text, which PyTorch's does not.
 
 `uv run python experiments/rust-forward/compare.py CHECKPOINT EXAMPLES.jsonl ENGINE [N]
 [--break nudge|global]`
