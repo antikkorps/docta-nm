@@ -114,7 +114,8 @@ def main(argv: list[str]) -> int:
         if args.sourcier is not None:
             run_models(questions, models, stores(*args.sourcier), args.out, args.traces)
             return 0
-        with psycopg.connect(url, autocommit=True) as conn:
+        # Never empty here: unusable() refused a run with neither search.
+        with psycopg.connect(url or "", autocommit=True) as conn:
             search_for = lambda wid: lambda q: search(conn, wid, q)  # noqa: E731
             run_models(questions, models, search_for, args.out, args.traces)
     except (OSError, ValueError, RuntimeError, psycopg.Error) as e:
