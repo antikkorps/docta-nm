@@ -57,3 +57,43 @@ logit of Evaluate, so the bound is the one of ten such sums); and if
 4. The rule holds. 85 %
 5. The Read pass costs at most 1.15 times the Evaluate pass per example in
    the engine: one more norm over every token and two small heads. 70 %
+
+## Reading (2026-12-25, commit 1d6ae5c)
+
+Calibration first, on the Mac, one core (seed 1), 300 examples, 600 askings:
+
+| broken on purpose | answers that differ | largest difference of scores |
+|---|---|---|
+| nothing | 0 | 1.9e-05 |
+| the bridge pointer answered by the answer's weights | 204 | 27.9 |
+| titles let in as candidates | 84 | 1.9e-05 |
+| a name copied without the words that follow it | 12 | 1.9e-05 |
+
+`extract` alone, every scalar value as the word pointed at, inside a name
+and after one: 0 of 1,112,064 differ with the alphabetic table from Python;
+120 differ when Rust's own predicate is put back (Roman numerals and
+others it counts as letters).
+
+On the Ryzen, five Read cores, 2,000 examples of `val` each, both pointers:
+
+| core | askings | answers that differ | largest difference of scores |
+|---|---|---|---|
+| seed 1 | 4,000 | 0 | 3.2e-05 |
+| seed 2 | 4,000 | 0 | 2.3e-05 |
+| seed 3 | 4,000 | 0 | 4.2e-05 |
+| seed 4 | 4,000 | 0 | 3.2e-05 |
+| seed 5 | 4,000 | 0 | 4.5e-05 |
+
+No answer differs, so no tie had to be looked at. The rule holds and the
+five predictions hold.
+
+Cost in the engine, per asking: 20.6 ms for Read against 20.5 ms for
+Evaluate on the same machine and examples (1.01 times). PyTorch's 15.8 ms
+on the Read line is not its time for one answer: the measure runs its model
+twice there, once for the scores and once for the answer. The stripped
+binary is 756 KB with the three pieces (534 KB with the pass alone, 711 KB
+with the tokens).
+
+Not covered: the loop that calls Evaluate and Read in turn, Confront, and
+the search. The same cores answer the same thing one question at a time;
+whether the whole loop does is the next measure.
