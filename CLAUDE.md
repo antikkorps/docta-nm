@@ -140,11 +140,12 @@ docs/                # brief and design notes
 **Data**
 - JSONL is canonical; Postgres is a projection reloaded from it. Loading is
   idempotent: reloading a world replaces it.
-- Every JSONL line carries `"schema":"v3"`: v1 (v0 plus traps, see
+- Every JSONL line carries `"schema":"v4"`: v1 (v0 plus traps, see
   docs/design-challenge.md) plus the template that wrote each sentence
   (`phrasings`) and question (`template`), for diagnosis by wording (v2), plus
   the `mention` a sentence may carry: a second entity it names without stating
-  anything about it (v3, docs/design-hard-cases.md). Changing the format means a new schema version,
+  anything about it (v3, docs/design-hard-cases.md), plus `joined`, the other
+  fact a sentence states when it joins two (v4, docs/design-joined-sentences.md). Changing the format means a new schema version,
   not a silent edit; the reader accepts the current version only.
 - Trap and mention ground truth (`false_claims`, `copy_of`, `trap`,
   `expected_exit`, `mention`) is never a model input, like `facts`.
