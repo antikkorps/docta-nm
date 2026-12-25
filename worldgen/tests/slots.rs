@@ -18,6 +18,7 @@ fn tiny_world() -> World {
         subj: "e1".into(),
         pred,
         obj: Obj::Int(n),
+        negated: false,
     };
     World {
         world_id: "w_tiny".into(),

@@ -112,3 +112,19 @@ def test_rejects_a_v4_phrasing_without_its_joined(tmp_path):
     path = write_lines(tmp_path / "a.jsonl", [WORLD, source])
     with pytest.raises(ValueError, match=r"a\.jsonl:2.*joined"):
         list(read_records(path))
+
+
+def test_rejects_a_v5_fact_that_does_not_say_whether_it_is_negated(tmp_path):
+    # v5 is v4 plus the polarity of each fact: a v4 line relabelled v5 must
+    # not pass, or a negated fact could be read as a plain one.
+    facts = [{k: v for k, v in fact.items() if k != "negated"} for fact in WORLD["facts"]]
+    path = write_lines(tmp_path / "a.jsonl", [{**WORLD, "facts": facts}])
+    with pytest.raises(ValueError, match=r"a\.jsonl:1.*negated"):
+        list(read_records(path))
+
+
+def test_rejects_a_polarity_that_is_not_true_or_false(tmp_path):
+    facts = [{**WORLD["facts"][0], "negated": "no"}]
+    path = write_lines(tmp_path / "a.jsonl", [{**WORLD, "facts": facts}])
+    with pytest.raises(ValueError, match=r"a\.jsonl:1.*negated"):
+        list(read_records(path))

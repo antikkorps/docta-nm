@@ -5,7 +5,7 @@ use docta_worldgen::split::Ratios;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// Generates fictional worlds, their sources and questions as JSONL v4.
+/// Generates fictional worlds, their sources and questions as JSONL v5.
 #[derive(Parser)]
 #[command(version)]
 struct Args {

@@ -1,7 +1,7 @@
-"""A tiny v4 world, shaped like the brief's example, shared by the tests."""
+"""A tiny v5 world, shaped like the brief's example, shared by the tests."""
 
 WORLD = {
-    "schema": "v4",
+    "schema": "v5",
     "type": "world",
     "world_id": "w_test01",
     "seed": 123,
@@ -11,13 +11,13 @@ WORLD = {
         {"id": "e2", "kind": "person", "name": "Orlan Teste"},
     ],
     "facts": [
-        {"id": "f1", "subj": "e1", "pred": "founded_in", "obj": 1432},
-        {"id": "f2", "subj": "e2", "pred": "lives_in", "obj": "e1"},
+        {"id": "f1", "subj": "e1", "pred": "founded_in", "obj": 1432, "negated": False},
+        {"id": "f2", "subj": "e2", "pred": "lives_in", "obj": "e1", "negated": False},
     ],
 }
 SOURCES = [
     {
-        "schema": "v4",
+        "schema": "v5",
         "type": "source",
         "world_id": "w_test01",
         "source_id": "s1",
@@ -32,7 +32,7 @@ SOURCES = [
         "copy_of": None,
     },
     {
-        "schema": "v4",
+        "schema": "v5",
         "type": "source",
         "world_id": "w_test01",
         "source_id": "s2",
@@ -49,7 +49,7 @@ SOURCES = [
 ]
 QUESTIONS = [
     {
-        "schema": "v4",
+        "schema": "v5",
         "type": "question",
         "world_id": "w_test01",
         "question_id": "q1",
@@ -65,7 +65,7 @@ QUESTIONS = [
         "expected_exit": None,
     },
     {
-        "schema": "v4",
+        "schema": "v5",
         "type": "question",
         "world_id": "w_test01",
         "question_id": "q2",

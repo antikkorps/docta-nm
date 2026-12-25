@@ -1,0 +1,97 @@
+# Negated facts (next vocabulary step)
+
+Status: decided on 2026-12-25. Step 1 below (the format) is done; the
+generator and the training arm follow.
+
+## Why
+
+Real text denies as often as it states ("shall not apply to", "is not
+required to"), and the worlds deny nothing: no template holds *not*, *no* or
+*never*, apart from the mention ", not to be confused with {m}". A core that
+never read a denial cannot tell "X is a member of Y" from "X is not a member
+of Y": everything but one word is the same.
+
+`docs/design-hard-cases.md` ruled out any wording that denies, because a
+denial read as a false claim. That holds for mentions, which state nothing.
+This step is another thing: a denial the world holds and records.
+
+## What a negated fact is
+
+A fact of the world, true in it: for a subject whose real value is Z, the
+world also holds that the subject does **not** stand in that relation to
+another entity Y of the same kind. It is the same fact with a flag
+(`negated`), not another relation: one list of relations, and only the
+polarity changes.
+
+It can be asked about like any fact, and answered the way the loop answers
+everything, by copying a value from a source and citing it:
+
+- source: "Orlan Teste is not a member of the Drousnol guild."
+- question: "Which guild is Orlan Teste not a member of?" → "Drousnol".
+
+## What the core has to learn: binding polarity
+
+The *not* of the question must meet the *not* of the sentence.
+
+| question | sentence read | expected |
+|---|---|---|
+| negated | negated, same subject and relation | answer the denied value |
+| plain | negated only | not enough: search on, else abstain |
+| negated | plain only | not enough: search on, else abstain |
+
+The last two rows are a new hard case: the sentence holds the right subject,
+the right relation and a value of the right kind, and still does not answer.
+They are read apart from the rest, like the traps.
+
+## What is in this step, and what is not
+
+- Relations whose value is an entity only. "In which year was X not
+  founded?" is not a question anyone asks; numbers come with the words of
+  time and order.
+- No yes/no question ("Is X a member of Y?"): the loop has no such answer
+  today, and it is a new kind of answer, to be designed on its own.
+- No false denial as a trap (a weak source denying the true value): the
+  next step, once polarity is learned, so that two difficulties are not read
+  as one.
+- Words: *not* and *never* in seen forms. No contraction ("isn't"), which
+  changes how words are cut. *no* later, unless it is seen elsewhere first.
+
+## Guards: not creating a new shortcut
+
+- A negated fact is drawn on its own stream, for every candidate sentence
+  whether it is kept or not, behind `--negation-weight` (0 by default): at 0
+  no byte moves.
+- It is written like any sentence (frames, common forms, pronouns, openers),
+  so that only the word of negation tells the polarity.
+- The denied value is never the true one, and never a value the same source
+  gives as an answer to something else: Read's target is every occurrence of
+  the answer in a required source.
+- One negated fact per entity is kept out of every source, like the plain
+  ones, so that being negated never singles out an answerable question.
+- A false claim has a negated sentence beside it as often as a true
+  sentence has.
+- `val` and `ood` get one form each, made of seen words only.
+
+## Format: JSONL v5
+
+A fact of the `world` line gains `negated`, true or false. It is in one
+place only: a phrasing names its fact, and the fact says its polarity.
+Like every field of a fact, it is ground truth, never a model input.
+
+The `facts` table of the database does not hold the flag: nothing reads a
+fact from the database, and a column there is a change to `db/`, left to
+the maintainer.
+
+## Steps
+
+1. JSONL v5 with `negated` always false. A pure format change: the digests
+   move once, on purpose, and the files are the old ones plus the field
+   (checked on `--seed 42 --worlds 400`, the four splits).
+2. The generator, behind its weight at 0, with its tests: the forms, the
+   corpus, the neighbours, the seals of `val` and `ood`, the quality guards.
+3. Calibration with no model: the share of negated sentences a weight
+   gives, the three cases of the table in the wanted shares, a hand-written
+   rule as the floor. The arm's rule and predictions are written then.
+4. The training arm, the whole chain, five seeds, read by parts: the three
+   cases one by one, then the existing shapes (none may lose), then `ood`
+   once for the retained arm.
