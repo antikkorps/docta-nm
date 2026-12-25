@@ -11,8 +11,9 @@ COLUMNS = [
     ("false_abstention_rate", "bad abst"),
 ]
 WIDTH = 8
-# The last two exist on real text only (docta_eval.real).
-BREAKDOWNS = [("by_primitive", "primitive"), ("by_hops", "hops"),
+# By polarity where a world denies (docta_eval.polarity); the last two exist
+# on real text only (docta_eval.real).
+BREAKDOWNS = [("by_primitive", "primitive"), ("by_hops", "hops"), ("by_polarity", "polarity"),
               ("by_shape", "shape"), ("by_absence", "absence")]  # fmt: skip
 
 TRAPS = [

@@ -32,6 +32,8 @@ class Gold:
     # Other values the texts state for it, each as right: the key keeps
     # disagreements (1749 and 1750) on purpose.
     also: frozenset[str] = frozenset()
+    # The case a negated fact makes of the question (docta_eval.polarity).
+    polarity: str | None = None
 
     def accepts(self, answer: str | None) -> bool:
         if self.answer is None or answer is None:
@@ -146,12 +148,16 @@ def summary(c: Counts) -> dict:
 
 def score(golds: list[Gold], preds: dict[Key, Pred]) -> dict:
     """Overall scores, then the same broken down by primitive and by hops,
-    and on real text by shape and by kind of absence."""
+    by the case a negated fact makes where a world denies, and on real text
+    by shape and by kind of absence."""
     out = {
         "overall": _grouped(golds, preds, lambda g: "all").get("all", summary(Counts())),
         "by_primitive": _grouped(golds, preds, lambda g: g.primitive),
         "by_hops": _grouped(golds, preds, lambda g: str(g.hops)),
     }
+    if any(g.polarity for g in golds):
+        # Every other question together, as the level the cases are read against.
+        out["by_polarity"] = _grouped(golds, preds, lambda g: g.polarity or "plain")
     if any(g.shape for g in golds):
         out["by_shape"] = _grouped(golds, preds, lambda g: g.shape or "")
         out["by_absence"] = _grouped(golds, preds, lambda g: g.absence or "")

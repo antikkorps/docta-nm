@@ -210,10 +210,24 @@ Not to combine unseen: hiding words or sentences of a body
 (`--hide-words`, `--hide-sentences`, off by default) can hide "not", and a
 denial then reads as its plain fact while the target still tells them apart.
 
-The scores by case are not written yet. Two of the three cases are
-unanswerable questions; since JSONL v6 the file says which facts each one
-misses, which is what eval needs to tell "a plain question, only the denial
-stated" from any other unanswerable question.
+**The scores by case** (`docta_eval.polarity`, the `by_polarity` table of
+`python -m docta_eval`, shown only where a world denies). Each one-hop
+question a denial bears on has a case, told from ground truth alone: the
+fact it requires or misses, the `negated` flags, what the sources state.
+
+| case | asked | stated | expected |
+|---|---|---|---|
+| `denial_stated` | the denial | the denial | the answer |
+| `denial_asked_plain_only` | the denial | only the plain fact | abstain |
+| `plain_asked_denial_only` | the plain fact | only its denial | abstain |
+| `plain_beside_denial` | the plain fact | both | the answer |
+| `denial_asked_neither` | the denial | neither | abstain |
+
+Every other question is `plain`, the level the cases are read against. A
+chain, a comparison and a trap have no case: they stand on two facts or are
+Confront's to score. On `--seed 42 --worlds 400 --negation-weight 0.5`
+(3600 questions): 231, 104, 17, 26 and 26. The third and the last two are
+few; calibration says how many worlds a split needs for them to be read.
 
 ## Format: JSONL v5, then v6
 
