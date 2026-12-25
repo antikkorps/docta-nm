@@ -1,0 +1,106 @@
+# negation-calibration: what a weight gives, with no model
+
+Written 2026-12-25 16:15, before any of the measures below was run. Code: branch
+`negation-scores` (on `schema-v6`), commit 83b4c8f or its reviewed
+successor, named in the launch note. Design: `docs/design-negation.md`,
+step 3.
+
+## Why
+
+The generator can deny (`--negation-weight`), the readers know a denial and
+eval scores six cases apart. Before any core is trained on it, three things
+must be known, none of which needs a model: what a weight puts in the
+files, whether the files give the answer away without reading, and what the
+rules we already have score. The arm's rule and predictions are written at
+the end of this file, after these readings and before its launch.
+
+## Part A: the files (no database)
+
+`shares.py`: the recipe of `just gen` (`--seed 42 --worlds 1000`, split
+0.7/0.1/0.1/0.1) at weights 0, 0.1, 0.25, 0.5 and 1, read from the JSONL
+alone, per split.
+
+1. **Counts**: sources that state a denial, questions per case and level.
+2. **Tells**, each a rate a reader could use without reading the sources'
+   sentences:
+   - *asked polarity gives the label*: the share of answerable questions
+     among those asking a denial, against the `plain` level;
+   - *the other polarity gives the label*: among questions asking a denial,
+     answerable when the plain fact is stated against when it is not; among
+     plain questions with their denial stated, answerable against the
+     `plain` level;
+   - *"not" means no trap*: the share of trapped questions among one-hop
+     questions on a link relation, with and without negation;
+   - *a denial sits away from a lie*: the share of denials stated for facts
+     under a false claim against the others.
+
+**Rule.** A tell is acceptable when the two rates it compares are within 10
+points of each other on train. A case is readable on a split when it holds
+at least 100 questions there (a score read within about 10 points). A
+weight is retained when every tell is acceptable; if a case is not readable
+on val at the retained weight, the arm is not launched before either the
+split or the generator gives it its 100.
+
+**The measure moves.** At weight 0 every count of a case is 0 and
+`by_polarity` is absent; on 400 worlds at 0.5 the six cases hold 58, 173,
+104, 26, 26 and 17 questions (design note). The tells were measured once
+by a reviewer on other seeds, before the pairing rule: asked polarity gave
+the label then (a subject nothing was denied of was always unanswerable).
+
+### Predictions (confidence after each)
+
+1. At weight 0 nothing denies: 0 denying source, 0 question with a case, in
+   every split. 99 %
+2. Counts grow with the weight, and every denial of a weight is in the next
+   one: at 1 the cases hold at least twice what they hold at 0.5. 60 %
+3. *Asked polarity*: within 10 points at every weight. 75 %
+4. *The other polarity*, the three comparisons: each within 10 points at
+   0.5. 50 % (never measured; the pairing rule was written for the
+   subject's other relation, not for this)
+5. *"not" means no trap*: fails the rule. The trapped share among plain
+   one-hop link questions is more than 10 points above that of questions
+   asking a denial, which is 0. 85 %
+6. *Away from a lie*: fails the rule (0.27 against 0.55 was read once). 80 %
+7. Readable cases on val (100 worlds) at 0.5: at most two of six. 80 %
+   On train (700 worlds) at 0.5: at least four of six. 70 %
+
+Predictions 5 and 6 are known weaknesses of this step, written in the
+design note: failing them does not stop the calibration, it sizes what the
+false denial as a trap has to remove, and the arm's reading must say so.
+
+## Part B: the rules we have (database, test and ood)
+
+At the weight part A retains (0.5 if none is retained, to read the rules
+anyway): `python -m docta_orchestrator.baseline` then `docta_eval`, in a
+database of its own so the reference data stays loaded.
+
+### Predictions
+
+8. `always_abstain`: abstention recall 100 % in the three abstain cases,
+   accuracy 0 in the three answer cases. 99 % (the check that the table is
+   wired right)
+9. `keyword` takes the name beside the subject whatever the polarity:
+   - `denial_stated_alone`: accuracy at least 60 %. 60 %
+   - `denial_asked_plain_only` and `plain_asked_denial_only`: abstention
+     recall under 20 %. 75 %
+   - `denial_beside_plain` and `plain_beside_denial`: accuracy between
+     25 % and 75 %, two names to take one from. 60 %
+10. `rule_evaluate` knows the seen plain wording only:
+    - the three cases asking a denial: it abstains every time (accuracy 0,
+      abstention recall 100 %). 90 %
+    - `plain_asked_denial_only`: abstention recall at least 95 %. 85 %
+    - `plain_beside_denial`: accuracy within 5 points of its `plain`
+      level on test. 75 %
+11. No model's scores on the `plain` and `other` levels differ by more
+    than 2 points from the same recipe at weight 0. 60 % (a denial adds
+    sentences and sources that a search can return)
+
+## Part C: the floor that knows "not"
+
+A rule reading the seen denying forms as `rule_evaluate` reads the plain
+ones, written after parts A and B with its own tests. Its predictions are
+added here before it is run.
+
+## Results
+
+(none yet)
