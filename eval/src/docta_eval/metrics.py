@@ -11,6 +11,11 @@ from dataclasses import dataclass
 Key = tuple[str, str]  # (world_id, question_id)
 
 
+# Beside the cases a negated fact makes: the one-hop questions on one fact
+# no denial bears on, and every other question.
+PLAIN, OTHER = "plain", "other"
+
+
 @dataclass(frozen=True)
 class Gold:
     world_id: str
@@ -32,6 +37,9 @@ class Gold:
     # Other values the texts state for it, each as right: the key keeps
     # disagreements (1749 and 1750) on purpose.
     also: frozenset[str] = frozenset()
+    # The case a negated fact makes of the question, or its level beside
+    # the cases (docta_eval.polarity); None on real text.
+    polarity: str | None = None
 
     def accepts(self, answer: str | None) -> bool:
         if self.answer is None or answer is None:
@@ -146,12 +154,15 @@ def summary(c: Counts) -> dict:
 
 def score(golds: list[Gold], preds: dict[Key, Pred]) -> dict:
     """Overall scores, then the same broken down by primitive and by hops,
-    and on real text by shape and by kind of absence."""
+    by the case a negated fact makes where a world denies, and on real text
+    by shape and by kind of absence."""
     out = {
         "overall": _grouped(golds, preds, lambda g: "all").get("all", summary(Counts())),
         "by_primitive": _grouped(golds, preds, lambda g: g.primitive),
         "by_hops": _grouped(golds, preds, lambda g: str(g.hops)),
     }
+    if any(g.polarity not in (None, PLAIN, OTHER) for g in golds):
+        out["by_polarity"] = _grouped(golds, preds, lambda g: g.polarity or OTHER)
     if any(g.shape for g in golds):
         out["by_shape"] = _grouped(golds, preds, lambda g: g.shape or "")
         out["by_absence"] = _grouped(golds, preds, lambda g: g.absence or "")

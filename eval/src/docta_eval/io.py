@@ -2,11 +2,13 @@
 
 import json
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 from docta_orchestrator.jsonl import read_records
 
 from docta_eval.metrics import Gold, Key, Pred
+from docta_eval.polarity import cases, level
 from docta_eval.real import is_domain, read_real
 
 PREDICTION_FIELDS = ["question_id", "world_id", "abstained", "answer", "cited_sources"]
@@ -23,6 +25,7 @@ def read_gold(path: Path) -> list[Gold]:
         return read_real(path)
     records = list(read_records(path))
     names, claims = _world_index(records)
+    polarity = cases(r for _, r in records)
     golds: dict[Key, Gold] = {}
     for where, record in records:
         if record["type"] != "question":
@@ -35,7 +38,8 @@ def read_gold(path: Path) -> list[Gold]:
             raise ValueError(f"{where}: question is answerable but has no answer")
         wid = record["world_id"]
         false = [v for f in record["required_facts"] for v in claims.get((wid, f), ())]
-        golds[key] = Gold.from_record(record, names.get(wid, {}).values(), false)
+        gold = Gold.from_record(record, names.get(wid, {}).values(), false)
+        golds[key] = replace(gold, polarity=level(record, polarity.get(key)))
     if not golds:
         raise ValueError(f"{path}: no question to score")
     return list(golds.values())

@@ -210,10 +210,32 @@ Not to combine unseen: hiding words or sentences of a body
 (`--hide-words`, `--hide-sentences`, off by default) can hide "not", and a
 denial then reads as its plain fact while the target still tells them apart.
 
-The scores by case are not written yet. Two of the three cases are
-unanswerable questions; since JSONL v6 the file says which facts each one
-misses, which is what eval needs to tell "a plain question, only the denial
-stated" from any other unanswerable question.
+**The scores by case** (`docta_eval.polarity`, the `by_polarity` table of
+`python -m docta_eval`, shown only where a world denies). Each one-hop
+question a denial bears on has a case, told from ground truth alone: the
+fact it requires or misses, the `negated` flags, what the sources state.
+
+| case | asked | stated | expected | of 3600 |
+|---|---|---|---|---|
+| `denial_stated_alone` | the denial | the denial | the answer | 58 |
+| `denial_beside_plain` | the denial | both | the answer | 173 |
+| `denial_asked_plain_only` | the denial | only the plain fact | abstain | 104 |
+| `denial_asked_neither` | the denial | neither | abstain | 26 |
+| `plain_beside_denial` | the plain fact | both | the answer | 26 |
+| `plain_asked_denial_only` | the plain fact | only its denial | abstain | 17 |
+
+Beside the cases, two levels. `plain`: the one-hop questions on one fact no
+denial bears on, what the cases are read against (864). `other`: every
+other question, a chain, a comparison or a trap, which stand on two facts
+or are Confront's to score (2332). The counts are those of
+`--seed 42 --worlds 400 --negation-weight 0.5`. Three cases are few;
+calibration says how many worlds a split needs for them to be read.
+
+A source states its `facts`; what a liar claims states nothing. No cased
+question has its fact or the opposite one lied about today, by how the
+generator places denials and lies, not by a test of its own. One thing to
+keep for the false denial as a trap: a liar's false value is often the
+value the world denies without any source saying so.
 
 ## Format: JSONL v5, then v6
 
