@@ -82,11 +82,10 @@ fn a_link_is_denied_once_at_most_and_every_fact_keeps_its_own_id() {
 }
 
 #[test]
-fn denying_moves_nothing_else() {
-    // Questions and plain facts are those of the same worlds without
-    // negation; what the sources gain is in tests/negated_sentences.rs.
+fn denying_moves_no_plain_fact() {
+    // Plain facts are those of the same worlds without negation; what the
+    // sources gain, and what a question keeps, is in tests/negated_places.rs.
     for (with, without) in corpora(&ON).iter().zip(corpora(&DEFAULT)) {
-        assert_eq!(with.questions, without.questions);
         let plain: Vec<&Fact> = with.world.facts.iter().filter(|f| !f.negated).collect();
         assert_eq!(plain, without.world.facts.iter().collect::<Vec<_>>());
     }
