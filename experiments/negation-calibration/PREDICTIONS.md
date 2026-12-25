@@ -461,3 +461,22 @@ rule as written the arm is not launched. About 10 500 worlds would give it
 its 100. This is put to Franck before anything else: more worlds, or that
 case read on 58 questions as a stated exception, written here before any
 model is run.
+
+### Decided with Franck (2026-12-25 20:32, before any model is run)
+
+The case "a denial asked, neither it nor its plain fact stated" is read on
+the questions it has: 58 on val, 76 on test, 70 on ood, so within about 13
+points instead of 10. It is the least telling of the six: nothing is stated
+of the relation either way, as for any question without an answer. The
+rule of 100 questions stands for the five others, which hold 137 to 275 on
+val. No more worlds are generated for it.
+
+**Retained: a weight of 0.75 on 6000 worlds** (worldgen 1a496d7), training
+on the train worlds of the first 1000. Tells 5 and 6 remain, as known: a
+question asking a denial is never trapped (18 % of the plain one-hop link
+questions are), and a denial is stated 24 % of the time for a link under a
+false claim against 50 % elsewhere. The arm's reading must say so, and
+the false denial as a trap is the step that removes them.
+
+Part B (the rules we have) and part C (the floor that knows "not") follow
+at this weight.
