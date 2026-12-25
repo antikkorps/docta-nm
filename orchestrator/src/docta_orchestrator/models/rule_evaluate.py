@@ -176,8 +176,12 @@ def needs(question: str) -> list[Need] | None:
     for pred, templates in ASKED.items():
         for template in templates:
             m = pattern(template).fullmatch(question)
-            if m:
-                return [chain(m["s"], pred)]
+            need = chain(m["s"], pred) if m else None
+            # "{s}" takes any words, for a chain's link: what is left once
+            # the link is read must be a name, or "Orlan Teste not" would
+            # make a question on a denial a plain one (design-negation.md).
+            if need and re.fullmatch(NAME, need[0]):
+                return [need]
     return None
 
 

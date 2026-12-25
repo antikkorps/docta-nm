@@ -45,6 +45,9 @@ lines under a new version, and its GitHub Release carries the reference scores.
   a world's facts never take a negated one for it (the human protocol's
   decoy, the bridge of an unanswerable chain), and the loader does not put
   a negated fact in the `facts` table, which has no column to say so.
+  Read twins borrow no wording from a question on a negated fact, and the
+  rule on seen wording no longer reads "Orlan Teste not" as the subject of
+  a plain question.
 - **A first piece of the Rust engine** (`engine/`, crate `docta-engine`): the
   Evaluate core's forward pass, from token ids to its logit, in code of ours
   with no inference library. `python -m docta_train.export_core` writes a
