@@ -2,7 +2,8 @@
 
 Status: decided on 2026-12-25. Step 1 below (the format) is done, and of
 step 2 the world's negated facts (`--negation-weight`), the sentences that
-state them and the questions that ask them; the Python readers and the
+state them and the questions that ask them, and the Python readers but
+for the scores by case (see "The Python readers"); calibration and the
 training arm follow.
 
 ## Why
@@ -164,6 +165,57 @@ are kept out independently. A plain question meets a denial far more often
 beside its answer, as a sentence that is not enough: that reading (the
 plain link questions whose subject and relation are also denied in a
 source) is the one to make at calibration, where the shares are set.
+
+## The Python readers
+
+What reads a world's facts, a source's phrasings or a question, checked
+against a world that denies:
+
+- **Labels come from ids and stay right.** Evaluate's label is "the
+  required sources were read"; a stated example is a "yes" when its source
+  states the asked fact by id. So a denial read for the plain question is a
+  "no", the plain fact read for the question on the denial is a "no", and
+  both are among the "no" always kept (the subject named and the same
+  relation stated): the pair that asks to bind the polarity. A
+  counterfactual copy without the plain clause leaves the denial beside
+  the subject, labelled not enough. `train/tests/test_stated_negated.py`.
+- **Read twins took a wording from a question on a denial** (fixed). A
+  twin asks the clause mate's fact in a wording train's retrieve questions
+  hold for its relation; "In which city does {s} not live?" would have been
+  asked of the plain fact, the true city as its answer.
+- **The rule on seen wording read "X not" as a subject** (fixed). Its
+  questions take any words for `{s}`, for a chain's link, so "In which city
+  does Orlan Teste not live?" was the plain question about "Orlan Teste
+  not". It found no fact and abstained, right for the wrong reason, and
+  code that asks whether a wording is known was told yes. What is left once
+  the link is read must not end on "not" or "never" (a name of real text,
+  "Concord, New Hampshire", is no `Cap Word`, so no stricter test). On a
+  corpus that denies, the rule
+  reads every source back to exactly its plain facts and a denial to none,
+  and understands no question on a denial
+  (`orchestrator/tests/test_rule_negation.py`).
+- **Bridges and the human protocol** already leave a negated fact out
+  (`chain_truth`, `protocol`), and the loader keeps it out of `facts`.
+- **The baselines are left as they are.** `KeywordModel` and `DigModel`
+  take the name beside the subject, so a denial fools them: that is what a
+  rule without polarity scores, and it is a number to print, not to fix.
+  A sentence that denies still brings its name in as a bridge to judge
+  (`dig.links`): judging it is the core's.
+
+Left for calibration, where they are used: the seen negated forms are not
+in `templates_seen.json`, since no rule reads them until the hand-written
+floor is written; and the builders run on a real corpus at a weight above
+0, which needs the search.
+
+Not to combine unseen: hiding words or sentences of a body
+(`--hide-words`, `--hide-sentences`, off by default) can hide "not", and a
+denial then reads as its plain fact while the target still tells them apart.
+
+Open: **the scores by case.** Two of the three cases are unanswerable
+questions, and the file does not say which fact an unanswerable question
+misses, so eval cannot tell "a plain question, only the denial stated"
+from any other unanswerable question. Telling it needs that fact in the
+file, a format change, not decided.
 
 ## Format: JSONL v5
 

@@ -159,3 +159,14 @@ def test_no_twin_when_an_excerpt_falsely_claims_the_mate():
     liar["false_claims"] = [{"fact": "f2", "obj": 9100}]
     e = example("In what year was Varnelle founded?", "1432", ("s1",), [hit(S_SAME), hit(liar)])
     assert twins_of(e, [*RECORDS, liar]) == []
+
+
+def test_a_question_on_a_negated_fact_lends_no_wording_to_a_twin():
+    # Its wording asks where the subject is *not*: on the mate's plain fact
+    # it would teach the true city as the answer to "not live".
+    denial = {"id": "f10", "subj": "e3", "pred": "lives_in", "obj": "e1", "negated": True}
+    world = {**WORLD, "facts": [*WORLD["facts"], denial]}
+    asked = retrieve("t4", "In which city does {s} not live?", "Orlan Teste", "Varnelle", "f10")
+    records = [world, S_SAME, S_OTHER, S_SINGLE, TEMPLATES[0], TEMPLATES[2], asked]
+    e = example("In what year was Brask founded?", "1610", ("s2",), [hit(S_OTHER)])
+    assert twins_of(e, records) == []

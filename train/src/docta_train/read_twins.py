@@ -53,7 +53,10 @@ def index(records: Iterable[dict]) -> Worlds:
             questions.append(r)
     for q in questions:
         if split[q["world_id"]] == "train" and is_plain_retrieve(q):
-            pred = worlds.facts[q["world_id"], q["required_facts"][0]]["pred"]
+            asked = worlds.facts[q["world_id"], q["required_facts"][0]]
+            if asked["negated"]:
+                continue  # asks where the subject is *not*: no wording for a plain mate
+            pred = asked["pred"]
             # The clause, whatever form train said it in: a twin takes its
             # original's form, so twins are formed as often as questions.
             clause = bare(q["template"])
