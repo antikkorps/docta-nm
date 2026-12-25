@@ -128,3 +128,32 @@ def test_rejects_a_polarity_that_is_not_true_or_false(tmp_path):
     path = write_lines(tmp_path / "a.jsonl", [{**WORLD, "facts": facts}])
     with pytest.raises(ValueError, match=r"a\.jsonl:1.*negated"):
         list(read_records(path))
+
+
+def test_rejects_a_v6_question_that_does_not_say_which_fact_it_misses(tmp_path):
+    # v6 is v5 plus the fact an unanswerable question misses: a v5 line
+    # relabelled v6 must not pass, or every such question would read as
+    # missing nothing a reader can name.
+    asked = {k: v for k, v in QUESTIONS[1].items() if k != "absent_fact"}
+    path = write_lines(tmp_path / "a.jsonl", [WORLD, asked])
+    with pytest.raises(ValueError, match=r"a\.jsonl:2.*absent_fact"):
+        list(read_records(path))
+
+
+@pytest.mark.parametrize("named", [3, ["f3"], True, ""])
+def test_rejects_a_missed_fact_that_is_no_fact_id(tmp_path, named):
+    path = write_lines(tmp_path / "a.jsonl", [WORLD, {**QUESTIONS[1], "absent_fact": named}])
+    with pytest.raises(ValueError, match=r"a\.jsonl:2.*absent_fact"):
+        list(read_records(path))
+
+
+def test_rejects_an_answerable_question_that_misses_a_fact(tmp_path):
+    path = write_lines(tmp_path / "a.jsonl", [WORLD, {**QUESTIONS[0], "absent_fact": "f3"}])
+    with pytest.raises(ValueError, match=r"a\.jsonl:2.*absent_fact"):
+        list(read_records(path))
+
+
+def test_reads_the_fact_an_unanswerable_question_misses(tmp_path):
+    path = write_lines(tmp_path / "a.jsonl", [WORLD, QUESTIONS[1]])
+    [_, (_, asked)] = read_records(path)
+    assert (asked["absent_fact"], QUESTIONS[0]["absent_fact"]) == ("f3", None)

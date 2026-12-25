@@ -1,4 +1,4 @@
-"""Reading the generator's JSONL v5 output, the canonical dataset format.
+"""Reading the generator's JSONL v6 output, the canonical dataset format.
 
 Every record is checked as it is read, so any later failure is impossible or
 names the file and line to fix.
@@ -9,7 +9,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SCHEMA = "v5"
+SCHEMA = "v6"
 
 # Fields each record type must carry; `missing` is optional on questions.
 REQUIRED = {
@@ -20,9 +20,11 @@ REQUIRED = {
     ],
     "question": [
         "world_id", "question_id", "text", "template", "primitive", "hops", "answerable",
-        "answer", "required_facts", "required_sources", "trap", "expected_exit",
+        "answer", "required_facts", "required_sources", "absent_fact", "trap",
+        "expected_exit",
     ],
 }  # fmt: skip
+# v6 adds the fact an unanswerable question misses (docs/design-negation.md).
 # v5 adds whether a fact is a negated one (docs/design-negation.md).
 NESTED = {
     "entities": ["id", "kind", "name"],
@@ -65,7 +67,7 @@ def read_records(path: Path) -> Iterator[Located]:
 
 
 def _problem(record: object) -> str | None:
-    """What is wrong with a parsed line, or None if it is a valid v5 record."""
+    """What is wrong with a parsed line, or None if it is a valid v6 record."""
     if not isinstance(record, dict):
         return f"expected a JSON object, got {type(record).__name__}"
     if record.get("schema") != SCHEMA:
@@ -78,6 +80,10 @@ def _problem(record: object) -> str | None:
         wrong = [f"{k} {record[k]!r}" for k, ok in ALLOWED.items() if record[k] not in ok]
         if wrong:
             return f"question has an unknown {', '.join(wrong)}"
+        absent = record["absent_fact"]
+        named = isinstance(absent, str) and absent and not record["answerable"]
+        if absent is not None and not named:
+            return f"question has an absent_fact that names no missed fact: {absent!r}"
     missing = missing or _nested_missing(kind, record)
     if kind == "world" and not missing:
         # Read as a truth value everywhere after: "no" or 0 must not pass.

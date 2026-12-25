@@ -11,6 +11,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ## [Unreleased]
 
+- **JSONL v6**: an unanswerable question names the world fact it misses
+  (`absent_fact`, null for any other question). The generator always knew
+  it; a reader can now tell the unanswerable cases apart without reading a
+  wording, a plain question whose denial alone is stated among them
+  (`docs/design-negation.md`). A pure format change: the files are v5's plus
+  the field, the digests move once, and data must be generated again
+  (`just gen && just load`); the reader accepts v6 only.
 - **JSONL v5**: each fact of a world says whether it is a negated one
   (`negated`), false everywhere until the negation generator exists
   (`docs/design-negation.md`). A pure format change: the files are the old

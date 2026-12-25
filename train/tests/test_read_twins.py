@@ -142,8 +142,8 @@ def test_read_data_writes_twins_only_when_asked(tmp_path):
              "required_sources": ["s1"], "expected_exit": None}  # fmt: skip
     lines = [WORLD | {"seed": 1}, S_SAME, S_OTHER, S_SINGLE, *TEMPLATES, asked]
     split = tmp_path / "train.jsonl"
-    split.write_text("".join(json.dumps(r | {"schema": "v5", "expected_exit": None}) + "\n"
-                             for r in lines))  # fmt: skip
+    more = {"schema": "v6", "expected_exit": None, "absent_fact": None}
+    split.write_text("".join(json.dumps(r | more) + "\n" for r in lines))
     seen = Example("w1", "q7", "train", asked["text"], (hit(S_SAME),), True)
     write_examples([seen], tmp_path / "evaluate" / "train.jsonl")
     for flag, n in (([], 1), (["--twins"], 2)):
