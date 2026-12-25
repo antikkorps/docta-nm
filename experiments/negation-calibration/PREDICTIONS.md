@@ -605,3 +605,35 @@ level's answerable share within 2 points of the simple recipe's 65.7 %.
 If 30 to 32 hold, the arm's rule and predictions are written below and the
 arm is launched; if one fails, nothing is launched and it is discussed
 with Franck in the morning, as agreed.
+
+### Part A on the recipe of record, read 2026-12-26 00:09
+
+Data: `recipes/loop.toml`'s own arguments, 20 000 worlds, weights 0 and
+0.75; worldgen of dev ea9fd80; protocol pushed at 00:08 before the run.
+
+**Check of the measure**: at weight 0 no case, and the `plain` level reads
+65.4 % answerable on train (65.7 on the simple recipe).
+
+| 0.75, split | alone | beside | plain only | neither | plain beside | denial only | plain | other |
+|---|---|---|---|---|---|---|---|---|
+| train (125 721 questions) | 3791 | 6044 | 3442 | 1737 | 5848 | 3119 | 11692 | 90048 |
+| val (19 026) | 592 | 873 | 580 | 238 | 917 | 448 | 1799 | 13579 |
+| test (17 307) | 503 | 888 | 474 | 226 | 814 | 432 | 1491 | 12479 |
+| ood (17 946) | 557 | 863 | 529 | 258 | 814 | 437 | 1668 | 12820 |
+
+Tells on train at 0.75: asked polarity 65.4 against 65.5; a denial asked
+with its plain fact stated or not, 63.7 against 68.6; the plain fact asked
+beside its denial 65.2 against 65.4; a person's link against a guild's,
+66.3 against 63.3. Trapped: 18.3 % of the plain one-hop link questions,
+none of those asking a denial. A denial stated: 22.3 % under a lie, 49.9 %
+elsewhere. 28.6 % of the sources state a denial.
+
+30. Holds: every case over 100 on val, "neither stated" at 238.
+31. Holds: 0.1, 4.9 and 3.0 points.
+32. Holds: 0.2 point.
+33. Holds: 18 points, and 22 % against 50 %.
+
+**The three steps agreed with Franck pass on the recipe the loop is
+trained on**: the floor is written and reviewed, the tells and the counts
+hold with every wording option, and the arm's rule and predictions are in
+`experiments/negation-arm/PREDICTIONS.md`. The arm is launched.
