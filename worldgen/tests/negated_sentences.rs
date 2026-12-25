@@ -213,3 +213,38 @@ fn no_name_spells_never_when_the_world_denies() {
     assert!(excluded_names(&ON).contains(&"never"));
     assert!(!excluded_names(&DEFAULT).contains(&"never"));
 }
+
+#[test]
+fn of_two_denials_the_one_of_an_unstated_link_is_kept_out_as_often_as_a_question_goes_unanswered() {
+    // A question without an answer asks the denial kept out, one with an
+    // answer the stated one, and the first are a third of the questions. At
+    // even odds, "the denial stated, its link not" and "neither stated"
+    // were open in as many worlds for twice the questions on one side: the
+    // plain fact being stated or not then said something of the answer.
+    let (mut out, mut all) = (0, 0);
+    for c in &corpora_in(Split::Train, 600, &ON) {
+        for e in &c.world.entities {
+            let own: Vec<&Fact> = denials(c).filter(|d| d.subj == e.id).collect();
+            let link = |d: &Fact| {
+                let same = |f: &&Fact| !f.negated && f.subj == d.subj && f.pred == d.pred;
+                c.world
+                    .facts
+                    .iter()
+                    .find(same)
+                    .expect("a denial has its link")
+            };
+            let apart: Vec<&&Fact> = (own.iter())
+                .filter(|d| stating(c, &link(d).id).is_empty())
+                .collect();
+            if own.len() == 2 && apart.len() == 1 {
+                out += usize::from(stating(c, &apart[0].id).is_empty());
+                all += 1;
+            }
+        }
+    }
+    let share = out as f64 / all as f64;
+    assert!(
+        all > 400 && (0.31..0.39).contains(&share),
+        "{share:.3} of {all}"
+    );
+}

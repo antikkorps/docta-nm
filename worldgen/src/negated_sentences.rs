@@ -37,6 +37,9 @@ const ALONE: f64 = 0.25;
 
 /// Odds that an entity's only negated fact is kept out of every source.
 const LONE_OUT: f64 = 0.5;
+/// The share of one-hop questions out of a trap that have no answer, at
+/// the recipe of `just gen` (worldgen/tests/polarity_cases.rs reads it).
+const APART_OUT: f64 = 0.35;
 
 /// Odds that a negated sentence opens its source; it closes it otherwise.
 const FIRST: f64 = 0.5;
@@ -49,7 +52,7 @@ pub fn write(world: &World, sources: &mut Vec<Source>, questions: &mut [Question
     }
     let mut rng = ChaCha8Rng::seed_from_u64(world.seed);
     rng.set_stream(STREAM);
-    let out = kept_out(world, &mut rng);
+    let out = kept_out(world, sources, &mut rng);
     let mut added: Vec<Source> = Vec::new();
     for denial in world.facts.iter().filter(|f| f.negated) {
         // Drawn for every denial, written or not.
@@ -72,7 +75,7 @@ pub fn write(world: &World, sources: &mut Vec<Source>, questions: &mut [Question
 /// One negated fact per entity that no source will state, when it has two;
 /// its only one at even odds, else a relation an entity holds once (a
 /// guild's seat) would never be denied in a source.
-fn kept_out(world: &World, rng: &mut ChaCha8Rng) -> BTreeSet<String> {
+fn kept_out(world: &World, sources: &[Source], rng: &mut ChaCha8Rng) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     for e in &world.entities {
         let subject = |f: &&Fact| f.negated && f.subj == e.id;
@@ -80,11 +83,37 @@ fn kept_out(world: &World, rng: &mut ChaCha8Rng) -> BTreeSet<String> {
         let kept = match own.len() {
             0 => None,
             1 => rng.random_bool(LONE_OUT).then_some(own[0]),
-            _ => own.choose(rng).copied(),
+            _ => one_of_two(world, sources, &own, rng),
         };
         out.extend(kept.map(|f| f.id.clone()));
     }
     out
+}
+
+/// Which of an entity's denials is kept out. When one of them denies a
+/// link no source states, it is kept out at the odds of a question going
+/// unanswered, not at even odds: a question without an answer asks the
+/// denial kept out and one with an answer the stated one, so "the denial
+/// stated, its link not" and "neither stated" are then open in worlds as
+/// the questions that can make them are many. At even odds, whether the
+/// plain fact is stated said something of the answer.
+fn one_of_two<'a>(
+    world: &World,
+    sources: &[Source],
+    own: &[&'a Fact],
+    rng: &mut ChaCha8Rng,
+) -> Option<&'a Fact> {
+    let unstated = |d: &&&Fact| {
+        let link = |f: &&Fact| !f.negated && f.subj == d.subj && f.pred == d.pred;
+        let said = |f: &Fact| sources.iter().any(|s| s.facts.contains(&f.id));
+        world.facts.iter().find(link).is_some_and(|f| !said(f))
+    };
+    let apart: Vec<&&Fact> = own.iter().filter(unstated).collect();
+    match apart.as_slice() {
+        [d] if rng.random_bool(APART_OUT) => Some(**d),
+        [d] => own.iter().copied().find(|f| f.id != d.id),
+        _ => own.choose(rng).copied(),
+    }
 }
 
 /// The sentence denying `f`, in a clause of the split's wording, behind an

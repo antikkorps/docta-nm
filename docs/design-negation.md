@@ -259,7 +259,24 @@ what it asks in three steps:
    only. The cases that need the link unstated are open in few worlds.
 3. the link that makes the case.
 
-No link is asked twice in a world, whatever its polarity. A plain question
+No link is asked twice in a world, whatever its polarity, and no question
+is turned on the link it asked itself: a question without an answer often
+asks the one link its subject leaves unstated, and free to be turned on it,
+it found "neither stated" where a question with an answer found that link
+taken.
+
+Which of a subject's two denials is kept out of the sources follows the
+same care. When one of them denies a link no source states, it is kept out
+35 times in 100, the share of one-hop questions without an answer, not at
+even odds. A question without an answer asks the denial kept out, one with
+an answer the stated one, and the second are about twice the first: at
+even odds "the denial stated, its link not" and "neither stated" were open
+in as many worlds for twice the questions on one side, the scarce case ran
+out sooner there, and whether the plain fact is stated said something of
+the answer (72 % with an answer when it is, 57 % when it is not, on 4200
+train worlds).
+
+A plain question
 written this way takes its split's wording, not the added wordings of a
 recipe. The cases are sized for a weight of 0.75: four of them need a
 subject denied twice, rare below. On 300 train worlds at 0.75: 65, 152,

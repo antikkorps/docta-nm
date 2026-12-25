@@ -80,10 +80,13 @@ fn drawn<'a>(
     i: usize,
     rng: &mut ChaCha8Rng,
 ) -> Option<(Kind, Pair<'a>)> {
-    let others = questions.iter().enumerate().filter(|(j, _)| *j != i);
-    let used: BTreeSet<&str> = others
-        .flat_map(|(_, q)| q.support.iter().map(String::as_str))
-        .collect();
+    // What every question rests on, this one included. A question without
+    // an answer often asks the one link its subject leaves unstated: free
+    // to be turned on its own link, it found "neither stated" where a
+    // question with an answer found that link taken, and whether the plain
+    // fact is stated said something of the answer (72 % against 57 %).
+    let all = questions.iter().flat_map(|q| &q.support);
+    let used: BTreeSet<&str> = all.map(String::as_str).collect();
     let kinds = open(world, sources, &used);
     let kind = *kinds.choose_weighted(rng, |k| k.odds()).ok()?;
     let cases = kind.cases(questions[i].answerable()).iter();

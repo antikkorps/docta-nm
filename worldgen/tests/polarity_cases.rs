@@ -181,9 +181,11 @@ fn what_a_question_asks_says_nothing_of_having_an_answer() {
         answered(&worlds, link_of(Kind::Person)),
         answered(&worlds, link_of(Kind::Guild)),
     );
-    // A guild's link is asked far less often than a denial: its share is
-    // read on fewer questions, so within a wider margin (it was 12 points
-    // under a person's before the kind was drawn first).
+    // A guild's link is asked far less often than a denial: on some 150
+    // questions its share is read within 8 points at best, so this only
+    // catches a gap like the 12 points it had before the kind was drawn
+    // first. The calibration reads it on thousands
+    // (experiments/negation-calibration).
     let close = |a: (f64, usize), b: (f64, usize), by: f64| {
         a.1.min(b.1) as f64 > 8.0 / by && (a.0 - b.0).abs() < by
     };
@@ -192,7 +194,28 @@ fn what_a_question_asks_says_nothing_of_having_an_answer() {
         "denial {denial:?}, plain {plain:?}"
     );
     assert!(
-        close(person, guild, 0.08),
+        close(person, guild, 0.10),
         "person {person:?}, guild {guild:?}"
+    );
+    // Nor whether the plain fact is stated, for a question asking a denial:
+    // a reader who finds "Orlan lives in Varnelle" must learn nothing of
+    // whether "where does Orlan not live?" has an answer.
+    let beside = |said: bool| {
+        move |c: &Corpus, q: &Question| {
+            let found = case(c, q);
+            let stated = matches!(
+                found,
+                Some("denial_beside_plain" | "denial_asked_plain_only")
+            );
+            denies(c, q) && stated == said
+        }
+    };
+    let (with, without) = (
+        answered(&worlds, beside(true)),
+        answered(&worlds, beside(false)),
+    );
+    assert!(
+        close(with, without, 0.04),
+        "plain stated {with:?}, not {without:?}"
     );
 }
