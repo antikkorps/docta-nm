@@ -188,7 +188,9 @@ against a world that denies:
   does Orlan Teste not live?" was the plain question about "Orlan Teste
   not". It found no fact and abstained, right for the wrong reason, and
   code that asks whether a wording is known was told yes. What is left once
-  the link is read must now be a name. On a corpus that denies, the rule
+  the link is read must not end on "not" or "never" (a name of real text,
+  "Concord, New Hampshire", is no `Cap Word`, so no stricter test). On a
+  corpus that denies, the rule
   reads every source back to exactly its plain facts and a denial to none,
   and understands no question on a denial
   (`orchestrator/tests/test_rule_negation.py`).
@@ -204,6 +206,10 @@ Left for calibration, where they are used: the seen negated forms are not
 in `templates_seen.json`, since no rule reads them until the hand-written
 floor is written; and the builders run on a real corpus at a weight above
 0, which needs the search.
+
+Not to combine unseen: hiding words or sentences of a body
+(`--hide-words`, `--hide-sentences`, off by default) can hide "not", and a
+denial then reads as its plain fact while the target still tells them apart.
 
 Open: **the scores by case.** Two of the three cases are unanswerable
 questions, and the file does not say which fact an unanswerable question

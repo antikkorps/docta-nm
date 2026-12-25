@@ -54,7 +54,9 @@ def test_a_denial_of_someone_else_holds_one_cue_like_any_such_fact():
 
 
 def test_a_denial_kept_out_of_every_source_leaves_only_noes():
+    # The subject's other denial (its guild) is the one no source states.
     # Nothing is required, so no source is known to hold the asked kind of
-    # fact: the subject's sources are kept as the one-cue "no" of any
-    # unanswerable question.
-    assert labels(DENIED, [], share=1.0) == {"s1": False, "s2": False}
+    # fact: the subject's sources are the one-cue "no" of any unanswerable
+    # question.
+    asked = "Which guild does Orlan Teste not belong to?"
+    assert labels(asked, [], share=1.0) == {"s1": False, "s2": False}

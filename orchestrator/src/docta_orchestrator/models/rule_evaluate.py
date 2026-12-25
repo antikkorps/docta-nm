@@ -41,6 +41,11 @@ PRONOUN = r"(?:He|She|They|It|His|Her|Its|Their|Him|Them)\b"
 NAME = rf"(?!{PRONOUN})[A-Z][a-z]+(?: [A-Z][a-z]+)*"
 
 
+# What turns a question into one on a denial (docs/design-negation.md),
+# closing what would else read as its subject.
+DENIED = re.compile(r" (?:not|never)$")
+
+
 @cache
 def sentence_pattern(template: str) -> re.Pattern[str]:
     """A sentence states a name and a name or number, as worldgen fills it: a
@@ -177,10 +182,10 @@ def needs(question: str) -> list[Need] | None:
         for template in templates:
             m = pattern(template).fullmatch(question)
             need = chain(m["s"], pred) if m else None
-            # "{s}" takes any words, for a chain's link: what is left once
-            # the link is read must be a name, or "Orlan Teste not" would
-            # make a question on a denial a plain one (design-negation.md).
-            if need and re.fullmatch(NAME, need[0]):
+            # "{s}" takes any words, for a chain's link and for the names
+            # of real text ("Concord, New Hampshire"): "Orlan Teste not"
+            # would make a question on a denial a plain one.
+            if need and not DENIED.search(need[0]):
                 return [need]
     return None
 

@@ -41,12 +41,14 @@ def plain(world: dict, fact_ids: list[str]) -> list[tuple[str, str, str]]:
 
 def test_a_source_reads_back_to_its_plain_facts_and_a_denial_to_none(corpus):
     worlds = {r["world_id"]: r for r in corpus if r["type"] == "world"}
+    negated = {(w, f["id"]) for w, r in worlds.items() for f in r["facts"] if f["negated"]}
     denying = 0
     for r in corpus:
         if r["type"] == "source":
             read = sorted(t for stated in read_body(r["text"]) for t in stated)
             assert read == plain(worlds[r["world_id"]], r["facts"]), r["text"]
-            denying += bool(DENIES.search(r["text"]))
+            # By the fact, not the word: a mention says "not to be confused with".
+            denying += any((r["world_id"], f) in negated for f in r["facts"])
     assert denying > 50
 
 
@@ -54,3 +56,8 @@ def test_a_question_on_a_denial_is_not_read_as_a_plain_one(corpus):
     asked = [r["text"] for r in corpus if r["type"] == "question" and DENIES.search(r["text"])]
     assert len(asked) > 20
     assert [q for q in asked if needs(q) is not None] == []
+
+
+def test_a_name_of_real_text_is_still_a_subject():
+    for name in ("Concord, New Hampshire", "Guido van Rossum"):
+        assert needs(f"In what year was {name} founded?") == [(name, ("founded_in",))]
