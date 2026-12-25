@@ -59,6 +59,14 @@ def test_a_denial_asked_is_answered_by_the_sentence_that_denies_it():
     assert outcome(ASKED, DENIES) == ("Brask", ("s2",))
 
 
+def test_of_two_denials_read_the_first_answers():
+    # A world denies one thing of a link today; were a second sentence to
+    # deny another, the floor weighs nothing and takes them in reading order.
+    also = Hit("s4", "Rolls", "Orlan Teste does not live in Varnelle.", 0.9)
+    assert outcome(ASKED, DENIES, also) == ("Brask", ("s2",))
+    assert outcome(ASKED, also, DENIES) == ("Varnelle", ("s4",))
+
+
 def test_a_denial_asked_with_only_the_plain_fact_or_another_s_denial_is_not_found():
     assert outcome(ASKED, LIVES) == Exit.NOT_FOUND
     assert outcome(ASKED, LIVES, OTHER) == Exit.NOT_FOUND
@@ -78,7 +86,7 @@ def corpus(tmp_path_factory) -> dict[str, list[dict]]:
     subprocess.run(
         ["cargo", "run", "-q", "-p", "docta-worldgen", "--", "--seed", "7", "--worlds", "120"]
         + ["--out", str(out), "--split-ratio", "0.4,0.1,0.1,0.4"]
-        + ["--trap-ratio", "0", "--negation-weight", "0.75", "--opener-weight", "0.5"]
+        + ["--negation-weight", "0.75", "--opener-weight", "0.5"]
         + ["--question-form-weight", "0.5"],
         cwd=ROOT,
         check=True,

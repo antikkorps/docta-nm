@@ -123,7 +123,7 @@ mod tests {
     }
 
     #[test]
-    fn the_seen_denying_forms_are_exported_and_no_held_out_one() {
+    fn the_seen_denying_forms_are_exported() {
         // The rule that knows "not" reads what a core trained on train sees,
         // like every other rule (docs/design-negation.md).
         let all: serde_json::Value = serde_json::from_str(&seen_templates_json()).unwrap();
@@ -137,17 +137,6 @@ mod tests {
             let asked = crate::negated_clauses::questions(pred).expect("a link is asked");
             assert_eq!(all["negated_sentences"][key], json!(clauses.seen));
             assert_eq!(all["negated_questions"][key], json!(asked.seen));
-            for held in [
-                clauses.held_out,
-                clauses.val_held,
-                asked.held_out,
-                asked.val_held,
-            ] {
-                assert!(
-                    !seen_templates_json().contains(&format!("\"{held}\"")),
-                    "{held}"
-                );
-            }
             sentences += clauses.seen.len();
             questions += asked.seen.len();
         }
@@ -155,6 +144,20 @@ mod tests {
             sentences >= 12 && questions >= 12,
             "{sentences} {questions}"
         );
+    }
+
+    #[test]
+    fn no_held_out_denying_form_is_exported() {
+        let json = seen_templates_json();
+        for pred in crate::model::Pred::ALL {
+            let clauses = crate::negated_clauses::clauses(pred);
+            let asked = crate::negated_clauses::questions(pred);
+            for forms in [clauses, asked].into_iter().flatten() {
+                for held in [forms.held_out, forms.val_held] {
+                    assert!(!json.contains(&format!("\"{held}\"")), "{held}");
+                }
+            }
+        }
     }
 
     #[test]

@@ -19,7 +19,7 @@ from docta_orchestrator.models.keyword import Found
 from docta_orchestrator.models.question_forms import bare
 from docta_orchestrator.models.rule_evaluate import NAME, sentences, unopened
 from docta_orchestrator.models.templates import NEGATED_QUESTIONS, NEGATED_SENTENCES
-from docta_orchestrator.states import Confrontation, Evidence, Exit, Framing, Verdict
+from docta_orchestrator.states import Evidence, Exit, Framing, Verdict
 
 Denial = tuple[str, str, str]  # (subject, relation, what it is not linked to)
 Asked = tuple[str, str]  # (subject, relation)
@@ -77,12 +77,6 @@ class PolarityModel(ChallengeModel):
             return super().evaluate(framing, evidence)
         found = answer_to(asked, evidence)
         return Verdict(True) if found else Verdict(False, Exit.NOT_FOUND)
-
-    def confront(self, framing: Framing, evidence: Evidence) -> Confrontation:
-        # A denial is under no false claim in this step: nothing to weigh.
-        if denied(framing.question):
-            return Confrontation()
-        return super().confront(framing, evidence)
 
     def answer(self, framing: Framing, evidence: Evidence) -> Found | None:
         asked = denied(framing.question)
