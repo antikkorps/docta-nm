@@ -221,6 +221,9 @@ fn no_wording_adds_a_word_the_sources_write() {
     all.remove("chain_links")
         .expect("links: written by questions only");
     all.remove("date_part_questions").expect("questions");
+    // The forms that ask what is denied: questions too. The sentences that
+    // deny stay: a source writes them.
+    all.remove("negated_questions").expect("questions");
     // A question's leads and closes: said by questions only.
     for form in ["question_leads", "question_closes"] {
         all.remove(form).expect("forms");
