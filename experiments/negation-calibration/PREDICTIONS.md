@@ -269,3 +269,20 @@ Restated for val of the 6000 worlds, after those counts:
 18. At 0.75 every case holds at least 100 on val. 70 %
 19. At 0.5 at least one case holds under 60 on val. 80 %
 20. The weight retained is 0.75. 65 %
+
+### Before the measure, again: the draw changed (written 2026-12-25 17:43)
+
+The odds above failed a guard the generator already had: among questions
+asking a denial, 41 % had no answer against 35 % for one-hop questions (300
+train worlds, 0.75). A link beside its denial is easier to make with an
+answer than without, so the plain kind took more of the questions with an
+answer, and "not" said "no answer" a little. The draw is now in two steps,
+the same with and without an answer: the kind first (a denial asked, or a
+link; a half each, and a kind is open only when the world can make it both
+ways), then the case within the kind (odds 8 to 3 for the denial alone
+against beside its plain fact, 8 to 2 for neither stated against the plain
+fact only). The guard holds again.
+
+Counts seen on the same 300 train worlds at 0.75 with that draw: 74 alone,
+144 beside plain, 125 plain beside, 61 plain only, 58 neither, 63 plain
+with its denial only. Predictions 18 to 20 stay as written.
