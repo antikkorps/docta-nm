@@ -1,0 +1,216 @@
+# French number words, read by tools/number_table.py.
+# One entry per line: its kind, its value, its words. The first entry of a
+# value is the one written; every entry is read. A hyphen reads as a space.
+# Kinds: cardinal, ordinal; times (a multiplier whose count is said: "one
+# hundred"); times-alone (its count of one is not said: "cent"); filler (a
+# word allowed after a multiplier: "one hundred and one").
+
+cardinal 0 zéro
+cardinal 1 un
+cardinal 2 deux
+cardinal 3 trois
+cardinal 4 quatre
+cardinal 5 cinq
+cardinal 6 six
+cardinal 7 sept
+cardinal 8 huit
+cardinal 9 neuf
+cardinal 10 dix
+cardinal 11 onze
+cardinal 12 douze
+cardinal 13 treize
+cardinal 14 quatorze
+cardinal 15 quinze
+cardinal 16 seize
+cardinal 17 dix-sept
+cardinal 18 dix-huit
+cardinal 19 dix-neuf
+cardinal 20 vingt
+cardinal 21 vingt et un
+cardinal 22 vingt-deux
+cardinal 23 vingt-trois
+cardinal 24 vingt-quatre
+cardinal 25 vingt-cinq
+cardinal 26 vingt-six
+cardinal 27 vingt-sept
+cardinal 28 vingt-huit
+cardinal 29 vingt-neuf
+cardinal 30 trente
+cardinal 31 trente et un
+cardinal 32 trente-deux
+cardinal 33 trente-trois
+cardinal 34 trente-quatre
+cardinal 35 trente-cinq
+cardinal 36 trente-six
+cardinal 37 trente-sept
+cardinal 38 trente-huit
+cardinal 39 trente-neuf
+cardinal 40 quarante
+cardinal 41 quarante et un
+cardinal 42 quarante-deux
+cardinal 43 quarante-trois
+cardinal 44 quarante-quatre
+cardinal 45 quarante-cinq
+cardinal 46 quarante-six
+cardinal 47 quarante-sept
+cardinal 48 quarante-huit
+cardinal 49 quarante-neuf
+cardinal 50 cinquante
+cardinal 51 cinquante et un
+cardinal 52 cinquante-deux
+cardinal 53 cinquante-trois
+cardinal 54 cinquante-quatre
+cardinal 55 cinquante-cinq
+cardinal 56 cinquante-six
+cardinal 57 cinquante-sept
+cardinal 58 cinquante-huit
+cardinal 59 cinquante-neuf
+cardinal 60 soixante
+cardinal 61 soixante et un
+cardinal 62 soixante-deux
+cardinal 63 soixante-trois
+cardinal 64 soixante-quatre
+cardinal 65 soixante-cinq
+cardinal 66 soixante-six
+cardinal 67 soixante-sept
+cardinal 68 soixante-huit
+cardinal 69 soixante-neuf
+cardinal 70 soixante-dix
+cardinal 71 soixante et onze
+cardinal 72 soixante-douze
+cardinal 73 soixante-treize
+cardinal 74 soixante-quatorze
+cardinal 75 soixante-quinze
+cardinal 76 soixante-seize
+cardinal 77 soixante-dix-sept
+cardinal 78 soixante-dix-huit
+cardinal 79 soixante-dix-neuf
+cardinal 80 quatre-vingts
+cardinal 81 quatre-vingt-un
+cardinal 82 quatre-vingt-deux
+cardinal 83 quatre-vingt-trois
+cardinal 84 quatre-vingt-quatre
+cardinal 85 quatre-vingt-cinq
+cardinal 86 quatre-vingt-six
+cardinal 87 quatre-vingt-sept
+cardinal 88 quatre-vingt-huit
+cardinal 89 quatre-vingt-neuf
+cardinal 90 quatre-vingt-dix
+cardinal 91 quatre-vingt-onze
+cardinal 92 quatre-vingt-douze
+cardinal 93 quatre-vingt-treize
+cardinal 94 quatre-vingt-quatorze
+cardinal 95 quatre-vingt-quinze
+cardinal 96 quatre-vingt-seize
+cardinal 97 quatre-vingt-dix-sept
+cardinal 98 quatre-vingt-dix-huit
+cardinal 99 quatre-vingt-dix-neuf
+
+ordinal 1 premier
+ordinal 1 première
+ordinal 2 deuxième
+ordinal 2 second
+ordinal 2 seconde
+ordinal 3 troisième
+ordinal 4 quatrième
+ordinal 5 cinquième
+ordinal 6 sixième
+ordinal 7 septième
+ordinal 8 huitième
+ordinal 9 neuvième
+ordinal 10 dixième
+ordinal 11 onzième
+ordinal 12 douzième
+ordinal 13 treizième
+ordinal 14 quatorzième
+ordinal 15 quinzième
+ordinal 16 seizième
+ordinal 17 dix-septième
+ordinal 18 dix-huitième
+ordinal 19 dix-neuvième
+ordinal 20 vingtième
+ordinal 21 vingt et unième
+ordinal 22 vingt-deuxième
+ordinal 23 vingt-troisième
+ordinal 24 vingt-quatrième
+ordinal 25 vingt-cinquième
+ordinal 26 vingt-sixième
+ordinal 27 vingt-septième
+ordinal 28 vingt-huitième
+ordinal 29 vingt-neuvième
+ordinal 30 trentième
+ordinal 31 trente et unième
+ordinal 32 trente-deuxième
+ordinal 33 trente-troisième
+ordinal 34 trente-quatrième
+ordinal 35 trente-cinquième
+ordinal 36 trente-sixième
+ordinal 37 trente-septième
+ordinal 38 trente-huitième
+ordinal 39 trente-neuvième
+ordinal 40 quarantième
+ordinal 41 quarante et unième
+ordinal 42 quarante-deuxième
+ordinal 43 quarante-troisième
+ordinal 44 quarante-quatrième
+ordinal 45 quarante-cinquième
+ordinal 46 quarante-sixième
+ordinal 47 quarante-septième
+ordinal 48 quarante-huitième
+ordinal 49 quarante-neuvième
+ordinal 50 cinquantième
+ordinal 51 cinquante et unième
+ordinal 52 cinquante-deuxième
+ordinal 53 cinquante-troisième
+ordinal 54 cinquante-quatrième
+ordinal 55 cinquante-cinquième
+ordinal 56 cinquante-sixième
+ordinal 57 cinquante-septième
+ordinal 58 cinquante-huitième
+ordinal 59 cinquante-neuvième
+ordinal 60 soixantième
+ordinal 61 soixante et unième
+ordinal 62 soixante-deuxième
+ordinal 63 soixante-troisième
+ordinal 64 soixante-quatrième
+ordinal 65 soixante-cinquième
+ordinal 66 soixante-sixième
+ordinal 67 soixante-septième
+ordinal 68 soixante-huitième
+ordinal 69 soixante-neuvième
+ordinal 70 soixante-dixième
+ordinal 71 soixante et onzième
+ordinal 72 soixante-douzième
+ordinal 73 soixante-treizième
+ordinal 74 soixante-quatorzième
+ordinal 75 soixante-quinzième
+ordinal 76 soixante-seizième
+ordinal 77 soixante-dix-septième
+ordinal 78 soixante-dix-huitième
+ordinal 79 soixante-dix-neuvième
+ordinal 80 quatre-vingtième
+ordinal 81 quatre-vingt-unième
+ordinal 82 quatre-vingt-deuxième
+ordinal 83 quatre-vingt-troisième
+ordinal 84 quatre-vingt-quatrième
+ordinal 85 quatre-vingt-cinquième
+ordinal 86 quatre-vingt-sixième
+ordinal 87 quatre-vingt-septième
+ordinal 88 quatre-vingt-huitième
+ordinal 89 quatre-vingt-neuvième
+ordinal 90 quatre-vingt-dixième
+ordinal 91 quatre-vingt-onzième
+ordinal 92 quatre-vingt-douzième
+ordinal 93 quatre-vingt-treizième
+ordinal 94 quatre-vingt-quatorzième
+ordinal 95 quatre-vingt-quinzième
+ordinal 96 quatre-vingt-seizième
+ordinal 97 quatre-vingt-dix-septième
+ordinal 98 quatre-vingt-dix-huitième
+ordinal 99 quatre-vingt-dix-neuvième
+
+times-alone 100 cent
+times-alone 100 cents
+times-alone 1000 mille
+times 1000000 million
+times 1000000 millions
