@@ -217,15 +217,15 @@ fact it requires or misses, the `negated` flags, what the sources state.
 
 | case | asked | stated | expected | of 3600 |
 |---|---|---|---|---|
-| `denial_stated_alone` | the denial | the denial | the answer | 88 |
-| `denial_beside_plain` | the denial | both | the answer | 203 |
-| `denial_asked_plain_only` | the denial | only the plain fact | abstain | 93 |
-| `denial_asked_neither` | the denial | neither | abstain | 66 |
-| `plain_beside_denial` | the plain fact | both | the answer | 164 |
-| `plain_asked_denial_only` | the plain fact | only its denial | abstain | 80 |
+| `denial_stated_alone` | the denial | the denial | the answer | 90 |
+| `denial_beside_plain` | the denial | both | the answer | 172 |
+| `denial_asked_plain_only` | the denial | only the plain fact | abstain | 101 |
+| `denial_asked_neither` | the denial | neither | abstain | 63 |
+| `plain_beside_denial` | the plain fact | both | the answer | 185 |
+| `plain_asked_denial_only` | the plain fact | only its denial | abstain | 74 |
 
 Beside the cases, two levels. `plain`: the one-hop questions on one fact no
-denial bears on, what the cases are read against (297). `other`: every
+denial bears on, what the cases are read against (306). `other`: every
 other question, a chain, a comparison or a trap, which stand on two facts
 or are Confront's to score (2609). A comparison that misses one of its two
 facts names a single fact like a question on one; its template's second
@@ -279,12 +279,15 @@ train worlds).
 A plain question
 written this way takes its split's wording, not the added wordings of a
 recipe. The cases are sized for a weight of 0.75: four of them need a
-subject denied twice, rare below. On 300 train worlds at 0.75: 65, 152,
-66, 56, 126 and 61, in the table's order.
+subject denied twice, rare below. On the val split of 6000 worlds at 0.75
+(617 worlds): 177, 262, 172, 58, 275 and 137, in the table's order.
 
 One number bounds them all: a world has 0.93 one-hop question without an
-answer and out of a trap, for three cases that abstain. A split reads a
-case on 100 questions from about 600 worlds on.
+answer and out of a trap, for three cases that abstain. Five cases reach
+100 questions on a split of about 600 worlds; "neither stated" holds 58
+there, the price of keeping the denial of an unstated link out as often as
+a question goes unanswered, and is read on those
+(`experiments/negation-calibration`).
 
 ## Format: JSONL v5, then v6
 
