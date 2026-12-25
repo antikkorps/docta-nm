@@ -6,8 +6,8 @@
 //! one of the cases a negated fact makes (crate::polarity_cases): one with
 //! an answer if the question had one, one without if it had none. So a
 //! world keeps its nine questions, and as many go unanswered, shape by
-//! shape. The case is drawn first, evenly among those the world can still
-//! make, then the link that makes it: drawn the other way round, the cases
+//! shape. The kind and the case are drawn first, among those the world can
+//! still make, then the link that makes it: drawn the other way round, the cases
 //! come in the world's proportions and three of the six are almost never
 //! met. No link is asked twice, whatever its polarity, so never where a
 //! false claim is made about it: that link is its trap's question's.
@@ -24,7 +24,7 @@
 use crate::corpus::{Primitive, Question, Source};
 use crate::model::{Fact, World};
 use crate::negated_clauses::questions;
-use crate::polarity_cases::{Case, Pair, candidates, kinds};
+use crate::polarity_cases::{Case, Kind, Pair, open, pairs};
 use crate::sources::{name, render};
 use crate::split::Wording;
 use crate::templates::{self, Written};
@@ -35,13 +35,6 @@ use std::collections::BTreeSet;
 
 /// After the negated sentences' own (crate::negated_sentences).
 const STREAM: u64 = 13;
-
-/// The share of turned questions that ask a link beside its denial, where
-/// a world can make both kinds. Two cases of the six, but the scarcest
-/// one is among them: at a half, 300 train worlds at a weight of 0.75 hold
-/// 58 to 144 questions per case
-/// (`SHOW_CASES=1 cargo test --test polarity_cases -- --nocapture`).
-const PLAIN: f64 = 0.5;
 
 /// Turns a share `weight` of the one-hop questions out of a trap into a
 /// case of polarity, where the world can still make one.
@@ -56,25 +49,17 @@ pub fn apply(
     }
     let mut rng = ChaCha8Rng::seed_from_u64(world.seed);
     rng.set_stream(STREAM);
-    let open = kinds(world, sources, &used(questions, None));
     for i in 0..questions.len() {
         if !turns(&questions[i]) {
             continue;
         }
         // Drawn for every such question, whether a case is left or not.
         let taken = rng.random_bool(weight);
-        let denial = match (open.denial, open.plain) {
-            (true, true) => !rng.random_bool(PLAIN),
-            (denial, plain) if denial || plain => denial,
-            _ => continue,
-        };
-        let left = open_cases(world, sources, questions, (i, denial));
-        let drawn = left.choose_weighted(&mut rng, |(case, _)| case.odds()).ok();
-        let Some((_, pairs)) = drawn.filter(|_| taken) else {
+        let drawn = drawn(world, sources, questions, i, &mut rng);
+        let Some((kind, pair)) = drawn.filter(|_| taken) else {
             continue;
         };
-        let pair = pairs.choose(&mut rng).expect("an open case has a pair");
-        let made = match denial {
+        let made = match kind.asks_denial() {
             true => turned(world, sources, pair.denial, wording, &mut rng),
             false => plain(world, sources, pair.plain, wording, &mut rng),
         };
@@ -85,6 +70,29 @@ pub fn apply(
     }
 }
 
+/// What question `i` would be turned into: the kind among those the world
+/// can still make, the case within the kind, then the pair. All three rest
+/// on nothing another question of the world rests on.
+fn drawn<'a>(
+    world: &'a World,
+    sources: &[Source],
+    questions: &[Question],
+    i: usize,
+    rng: &mut ChaCha8Rng,
+) -> Option<(Kind, Pair<'a>)> {
+    let others = questions.iter().enumerate().filter(|(j, _)| *j != i);
+    let used: BTreeSet<&str> = others
+        .flat_map(|(_, q)| q.support.iter().map(String::as_str))
+        .collect();
+    let kinds = open(world, sources, &used);
+    let kind = *kinds.choose_weighted(rng, |k| k.odds()).ok()?;
+    let cases = kind.cases(questions[i].answerable()).iter();
+    let with = cases.map(|c| (*c, pairs(world, sources, (kind, *c), &used)));
+    let left: Vec<(Case, Vec<Pair>)> = with.filter(|(_, ps)| !ps.is_empty()).collect();
+    let (_, made) = left.choose_weighted(rng, |(case, _)| case.odds()).ok()?;
+    Some((kind, *made.choose(rng)?))
+}
+
 /// Whether `q` may be turned: one hop, out of a trap.
 fn turns(q: &Question) -> bool {
     q.shape == Primitive::Retrieve && q.trap.is_none()
@@ -93,28 +101,6 @@ fn turns(q: &Question) -> bool {
 /// The source stating `fact`, if any.
 fn stating<'a>(sources: &'a [Source], fact: &Fact) -> Option<&'a Source> {
     sources.iter().find(|s| s.facts.contains(&fact.id))
-}
-
-/// What the world's questions rest on, but for question `skip`.
-fn used(questions: &[Question], skip: Option<usize>) -> BTreeSet<&str> {
-    let others = questions.iter().enumerate();
-    let kept = others.filter(|(j, _)| Some(*j) != skip);
-    kept.flat_map(|(_, q)| q.support.iter().map(String::as_str))
-        .collect()
-}
-
-/// The cases of a kind question `i` can be turned into, each with the
-/// pairs that make it and rest on nothing another question rests on.
-fn open_cases<'a>(
-    world: &'a World,
-    sources: &[Source],
-    questions: &[Question],
-    (i, denial): (usize, bool),
-) -> Vec<(Case, Vec<Pair<'a>>)> {
-    let used = used(questions, Some(i));
-    let cases = Case::of(questions[i].answerable(), denial).iter();
-    let with = cases.map(|case| (*case, candidates(world, sources, *case, &used)));
-    with.filter(|(_, pairs)| !pairs.is_empty()).collect()
 }
 
 /// The plain question about `link`, in its split's wording: answered by

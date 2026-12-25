@@ -35,17 +35,6 @@ pub(crate) enum Case {
 }
 
 impl Case {
-    /// The cases of one kind (a denial asked, or a link) that a question
-    /// with an answer can be turned into, or one without.
-    pub(crate) fn of(answerable: bool, denial: bool) -> &'static [Case] {
-        match (answerable, denial) {
-            (true, true) => &[Case::Alone, Case::Beside],
-            (true, false) => &[Case::PlainBeside],
-            (false, true) => &[Case::Neither, Case::PlainOnly],
-            (false, false) => &[Case::PlainDenialOnly],
-        }
-    }
-
     /// The odds of a case among those of its kind a world can make. One
     /// that needs the link unstated is open in few worlds (an entity
     /// leaves one fact out): drawn evenly it would be met half as often.
@@ -58,7 +47,7 @@ impl Case {
         }
     }
 
-    pub(crate) fn asks_denial(self) -> bool {
+    fn asks_denial(self) -> bool {
         !matches!(self, Case::PlainBeside | Case::PlainDenialOnly)
     }
 
@@ -93,7 +82,7 @@ fn paired(world: &World, sources: &[Source], d: &Fact) -> bool {
 /// `used` (what the world's other questions already rest on). A link a
 /// source lies about is a trap's question's, so it is used and no case is
 /// made of it (worldgen/tests/polarity_cases.rs guards it).
-pub(crate) fn candidates<'a>(
+fn candidates<'a>(
     world: &'a World,
     sources: &[Source],
     case: Case,
@@ -113,24 +102,77 @@ pub(crate) fn candidates<'a>(
     pairs.filter(|p| free(p) && makes(p)).collect()
 }
 
-/// Which kinds of case a world can make, the same answer for a question
-/// with an answer and for one without: a kind is open only when the world
-/// can make it both ways. Else a kind easier to make with an answer (a link
-/// beside its denial needs nothing left out) would be asked more often
-/// there, and "not" in a question would say "no answer" a little.
-#[derive(Clone, Copy)]
-pub(crate) struct Kinds {
-    pub denial: bool,
-    pub plain: bool,
+/// What a turned question asks: a denial, or a link beside its denial, a
+/// person's or a guild's. The kind is drawn before the case, and only among
+/// the kinds the world can make both with and without an answer, so that
+/// neither "not" nor whose link is asked says anything of having one. Left
+/// to the pairs a world holds, a guild (one fact left out of three) had its
+/// link asked without an answer more often than a person (one of four).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Kind {
+    Denial,
+    PersonLink,
+    GuildLink,
 }
 
-pub(crate) fn kinds(world: &World, sources: &[Source], used: &BTreeSet<&str>) -> Kinds {
-    let open = |answerable, denial| {
-        let mut cases = Case::of(answerable, denial).iter();
-        cases.any(|c| !candidates(world, sources, *c, used).is_empty())
-    };
-    Kinds {
-        denial: open(true, true) && open(false, true),
-        plain: open(true, false) && open(false, false),
+impl Kind {
+    const ALL: [Kind; 3] = [Kind::Denial, Kind::PersonLink, Kind::GuildLink];
+
+    /// A link is asked a little more often than a denial: its case
+    /// without an answer is the scarcest of the six. Of the links, a
+    /// person has two and a guild one.
+    pub(crate) fn odds(self) -> u32 {
+        match self {
+            Kind::Denial => 3,
+            Kind::PersonLink => 3,
+            Kind::GuildLink => 1,
+        }
     }
+
+    pub(crate) fn asks_denial(self) -> bool {
+        self == Kind::Denial
+    }
+
+    /// The cases of this kind a question with an answer can be turned
+    /// into, or one without.
+    pub(crate) fn cases(self, answerable: bool) -> &'static [Case] {
+        match (self.asks_denial(), answerable) {
+            (true, true) => &[Case::Alone, Case::Beside],
+            (true, false) => &[Case::Neither, Case::PlainOnly],
+            (false, true) => &[Case::PlainBeside],
+            (false, false) => &[Case::PlainDenialOnly],
+        }
+    }
+
+    /// Whether a pair of this subject is of this kind. A denial is asked
+    /// of whoever is denied twice (see `paired`), which is a person.
+    fn holds(self, world: &World, pair: &Pair) -> bool {
+        let subject = world.entity(&pair.plain.subj).map(|e| e.kind);
+        match self {
+            Kind::Denial => true,
+            Kind::PersonLink => subject == Some(crate::model::Kind::Person),
+            Kind::GuildLink => subject == Some(crate::model::Kind::Guild),
+        }
+    }
+}
+
+/// The pairs of `world` that make `case` in `kind`.
+pub(crate) fn pairs<'a>(
+    world: &'a World,
+    sources: &[Source],
+    (kind, case): (Kind, Case),
+    used: &BTreeSet<&str>,
+) -> Vec<Pair<'a>> {
+    let all = candidates(world, sources, case, used).into_iter();
+    all.filter(|p| kind.holds(world, p)).collect()
+}
+
+/// The kinds `world` can still make both with and without an answer.
+pub(crate) fn open(world: &World, sources: &[Source], used: &BTreeSet<&str>) -> Vec<Kind> {
+    let makes = |kind: Kind, answerable| {
+        let mut cases = kind.cases(answerable).iter();
+        cases.any(|c| !pairs(world, sources, (kind, *c), used).is_empty())
+    };
+    let both = |kind: &Kind| makes(*kind, true) && makes(*kind, false);
+    Kind::ALL.into_iter().filter(both).collect()
 }

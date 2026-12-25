@@ -70,10 +70,8 @@ fn the_three_cases_of_polarity_are_all_met() {
             }
         }
     }
-    // The third is rare as a question (4 in 200 worlds at this weight): a
-    // plain question meets a denial far more often beside its answer, as a
-    // sentence that is not enough. Its share is calibration's to set.
-    let met = both > 30 && plain_only > 10 && denied_only > 0;
+    // Each is made on purpose (tests/polarity_cases.rs counts all six).
+    let met = both > 30 && plain_only > 10 && denied_only > 10;
     assert!(met, "{both} {plain_only} {denied_only}");
 }
 

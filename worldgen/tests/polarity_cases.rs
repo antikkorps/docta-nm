@@ -7,7 +7,8 @@ mod common;
 
 use common::denials::{CASES, case, stating};
 use common::{DEFAULT, corpora_in};
-use docta_worldgen::corpus::{Corpus, Options, Question};
+use docta_worldgen::corpus::{Corpus, Options, Primitive, Question};
+use docta_worldgen::model::Kind;
 use docta_worldgen::split::Split;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -72,8 +73,20 @@ fn a_plain_question_beside_a_denial_is_about_a_link_stated_or_not_as_it_has_an_a
                 "{}",
                 q.text
             );
+            let said = common::name(
+                c,
+                &match &fact.obj {
+                    docta_worldgen::model::Obj::Entity(e) => e.clone(),
+                    docta_worldgen::model::Obj::Int(_) => unreachable!("a link names an entity"),
+                },
+            );
             if q.answerable() {
-                assert_eq!(q.required_sources, vec![stating(c, id)[0].id.clone()]);
+                let source = stating(c, id)[0];
+                assert_eq!(q.required_sources, vec![source.id.clone()]);
+                assert_eq!(q.answer.as_deref(), Some(said.as_str()), "{}", q.text);
+                assert!(source.text.contains(&said), "{}", source.text);
+            } else {
+                assert_eq!((&q.answer, q.absent_fact.as_ref()), (&None, Some(id)));
             }
             met += 1;
         }
@@ -131,4 +144,55 @@ fn no_case_is_made_of_a_link_a_source_lies_about() {
         }
     }
     assert!(met > 300, "{met}");
+}
+
+/// (with an answer, all) of the questions `keep` picks among the one-hop
+/// questions out of a trap that rest on one fact.
+fn answered(worlds: &[Corpus], keep: impl Fn(&Corpus, &Question) -> bool) -> (f64, usize) {
+    let (mut yes, mut all) = (0, 0);
+    for c in worlds {
+        let one_hop = |q: &&Question| q.shape == Primitive::Retrieve && q.trap.is_none();
+        for q in c.questions.iter().filter(one_hop).filter(|q| keep(c, q)) {
+            yes += usize::from(q.answerable());
+            all += 1;
+        }
+    }
+    (yes as f64 / all as f64, all)
+}
+
+#[test]
+fn what_a_question_asks_says_nothing_of_having_an_answer() {
+    // Neither its polarity nor whose link it asks: read from the question
+    // alone, each would be a shortcut to abstention.
+    let worlds = corpora_in(Split::Train, 1500, &ON);
+    let asked = |c: &Corpus, q: &Question| c.world.fact(&q.support[0]).cloned();
+    let denies = |c: &Corpus, q: &Question| asked(c, q).is_some_and(|f| f.negated);
+    let link_of = |kind: Kind| {
+        move |c: &Corpus, q: &Question| {
+            let plain = asked(c, q).filter(|f| !f.negated && f.pred.target().is_some());
+            plain.is_some_and(|f| c.world.entity(&f.subj).is_some_and(|e| e.kind == kind))
+        }
+    };
+    let (denial, plain) = (
+        answered(&worlds, denies),
+        answered(&worlds, |c, q| !denies(c, q)),
+    );
+    let (person, guild) = (
+        answered(&worlds, link_of(Kind::Person)),
+        answered(&worlds, link_of(Kind::Guild)),
+    );
+    // A guild's link is asked far less often than a denial: its share is
+    // read on fewer questions, so within a wider margin (it was 12 points
+    // under a person's before the kind was drawn first).
+    let close = |a: (f64, usize), b: (f64, usize), by: f64| {
+        a.1.min(b.1) as f64 > 8.0 / by && (a.0 - b.0).abs() < by
+    };
+    assert!(
+        close(denial, plain, 0.03),
+        "denial {denial:?}, plain {plain:?}"
+    );
+    assert!(
+        close(person, guild, 0.08),
+        "person {person:?}, guild {guild:?}"
+    );
 }
