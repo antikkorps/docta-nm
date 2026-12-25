@@ -45,10 +45,12 @@ def cases(records: Iterable[dict]) -> dict[Key, str]:
 
 def _asked(question: dict) -> str | None:
     """The one fact a one-hop question stands on. A chain or a comparison
-    stands on two, and a trap is Confront's to score: None."""
+    stands on two, and a trap is Confront's to score: None. A comparison
+    that misses one of its two facts names one fact like a question on one:
+    its template's second option tells it apart."""
     ids = question["required_facts"] or question["absent_facts"]
     alone = question["hops"] == 1 and not question["trap"] and len(ids) == 1
-    return ids[0] if alone else None
+    return ids[0] if alone and "{o}" not in question["template"] else None
 
 
 def level(question: dict, case: str | None) -> str:
