@@ -11,6 +11,12 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ## [Unreleased]
 
+- **JSONL v5**: each fact of a world says whether it is a negated one
+  (`negated`), false everywhere until the negation generator exists
+  (`docs/design-negation.md`). A pure format change: the files are the old
+  ones plus that field and the version, so the committed digests move once.
+  The reader accepts v5 only: regenerate the splits (`just gen`), then
+  reload them (`just load`).
 - `fit --resume` also refuses data whose content changed at the same size
   and with the same vocabulary (a label, an order): the run records a digest
   of its examples. A run saved before this is compared as before.

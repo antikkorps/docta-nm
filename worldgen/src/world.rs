@@ -133,6 +133,7 @@ impl Builder {
             subj,
             pred,
             obj,
+            negated: false,
         });
     }
 }

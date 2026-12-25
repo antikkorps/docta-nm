@@ -1,7 +1,8 @@
-//! Serialises worlds, sources and questions as JSONL v4, one record per line:
+//! Serialises worlds, sources and questions as JSONL v5, one record per line:
 //! v1 plus the template that wrote each sentence and question (v2), plus the
 //! name a sentence may carry without a fact (v3, crate::mentions), plus the
-//! other fact a joined sentence states (v4, docs/design-joined-sentences.md).
+//! other fact a joined sentence states (v4, docs/design-joined-sentences.md),
+//! plus whether a fact is a negated one (v5, docs/design-negation.md).
 //! Field order is fixed by the record structs, so output is byte-stable.
 
 use crate::corpus::{Corpus, Question, Source};
@@ -9,7 +10,7 @@ use crate::model::{Entity, Fact, Obj};
 use crate::split::Split;
 use serde::Serialize;
 
-pub const SCHEMA: &str = "v4";
+pub const SCHEMA: &str = "v5";
 
 #[derive(Serialize)]
 struct WorldRecord<'a> {
@@ -35,6 +36,7 @@ struct FactRecord<'a> {
     subj: &'a str,
     pred: &'static str,
     obj: ObjValue<'a>,
+    negated: bool,
 }
 
 /// A fact object is a bare number or an entity id string, as in the brief.
@@ -149,6 +151,7 @@ fn fact(f: &Fact) -> FactRecord<'_> {
         subj: &f.subj,
         pred: f.pred.as_str(),
         obj: value(&f.obj),
+        negated: f.negated,
     }
 }
 

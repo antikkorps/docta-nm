@@ -1,4 +1,4 @@
-"""Reading the generator's JSONL v4 output, the canonical dataset format.
+"""Reading the generator's JSONL v5 output, the canonical dataset format.
 
 Every record is checked as it is read, so any later failure is impossible or
 names the file and line to fix.
@@ -9,7 +9,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SCHEMA = "v4"
+SCHEMA = "v5"
 
 # Fields each record type must carry; `missing` is optional on questions.
 REQUIRED = {
@@ -23,7 +23,11 @@ REQUIRED = {
         "answer", "required_facts", "required_sources", "trap", "expected_exit",
     ],
 }  # fmt: skip
-NESTED = {"entities": ["id", "kind", "name"], "facts": ["id", "subj", "pred", "obj"]}
+# v5 adds whether a fact is a negated one (docs/design-negation.md).
+NESTED = {
+    "entities": ["id", "kind", "name"],
+    "facts": ["id", "subj", "pred", "obj", "negated"],
+}
 # v3 adds the mention a sentence may carry (None when it names no one else);
 # v4 the other fact a joined sentence states (None for one fact).
 PHRASING = ["fact", "template", "mention", "joined"]
@@ -61,7 +65,7 @@ def read_records(path: Path) -> Iterator[Located]:
 
 
 def _problem(record: object) -> str | None:
-    """What is wrong with a parsed line, or None if it is a valid v4 record."""
+    """What is wrong with a parsed line, or None if it is a valid v5 record."""
     if not isinstance(record, dict):
         return f"expected a JSON object, got {type(record).__name__}"
     if record.get("schema") != SCHEMA:
@@ -75,6 +79,11 @@ def _problem(record: object) -> str | None:
         if wrong:
             return f"question has an unknown {', '.join(wrong)}"
     missing = missing or _nested_missing(kind, record)
+    if kind == "world" and not missing:
+        # Read as a truth value everywhere after: "no" or 0 must not pass.
+        odd = [f["id"] for f in record["facts"] if not isinstance(f["negated"], bool)]
+        if odd:
+            return f"world has a negated that is not true or false: {', '.join(odd)}"
     return f"{kind} lacks {', '.join(missing)}" if missing else None
 
 

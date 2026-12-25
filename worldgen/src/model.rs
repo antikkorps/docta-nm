@@ -113,6 +113,10 @@ pub struct Fact {
     pub subj: String,
     pub pred: Pred,
     pub obj: Obj,
+    /// The world holds that the subject does *not* stand in this relation
+    /// to this object (docs/design-negation.md). False for every fact until
+    /// the negation generator.
+    pub negated: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

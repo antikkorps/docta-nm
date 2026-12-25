@@ -3,7 +3,7 @@
 
 def question(qid, primitive, hops, answer, required, text=None):
     return {
-        "schema": "v4",
+        "schema": "v5",
         "type": "question",
         "world_id": "w1",
         "question_id": qid,

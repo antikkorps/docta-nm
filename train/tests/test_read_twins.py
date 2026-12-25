@@ -13,10 +13,10 @@ WORLD = {
         {"id": "e3", "kind": "person", "name": "Orlan Teste"},
     ],
     "facts": [
-        {"id": "f1", "subj": "e1", "pred": "founded_in", "obj": 1432},
-        {"id": "f2", "subj": "e1", "pred": "population", "obj": 5200},
-        {"id": "f3", "subj": "e2", "pred": "founded_in", "obj": 1610},
-        {"id": "f9", "subj": "e3", "pred": "lives_in", "obj": "e2"},
+        {"id": "f1", "subj": "e1", "pred": "founded_in", "obj": 1432, "negated": False},
+        {"id": "f2", "subj": "e1", "pred": "population", "obj": 5200, "negated": False},
+        {"id": "f3", "subj": "e2", "pred": "founded_in", "obj": 1610, "negated": False},
+        {"id": "f9", "subj": "e3", "pred": "lives_in", "obj": "e2", "negated": False},
     ],
 }  # fmt: skip
 SAME = "Varnelle was founded in 1432, while Varnelle counts 5200 people."
@@ -142,7 +142,7 @@ def test_read_data_writes_twins_only_when_asked(tmp_path):
              "required_sources": ["s1"], "expected_exit": None}  # fmt: skip
     lines = [WORLD | {"seed": 1}, S_SAME, S_OTHER, S_SINGLE, *TEMPLATES, asked]
     split = tmp_path / "train.jsonl"
-    split.write_text("".join(json.dumps(r | {"schema": "v4", "expected_exit": None}) + "\n"
+    split.write_text("".join(json.dumps(r | {"schema": "v5", "expected_exit": None}) + "\n"
                              for r in lines))  # fmt: skip
     seen = Example("w1", "q7", "train", asked["text"], (hit(S_SAME),), True)
     write_examples([seen], tmp_path / "evaluate" / "train.jsonl")

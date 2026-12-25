@@ -42,9 +42,11 @@ fn is_deterministic() {
 #[test]
 fn output_is_pinned() {
     // Fails when sampling changes (rand upgrade, reordered draws): regenerate the
-    // datasets on purpose, then update this value.
+    // datasets on purpose, then update this value. It also moves when a fact
+    // gains a field, as with `negated` (schema v5): the draws were checked
+    // unchanged then, the files being the old ones plus the new field.
     let dump: String = (0..20).map(|i| format!("{:?}", generate("w", i))).collect();
-    assert_eq!(fnv1a(&dump), 5569520377679587497);
+    assert_eq!(fnv1a(&dump), 16018991700903314024);
 }
 
 #[test]

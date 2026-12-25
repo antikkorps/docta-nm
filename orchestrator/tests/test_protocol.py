@@ -15,9 +15,9 @@ WORLD = {
         {"id": "e3", "kind": "city", "name": "Brask"},
     ],
     "facts": [
-        {"id": "f1", "subj": "e1", "pred": "lives_in", "obj": "e2"},
-        {"id": "f2", "subj": "e2", "pred": "founded_in", "obj": 1432},
-        {"id": "f3", "subj": "e3", "pred": "founded_in", "obj": 1610},
+        {"id": "f1", "subj": "e1", "pred": "lives_in", "obj": "e2", "negated": False},
+        {"id": "f2", "subj": "e2", "pred": "founded_in", "obj": 1432, "negated": False},
+        {"id": "f3", "subj": "e3", "pred": "founded_in", "obj": 1610, "negated": False},
     ],
 }
 CHAIN = {
@@ -48,7 +48,7 @@ def entity(eid, kind, name):
 
 
 def fact(fid, subj, pred, obj):
-    return {"id": fid, "subj": subj, "pred": pred, "obj": obj}
+    return {"id": fid, "subj": subj, "pred": pred, "obj": obj, "negated": False}
 
 
 def grown(entities=(), facts=()):
