@@ -43,6 +43,16 @@ fn what_was_written_before_stays_but_the_ids() {
             s.expect("a required source of the world").title.clone()
         };
         for (new, old) in with.questions.iter().zip(&without.questions) {
+            // One turned to ask a denial is in tests/negated_questions.rs.
+            let turned = |id: &String| with.world.fact(id).is_some_and(|f| f.negated);
+            if new
+                .required_facts
+                .iter()
+                .chain(&new.absent_fact)
+                .any(turned)
+            {
+                continue;
+            }
             assert_eq!((&new.text, &new.answer), (&old.text, &old.answer));
             assert_eq!(new.required_facts, old.required_facts);
             let cited = |c: &Corpus, q: &docta_worldgen::corpus::Question| {

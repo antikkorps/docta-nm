@@ -356,13 +356,15 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     );
     // After the traps, on its own stream: no source and no trap moves.
     crate::date_parts::apply(&world, &srcs, &mut questions, (opts.part_weight, wording));
-    // Last, on its own stream: a form is said around the question as asked.
-    crate::question_forms::apply(world.seed, &mut questions, (opts.form_weight, wording));
-    // The world's negated facts, after everything, on their own stream:
-    // nothing above reads them, so nothing above moves.
+    // The world's negated facts, their sentences and their questions, on
+    // streams of their own: nothing above reads them, so nothing above moves.
     let mut world = world;
     crate::negations::add(&mut world, opts.negation_weight);
     crate::negated_sentences::write(&world, &mut srcs, &mut questions, writing);
+    let asking = (opts.negation_weight, wording);
+    crate::negated_questions::apply(&world, &srcs, &mut questions, asking);
+    // Last, on its own stream: a form is said around the question as asked.
+    crate::question_forms::apply(world.seed, &mut questions, (opts.form_weight, wording));
     Corpus {
         world,
         sources: srcs,

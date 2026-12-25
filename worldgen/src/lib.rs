@@ -26,6 +26,7 @@ pub mod more_comparisons;
 pub mod more_questions;
 pub mod names;
 pub mod negated_clauses;
+pub mod negated_questions;
 pub mod negated_sentences;
 pub mod negations;
 pub mod noun_questions;

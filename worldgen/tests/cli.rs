@@ -144,7 +144,7 @@ fn mention_rate_zero_writes_the_same_worlds_without_mentions() {
 }
 
 #[test]
-fn negation_weight_adds_negated_facts_and_their_sentences_and_moves_no_question() {
+fn negation_weight_adds_negated_facts_their_sentences_and_their_questions() {
     let (plain, zero, half) = (
         temp_dir("neg-none"),
         temp_dir("neg-zero"),
@@ -162,18 +162,22 @@ fn negation_weight_adds_negated_facts_and_their_sentences_and_moves_no_question(
         assert!(!before.contains("\"negated\":true"));
         assert!(after.contains("\"negated\":true"), "{split} denies nothing");
         // The sources gain the sentences that deny
-        // (tests/negated_sentences.rs); no question moves.
+        // (tests/negated_sentences.rs).
         let of = |text: &str, kind: &str| -> Vec<String> {
             let tag = format!("\"type\":\"{kind}\"");
             let kept = text.lines().filter(|l| l.contains(&tag));
             kept.map(String::from).collect()
         };
-        // But for the ids of its sources, renumbered around the new ones.
-        let asked = |text: &str| -> Vec<String> {
-            let cut = |l: &String| l.split("\"required_sources\"").next().map(String::from);
-            of(text, "question").iter().filter_map(cut).collect()
-        };
-        assert_eq!(asked(&before), asked(&after), "{split}: a question moved");
+        // A world keeps its questions, some of them turned to ask a denial
+        // (tests/negated_questions.rs).
+        let (asked, now) = (of(&before, "question"), of(&after, "question"));
+        assert_eq!(asked.len(), now.len(), "{split}: a question is lost");
+        let denying = |l: &&String| l.contains(" not ") || l.contains(" never ");
+        assert_eq!(asked.iter().filter(denying).count(), 0);
+        assert!(
+            now.iter().any(|l| denying(&l)),
+            "{split}: no question denies"
+        );
         // More than before: a mention already writes "not to be confused".
         let denying = |text: &str| -> usize {
             let sources = of(text, "source");
