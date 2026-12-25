@@ -480,3 +480,56 @@ the false denial as a trap is the step that removes them.
 
 Part B (the rules we have) and part C (the floor that knows "not") follow
 at this weight.
+
+### Part B, read 2026-12-25 22:12
+
+Data: the retained recipe (6000 worlds, weight 0.75), generated on the
+Ryzen from dev ea9fd80; test (5355 questions) and ood (5301) loaded in a
+database of its own; `docta_orchestrator.baseline` then `docta_eval`.
+Accuracy for the cases with an answer, abstention recall for those
+without, in percent, test then ood.
+
+| model | denial alone | denial beside plain | plain beside denial | denial, plain only | denial, neither | plain, denial only | plain | other |
+|---|---|---|---|---|---|---|---|---|
+| questions (test) | 164 | 274 | 266 | 165 | 76 | 135 | 457 | 3818 |
+| always_abstain | 0 | 0 | 0 | 100 | 100 | 100 | 0 / 100 | 0 / 100 |
+| keyword, test | 65 | 55 | 29 | 0 | 0 | 0 | 66 / 11 | 30 / 13 |
+| rule_evaluate, test | 65 | 55 | 29 | 0 | 0 | 100 | 66 / 100 | 25 / 94 |
+| majority, test | 65 | 55 | 95 | 0 | 0 | 100 | 95 / 100 | 27 / 94 |
+| challenge, test | 65 | 55 | 95 | 0 | 0 | 100 | 95 / 100 | 28 / 99 |
+| every rule model, ood | 91 | 85 | 35 | 0 | 0 | 0 | 63 / 7 | 29 / 14 |
+
+Predictions:
+
+8. Holds: `always_abstain` reads 100 where a case abstains and 0 where
+   it answers. The table is wired right.
+9. Holds for `keyword`: 65 on the denial alone (at least 60), 0 where it
+   should abstain (under 20), 55 and 29 where two names are to choose from
+   (between 25 and 75).
+10. **Fails on two of three.** `rule_evaluate` does not abstain on a
+    question asking a denial: 65 and 55 where there is an answer, 0 of
+    abstention where there is none, the scores of `keyword` to the digit.
+    A wording the rule does not know sends it to the keyword model, which
+    was forgotten when the prediction was written (given 90 %). It does
+    abstain when a plain question meets only its denial (100, predicted at
+    least 95). And beside its denial the plain answer falls to 29 against
+    66 on the plain level, not within 5 points: the rule judges "enough"
+    from the plain sentence, then the answer is taken by the keyword model,
+    which prefers the denying sentence.
+11. Not measured: no run of the same worlds at weight 0.
+
+**What this says for the floor and for the arm.**
+
+- A question asking a denial has no rule at all: every model answers the
+  name beside the subject. Where only the plain fact is stated that is the
+  wrong city or guild every time (0 of abstention on 165 and 76
+  questions). This is the trap a core must not fall in, and the number a
+  trained core has to beat is 0.
+- Reading by template already keeps the plain answer apart from its
+  denial: `majority` and `challenge` hold 95 beside a denial, their
+  plain level. The floor that knows "not" has the same to do for the
+  denial asked.
+- On ood nothing is read by template, as designed, and the keyword model
+  scores 91 and 85 on a denial asked and stated: the denying sentence
+  shares the question's "not". A core that scores high there has not shown
+  it binds polarity; the cases that abstain show it (0 for every rule).
