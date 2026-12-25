@@ -48,6 +48,7 @@ def link_of(question: dict, world: dict, stating: dict[str, str]) -> Bridge | No
     links = [
         f for f in facts.values()
         if f["subj"] in subjects and f["obj"] in entities
+        and not f["negated"]  # where the subject is not linked is no bridge
         and f"the {entities[f['obj']]['kind']}" in text
     ]  # fmt: skip
     if len(links) != 1 or links[0]["id"] not in stating:

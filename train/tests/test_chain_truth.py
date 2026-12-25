@@ -10,9 +10,9 @@ WORLD = {
         {"id": "e3", "kind": "person", "name": "Orlan Teste"},
     ],
     "facts": [
-        {"id": "f1", "subj": "e1", "pred": "founded_in", "obj": 1432},
-        {"id": "f2", "subj": "e3", "pred": "lives_in", "obj": "e1"},
-        {"id": "f3", "subj": "e3", "pred": "member_of", "obj": "e2"},
+        {"id": "f1", "subj": "e1", "pred": "founded_in", "obj": 1432, "negated": False},
+        {"id": "f2", "subj": "e3", "pred": "lives_in", "obj": "e1", "negated": False},
+        {"id": "f3", "subj": "e3", "pred": "member_of", "obj": "e2", "negated": False},
     ],
 }  # fmt: skip
 LIVES = {"type": "source", "world_id": "w1", "source_id": "s2", "facts": ["f2"]}
@@ -44,6 +44,18 @@ def test_an_unanswerable_chain_bridges_through_the_subjects_name_of_the_asked_ki
                  answerable=False, facts=(), sources=())  # fmt: skip
     assert bridges(q) == {("w1", "q2"): ("Kel Dorn", "s3")}
     assert bridges(q, sources=(LIVES,)) == {}  # no source states the link
+
+
+def test_a_negated_fact_is_not_a_link_the_chain_could_go_through():
+    # The world also holds that Orlan Teste is not a member of Dun Varn: the
+    # bridge stays the guild he is a member of, not none for want of one link.
+    other = {"id": "e4", "kind": "guild", "name": "Dun Varn"}
+    denied = {"id": "f4", "subj": "e3", "pred": "member_of", "obj": "e4", "negated": True}
+    world = {**WORLD, "entities": [*WORLD["entities"], other],
+             "facts": [*WORLD["facts"], denied]}  # fmt: skip
+    q = question("q2", "How many members does the guild Orlan Teste is a member of have?",
+                 answerable=False, facts=(), sources=())  # fmt: skip
+    assert chain_bridges([world, LIVES, GUILD, q]) == {("w1", "q2"): ("Kel Dorn", "s3")}
 
 
 def test_one_hop_questions_and_traps_have_no_bridge():

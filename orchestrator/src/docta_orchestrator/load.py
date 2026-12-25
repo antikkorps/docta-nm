@@ -16,6 +16,16 @@ from psycopg.types.json import Jsonb
 from docta_orchestrator.jsonl import WorldBatch, group_worlds, read_records
 
 
+def fact_rows(world: dict) -> list[tuple]:
+    """The rows of the facts table for one world: its plain facts only. The
+    table has no column for polarity (a change to `db/`), so a negated fact
+    loaded as it is would read as true; nothing reads a fact from the
+    database today, and JSONL stays the canonical record of both."""
+    wid = world["world_id"]
+    plain = (f for f in world["facts"] if not f["negated"])
+    return [(wid, f["id"], f["subj"], f["pred"], Jsonb(f["obj"])) for f in plain]
+
+
 def load_world(conn: psycopg.Connection, batch: WorldBatch) -> None:
     """Replaces one world. Does not commit: the caller owns the transaction."""
     w = batch.world
@@ -43,7 +53,7 @@ def _rows(wid: str, batch: WorldBatch) -> list[tuple[str, str, list[tuple]]]:
         (
             "facts",
             "world_id, fact_id, subj, pred, obj",
-            [(wid, f["id"], f["subj"], f["pred"], Jsonb(f["obj"])) for f in w["facts"]],
+            fact_rows(w),
         ),
         (
             "sources",

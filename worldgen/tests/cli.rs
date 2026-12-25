@@ -142,3 +142,34 @@ fn mention_rate_zero_writes_the_same_worlds_without_mentions() {
     }
     assert!(!run(&temp_dir("mentions-bad"), &["--mention-rate", "1.5"]));
 }
+
+#[test]
+fn negation_weight_adds_negated_facts_and_moves_no_other_line() {
+    let (plain, zero, half) = (
+        temp_dir("neg-none"),
+        temp_dir("neg-zero"),
+        temp_dir("neg-half"),
+    );
+    assert!(run(&plain, &[]) && run(&zero, &["--negation-weight", "0"]));
+    assert!(run(&half, &["--negation-weight", "0.5"]));
+    for split in SPLITS {
+        assert_eq!(
+            read(&plain, split),
+            read(&zero, split),
+            "{split}: a weight of 0 moved a byte"
+        );
+        let (before, after) = (read(&plain, split), read(&half, split));
+        assert!(!before.contains("\"negated\":true"));
+        assert!(after.contains("\"negated\":true"), "{split} denies nothing");
+        let rest = |text: &str| -> Vec<String> {
+            let kept = text.lines().filter(|l| !l.contains("\"type\":\"world\""));
+            kept.map(String::from).collect()
+        };
+        assert_eq!(
+            rest(&before),
+            rest(&after),
+            "{split}: a source or a question moved"
+        );
+    }
+    assert!(!run(&temp_dir("neg-bad"), &["--negation-weight", "1.5"]));
+}

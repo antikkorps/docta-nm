@@ -33,8 +33,11 @@ lines under a new version, and its GitHub Release carries the reference scores.
   `negated: true`. Ground truth only for now: no source states it and no
   question asks it; sentences and questions follow
   (`docs/design-negation.md`). 0, the default, holds none and moves no byte;
-  above 0, no source, question or plain fact moves. The human protocol's
-  decoy never takes a negated fact for what an entity would answer.
+  above 0, no source, question or plain fact moves, and a negated fact
+  keeps its id whatever the weight. The readers that look a link up among
+  a world's facts never take a negated one for it (the human protocol's
+  decoy, the bridge of an unanswerable chain), and the loader does not put
+  a negated fact in the `facts` table, which has no column to say so.
 - **A first piece of the Rust engine** (`engine/`, crate `docta-engine`): the
   Evaluate core's forward pass, from token ids to its logit, in code of ours
   with no inference library. `python -m docta_train.export_core` writes a

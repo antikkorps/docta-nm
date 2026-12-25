@@ -358,8 +358,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     // The world's negated facts, after everything, on their own stream:
     // nothing above reads them, so nothing above moves.
     let mut world = world;
-    let denied = crate::negations::facts(&world, opts.negation_weight);
-    world.facts.extend(denied);
+    crate::negations::add(&mut world, opts.negation_weight);
     Corpus {
         world,
         sources: srcs,

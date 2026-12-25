@@ -94,17 +94,68 @@ fn denying_moves_nothing_else() {
 }
 
 #[test]
-fn a_higher_weight_keeps_every_denial_of_a_lower_one() {
+fn a_higher_weight_keeps_every_denial_of_a_lower_one_under_the_same_id() {
+    // The id too: two arms at two weights can then be compared fact by fact.
     let more = Options {
         negation_weight: 0.8,
         ..DEFAULT
     };
     for (low, high) in corpora(&ON).iter().zip(corpora(&more)) {
-        let kept: Vec<_> = denials(&high).map(|f| (&f.subj, f.pred, &f.obj)).collect();
+        let kept: Vec<&Fact> = denials(&high).collect();
         for f in denials(low) {
-            assert!(kept.contains(&(&f.subj, f.pred, &f.obj)), "{f:?}");
+            assert!(kept.contains(&f), "{f:?}");
         }
     }
+}
+
+#[test]
+fn negated_facts_come_after_the_plain_ones_and_number_on_from_them() {
+    // Readers that take the first fact of a subject and a relation count on
+    // the plain one coming first.
+    for c in corpora(&ON) {
+        let facts = &c.world.facts;
+        let plain = facts.iter().take_while(|f| !f.negated).count();
+        assert!(facts[plain..].iter().all(|f| f.negated));
+        let number = |f: &Fact| f.id[1..].parse::<usize>().expect("f<number>");
+        let numbers: Vec<usize> = facts.iter().map(number).collect();
+        assert!(facts.iter().all(|f| f.id.starts_with('f')));
+        assert!(
+            numbers.windows(2).all(|pair| pair[0] < pair[1]),
+            "{numbers:?}"
+        );
+        assert!(numbers[plain..].iter().all(|&n| n > plain));
+    }
+}
+
+#[test]
+fn a_world_with_nothing_else_to_point_at_denies_nothing() {
+    use docta_worldgen::model::{Entity, Kind, Pred, World};
+    let entity = |id: &str, kind| Entity {
+        id: id.into(),
+        kind,
+        name: id.to_uppercase(),
+    };
+    let lives = Fact {
+        id: "f1".into(),
+        subj: "e1".into(),
+        pred: Pred::LivesIn,
+        obj: Obj::Entity("e2".into()),
+        negated: false,
+    };
+    let mut world = World {
+        world_id: "w".into(),
+        seed: 7,
+        entities: vec![entity("e1", Kind::Person), entity("e2", Kind::City)],
+        facts: vec![lives],
+    };
+    assert!(docta_worldgen::negations::facts(&world, 1.0).is_empty());
+    world.entities.push(entity("e3", Kind::City));
+    let denied = docta_worldgen::negations::facts(&world, 1.0);
+    assert_eq!(denied.len(), 1);
+    assert_eq!(
+        (denied[0].obj.clone(), denied[0].negated),
+        (Obj::Entity("e3".into()), true)
+    );
 }
 
 #[test]
