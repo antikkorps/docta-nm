@@ -116,28 +116,51 @@ tells the polarity by itself, so their absence gives nothing away that the
 word does not; what it costs is that a core never reads "Records show that
 X is not a member of Y". To weigh at calibration.
 
-Done with the questions (`worldgen/src/negated_questions.rs`, last, on a
-stream of their own):
+Done with the questions (`worldgen/src/negated_questions.rs`, on a stream
+of their own, before the questions' forms):
 
 - A one-hop question out of a trap is turned in place, at the weight's
   odds, to ask a negated fact: one a source states if the question had an
   answer, one kept out of every source if it had none. A world keeps its
   nine questions and as many unanswerable ones, shape by shape, and a
   negated question goes unanswered as often as a one-hop question does.
+- Only a subject with two negated facts is asked, one stated and one kept
+  out. With or without an answer, the sources then deny one thing of it:
+  a subject nothing is denied of never says "no answer" by itself, its
+  sentences are as many either way, and the relation has to be read. That
+  is a person; a guild has one link, so where a guild is not based is
+  written in sources and never asked.
 - The answer is the value the sources deny. A subject linked to one entity
   is linked to none of the others, but one only is written as denied, and
   that one is in a source by the same rule as any answer.
-- A negated fact is asked once at most, and never where a false claim is
-  made about its subject and relation.
-- Seen questions are the seen ones with "not" or "never"; `ood`'s is its
-  own question with "not", and `val`'s never is `ood`'s.
+- A negated fact is asked once at most, drawn among those left, and never
+  where a false claim is made about its subject and relation.
+- Five seen questions a relation, the seen ones with "not" or "never" and
+  the seen denying clauses asked; `ood`'s is its own question with "not",
+  `val`'s is `val`'s. A negated question takes a lead or a close as often
+  as any question.
 - One hop only: no chain ends on a denial, no comparison.
 
-Of the three cases of the table, counted on 200 worlds at weight 0.5: 138
-negated questions answered by a negated sentence; 64 negated questions with
-only the plain fact stated; 4 plain questions with only the denial stated.
-The third is rare as a question, because a plain fact and its denial are
-kept out independently. A plain question meets a denial far more often
+Known, and not fixed in this step:
+
+- **"not" in a question says "no trap".** A negated question is never
+  under a trap (the false denial is the next step), and it takes the place
+  of a one-hop question out of a trap, so the plain one-hop questions left
+  are under a trap more often than before. Both shares are to be measured
+  at calibration for the weight retained; the false denial as a trap is
+  what removes the tell.
+- **The weight is not the share of questions turned.** It keeps the facts,
+  then turns the questions, and a subject with one denial stated and one
+  kept out must be left: the share turned grows with the weight, faster
+  than it. Calibration reads the share, not the weight.
+- **An unanswerable negated question is known in the file by its wording
+  only** (`template`, `missing`): the fact it misses is not written, as
+  for every unanswerable question. The Python readers decide how to read
+  the cases apart.
+
+Of the three cases of the table, the third (a plain question, only the
+denial stated) is rare as a question, because a plain fact and its denial
+are kept out independently. A plain question meets a denial far more often
 beside its answer, as a sentence that is not enough: that reading (the
 plain link questions whose subject and relation are also denied in a
 source) is the one to make at calibration, where the shares are set.

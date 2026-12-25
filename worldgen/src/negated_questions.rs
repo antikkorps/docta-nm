@@ -8,10 +8,17 @@
 //! fact is asked once at most, and never where a false claim is made about
 //! its subject and relation.
 //!
+//! Only a subject with two negated facts is asked, one stated and one kept
+//! out: with or without an answer, the sources deny one thing of it, so a
+//! subject nothing is denied of never says "no answer" by itself, and the
+//! relation has to be read. That is a person; a guild has one link.
+//!
 //! The answer is the value the sources deny: a subject is linked to one
 //! entity and so not to several, but one only is written as denied.
 //!
-//! After everything else, on a stream of its own; 0 asks none.
+//! On a stream of its own, before the questions' forms
+//! (crate::question_forms), which a negated question takes like any other;
+//! 0 asks none.
 
 use crate::corpus::{Primitive, Question, Source};
 use crate::model::{Fact, World};
@@ -57,11 +64,9 @@ pub fn apply(
     }
 }
 
-/// Whether `q` may be turned: one hop, out of a trap, with an answer or
-/// missing a fact (an undecidable question misses none).
+/// Whether `q` may be turned: one hop, out of a trap.
 fn turns(q: &Question) -> bool {
-    let plain = q.answerable() || q.absent_fact.is_some();
-    q.shape == Primitive::Retrieve && q.trap.is_none() && plain
+    q.shape == Primitive::Retrieve && q.trap.is_none()
 }
 
 /// The source stating `fact`, if any.
@@ -70,7 +75,8 @@ fn stating<'a>(sources: &'a [Source], fact: &Fact) -> Option<&'a Source> {
 }
 
 /// The negated facts a question may still ask: stated or not as `stated`
-/// says, not asked yet, and under no trap.
+/// says, their subject's other negated fact the other way, not asked yet,
+/// and under no trap.
 fn candidates<'a>(
     world: &'a World,
     sources: &[Source],
@@ -84,8 +90,14 @@ fn candidates<'a>(
             .into_iter()
             .any(|(id, _)| world.fact(id).is_some_and(same))
     };
+    let is_stated = |d: &Fact| stating(sources, d).is_some();
+    let paired = |d: &Fact| {
+        let other = |f: &&Fact| f.negated && f.subj == d.subj && f.id != d.id;
+        let others: Vec<&Fact> = world.facts.iter().filter(other).collect();
+        others.len() == 1 && is_stated(others[0]) != stated
+    };
     let free =
-        |d: &&Fact| d.negated && !asked.contains(&d.id) && stating(sources, d).is_some() == stated;
+        |d: &&Fact| d.negated && !asked.contains(&d.id) && is_stated(d) == stated && paired(d);
     let left = world.facts.iter().filter(free);
     left.filter(|d| !trapped(d)).collect()
 }

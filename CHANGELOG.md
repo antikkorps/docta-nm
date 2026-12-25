@@ -34,8 +34,8 @@ lines under a new version, and its GitHub Release carries the reference scores.
   Drousnol."): at either end of a source that names the denied value
   nowhere else, or in a source of its own, one negated fact per entity kept
   out of every source. Questions ask it ("Which guild does Orlan Teste not
-  belong to?"), in place of that share of the one-hop questions,
-  unanswerable as often as these. The Python readers follow, and until
+  belong to?"), in place of some of the one-hop questions, more of them as
+  the weight grows, unanswerable as often as these. The Python readers follow, and until
   then a weight above 0 is for the generator's own tests
   (`docs/design-negation.md`). 0, the default, holds none and moves no byte;
   above 0, no plain fact and no sentence written before changes (sources

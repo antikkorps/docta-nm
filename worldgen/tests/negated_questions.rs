@@ -4,9 +4,9 @@
 
 mod common;
 
+use common::denials::{asked, denial, stating};
 use common::{DEFAULT, corpora, corpora_in, name, render};
-use docta_worldgen::corpus::{Corpus, Options, Primitive, Question, Source};
-use docta_worldgen::model::Fact;
+use docta_worldgen::corpus::{Options, Primitive};
 use docta_worldgen::negated_clauses::questions;
 use docta_worldgen::split::Split;
 use std::collections::BTreeSet;
@@ -15,27 +15,6 @@ const ON: Options = Options {
     negation_weight: 0.5,
     ..DEFAULT
 };
-
-fn denial<'a>(c: &'a Corpus, q: &Question) -> Option<&'a Fact> {
-    let id = q.required_facts.first().or(q.absent_fact.as_ref())?;
-    c.world.fact(id).filter(|f| f.negated)
-}
-
-fn stating<'a>(c: &'a Corpus, fact: &str) -> Vec<&'a Source> {
-    let states = |s: &&Source| s.facts.iter().any(|f| f == fact);
-    c.sources.iter().filter(states).collect()
-}
-
-/// Every question asking a negated fact, with its world and that fact.
-fn asked(worlds: &[Corpus]) -> Vec<(&Corpus, &Question, &Fact)> {
-    let mut out = Vec::new();
-    for c in worlds {
-        for q in &c.questions {
-            out.extend(denial(c, q).map(|d| (c, q, d)));
-        }
-    }
-    out
-}
 
 #[test]
 fn a_negated_question_asks_in_a_form_of_its_split_about_its_subject() {
@@ -130,65 +109,4 @@ fn no_denial_is_asked_twice_nor_under_a_trap() {
             }
         }
     }
-}
-
-#[test]
-fn asking_a_denial_says_nothing_of_having_an_answer() {
-    // One-hop questions out of a trap go unanswered at a share of their
-    // own; a negated one must go unanswered as often.
-    let free = |q: &&Question| q.shape == Primitive::Retrieve && q.trap.is_none();
-    let share = |qs: Vec<&Question>| {
-        let missing = qs.iter().filter(|q| !q.answerable()).count();
-        (missing as f64 / qs.len() as f64, qs.len())
-    };
-    let plain = corpora_in(Split::Train, 600, &DEFAULT);
-    let all: Vec<&Question> = plain
-        .iter()
-        .flat_map(|c| &c.questions)
-        .filter(free)
-        .collect();
-    let worlds = corpora_in(Split::Train, 600, &ON);
-    let denying: Vec<&Question> = asked(&worlds).into_iter().map(|a| a.1).collect();
-    let ((want, _), (got, n)) = (share(all), share(denying));
-    assert!(
-        n > 300 && (want - got).abs() < 0.05,
-        "{got:.3} of {n}, {want:.3} wanted"
-    );
-}
-
-#[test]
-fn the_three_cases_of_polarity_are_all_met() {
-    // Denied asked and denied stated; denied asked, only the plain fact
-    // stated; plain asked, only the denial stated.
-    let (mut both, mut plain_only, mut denied_only) = (0, 0, 0);
-    for c in corpora(&ON) {
-        let stated = |subj: &str, pred, negated| {
-            let of = |f: &&Fact| f.subj == subj && f.pred == pred && f.negated == negated;
-            c.world
-                .facts
-                .iter()
-                .filter(of)
-                .any(|f| !stating(&c, &f.id).is_empty())
-        };
-        for q in &c.questions {
-            let id = q.required_facts.first().or(q.absent_fact.as_ref());
-            let Some(f) = id.and_then(|id| c.world.fact(id)) else {
-                continue;
-            };
-            if q.shape != Primitive::Retrieve || f.pred.target().is_none() {
-                continue;
-            }
-            match (f.negated, q.answerable()) {
-                (true, true) => both += 1,
-                (true, false) => plain_only += usize::from(stated(&f.subj, f.pred, false)),
-                (false, false) => denied_only += usize::from(stated(&f.subj, f.pred, true)),
-                (false, true) => {}
-            }
-        }
-    }
-    // The third is rare as a question (4 in 200 worlds at this weight): a
-    // plain question meets a denial far more often beside its answer, as a
-    // sentence that is not enough. Its share is calibration's to set.
-    let met = both > 30 && plain_only > 10 && denied_only > 0;
-    assert!(met, "{both} {plain_only} {denied_only}");
 }
