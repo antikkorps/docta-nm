@@ -66,7 +66,8 @@ def decoy(bridge: str, pred: str, world: dict, stated: set[str] | None) -> tuple
     answer to measure."""
     kind = next(e["kind"] for e in world["entities"] if e["id"] == bridge)
     others = sorted(e["id"] for e in world["entities"] if e["kind"] == kind and e["id"] != bridge)
-    fact = {f["subj"]: f for f in world["facts"] if f["pred"] == pred}
+    # A negated fact says where the entity is *not*: never what it would answer.
+    fact = {f["subj"]: f for f in world["facts"] if f["pred"] == pred and not f["negated"]}
     readable = [o for o in others if o in fact and (stated is None or fact[o]["id"] in stated)]
     chosen = (readable or others)[0]
     return chosen, fact.get(chosen) if chosen in readable else None

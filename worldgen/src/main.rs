@@ -108,6 +108,12 @@ struct Args {
     /// default, writes none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     question_form_weight: f64,
+    /// Share of the links of a world (where a guild is based, where a
+    /// person lives, which guild they belong to) for which the world also
+    /// holds a negated fact: another entity the subject is *not* linked to
+    /// (docs/design-negation.md). 0, the default, holds none.
+    #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
+    negation_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,
     /// then stop.
     #[arg(long)]
@@ -174,6 +180,7 @@ fn main() -> ExitCode {
             noun_weight: args.noun_weight,
             comparison_weight: args.comparison_weight,
             form_weight: args.question_form_weight,
+            negation_weight: args.negation_weight,
         },
     };
     match write(&cfg, &args.out) {

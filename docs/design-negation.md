@@ -1,7 +1,8 @@
 # Negated facts (next vocabulary step)
 
-Status: decided on 2026-12-25. Step 1 below (the format) is done; the
-generator and the training arm follow.
+Status: decided on 2026-12-25. Step 1 below (the format) is done, and of
+step 2 the world's negated facts (`--negation-weight`); their sentences,
+their questions and the training arm follow.
 
 ## Why
 
@@ -58,14 +59,25 @@ They are read apart from the rest, like the traps.
 
 ## Guards: not creating a new shortcut
 
-- A negated fact is drawn on its own stream, for every candidate sentence
-  whether it is kept or not, behind `--negation-weight` (0 by default): at 0
-  no byte moves.
-- It is written like any sentence (frames, common forms, pronouns, openers),
-  so that only the word of negation tells the polarity.
-- The denied value is never the true one, and never a value the same source
-  gives as an answer to something else: Read's target is every occurrence of
-  the answer in a required source.
+Done with the world's negated facts:
+
+- They are drawn after everything else, on a stream of their own, for every
+  link whether its negated fact is kept or not, behind `--negation-weight`
+  (0 by default): at 0 no byte moves, above 0 no source, no question and no
+  plain fact moves.
+- They come after the plain facts, and a negated fact's id is its link's
+  rank after them: the same under every weight, so two arms can be compared
+  fact by fact, and a reader that takes the first fact of a subject and a
+  relation still finds the plain one.
+- The denied value is never the true one.
+
+To come with the sentences and the questions:
+
+- A negated sentence is written like any sentence (frames, common forms,
+  pronouns, openers), so that only the word of negation tells the polarity.
+- The denied value is never a value the same source gives as an answer to
+  something else: Read's target is every occurrence of the answer in a
+  required source.
 - One negated fact per entity is kept out of every source, like the plain
   ones, so that being negated never singles out an answerable question.
 - A false claim has a negated sentence beside it as often as a true
@@ -78,17 +90,21 @@ A fact of the `world` line gains `negated`, true or false. It is in one
 place only: a phrasing names its fact, and the fact says its polarity.
 Like every field of a fact, it is ground truth, never a model input.
 
-The `facts` table of the database does not hold the flag: nothing reads a
-fact from the database, and a column there is a change to `db/`, left to
-the maintainer.
+The `facts` table of the database does not hold the flag, and the loader
+does not load a negated fact into it: without a column it would read as
+true. Nothing reads a fact from the database, and a column there is a
+change to `db/`, left to the maintainer.
 
 ## Steps
 
 1. JSONL v5 with `negated` always false. A pure format change: the digests
    move once, on purpose, and the files are the old ones plus the field
    (checked on `--seed 42 --worlds 400`, the four splits).
-2. The generator, behind its weight at 0, with its tests: the forms, the
-   corpus, the neighbours, the seals of `val` and `ood`, the quality guards.
+2. The generator, behind its weight at 0, in four parts, each with its
+   tests: the world's negated facts, a pass after everything else on its
+   own stream (done); the sentences that state them; the questions that ask
+   them; the Python readers. Until the last part, a weight above 0 is for
+   the generator's own tests, not for training.
 3. Calibration with no model: the share of negated sentences a weight
    gives, the three cases of the table in the wanted shares, a hand-written
    rule as the floor. The arm's rule and predictions are written then.

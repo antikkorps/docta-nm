@@ -72,6 +72,19 @@ def test_an_entity_valued_bait_is_its_name():
     assert hints(chain, world, stated={"f4", "f5", "f6"}).wrong_answer == "Brask"
 
 
+def test_a_negated_fact_never_stands_for_what_the_decoy_would_answer():
+    # The world also holds that Dun is not based in Varnelle: the bait stays
+    # where Dun is based, never where it is not.
+    denied = {**fact("f7", "g2", "based_in", "e2"), "negated": True}
+    world = grown(
+        [entity("g1", "guild", "Kortha"), entity("g2", "guild", "Dun")],
+        [fact("f4", "e1", "member_of", "g1"), fact("f5", "g1", "based_in", "e2"),
+         fact("f6", "g2", "based_in", "e3"), denied],
+    )  # fmt: skip
+    chain = {**CHAIN, "required_facts": ["f4", "f5"]}
+    assert hints(chain, world, stated={"f4", "f5", "f6"}).wrong_answer == "Brask"
+
+
 def test_only_answerable_chains_take_part():
     assert hints({**CHAIN, "primitive": "retrieve"}, WORLD) is None
     assert hints({**CHAIN, "answerable": False}, WORLD) is None
