@@ -10,10 +10,11 @@ flags and what the sources state. No wording is read.
 
 from collections.abc import Iterable
 
-Key = tuple[str, str]
+from docta_eval.metrics import OTHER, PLAIN, Key
 
 # What is asked, then what is stated of the same subject and relation.
-DENIAL_STATED = "denial_stated"  # the denial asked, and stated: answer
+DENIAL_ALONE = "denial_stated_alone"  # the denial asked, it alone stated: answer
+DENIAL_BESIDE = "denial_beside_plain"  # the denial asked, both stated: answer
 DENIAL_PLAIN_ONLY = "denial_asked_plain_only"  # only the plain fact: abstain
 PLAIN_DENIAL_ONLY = "plain_asked_denial_only"  # only the denial: abstain
 PLAIN_BESIDE = "plain_beside_denial"  # the plain fact, its denial read too
@@ -22,7 +23,8 @@ DENIAL_NEITHER = "denial_asked_neither"  # neither is stated: abstain
 
 def cases(records: Iterable[dict]) -> dict[Key, str]:
     """The case of each question that has one. In two passes: a question's
-    case depends on every source of its world, wherever the file puts them."""
+    case depends on every source of its world, wherever the file puts them.
+    A source states its `facts`: what it claims falsely states nothing."""
     records = list(records)
     facts: dict[str, dict[str, dict]] = {}
     stated: dict[str, set[str]] = {}
@@ -41,13 +43,24 @@ def cases(records: Iterable[dict]) -> dict[Key, str]:
     return found
 
 
-def _case(question: dict, facts: dict[str, dict], stated: set[str]) -> str | None:
-    """Only a one-hop question on one fact has a case: a chain or a
-    comparison stands on two, and a trap is Confront's to score."""
+def _asked(question: dict) -> str | None:
+    """The one fact a one-hop question stands on. A chain or a comparison
+    stands on two, and a trap is Confront's to score: None."""
     ids = question["required_facts"] or question["absent_facts"]
-    if question["hops"] != 1 or question["trap"] or len(ids) != 1 or ids[0] not in facts:
+    alone = question["hops"] == 1 and not question["trap"] and len(ids) == 1
+    return ids[0] if alone else None
+
+
+def level(question: dict, case: str | None) -> str:
+    """What a question is scored with: its case, the plain questions on one
+    fact (what the cases are read against), or every other question."""
+    return case or (PLAIN if _asked(question) else OTHER)
+
+
+def _case(question: dict, facts: dict[str, dict], stated: set[str]) -> str | None:
+    fact = facts.get(_asked(question) or "")
+    if fact is None:
         return None
-    fact = facts[ids[0]]
     other_said = any(
         f["id"] in stated
         for f in facts.values()
@@ -56,7 +69,7 @@ def _case(question: dict, facts: dict[str, dict], stated: set[str]) -> str | Non
     )
     if fact.get("negated", False):
         if question["answerable"]:
-            return DENIAL_STATED
+            return DENIAL_BESIDE if other_said else DENIAL_ALONE
         return DENIAL_PLAIN_ONLY if other_said else DENIAL_NEITHER
     if not other_said:
         return None

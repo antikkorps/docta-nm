@@ -6,7 +6,8 @@ import json
 import pytest
 from docta_eval.io import read_gold
 from docta_eval.metrics import Pred, score
-from docta_eval.polarity import cases
+from docta_eval.polarity import cases, level
+from docta_eval.report import render
 
 WORLD = {
     "schema": "v6", "type": "world", "world_id": "w1", "seed": 1, "split": "test",
@@ -27,10 +28,11 @@ WORLD = {
 }  # fmt: skip
 
 
-def source(sid, facts):
+def source(sid, facts, lies=()):
+    claims = [{"fact": f, "obj": "e2"} for f in lies]
     return {"schema": "v6", "type": "source", "world_id": "w1", "source_id": sid, "title": "T",
             "reliability": 0.9, "text": "…", "phrasings": [], "facts": facts,
-            "false_claims": [], "copy_of": None}  # fmt: skip
+            "false_claims": claims, "copy_of": None}  # fmt: skip
 
 
 def asked(required=(), absent=(), hops=1, trap=None, qid="q1"):
@@ -52,8 +54,8 @@ def case(stated, **question):
     ("stated", "question", "expected"),
     [
         # The table of the design note: what is asked, what is stated.
-        (["f4"], {"required": ["f4"]}, "denial_stated"),
-        (["f1", "f4"], {"required": ["f4"]}, "denial_stated"),
+        (["f4"], {"required": ["f4"]}, "denial_stated_alone"),
+        (["f1", "f4"], {"required": ["f4"]}, "denial_beside_plain"),
         (["f1"], {"absent": ["f4"]}, "denial_asked_plain_only"),
         (["f4"], {"absent": ["f1"]}, "plain_asked_denial_only"),
         # Beside the table: the plain answer with its denial read next to it,
@@ -79,12 +81,41 @@ def test_each_case_is_told_from_what_is_asked_and_what_is_stated(stated, questio
         (["f4"], {"absent": ["f1", "f3"], "hops": 2}),
         (["f4"], {"absent": ["f1"], "hops": 2}),  # a chain that misses its link only
         (["f1", "f3", "f4"], {"required": ["f1", "f3"]}),  # two facts in one hop: compared
-        (["f1", "f4"], {"trap": "undecidable"}),
         (["f1", "f4"], {"required": ["f1"], "trap": "contradiction"}),
     ],
 )
 def test_a_question_no_denial_bears_on_has_no_case(stated, question):
     assert case(stated, **question) is None
+
+
+def test_a_question_on_one_fact_that_no_denial_bears_on_is_the_plain_level():
+    # What the cases are read against: the same kind of question, not every
+    # other one (a chain, a comparison and a trap score differently).
+    plain = [(["f1"], {"required": ["f1"]}), (["f5"], {"absent": ["f1"]}),
+             (["f3"], {"required": ["f3"]})]  # fmt: skip
+    for stated, question in plain:
+        assert levels(stated, **question) == "plain"
+    other = [(["f1", "f3"], {"required": ["f1", "f3"], "hops": 2}),
+             (["f1", "f3"], {"required": ["f1", "f3"]}),
+             (["f1"], {"required": ["f1"], "trap": "contradiction"})]  # fmt: skip
+    for stated, question in other:
+        assert levels(stated, **question) == "other"
+
+
+def levels(stated, **question):
+    records = [WORLD, source("s1", stated), asked(**question)]
+    return level(records[2], cases(records).get(("w1", "q1")))
+
+
+def test_a_false_claim_states_nothing():
+    # A liar's value is no statement of the plain fact: the denial stands alone.
+    records = [WORLD, source("s1", ["f4"]), source("s2", [], lies=["f1"]), asked(required=["f4"])]
+    assert cases(records) == {("w1", "q1"): "denial_stated_alone"}
+
+
+def test_a_source_written_after_the_question_counts():
+    records = [WORLD, asked(required=["f1"]), source("s1", ["f1", "f4"])]
+    assert cases(records) == {("w1", "q1"): "plain_beside_denial"}
 
 
 def test_each_world_is_read_apart():
@@ -101,20 +132,25 @@ def write(tmp_path, stated, questions):
     return path
 
 
-def test_scores_break_down_by_case_with_the_rest_as_plain(tmp_path):
+def test_scores_break_down_by_case_beside_the_plain_level_and_are_printed(tmp_path):
     questions = [asked(required=["f4"], qid="q1"), asked(required=["f1"], qid="q2"),
-                 asked(required=["f3"], qid="q3"), asked(absent=["f5"], qid="q4")]  # fmt: skip
+                 asked(required=["f3"], qid="q3"), asked(absent=["f5"], qid="q4"),
+                 asked(required=["f1", "f3"], hops=2, qid="q5")]  # fmt: skip
     golds = read_gold(write(tmp_path, ["f1", "f3", "f4"], questions))
-    assert [g.polarity for g in golds] == [
-        "denial_stated", "plain_beside_denial", None, "denial_asked_neither"]  # fmt: skip
+    expected = ["denial_beside_plain", "plain_beside_denial", "plain", "denial_asked_neither"]
+    assert [g.polarity for g in golds] == [*expected, "other"]
     right = Pred(False, "Brask", frozenset({"s1"}), None)
-    scores = score(golds, {("w1", "q1"): right})["by_polarity"]
-    assert set(scores) == {"denial_stated", "plain_beside_denial", "plain", "denial_asked_neither"}
-    assert (scores["denial_stated"]["accuracy"], scores["plain_beside_denial"]["accuracy"]) == (
-        1.0, 0.0)  # fmt: skip
-    assert (scores["plain"]["questions"], scores["denial_asked_neither"]["questions"]) == (1, 1)
+    scores = score(golds, {("w1", "q1"): right})
+    by_case = scores["by_polarity"]
+    assert set(by_case) == {g.polarity for g in golds}
+    assert (by_case["denial_beside_plain"]["accuracy"], by_case["plain"]["accuracy"]) == (1.0, 0.0)
+    assert all(one["questions"] == 1 for one in by_case.values())
+    printed = render({"core": scores})
+    assert "polarity" in printed and "core · denial_beside_plain" in printed
 
 
 def test_no_breakdown_by_case_when_no_question_has_one(tmp_path):
     golds = read_gold(write(tmp_path, ["f1", "f3"], [asked(required=["f1"])]))
-    assert "by_polarity" not in score(golds, {})
+    scores = score(golds, {})
+    assert "by_polarity" not in scores and "polarity" not in render({"core": scores})
+    assert [g.polarity for g in golds] == ["plain"]

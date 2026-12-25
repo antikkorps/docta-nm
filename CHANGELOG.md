@@ -12,11 +12,11 @@ lines under a new version, and its GitHub Release carries the reference scores.
 ## [Unreleased]
 
 - **Scores by the case a negated fact makes** (`python -m docta_eval`,
-  table `by_polarity`, only where a world denies): the denial asked and
-  stated, the denial asked with only the plain fact stated, the plain fact
-  asked with only its denial stated, the plain fact asked with its denial
-  beside it, and the denial asked with neither stated. Told from the file's
-  ground truth, no wording read (`docs/design-negation.md`).
+  table `by_polarity`, only where a world denies): six cases, by what a
+  one-hop question asks (the denial or the plain fact) and what the sources
+  state of it (that one, the other, both or neither), beside the plain
+  one-hop questions they are read against. Told from the file's ground
+  truth, no wording read (`docs/design-negation.md`).
 - **JSONL v6**: an unanswerable question names the world facts it misses
   (`absent_facts`: one, or two for a chain or a comparison that misses
   both; empty for any other question). The generator always knew them; a reader can now tell the unanswerable cases apart without reading a

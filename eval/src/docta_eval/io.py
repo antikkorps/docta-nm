@@ -8,7 +8,7 @@ from pathlib import Path
 from docta_orchestrator.jsonl import read_records
 
 from docta_eval.metrics import Gold, Key, Pred
-from docta_eval.polarity import cases
+from docta_eval.polarity import cases, level
 from docta_eval.real import is_domain, read_real
 
 PREDICTION_FIELDS = ["question_id", "world_id", "abstained", "answer", "cited_sources"]
@@ -39,7 +39,7 @@ def read_gold(path: Path) -> list[Gold]:
         wid = record["world_id"]
         false = [v for f in record["required_facts"] for v in claims.get((wid, f), ())]
         gold = Gold.from_record(record, names.get(wid, {}).values(), false)
-        golds[key] = replace(gold, polarity=polarity.get(key))
+        golds[key] = replace(gold, polarity=level(record, polarity.get(key)))
     if not golds:
         raise ValueError(f"{path}: no question to score")
     return list(golds.values())

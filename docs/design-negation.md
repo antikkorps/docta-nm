@@ -215,19 +215,27 @@ denial then reads as its plain fact while the target still tells them apart.
 question a denial bears on has a case, told from ground truth alone: the
 fact it requires or misses, the `negated` flags, what the sources state.
 
-| case | asked | stated | expected |
-|---|---|---|---|
-| `denial_stated` | the denial | the denial | the answer |
-| `denial_asked_plain_only` | the denial | only the plain fact | abstain |
-| `plain_asked_denial_only` | the plain fact | only its denial | abstain |
-| `plain_beside_denial` | the plain fact | both | the answer |
-| `denial_asked_neither` | the denial | neither | abstain |
+| case | asked | stated | expected | of 3600 |
+|---|---|---|---|---|
+| `denial_stated_alone` | the denial | the denial | the answer | 58 |
+| `denial_beside_plain` | the denial | both | the answer | 173 |
+| `denial_asked_plain_only` | the denial | only the plain fact | abstain | 104 |
+| `denial_asked_neither` | the denial | neither | abstain | 26 |
+| `plain_beside_denial` | the plain fact | both | the answer | 26 |
+| `plain_asked_denial_only` | the plain fact | only its denial | abstain | 17 |
 
-Every other question is `plain`, the level the cases are read against. A
-chain, a comparison and a trap have no case: they stand on two facts or are
-Confront's to score. On `--seed 42 --worlds 400 --negation-weight 0.5`
-(3600 questions): 231, 104, 17, 26 and 26. The third and the last two are
-few; calibration says how many worlds a split needs for them to be read.
+Beside the cases, two levels. `plain`: the one-hop questions on one fact no
+denial bears on, what the cases are read against (864). `other`: every
+other question, a chain, a comparison or a trap, which stand on two facts
+or are Confront's to score (2332). The counts are those of
+`--seed 42 --worlds 400 --negation-weight 0.5`. Three cases are few;
+calibration says how many worlds a split needs for them to be read.
+
+A source states its `facts`; what a liar claims states nothing. No cased
+question has its fact or the opposite one lied about today, by how the
+generator places denials and lies, not by a test of its own. One thing to
+keep for the false denial as a trap: a liar's false value is often the
+value the world denies without any source saying so.
 
 ## Format: JSONL v5, then v6
 
