@@ -189,3 +189,52 @@ Predictions:
   reach 100 (fifty times the corpus for the rarest). By the rule the arm
   is not launched until the generator gives the cases their 100: that is
   the next piece of work, before part B.
+
+## Part A again: the cases made on purpose (written 2026-12-25 17:14, before the change exists)
+
+Decided with Franck on 2026-12-25: the evaluation splits come from 4000
+worlds instead of 1000 (val, test and ood hold about 400 worlds each),
+training keeps the train worlds of the first 1000, and the generator makes
+the rare cases on purpose.
+
+**Where the cases are lost** (train of the run above, weight 0.5, 700
+worlds, counted from the files). A world has 2.6 one-hop questions out of a
+trap: 0.8 on a link, 1.8 on a number. A turned question takes a denial
+drawn among all those left, whatever the case it makes, so the cases come
+in the proportions of the world: 106, 338, 205 and 47 for the four that ask
+a denial. And nothing makes a plain question meet a denial: 48 and 35
+happen to.
+
+**The change.** A question that is turned draws its case first, evenly
+among those its world can still make with or without an answer as the
+question had (three cases each way), then the fact that makes it. The two
+plain cases are written as plain link questions, on purpose. Nothing else
+moves: a world keeps its questions and as many go unanswered, shape by
+shape.
+
+**Rule.** Unchanged: tells within 10 points on train (those of predictions
+3 and 4; 5 and 6 stay the step's known limits), and 100 questions per case
+on val. The weight retained is the lowest of 0.25, 0.5 and 0.75 that gives
+every case its 100 on val of the 4000 worlds; none retained if 0.75 does
+not.
+
+**Check of the measure before it is read**: at weight 0 on the 4000
+worlds, the `plain` level's answerable share must be the generator guard's
+own number for one-hop questions out of a trap (64.5 % on train of the
+first 1000), within a point.
+
+### Predictions
+
+12. At 0.5 on val of 4000 worlds, the smallest case holds at least 60
+    questions (it would hold about 8 without the change). 65 %
+13. At 0.75 every case holds at least 100 on val. 50 % (the cases that
+    need the plain link unstated depend on how many subjects have one, 27 %
+    of links, and on the pairing rule)
+14. The six cases on train at 0.5 are within a factor of two of each other
+    (they span 35 to 338 today). 55 %
+15. Tells 3 and 4 stay within 10 points at the retained weight. 70 %
+16. Tell 5 gets worse, not better: more one-hop link questions asked plain
+    on purpose are out of a trap, so the trapped share among the plain
+    link questions left by chance rises. 60 %
+17. At weight 0 the files are byte-identical to today's (the digests do not
+    move). 97 %
