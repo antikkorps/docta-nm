@@ -97,3 +97,43 @@ with the tokens).
 Not covered: the loop that calls Evaluate and Read in turn, Confront, and
 the search. The same cores answer the same thing one question at a time;
 whether the whole loop does is the next measure.
+
+## After an independent review: the measure widened and read again (2026-12-25, commit f87cf80)
+
+A reviewer given only the diff found no difference with Python on text
+(6,300 askings drawn from a hostile alphabet, three vocabularies), and
+showed where the first measure was narrow: it restated only the last name
+of a comparison, never asked a question with no body word to point at, and
+no excerpt was ever left unread. It also compared scores at the candidates
+only.
+
+The measure now asks each question as it is and, for a comparison, with
+each of its names said again; for one example in ten it also gives no
+excerpt, and the excerpts four times over; it compares the score of every
+token, and prints what the sample holds.
+
+| core | askings | answers that differ | largest difference of scores |
+|---|---|---|---|
+| seed 1 | 7,196 | 0 | 5.8e-05 |
+| seed 2 | 7,196 | 0 | 2.5e-05 |
+| seed 3 | 7,196 | 0 | 6.3e-05 |
+| seed 4 | 7,196 | 0 | 6.1e-05 |
+| seed 5 | 7,196 | 0 | 5.2e-05 |
+
+Each sample holds 574 askings with no answer and 532 with an excerpt left
+unread; among the answers, numbers, single words and names of several
+words (141 to 318 of these a core). `extract` alone on the Ryzen: 0 of
+1,112,064 scalar values differ. The rule holds on the widened measure too.
+
+What the review changed in the engine, tests first: a core of the wrong
+kind is refused when it is loaded, not at the first line; a source with no
+name cannot be cited under an empty one; marks that are not the
+vocabulary's own are refused; scores that are not numbers are refused
+instead of ranked (weights can be finite and still overflow: PyTorch then
+answers nothing or the first word, the engine says so). Seven breaks made
+on purpose are each seen by a test.
+
+The time printed by the widened measure (23 ms an asking) counts the
+engine's start and the loading of the core at each run and a heavier
+sample; the like-for-like figure stays the one above, 20.6 ms against 20.5
+for Evaluate.
