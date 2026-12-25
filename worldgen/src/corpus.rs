@@ -363,6 +363,8 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     let mut world = world;
     crate::negations::add(&mut world, opts.negation_weight);
     crate::negated_sentences::write(&world, &mut srcs, &mut questions, writing);
+    let asking = (opts.negation_weight, wording);
+    crate::negated_questions::apply(&world, &srcs, &mut questions, asking);
     Corpus {
         world,
         sources: srcs,

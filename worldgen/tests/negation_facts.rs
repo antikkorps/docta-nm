@@ -1,6 +1,7 @@
 //! The negated facts a world holds (docs/design-negation.md): for a share of
 //! its links, another entity of the same kind the subject is not linked to.
-//! Their sentences are in tests/negated_sentences.rs; nothing asks them yet.
+//! Their sentences are in tests/negated_sentences.rs, their questions in
+//! tests/negated_questions.rs.
 
 mod common;
 
@@ -181,10 +182,6 @@ fn a_negated_fact_is_written_as_one_in_the_world_s_line() {
     );
     let world = &lines(c, Split::Train)[0];
     assert!(world.contains(&written), "{written} not in {world}");
-    // No question asks it yet; a source may state it
-    // (tests/negated_sentences.rs).
-    let asked = |l: &&String| l.contains("\"type\":\"question\"");
-    for line in lines(c, Split::Train).iter().filter(asked) {
-        assert!(!line.contains(&format!("\"{}\"", denial.id)), "{line}");
-    }
+    // A source may state it (tests/negated_sentences.rs) and a question ask
+    // it (tests/negated_questions.rs).
 }
