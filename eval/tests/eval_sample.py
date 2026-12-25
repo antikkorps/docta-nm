@@ -15,7 +15,7 @@ def question(qid, primitive, hops, answer, required, text=None):
         "answer": answer,
         "required_facts": [f"f_{s}" for s in required],
         "required_sources": required,
-        "absent_fact": None,
+        "absent_facts": [] if answer is not None else ["f_absent"],
         "trap": None,
         "expected_exit": None,
         **({} if answer is not None else {"missing": "no source mentions it"}),

@@ -228,7 +228,8 @@ pub struct Question {
     pub required_facts: Vec<String>,
     pub required_sources: Vec<String>,
     /// For an unanswerable question: the world fact it asks about, which no
-    /// source mentions. Written in the file since JSONL v6: ground truth.
+    /// source mentions. JSONL v6 writes it, with any other fact the question
+    /// rests on that no source states (`absent_facts`).
     pub absent_fact: Option<String>,
     /// Every world fact the question rests on, stated or not. Internal, used to
     /// test the ood seal on unanswerable questions too; not serialised.

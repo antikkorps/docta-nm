@@ -1,4 +1,4 @@
-//! The fact an unanswerable question misses, as the file writes it (JSONL
+//! The facts an unanswerable question misses, as the file writes them (JSONL
 //! v6): what lets a reader tell the unanswerable cases apart, a plain
 //! question whose denial alone is stated among them.
 
@@ -37,24 +37,30 @@ fn of_type<'a>(lines: &'a [Value], kind: &'a str) -> impl Iterator<Item = &'a Va
 }
 
 #[test]
-fn an_unanswerable_question_names_a_fact_of_its_world_no_source_states() {
+fn an_unanswerable_question_names_every_fact_it_rests_on_that_no_source_states() {
     for extra in [&[][..], &["--negation-weight", "0.5"][..]] {
         let lines = generated(&format!("named-{}", extra.len()), extra);
         let known: BTreeSet<_> = of_type(&lines, "world").flat_map(ids).collect();
         let stated: BTreeSet<_> = of_type(&lines, "source").flat_map(ids).collect();
-        let mut named = 0;
+        let (mut named, mut two) = (0, 0);
         for q in of_type(&lines, "question") {
             let world = q["world_id"].as_str().expect("world_id").to_string();
-            let Some(fact) = q["absent_fact"].as_str() else {
-                assert!(q["absent_fact"].is_null(), "{q}");
-                assert!(q["answerable"] == true || !q["trap"].is_null(), "{q}");
-                continue;
-            };
-            let key = (world, fact.to_string());
-            assert!(q["answerable"] == false, "{q}");
-            assert!(known.contains(&key) && !stated.contains(&key), "{q}");
-            named += 1;
+            let absent = q["absent_facts"].as_array().expect("absent_facts");
+            let plain = q["answerable"] == false && q["trap"].is_null();
+            assert_eq!(absent.is_empty(), !plain, "{q}");
+            for fact in absent {
+                let key = (world.clone(), fact.as_str().expect("an id").to_string());
+                assert!(known.contains(&key) && !stated.contains(&key), "{q}");
+            }
+            // `missing` joins what it describes with " or ": one per fact.
+            let described = q["missing"].as_str().map(|m| m.matches(" or ").count() + 1);
+            assert_eq!(
+                described.filter(|_| plain),
+                Some(absent.len()).filter(|_| plain)
+            );
+            named += usize::from(plain);
+            two += usize::from(absent.len() == 2);
         }
-        assert!(named > 50, "{named}");
+        assert!(named > 50 && two > 3, "{named} {two}");
     }
 }

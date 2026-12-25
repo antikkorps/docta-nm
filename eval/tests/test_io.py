@@ -166,7 +166,8 @@ def test_a_false_claim_naming_an_unknown_entity_is_an_error(tmp_path):
 
 
 def test_an_undecidable_question_keeps_its_trap_and_exit(tmp_path):
-    undecidable = {**GOLD[3], "trap": "undecidable", "expected_exit": "unresolved_contradiction"}
+    undecidable = {**GOLD[3], "trap": "undecidable", "absent_facts": [],
+                   "expected_exit": "unresolved_contradiction"}  # fmt: skip
     gold = read_gold(write(tmp_path / "test.jsonl", [WORLD, undecidable]))[0]
     assert (gold.trap, gold.expected_exit, gold.answer) == (
         "undecidable", "unresolved_contradiction", None,

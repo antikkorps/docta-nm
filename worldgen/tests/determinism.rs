@@ -48,10 +48,10 @@ fn fnv1a(bytes: &[u8]) -> u64 {
 /// and says why in the CHANGELOG; a new option at its default value must
 /// never move them.
 const GOLDEN: [(&str, u64); 4] = [
-    ("train", 0x9d27_598f_f1ba_006b),
-    ("val", 0x1e2b_2885_9000_9a45),
-    ("test", 0xc597_645b_7a2e_0aca),
-    ("ood", 0x5ee2_3306_39b8_f3c3),
+    ("train", 0x1b74_e6c2_a825_0812),
+    ("val", 0xd661_2a2b_e18e_7091),
+    ("test", 0x9ee7_6491_b469_f2a8),
+    ("ood", 0xf854_3872_0163_594a),
 ];
 
 /// The vocabulary steps before the verbal forms, each at the weight the
@@ -80,12 +80,12 @@ const STEPS: [&str; 12] = [
 /// true sentences (they took none, so the form marked the true side). All
 /// four, like GOLDEN, moved once more with JSONL v5, by the format alone:
 /// the files were checked equal to the old ones plus the `negated` field;
-/// and again with JSONL v6, checked equal to v5's plus `absent_fact`.
+/// and again with JSONL v6, checked equal to v5's plus `absent_facts`.
 const GOLDEN_STEPS: [(&str, u64); 4] = [
-    ("train", 0x2003_1394_d06e_658a),
-    ("val", 0xfebe_41db_097e_b734),
-    ("test", 0x70f9_97c7_9278_bb2b),
-    ("ood", 0x58b6_56d7_3e4c_939b),
+    ("train", 0xb60d_b47a_234d_5643),
+    ("val", 0xc7fa_7f86_04c9_d930),
+    ("test", 0x2632_b533_91d3_2895),
+    ("ood", 0x7820_ad72_f7f0_ba4e),
 ];
 
 fn digests(dir: &Path) -> Vec<(&'static str, u64)> {
