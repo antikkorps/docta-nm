@@ -73,13 +73,21 @@ Done with the world's negated facts:
 - The denied value is never the true one.
 
 Done with the sentences (`worldgen/src/negated_sentences.rs`, after
-everything else, on a stream of their own: what was written before stays
-as it was, and a source only gains a sentence at its end):
+everything else, on a stream of their own: no sentence and no question
+written before changes; a source may gain a sentence, and sources are
+renumbered around the new ones, as after the traps):
 
-- Each clause that denies is the twin of a clause that states, one word
-  apart ("{s} is a member of {o}." / "{s} is not a member of {o}."), so the
-  word is what must be read. `val` and `ood` deny in a clause of their own
-  each, made of seen words only.
+- Each clause that denies stays close to a clause that states: one word
+  apart where English allows ("{s} is a member of {o}." / "{s} is not a
+  member of {o}."), the verb's form too elsewhere ("lives in" / "does not
+  live in"). So "does" and the bare verb stand in sources only where one
+  denies: "not" and "never" are not the only words that tell.
+- `val` and `ood` deny in a clause of their own each, made of seen words
+  only. `ood`'s is its own stating clause with "not"; `val`'s never is
+  `ood`'s, else `val` would read the pairing `ood` holds out.
+- Neither a place nor an id tells a denial: it opens or closes its source
+  at even odds (never in between, where it could part a pronoun from its
+  subject), and a source of its own goes to a random place.
 - The denied value stands nowhere else in its source, title included:
   Read's target is every occurrence of the answer in a required source.
   Where no source is free of it, or one time in four, the sentence gets a
@@ -92,7 +100,11 @@ as it was, and a source only gains a sentence at its end):
   other; a copy, which only repeats its origin, hosts none.
 - No source denies the value a false claim states for the same subject and
   relation: it would decide a contradiction meant to stay open. Weighing a
-  denial against a claim is the next step's subject.
+  denial against a claim is the next step's subject. The price: worlds
+  have two or three guilds and three to five cities, so the denied value is
+  often the claimed one, and a fact under a trap is denied in a source
+  about half as often as another (0.27 against 0.55 at weight 1, on 600
+  worlds). To count in the shares at calibration.
 - A name never spells "never": when a world denies, such a name is drawn
   again, as for the other steps' words. A world it renames is then another
   world than at weight 0; none of the worlds the tests read is.

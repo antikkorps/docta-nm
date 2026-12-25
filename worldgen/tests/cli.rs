@@ -168,13 +168,21 @@ fn negation_weight_adds_negated_facts_and_their_sentences_and_moves_no_question(
             let kept = text.lines().filter(|l| l.contains(&tag));
             kept.map(String::from).collect()
         };
-        assert_eq!(
-            of(&before, "question"),
-            of(&after, "question"),
-            "{split}: a question moved"
+        // But for the ids of its sources, renumbered around the new ones.
+        let asked = |text: &str| -> Vec<String> {
+            let cut = |l: &String| l.split("\"required_sources\"").next().map(String::from);
+            of(text, "question").iter().filter_map(cut).collect()
+        };
+        assert_eq!(asked(&before), asked(&after), "{split}: a question moved");
+        // More than before: a mention already writes "not to be confused".
+        let denying = |text: &str| -> usize {
+            let sources = of(text, "source");
+            sources.iter().filter(|l| l.contains(" not ")).count()
+        };
+        assert!(
+            denying(&after) > denying(&before),
+            "{split}: no source denies"
         );
-        let denying = |text: &str| of(text, "source").iter().any(|l| l.contains(" not "));
-        assert!(denying(&after), "{split}: no source denies");
     }
     assert!(!run(&temp_dir("neg-bad"), &["--negation-weight", "1.5"]));
 }

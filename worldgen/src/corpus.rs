@@ -362,7 +362,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     // nothing above reads them, so nothing above moves.
     let mut world = world;
     crate::negations::add(&mut world, opts.negation_weight);
-    crate::negated_sentences::write(&world, &mut srcs, writing);
+    crate::negated_sentences::write(&world, &mut srcs, &mut questions, writing);
     Corpus {
         world,
         sources: srcs,

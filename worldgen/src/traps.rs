@@ -208,7 +208,7 @@ fn undecidable(q: &mut Question, world: &World, fact: &Fact) {
 
 /// New sources go to random places, then every source is renumbered s1…sn,
 /// so neither an id nor a position tells a trap source apart.
-fn insert_and_renumber<R: Rng>(
+pub(crate) fn insert_and_renumber<R: Rng>(
     sources: &mut Vec<Source>,
     added: Vec<Source>,
     questions: &mut [Question],

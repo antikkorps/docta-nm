@@ -1,19 +1,24 @@
 //! The sentences stating a world's negated facts (docs/design-negation.md):
 //! "Orlan Teste is not a member of Drousnol."
 //!
-//! Written after everything else, on a stream of their own: no sentence, no
-//! source and no question written before moves. A sentence is added to a
-//! source that names the denied value nowhere else, since every place an
-//! answer stands in a required source is where Read must point; or it gets
-//! a source of its own. A source stating a false claim hosts one at the
-//! odds of any other, else a denial would mark the true side.
+//! Written after everything else, on a stream of their own: no sentence
+//! and no question written before changes. A sentence is added to a source
+//! that names the denied value nowhere else, since every place an answer
+//! stands in a required source is where Read must point; or it gets a
+//! source of its own. A source stating a false claim hosts one at the odds
+//! of any other, else a denial would mark the true side.
+//!
+//! Neither a place nor an id tells a denial: it opens or closes its source
+//! at even odds (never in between, where it could part a pronoun from its
+//! subject), and a source of its own goes to a random place, every source
+//! renumbered after it as after the traps.
 //!
 //! Not every negated fact is written: an entity keeps one out of every
 //! source, like its plain facts, so a question about a denial can go
 //! unanswered. And none denies the value a false claim states for the same
 //! subject and relation: it would decide a contradiction meant to be open.
 
-use crate::corpus::{Phrasing, Source};
+use crate::corpus::{Phrasing, Question, Source};
 use crate::model::{Fact, World};
 use crate::negated_clauses::clauses;
 use crate::sources::{Writing, name, render};
@@ -33,25 +38,35 @@ const ALONE: f64 = 0.25;
 /// Odds that an entity's only negated fact is kept out of every source.
 const LONE_OUT: f64 = 0.5;
 
+/// Odds that a negated sentence opens its source; it closes it otherwise.
+const FIRST: f64 = 0.5;
+
 /// Writes the negated facts of `world` into `sources`, but those kept out.
-pub fn write(world: &World, sources: &mut Vec<Source>, how: Writing) {
+/// `questions` follow the ids of their sources when these are renumbered.
+pub fn write(world: &World, sources: &mut Vec<Source>, questions: &mut [Question], how: Writing) {
+    if !world.facts.iter().any(|f| f.negated) {
+        return;
+    }
     let mut rng = ChaCha8Rng::seed_from_u64(world.seed);
     rng.set_stream(STREAM);
     let out = kept_out(world, &mut rng);
+    let mut added: Vec<Source> = Vec::new();
     for denial in world.facts.iter().filter(|f| f.negated) {
         // Drawn for every denial, written or not.
         let written = sentence(world, denial, how, &mut rng);
         let host = host(world, sources, denial, &mut rng);
+        let first = rng.random_bool(FIRST);
         let own = alone(world, sources, denial, &written, &mut rng);
         if out.contains(&denial.id) || contested(world, sources, denial) {
             continue;
         }
         match (host, own) {
-            (Some(at), _) => add(&mut sources[at], denial, written),
-            (None, Some(source)) => sources.push(source),
+            (Some(at), _) => add(&mut sources[at], denial, written, first),
+            (None, Some(source)) => added.push(source),
             (None, None) => {}
         }
     }
+    crate::traps::insert_and_renumber(sources, added, questions, &mut rng);
 }
 
 /// One negated fact per entity that no source will state, when it has two;
@@ -104,10 +119,17 @@ fn host(world: &World, sources: &[Source], f: &Fact, rng: &mut ChaCha8Rng) -> Op
     at.filter(|_| shared)
 }
 
-fn add(source: &mut Source, f: &Fact, written: Written) {
-    source.text = format!("{} {}", source.text, written.text);
-    source.phrasings.push(phrasing(f, written.template));
-    source.facts.push(f.id.clone());
+/// `written` opening `source` or closing it, its phrasing and its fact at
+/// the same end of theirs.
+fn add(source: &mut Source, f: &Fact, written: Written, first: bool) {
+    let at = |len: usize| if first { 0 } else { len };
+    source.text = match first {
+        true => format!("{} {}", written.text, source.text),
+        false => format!("{} {}", source.text, written.text),
+    };
+    let p = phrasing(f, written.template);
+    source.phrasings.insert(at(source.phrasings.len()), p);
+    source.facts.insert(at(source.facts.len()), f.id.clone());
 }
 
 fn phrasing(f: &Fact, template: String) -> Phrasing {
@@ -120,7 +142,8 @@ fn phrasing(f: &Fact, template: String) -> Phrasing {
 }
 
 /// A source for `f`'s sentence alone, under a title no source of the world
-/// has: a copy cites its origin by a title that names it alone.
+/// has: a copy cites its origin by a title that names it alone. An entity
+/// has one written denial at most alone, so no two such sources share one.
 fn alone(
     world: &World,
     sources: &[Source],
@@ -136,7 +159,8 @@ fn alone(
         .collect();
     let reliability = f64::from(rng.random_range(60..=100_u8)) / 100.0;
     Some(Source {
-        id: format!("s{}", sources.len() + 1),
+        // Until every source is renumbered; unlike any id of a written one.
+        id: format!("n{}", f.id),
         title: (*free.choose(rng)?).clone(),
         reliability,
         text: written.text.clone(),

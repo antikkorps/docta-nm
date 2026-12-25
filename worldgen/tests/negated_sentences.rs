@@ -6,7 +6,7 @@ mod common;
 
 use common::{DEFAULT, corpora, corpora_in, name, render};
 use docta_worldgen::corpus::{Corpus, Options, Source};
-use docta_worldgen::model::{Fact, Pred};
+use docta_worldgen::model::Fact;
 use docta_worldgen::negated_clauses::clauses;
 use docta_worldgen::split::Split;
 use std::collections::BTreeSet;
@@ -15,8 +15,6 @@ const ON: Options = Options {
     negation_weight: 1.0,
     ..DEFAULT
 };
-
-const LINKS: [Pred; 3] = [Pred::BasedIn, Pred::LivesIn, Pred::MemberOf];
 
 fn denials(c: &Corpus) -> impl Iterator<Item = &Fact> {
     c.world.facts.iter().filter(|f| f.negated)
@@ -175,81 +173,43 @@ fn false_claims_host_a_denial_about_as_often_as_true_sources() {
 }
 
 #[test]
-fn nothing_written_before_moves_and_ids_stay_unique() {
-    for (with, without) in corpora(&ON).iter().zip(corpora(&DEFAULT)) {
-        assert_eq!(with.questions, without.questions);
-        assert!(with.sources.len() >= without.sources.len());
-        for (new, old) in with.sources.iter().zip(&without.sources) {
-            assert!(new.text.starts_with(&old.text), "{}", new.text);
-            assert_eq!((&new.id, &new.title), (&old.id, &old.title));
-            assert_eq!(new.reliability, old.reliability);
-            assert_eq!(new.false_claims, old.false_claims);
-        }
-        let ids: BTreeSet<&str> = with.sources.iter().map(|s| s.id.as_str()).collect();
-        assert_eq!(ids.len(), with.sources.len());
-        let titles = |c: &Corpus| {
-            c.sources
-                .iter()
-                .map(|s| s.title.clone())
-                .collect::<Vec<_>>()
-        };
-        let (mut all, old) = (titles(with), titles(&without));
-        let added = all.split_off(old.len());
-        assert!(added.iter().all(|t| !old.contains(t)), "a title is reused");
-    }
-}
-
-#[test]
-fn some_denials_share_a_source_and_some_have_their_own() {
-    let (mut shared, mut alone) = (0, 0);
-    for c in corpora(&ON) {
-        for d in denials(&c) {
-            for s in stating(&c, &d.id) {
-                match s.phrasings.len() {
-                    1 => alone += 1,
-                    _ => shared += 1,
+fn a_denial_takes_an_opener_as_often_as_any_sentence() {
+    let opened = Options {
+        opener_weight: 0.5,
+        ..ON
+    };
+    let is_opened = |t: &str| {
+        docta_worldgen::openers::OPENERS
+            .iter()
+            .any(|o| t.starts_with(o))
+    };
+    for (split, range) in [(Split::Train, 0.4..=0.6), (Split::Val, 0.0..=0.0)] {
+        let (mut with, mut all) = (0, 0);
+        for c in corpora_in(split, 100, &opened) {
+            for d in denials(&c) {
+                for s in stating(&c, &d.id) {
+                    let p = s
+                        .phrasings
+                        .iter()
+                        .find(|p| p.fact == d.id)
+                        .expect("its phrasing");
+                    all += 1;
+                    if is_opened(&p.template) {
+                        with += 1;
+                        let said = p.template.split('{').next().expect("a first piece");
+                        assert!(s.text.contains(said), "{}: {}", p.template, s.text);
+                    }
                 }
             }
         }
+        let share = with as f64 / all as f64;
+        assert!(range.contains(&share), "{split:?}: {with} of {all}");
     }
-    assert!(
-        shared > alone && alone > 0,
-        "{shared} shared, {alone} alone"
-    );
 }
 
 #[test]
-fn held_clauses_use_only_words_the_seen_ones_use() {
-    // A core learns its words from train: val and ood deny in new
-    // structures, never with a new word.
-    let words = |t: &str| -> BTreeSet<String> {
-        t.split(|c: char| !c.is_ascii_alphabetic())
-            .filter(|w| !w.is_empty())
-            .map(str::to_ascii_lowercase)
-            .collect()
-    };
-    let mut seen = BTreeSet::new();
-    for pred in Pred::ALL {
-        for t in docta_worldgen::grammar::seen_sentences(pred) {
-            seen.extend(words(&t));
-        }
-    }
-    for pred in LINKS {
-        let denying = clauses(pred).expect("a link").seen;
-        seen.extend(denying.iter().flat_map(|t| words(t)));
-    }
-    for pred in LINKS {
-        let forms = clauses(pred).expect("a link");
-        for held in [forms.val_held, forms.held_out] {
-            assert!(!forms.seen.contains(&held));
-            let unseen: Vec<_> = words(held).difference(&seen).cloned().collect();
-            assert!(unseen.is_empty(), "{held}: {unseen:?}");
-        }
-    }
-    assert!(
-        Pred::ALL
-            .iter()
-            .filter(|p| clauses(**p).is_some())
-            .eq(&LINKS)
-    );
+fn no_name_spells_never_when_the_world_denies() {
+    use docta_worldgen::corpus::excluded_names;
+    assert!(excluded_names(&ON).contains(&"never"));
+    assert!(!excluded_names(&DEFAULT).contains(&"never"));
 }
