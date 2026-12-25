@@ -380,3 +380,36 @@ the draw and is treated first: whether the plain fact is stated becomes
 part of the kind, drawn the same way with and without an answer, instead of
 odds that differ between the two. Tells 5 and 6 fail as known. Then part A
 is run once more on the same recipe.
+
+### Part A once more: tell 4 treated (written 2026-12-25 19:57, before the run)
+
+Where tell 4 came from, measured before the change: the worlds themselves
+are even (on 1500 train worlds at 0.75, the plain fact is unstated for
+25 % of the stated denials and for 25 % of those kept out). The draw was
+not, twice over:
+
+- a question without an answer often asks the one link its subject leaves
+  unstated; free to be turned on its own link, it found "neither stated"
+  where a question with an answer found that link taken;
+- questions with an answer are about twice as many, so the scarce case
+  "the denial alone" ran out sooner on their side than "neither stated" on
+  the other.
+
+Two changes (code 1a496d7): no question is turned on a link a question of
+its world rests on, itself included; and of a subject's two denials, the
+one that denies an unstated link is kept out 35 times in 100 (the share of
+one-hop questions without an answer) instead of 50. Two guards were
+written first and failed: 70 % against 56 % for tell 4 on 1500 train
+worlds, 48 % for the share kept out.
+
+Seen on 300 train worlds at 0.75 while doing it: 68 alone, 126 beside, 81
+plain only, 49 neither, 143 plain beside, 51 plain with its denial only;
+tell 4 within 4 points on 1500 train worlds. The 6000 worlds of 38c63f3
+are generated again.
+
+22. Tell 4 holds at 0.75 on train: within 10 points, and within 5. 75 %
+23. Tell 3 and the person and guild tell still hold. 80 %
+24. The plain fact asked beside its denial moves, since a denial is now
+    stated more often when its link is not: still within 10 points. 65 %
+25. Every case holds at least 100 on val at 0.75. 50 % ("neither" was 111
+    and the change takes some: 49 in 300 worlds is 98 in 600)
