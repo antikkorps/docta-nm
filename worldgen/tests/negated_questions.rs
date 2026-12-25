@@ -79,7 +79,10 @@ fn a_world_keeps_its_questions_and_its_unanswerable_ones() {
         for (new, old) in with.questions.iter().zip(&without.questions) {
             assert_eq!(new.id, old.id);
             assert_eq!((new.answerable(), new.shape), (old.answerable(), old.shape));
-            if denial(with, new).is_some() {
+            // One whose words changed was turned into a case of polarity:
+            // a denial asked, or a link beside its denial.
+            if new.text != old.text {
+                assert!(common::denials::case(with, new).is_some(), "{}", new.text);
                 assert_eq!((old.shape, old.trap), (Primitive::Retrieve, None));
                 assert!(old.answerable() || old.absent_fact.is_some());
             } else {

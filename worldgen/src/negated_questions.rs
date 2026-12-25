@@ -1,28 +1,30 @@
-//! The questions asking a world's negated facts (docs/design-negation.md):
-//! "Which guild is Orlan Teste not a member of?"
+//! The questions a world's negated facts make (docs/design-negation.md):
+//! "Which guild is Orlan Teste not a member of?", and the plain question
+//! about a link whose denial the sources state.
 //!
-//! A one-hop question out of a trap is turned, at the weight's odds, into a
-//! question about a negated fact: one a source states if the question had
-//! an answer, one kept out of every source if it had none. So a world keeps
-//! its nine questions, and as many go unanswered, shape by shape. A negated
-//! fact is asked once at most, and never where a false claim is made about
-//! its subject and relation.
+//! A one-hop question out of a trap is turned, at the weight's odds, into
+//! one of the cases a negated fact makes (crate::polarity_cases): one with
+//! an answer if the question had one, one without if it had none. So a
+//! world keeps its nine questions, and as many go unanswered, shape by
+//! shape. The kind and the case are drawn first, among those the world can
+//! still make, then the link that makes it: drawn the other way round, the cases
+//! come in the world's proportions and three of the six are almost never
+//! met. No link is asked twice, whatever its polarity, so never where a
+//! false claim is made about it: that link is its trap's question's.
 //!
-//! Only a subject with two negated facts is asked, one stated and one kept
-//! out: with or without an answer, the sources deny one thing of it, so a
-//! subject nothing is denied of never says "no answer" by itself, and the
-//! relation has to be read. That is a person; a guild has one link.
-//!
-//! The answer is the value the sources deny: a subject is linked to one
-//! entity and so not to several, but one only is written as denied.
+//! The answer of a question on a denial is the value the sources deny: a
+//! subject is linked to one entity and so not to several, but one only is
+//! written as denied.
 //!
 //! On a stream of its own, before the questions' forms
-//! (crate::question_forms), which a negated question takes like any other;
-//! 0 asks none.
+//! (crate::question_forms), which these questions take like any other;
+//! 0 asks none. A plain question written here takes its split's wording,
+//! not the added ones of a recipe (crate::what_names and the like).
 
 use crate::corpus::{Primitive, Question, Source};
 use crate::model::{Fact, World};
 use crate::negated_clauses::questions;
+use crate::polarity_cases::{Case, Kind, Pair, open, pairs};
 use crate::sources::{name, render};
 use crate::split::Wording;
 use crate::templates::{self, Written};
@@ -34,8 +36,8 @@ use std::collections::BTreeSet;
 /// After the negated sentences' own (crate::negated_sentences).
 const STREAM: u64 = 13;
 
-/// Turns a share `weight` of the one-hop questions out of a trap into
-/// questions about a negated fact, where the world has one left to ask.
+/// Turns a share `weight` of the one-hop questions out of a trap into a
+/// case of polarity, where the world can still make one.
 pub fn apply(
     world: &World,
     sources: &[Source],
@@ -47,21 +49,51 @@ pub fn apply(
     }
     let mut rng = ChaCha8Rng::seed_from_u64(world.seed);
     rng.set_stream(STREAM);
-    let mut asked = BTreeSet::new();
-    for q in questions.iter_mut().filter(|q| turns(q)) {
-        // Drawn for every such question, whether a denial is left or not.
+    for i in 0..questions.len() {
+        if !turns(&questions[i]) {
+            continue;
+        }
+        // Drawn for every such question, whether a case is left or not.
         let taken = rng.random_bool(weight);
-        let left = candidates(world, sources, q.answerable(), &asked);
-        let Some(denial) = left.choose(&mut rng).copied().filter(|_| taken) else {
+        let drawn = drawn(world, sources, questions, i, &mut rng);
+        let Some((kind, pair)) = drawn.filter(|_| taken) else {
             continue;
         };
-        asked.insert(denial.id.clone());
-        let written = written(world, denial, wording, &mut rng);
-        *q = Question {
-            id: q.id.clone(),
-            ..turned(world, sources, denial, written)
+        let made = match kind.asks_denial() {
+            true => turned(world, sources, pair.denial, wording, &mut rng),
+            false => plain(world, sources, pair.plain, wording, &mut rng),
+        };
+        questions[i] = Question {
+            id: questions[i].id.clone(),
+            ..made
         };
     }
+}
+
+/// What question `i` would be turned into: the kind among those the world
+/// can still make, the case within the kind, then the pair. All three rest
+/// on nothing another question of the world rests on.
+fn drawn<'a>(
+    world: &'a World,
+    sources: &[Source],
+    questions: &[Question],
+    i: usize,
+    rng: &mut ChaCha8Rng,
+) -> Option<(Kind, Pair<'a>)> {
+    // What every question rests on, this one included. A question without
+    // an answer often asks the one link its subject leaves unstated: free
+    // to be turned on its own link, it found "neither stated" where a
+    // question with an answer found that link taken, and whether the plain
+    // fact is stated said something of the answer (72 % against 57 %).
+    let all = questions.iter().flat_map(|q| &q.support);
+    let used: BTreeSet<&str> = all.map(String::as_str).collect();
+    let kinds = open(world, sources, &used);
+    let kind = *kinds.choose_weighted(rng, |k| k.odds()).ok()?;
+    let cases = kind.cases(questions[i].answerable()).iter();
+    let with = cases.map(|c| (*c, pairs(world, sources, (kind, *c), &used)));
+    let left: Vec<(Case, Vec<Pair>)> = with.filter(|(_, ps)| !ps.is_empty()).collect();
+    let (_, made) = left.choose_weighted(rng, |(case, _)| case.odds()).ok()?;
+    Some((kind, *made.choose(rng)?))
 }
 
 /// Whether `q` may be turned: one hop, out of a trap.
@@ -74,32 +106,32 @@ fn stating<'a>(sources: &'a [Source], fact: &Fact) -> Option<&'a Source> {
     sources.iter().find(|s| s.facts.contains(&fact.id))
 }
 
-/// The negated facts a question may still ask: stated or not as `stated`
-/// says, their subject's other negated fact the other way, not asked yet,
-/// and under no trap.
-fn candidates<'a>(
-    world: &'a World,
+/// The plain question about `link`, in its split's wording: answered by
+/// the source stating it, or missing it when no source does.
+fn plain(
+    world: &World,
     sources: &[Source],
-    stated: bool,
-    asked: &BTreeSet<String>,
-) -> Vec<&'a Fact> {
-    let trapped = |d: &Fact| {
-        let claims = sources.iter().flat_map(|s| &s.false_claims);
-        let same = |f: &Fact| f.subj == d.subj && f.pred == d.pred;
-        claims
-            .into_iter()
-            .any(|(id, _)| world.fact(id).is_some_and(same))
-    };
-    let is_stated = |d: &Fact| stating(sources, d).is_some();
-    let paired = |d: &Fact| {
-        let other = |f: &&Fact| f.negated && f.subj == d.subj && f.id != d.id;
-        let others: Vec<&Fact> = world.facts.iter().filter(other).collect();
-        others.len() == 1 && is_stated(others[0]) != stated
-    };
-    let free =
-        |d: &&Fact| d.negated && !asked.contains(&d.id) && is_stated(d) == stated && paired(d);
-    let left = world.facts.iter().filter(free);
-    left.filter(|d| !trapped(d)).collect()
+    link: &Fact,
+    wording: Wording,
+    rng: &mut ChaCha8Rng,
+) -> Question {
+    let subject = name(world, &link.subj);
+    let written = templates::question(link.pred, &templates::named(subject), wording, rng);
+    let facts = vec![link.id.clone()];
+    match stating(sources, link) {
+        Some(source) => {
+            let (answer, cited) = (render(world, &link.obj), vec![source.id.clone()]);
+            Question::answerable_with(written, Primitive::Retrieve, 1, answer, facts, cited)
+        }
+        None => {
+            let missing = format!(
+                "no source mentions {}",
+                templates::describe(link.pred, subject)
+            );
+            let absent = link.id.clone();
+            Question::unanswerable(written, Primitive::Retrieve, 1, missing, absent, facts)
+        }
+    }
 }
 
 /// The question about `denial`, as the split words it.
@@ -116,7 +148,14 @@ fn written(world: &World, denial: &Fact, wording: Wording, rng: &mut ChaCha8Rng)
 
 /// `written` as a question: answered by the source stating `denial`, or
 /// missing it when no source does.
-fn turned(world: &World, sources: &[Source], denial: &Fact, written: Written) -> Question {
+fn turned(
+    world: &World,
+    sources: &[Source],
+    denial: &Fact,
+    wording: Wording,
+    rng: &mut ChaCha8Rng,
+) -> Question {
+    let written = written(world, denial, wording, rng);
     let facts = vec![denial.id.clone()];
     match stating(sources, denial) {
         Some(source) => Question::answerable_with(
