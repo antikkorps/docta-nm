@@ -313,3 +313,70 @@ of answerable questions among the plain one-hop link questions, a person's
 against a guild's.
 
 21. That tell holds at the retained weight. 75 %
+
+### Part A on 6000 worlds, read 2026-12-25 19:34
+
+Data: `--seed 42 --worlds 6000`, the recipe of `just gen`, weights 0, 0.25,
+0.5 and 0.75; worldgen 38c63f3 (PR 241); `shares.py` of this folder
+(63a86c0) with `docta_eval.polarity` of dev 23d55cc. Protocol pushed at
+19:33 before the run.
+
+**Check of the measure.** At weight 0 the `plain` level reads 65.7 %
+answerable on train. The check asked for the guard's 64.5 % within a
+point: 1.2, so it fails by its letter. The 64.5 % is that of the first 1000
+worlds, where this script read exactly 64.5 before the run; 65.7 is the
+same rate on six times the worlds. The check should have named the same
+worlds; the measure is taken as sound.
+
+Questions per case (alone, beside plain, plain only, neither, plain beside,
+plain with its denial only; then plain and other):
+
+| weight, split | alone | beside | plain only | neither | plain beside | denial only | plain | other |
+|---|---|---|---|---|---|---|---|---|
+| 0.25 val | 7 | 38 | 13 | 6 | 66 | 30 | 1436 | 3957 |
+| 0.5 train | 377 | 1040 | 421 | 278 | 1026 | 549 | 7149 | 26951 |
+| 0.5 val | 45 | 189 | 58 | 40 | 168 | 90 | 1006 | 3957 |
+| 0.75 train | 957 | 2277 | 870 | 723 | 1595 | 874 | 3544 | 26951 |
+| 0.75 val | 132 | 335 | 129 | 111 | 259 | 124 | 506 | 3957 |
+| 0.75 test | 142 | 315 | 127 | 121 | 239 | 119 | 474 | 3818 |
+| 0.75 ood | 148 | 302 | 138 | 98 | 219 | 111 | 476 | 3809 |
+
+Tells on train (answerable shares, then the two known limits):
+
+| weight | plain | denial asked | denial asked: plain stated / not | plain asked, denial stated | link: person / guild | trapped: plain / denial | denial stated: under a lie / others |
+|---|---|---|---|---|---|---|---|
+| 0 | 65.7 % | | | | 65.7 / 64.4 | 19.6 % / | |
+| 0.25 | 65.8 % | 68.9 % | 72.5 / 59.8 | 62.9 % | 65.5 / 64.4 | 19.1 % / 0 | 21.6 / 49.9 |
+| 0.5 | 65.5 % | 67.0 % | 71.2 / 57.6 | 65.1 % | 65.4 / 64.4 | 19.1 % / 0 | 27.2 / 49.9 |
+| 0.75 | 64.8 % | 67.0 % | 72.4 / 57.0 | 64.6 % | 65.0 / 63.2 | 19.9 % / 0 | 24.7 / 50.0 |
+
+Predictions:
+
+12. Fails: at 0.5 the smallest case holds 40 on val of 6000 worlds, so
+    fewer still on 4000.
+13. Not measured on 4000 worlds; two thirds of the 0.75 counts above give
+    74 for the smallest. Lost by arithmetic, as written before the run.
+14. Fails: the cases on train at 0.5 span 278 to 1040.
+15. **Fails on tell 4.** Asked polarity holds (64.8 against 67.0 at 0.75),
+    and so does the plain fact asked beside its denial (64.6 against 64.8).
+    But among questions asking a denial, 72 % have an answer when the plain
+    fact is stated and 57 % when it is not: 15 points, at every weight.
+    The odds of the cases within the kind are not the same with and
+    without an answer (2277 to 957 with, 870 to 723 without), so whether
+    the plain fact is stated says something of the answer.
+16. Fails: the trapped share of plain one-hop link questions does not rise
+    (19.6 % at 0, 19.9 % at 0.75). It was 32 % at 0.5 with the first
+    generator, which turned plain link questions away and left the trapped
+    ones.
+17. Holds (the digests do not move; the review compared the files).
+18. Holds: 111 for the smallest case on val at 0.75. On ood one case holds
+    98.
+19. Holds: 40 at 0.5.
+20. Not yet: 0.75 has the counts, and fails tell 4.
+21. Holds: 65.0 against 63.2 at 0.75.
+
+**Reading by the rule: no weight is retained yet.** Tell 4 is a fault of
+the draw and is treated first: whether the plain fact is stated becomes
+part of the kind, drawn the same way with and without an answer, instead of
+odds that differ between the two. Tells 5 and 6 fail as known. Then part A
+is run once more on the same recipe.
