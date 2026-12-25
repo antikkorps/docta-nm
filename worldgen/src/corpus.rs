@@ -114,6 +114,9 @@ pub fn excluded_names(opts: &Options) -> Vec<&'static str> {
     if opts.comparison_weight > 0.0 {
         words.extend(crate::more_comparisons::WORDS);
     }
+    if opts.negation_weight > 0.0 {
+        words.extend(crate::negated_clauses::WORDS);
+    }
     words
 }
 
@@ -359,6 +362,7 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     // nothing above reads them, so nothing above moves.
     let mut world = world;
     crate::negations::add(&mut world, opts.negation_weight);
+    crate::negated_sentences::write(&world, &mut srcs, writing);
     Corpus {
         world,
         sources: srcs,

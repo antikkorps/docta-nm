@@ -144,7 +144,7 @@ fn mention_rate_zero_writes_the_same_worlds_without_mentions() {
 }
 
 #[test]
-fn negation_weight_adds_negated_facts_and_moves_no_other_line() {
+fn negation_weight_adds_negated_facts_and_their_sentences_and_moves_no_question() {
     let (plain, zero, half) = (
         temp_dir("neg-none"),
         temp_dir("neg-zero"),
@@ -161,15 +161,20 @@ fn negation_weight_adds_negated_facts_and_moves_no_other_line() {
         let (before, after) = (read(&plain, split), read(&half, split));
         assert!(!before.contains("\"negated\":true"));
         assert!(after.contains("\"negated\":true"), "{split} denies nothing");
-        let rest = |text: &str| -> Vec<String> {
-            let kept = text.lines().filter(|l| !l.contains("\"type\":\"world\""));
+        // The sources gain the sentences that deny
+        // (tests/negated_sentences.rs); no question moves.
+        let of = |text: &str, kind: &str| -> Vec<String> {
+            let tag = format!("\"type\":\"{kind}\"");
+            let kept = text.lines().filter(|l| l.contains(&tag));
             kept.map(String::from).collect()
         };
         assert_eq!(
-            rest(&before),
-            rest(&after),
-            "{split}: a source or a question moved"
+            of(&before, "question"),
+            of(&after, "question"),
+            "{split}: a question moved"
         );
+        let denying = |text: &str| of(text, "source").iter().any(|l| l.contains(" not "));
+        assert!(denying(&after), "{split}: no source denies");
     }
     assert!(!run(&temp_dir("neg-bad"), &["--negation-weight", "1.5"]));
 }

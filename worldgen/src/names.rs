@@ -218,6 +218,27 @@ mod tests {
         assert!(crate::more_clauses::excluded_names(0.0).is_empty());
     }
 
+    /// The negated clauses' words go into `extra` when a world denies.
+    #[test]
+    fn no_name_spells_a_negated_clause_word_when_the_world_denies() {
+        use crate::model::Pred;
+        let all = [Pred::BasedIn, Pred::LivesIn, Pred::MemberOf]
+            .into_iter()
+            .filter_map(crate::negated_clauses::clauses)
+            .flat_map(|c| [c.seen, &[c.held_out, c.val_held]].concat());
+        let mut could = Vec::new();
+        for clause in all {
+            for w in clause.split(|c: char| !c.is_ascii_alphabetic()) {
+                let w = w.to_ascii_lowercase();
+                let excluded = !is_allowed(&w) || crate::negated_clauses::WORDS.contains(&&*w);
+                if (4..=12).contains(&w.len()) && spellable(&w, 0) && !excluded {
+                    could.push(w);
+                }
+            }
+        }
+        assert!(could.is_empty(), "a name could spell {could:?}");
+    }
+
     /// The common forms' words go into `extra` when the forms are written.
     #[test]
     fn no_name_spells_a_common_form_word_when_the_forms_are_on() {

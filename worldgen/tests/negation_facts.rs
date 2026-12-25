@@ -1,6 +1,6 @@
 //! The negated facts a world holds (docs/design-negation.md): for a share of
 //! its links, another entity of the same kind the subject is not linked to.
-//! Nothing writes or asks them yet: this is the world's ground truth only.
+//! Their sentences are in tests/negated_sentences.rs; nothing asks them yet.
 
 mod common;
 
@@ -83,10 +83,9 @@ fn a_link_is_denied_once_at_most_and_every_fact_keeps_its_own_id() {
 
 #[test]
 fn denying_moves_nothing_else() {
-    // Sources, questions and plain facts are those of the same worlds
-    // without negation: nothing writes or asks a negated fact yet.
+    // Questions and plain facts are those of the same worlds without
+    // negation; what the sources gain is in tests/negated_sentences.rs.
     for (with, without) in corpora(&ON).iter().zip(corpora(&DEFAULT)) {
-        assert_eq!(with.sources, without.sources);
         assert_eq!(with.questions, without.questions);
         let plain: Vec<&Fact> = with.world.facts.iter().filter(|f| !f.negated).collect();
         assert_eq!(plain, without.world.facts.iter().collect::<Vec<_>>());
@@ -183,8 +182,10 @@ fn a_negated_fact_is_written_as_one_in_the_world_s_line() {
     );
     let world = &lines(c, Split::Train)[0];
     assert!(world.contains(&written), "{written} not in {world}");
-    // Nothing else of the file knows it yet: no source states it, no question asks it.
-    for line in &lines(c, Split::Train)[1..] {
+    // No question asks it yet; a source may state it
+    // (tests/negated_sentences.rs).
+    let asked = |l: &&String| l.contains("\"type\":\"question\"");
+    for line in lines(c, Split::Train).iter().filter(asked) {
         assert!(!line.contains(&format!("\"{}\"", denial.id)), "{line}");
     }
 }
