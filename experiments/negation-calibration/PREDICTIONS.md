@@ -561,3 +561,47 @@ none of val's or ood's; and part B shows the same columns at 0 and 100 for
     levels. 90 %
 29. Ood: `challenge` to the digit in every column (91, 85, 35, 0, 0, 0),
     its forms being none the rule knows. 90 %
+
+## A premise corrected: the recipe of record has 20 000 worlds (written 2026-12-25 23:31)
+
+Everything above was measured on the recipe of `just gen`: 1000 worlds,
+then 6000, no wording option. The loop is not trained on that. Its recipe
+(`recipes/loop.toml`) generates **20 000 worlds** with every wording
+option of the earlier steps, so val, test and ood hold about 2000 worlds
+each, three times the 600 that were "decided" to reach 100 questions a
+case. I had not read the recipe before sizing the splits. Two things
+decided with Franck on that wrong premise fall:
+
+- "6000 worlds, training on the train worlds of the first 1000": the arm is
+  the recipe of record plus `--negation-weight 0.75`, nothing else.
+- "the case neither stated is read on 58 questions": on 2000 val worlds it
+  should hold about 190. The exception is not needed, if the measure below
+  confirms it.
+
+What stands: the generator (dev ea9fd80), the tells and their rule, the
+weight of 0.75, parts B and C as readings of the rules on the simple
+recipe.
+
+### Part A on the recipe of record (before the measure)
+
+`shares.py` on the recipe's own arguments, 20 000 worlds, at weights 0 and
+0.75. The options it adds could move what was measured: openers and joined
+sentences change where a denial can be hosted, the added question wordings
+are not taken by a plain question written on purpose, and `--mention-rate
+0` removes sentences.
+
+**Check of the measure first**: at weight 0 no case, and the `plain`
+level's answerable share within 2 points of the simple recipe's 65.7 %.
+
+30. Every case holds at least 100 questions on val; "neither stated"
+    between 130 and 260. 80 %
+31. Tells 3, 4 and the person and guild tell stay within 10 points on
+    train; each within 5. 65 % (never measured with the wording options)
+32. The plain fact asked beside its denial stays within 10 points of the
+    plain level. 75 %
+33. Tells 5 and 6 fail as known, by gaps like those of the simple recipe
+    (18 points, and 24 % against 50 %). 80 %
+
+If 30 to 32 hold, the arm's rule and predictions are written below and the
+arm is launched; if one fails, nothing is launched and it is discussed
+with Franck in the morning, as agreed.
