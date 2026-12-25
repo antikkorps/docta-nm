@@ -26,6 +26,15 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ### Added
 
+- **A world can hold negated facts (`docta-worldgen --negation-weight`)**:
+  for that share of its links (where a guild is based, where a person
+  lives, which guild they belong to) the world also holds that the subject
+  is *not* linked to another entity of the same kind, as a fact with
+  `negated: true`. Ground truth only for now: no source states it and no
+  question asks it; sentences and questions follow
+  (`docs/design-negation.md`). 0, the default, holds none and moves no byte;
+  above 0, no source, question or plain fact moves. The human protocol's
+  decoy never takes a negated fact for what an entity would answer.
 - **A first piece of the Rust engine** (`engine/`, crate `docta-engine`): the
   Evaluate core's forward pass, from token ids to its logit, in code of ours
   with no inference library. `python -m docta_train.export_core` writes a

@@ -80,6 +80,10 @@ pub struct Options {
     /// or both around the question (crate::question_forms); 0 writes none,
     /// and moves no other draw. val and ood never take one.
     pub form_weight: f64,
+    /// Share of the world's links (facts whose value is an entity) the
+    /// world also denies for another entity of the same kind
+    /// (crate::negations); 0 holds none, and moves no other draw.
+    pub negation_weight: f64,
 }
 
 /// Words a name never spells in this run: those the common forms, the
@@ -351,6 +355,11 @@ pub fn build(world: World, split: Split, opts: &Options) -> Corpus {
     crate::date_parts::apply(&world, &srcs, &mut questions, (opts.part_weight, wording));
     // Last, on its own stream: a form is said around the question as asked.
     crate::question_forms::apply(world.seed, &mut questions, (opts.form_weight, wording));
+    // The world's negated facts, after everything, on their own stream:
+    // nothing above reads them, so nothing above moves.
+    let mut world = world;
+    let denied = crate::negations::facts(&world, opts.negation_weight);
+    world.facts.extend(denied);
     Corpus {
         world,
         sources: srcs,

@@ -1,7 +1,8 @@
 # Negated facts (next vocabulary step)
 
-Status: decided on 2026-12-25. Step 1 below (the format) is done; the
-generator and the training arm follow.
+Status: decided on 2026-12-25. Step 1 below (the format) is done, and of
+step 2 the world's negated facts (`--negation-weight`); their sentences,
+their questions and the training arm follow.
 
 ## Why
 
@@ -87,8 +88,11 @@ the maintainer.
 1. JSONL v5 with `negated` always false. A pure format change: the digests
    move once, on purpose, and the files are the old ones plus the field
    (checked on `--seed 42 --worlds 400`, the four splits).
-2. The generator, behind its weight at 0, with its tests: the forms, the
-   corpus, the neighbours, the seals of `val` and `ood`, the quality guards.
+2. The generator, behind its weight at 0, in four parts, each with its
+   tests: the world's negated facts, a pass after everything else on its
+   own stream (done); the sentences that state them; the questions that ask
+   them; the Python readers. Until the last part, a weight above 0 is for
+   the generator's own tests, not for training.
 3. Calibration with no model: the share of negated sentences a weight
    gives, the three cases of the table in the wanted shares, a hand-written
    rule as the floor. The arm's rule and predictions are written then.

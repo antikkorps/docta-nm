@@ -78,6 +78,7 @@ fn a_slot_no_draw_can_fill_stops_generation() {
         noun_weight: 0.0,
         comparison_weight: 0.0,
         form_weight: 0.0,
+        negation_weight: 0.0,
     };
     generate(&world, &sources, &hidden, 3, &opts, Wording::Seen, &mut rng);
 }
