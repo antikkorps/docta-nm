@@ -18,6 +18,16 @@ lines under a new version, and its GitHub Release carries the reference scores.
   (`docs/design-negation.md`). A pure format change: the files are v5's plus
   the field, the digests move once, and data must be generated again
   (`just gen && just load`); the reader accepts v6 only.
+- **A number-word tool** (orchestrator, `tools/number_words.py`): the words
+  a text writes a number in to their value, and back. "six" is 6,
+  "twenty-one" 21, "third" the rank 3, "two hundred and five" 205. The
+  words come from one plain-text table per language
+  (`tools/numbers/en.txt`, `fr.txt`) that a person can read and correct;
+  the same code reads both, and a table changed changes the value with
+  nothing else touched. It converts what it is handed and never looks for a
+  number in a text; words the table makes no number of give no value
+  ("twenty thirty", "two-thirds", ordinals above 99). Not yet called by the
+  loop.
 - **JSONL v5**: each fact of a world says whether it is a negated one
   (`negated`), false everywhere until the negation generator exists
   (`docs/design-negation.md`). A pure format change: the files are the old
