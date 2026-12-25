@@ -48,7 +48,8 @@ def test_reads_a_number_made_with_multipliers(words, value):
     ["", "weeks", "six weeks", "one two", "twenty thirty", "twenty-eleven", "hundred",
      "one hundred zero", "zero hundred", "one hundred hundred", "eleven hundred",
      "one hundred and", "and five", "one thousand thousand", "two hundred one hundred",
-     "two-thirds", "one hundred and first", "6", "sixx"],
+     "two-thirds", "one hundred and first", "6", "sixx", "ten hundred",
+     "one thousand million", "one hundred and and five"],
 )  # fmt: skip
 def test_what_is_no_number_of_the_table_gives_no_value(words):
     reading = read_number(words, EN)
@@ -65,14 +66,26 @@ def test_what_is_no_number_of_the_table_gives_no_value(words):
      ("trois mille", (3000, "cardinal")), ("un million", (1_000_000, "cardinal")),
      ("deux millions cent", (2_000_100, "cardinal")),
      ("troisième", (3, "ordinal")), ("première", (1, "ordinal")), ("second", (2, "ordinal")),
-     ("quatre-vingtième", (80, "ordinal"))],
+     ("quatre-vingtième", (80, "ordinal")), ("quatre-vingt mille", (80_000, "cardinal")),
+     ("une", (1, "cardinal")), ("vingt et une", (21, "cardinal")),
+     ("quatre-vingt-une", (81, "cardinal")), ("trois cents", (300, "cardinal"))],
 )  # fmt: skip
 def test_the_same_code_reads_french_from_its_table(words, number):
     assert read(words, FR) == number
 
 
 @pytest.mark.parametrize(
-    "words", ["un cent", "un mille", "million", "cent et un", "zéro cent", "six cent cents"]
+    "words",
+    [
+        "un cent",
+        "un mille",
+        "million",
+        "cent et un",
+        "zéro cent",
+        "six cent cents",
+        "cents",
+        "cents un",
+    ],
 )
 def test_french_says_a_hundred_without_its_one_and_a_million_with_it(words):
     assert read(words, FR) is None
@@ -116,3 +129,26 @@ def test_says_what_it_has_no_word_for():
 def test_what_it_writes_it_reads_back(table, kind):
     for value in range(1 if kind == "ordinal" else 0, 100):
         assert read(written(value, kind, table), table) == (value, kind)
+
+
+@pytest.mark.parametrize(
+    "words", ["twenty\u2010one", "twenty\u2011one", "Twenty\u00a0one", "twenty\tone"]
+)
+def test_a_hyphen_of_another_script_or_a_space_of_another_kind_reads_the_same(words):
+    assert read(words) == (21, "cardinal")
+
+
+def test_an_accent_written_in_two_characters_reads_the_same():
+    assert read("ze\u0301ro", FR) == (0, "cardinal")
+    assert read("troisie\u0300me", FR) == (3, "ordinal")
+
+
+def test_a_value_too_long_to_be_a_number_is_refused_not_raised():
+    assert written("9" * 5000, "cardinal") == "not a number"
+
+
+def test_what_french_writes_above_a_hundred_reads_as_the_sum_of_its_parts():
+    for count in range(2, 10):
+        for rest in range(1, 100):
+            words = f"{written(count, 'cardinal', FR)} cent {written(rest, 'cardinal', FR)}"
+            assert read(words, FR) == (count * 100 + rest, "cardinal")

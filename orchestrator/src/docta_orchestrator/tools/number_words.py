@@ -11,6 +11,11 @@ number is listed, so "twenty thirty" is none; above, a multiplier takes a
 count before it and a smaller number after it ("two hundred and five"), the
 only rule in code. Ordinals above 99, fractions ("two-thirds") and "a
 hundred" are not read yet, and say so by giving no value.
+
+Read leniently, on purpose: case, hyphen or space, the agreement of a
+multiplier ("deux cent", "trois cents un") and a filler before any smaller
+number ("one thousand and two hundred"). A text that errs there still says
+one number, and no other.
 """
 
 from docta_orchestrator.tools.contract import Reading
@@ -20,6 +25,8 @@ TOOL = "number_words"
 # Counts of the largest multiplier stay below it: "two thousand million" is
 # no way a table's largest word is used.
 TOP_COUNT = 1000
+# No listed value is longer; Python refuses to read thousands of digits.
+LONGEST = 40
 
 
 def read_number(words: str, table: Table) -> Reading:
@@ -38,7 +45,7 @@ def write_number(value: str, kind: str, table: Table) -> Reading:
     """The words the table writes first for a value it lists."""
     if kind not in KINDS:
         return Reading(tool=TOOL, error="unknown kind")
-    if not (value.isascii() and value.isdigit()):
+    if not (value.isascii() and value.isdigit() and len(value) <= LONGEST):
         return Reading(tool=TOOL, error="not a number")
     words = table.written.get((int(value), kind))
     if words is None:
@@ -55,7 +62,7 @@ def _composed(tokens: list[str], multipliers: tuple[Multiplier, ...], table: Tab
             # A second one ("one hundred hundred") falls in the count or the
             # rest, which hold smaller multipliers only: no number.
             smaller = multipliers[i + 1 :]
-            count = _count(tokens[: at[0]], m, smaller, table)
+            count = _count(tokens[: at[0]], tokens[at[0]], m, smaller, table)
             rest = _rest(tokens[at[0] + 1 :], smaller, table)
             limit = multipliers[i - 1].value // m.value if i else TOP_COUNT
             fits = count is not None and rest is not None and count < limit
@@ -65,12 +72,12 @@ def _composed(tokens: list[str], multipliers: tuple[Multiplier, ...], table: Tab
 
 
 def _count(
-    tokens: list[str], m: Multiplier, smaller: tuple[Multiplier, ...], table: Table
+    tokens: list[str], word: str, m: Multiplier, smaller: tuple[Multiplier, ...], table: Table
 ) -> int | None:
     """How many of the multiplier: said before it, but for a count of one
     that a language leaves out ("cent"), which is then never said."""
     if not tokens:
-        return 1 if m.alone else None
+        return 1 if word in m.alone else None
     said = _composed(tokens, smaller, table)
     return None if m.alone and said == 1 else said
 

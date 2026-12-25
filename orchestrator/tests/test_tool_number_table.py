@@ -48,8 +48,31 @@ def test_the_same_entry_twice_and_a_second_form_are_read(tmp_path):
 
 
 def test_the_shipped_tables_load_with_their_multipliers_largest_first():
-    for language, alone in (("en", []), ("fr", [1000, 100])):
+    for language, alone in (("en", set()), ("fr", {"cent", "mille"})):
         table = table_for(language)
         assert [m.value for m in table.multipliers] == [1_000_000, 1000, 100]
-        assert [m.value for m in table.multipliers if m.alone] == alone
+        assert {w for m in table.multipliers for w in m.alone} == alone
     assert (table_for("en").fillers, table_for("fr").fillers) == ({"and"}, frozenset())
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["cardinal 100 hundert", "ordinal 100 hundredth", "ordinal 0 zeroth", "times 1000 hundred",
+     "times 1 once", "times 0 none"],
+)  # fmt: skip
+def test_an_entry_out_of_its_range_or_a_multiplier_of_two_values_is_refused(tmp_path, line):
+    assert refused(tmp_path, ENGLISH + line + "\n").startswith("xx.txt: ")
+
+
+def test_a_table_that_is_missing_or_is_no_text_is_refused_by_name(tmp_path):
+    with pytest.raises(ValueError, match=r"xx\.txt: cannot be read"):
+        load_table(tmp_path / "xx.txt")
+    (tmp_path / "yy.txt").write_bytes(b"cardinal 0 z\xe9ro\n")
+    with pytest.raises(ValueError, match=r"yy\.txt: cannot be read"):
+        load_table(tmp_path / "yy.txt")
+
+
+@pytest.mark.parametrize("language", ["../numbers/en", "EN", "", "en.txt", "zz"])
+def test_a_language_is_a_short_lower_case_code_with_a_table(language):
+    with pytest.raises(ValueError):
+        table_for(language)

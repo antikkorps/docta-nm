@@ -3,10 +3,12 @@
 # value is the one written; every entry is read. A hyphen reads as a space.
 # Kinds: cardinal, ordinal; times (a multiplier whose count is said: "one
 # hundred"); times-alone (its count of one is not said: "cent"); filler (a
-# word allowed after a multiplier: "one hundred and one").
+# word allowed after a multiplier: "one hundred and one"). A plural that
+# needs its count ("cents") is a times entry beside the times-alone one.
 
 cardinal 0 zéro
 cardinal 1 un
+cardinal 1 une
 cardinal 2 deux
 cardinal 3 trois
 cardinal 4 quatre
@@ -27,6 +29,7 @@ cardinal 18 dix-huit
 cardinal 19 dix-neuf
 cardinal 20 vingt
 cardinal 21 vingt et un
+cardinal 21 vingt et une
 cardinal 22 vingt-deux
 cardinal 23 vingt-trois
 cardinal 24 vingt-quatre
@@ -37,6 +40,7 @@ cardinal 28 vingt-huit
 cardinal 29 vingt-neuf
 cardinal 30 trente
 cardinal 31 trente et un
+cardinal 31 trente et une
 cardinal 32 trente-deux
 cardinal 33 trente-trois
 cardinal 34 trente-quatre
@@ -47,6 +51,7 @@ cardinal 38 trente-huit
 cardinal 39 trente-neuf
 cardinal 40 quarante
 cardinal 41 quarante et un
+cardinal 41 quarante et une
 cardinal 42 quarante-deux
 cardinal 43 quarante-trois
 cardinal 44 quarante-quatre
@@ -57,6 +62,7 @@ cardinal 48 quarante-huit
 cardinal 49 quarante-neuf
 cardinal 50 cinquante
 cardinal 51 cinquante et un
+cardinal 51 cinquante et une
 cardinal 52 cinquante-deux
 cardinal 53 cinquante-trois
 cardinal 54 cinquante-quatre
@@ -67,6 +73,7 @@ cardinal 58 cinquante-huit
 cardinal 59 cinquante-neuf
 cardinal 60 soixante
 cardinal 61 soixante et un
+cardinal 61 soixante et une
 cardinal 62 soixante-deux
 cardinal 63 soixante-trois
 cardinal 64 soixante-quatre
@@ -86,7 +93,9 @@ cardinal 77 soixante-dix-sept
 cardinal 78 soixante-dix-huit
 cardinal 79 soixante-dix-neuf
 cardinal 80 quatre-vingts
+cardinal 80 quatre-vingt
 cardinal 81 quatre-vingt-un
+cardinal 81 quatre-vingt-une
 cardinal 82 quatre-vingt-deux
 cardinal 83 quatre-vingt-trois
 cardinal 84 quatre-vingt-quatre
@@ -210,7 +219,7 @@ ordinal 98 quatre-vingt-dix-huitième
 ordinal 99 quatre-vingt-dix-neuvième
 
 times-alone 100 cent
-times-alone 100 cents
+times 100 cents
 times-alone 1000 mille
 times 1000000 million
 times 1000000 millions

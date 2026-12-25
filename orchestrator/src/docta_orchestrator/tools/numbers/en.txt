@@ -3,7 +3,8 @@
 # value is the one written; every entry is read. A hyphen reads as a space.
 # Kinds: cardinal, ordinal; times (a multiplier whose count is said: "one
 # hundred"); times-alone (its count of one is not said: "cent"); filler (a
-# word allowed after a multiplier: "one hundred and one").
+# word allowed after a multiplier: "one hundred and one"). A plural that
+# needs its count ("cents") is a times entry beside the times-alone one.
 
 cardinal 0 zero
 cardinal 1 one

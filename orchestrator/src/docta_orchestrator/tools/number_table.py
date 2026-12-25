@@ -2,10 +2,19 @@
 
 The table (tools/numbers/<language>.txt) is plain text a person can read
 and correct. How a language says its numbers is the language's own, so none
-of it is in code: the same code reads every table. A table holds no fact of
-any world; that "six" is 6 is the language.
+of it is in code. A table holds no fact of any world; that "six" is 6 is
+the language.
+
+What a table can say, so which languages it fits: words set apart by a
+space or a hyphen, every number below 100 written out, and above that
+multipliers a thousand apart at most, each with its count before it and a
+smaller number after it. A language that writes a number as one word
+("zweihundert") or counts by other steps (lakh, crore) needs more than
+this format.
 """
 
+import re
+import unicodedata
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from functools import cache
@@ -26,8 +35,10 @@ Entry = tuple[str, int, str]  # (kind, value, words as read)
 @dataclass(frozen=True)
 class Multiplier:
     value: int
-    alone: bool  # its count of one is never said: "cent", not "un cent"
     words: frozenset[str]
+    # The words that stand for one of it with no count: "cent", not "cents".
+    # A multiplier that has one never takes a said count of one ("un cent").
+    alone: frozenset[str]
 
 
 @dataclass(frozen=True)
@@ -40,12 +51,17 @@ class Table:
 
 def normal(words: str) -> str:
     """As read: lower case, a hyphen as a space, one space between words.
-    "Twenty-one" and "twenty one" are the same words."""
-    return " ".join(words.lower().replace("-", " ").split())
+    "Twenty-one" and "twenty one" are the same words; so are the hyphens and
+    the accents a PDF writes its own way (U+2010, U+2011, "e" then its accent)."""
+    composed = unicodedata.normalize("NFC", words).lower()
+    return " ".join(re.sub("[-\u2010\u2011]", " ", composed).split())
 
 
 def _entries(path: Path) -> Iterator[Entry]:
-    lines = path.read_text(encoding="utf-8").splitlines()
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as error:
+        raise ValueError(f"{path.name}: cannot be read as a table") from error
     for at, line in enumerate(lines, start=1):
         if not line.strip() or line.startswith("#"):
             continue
@@ -64,6 +80,8 @@ def _numbers(path: Path, entries: list[Entry]) -> tuple[dict[str, Number], dict[
     written: dict[Number, str] = {}
     for kind, value, words in entries:
         number = (value, kind)
+        if not (kind == "ordinal") <= value < LISTED:  # no rank zero
+            raise ValueError(f"{path.name}: {words!r} is outside what a table lists")
         if values.setdefault(normal(words), number) != number:
             raise ValueError(f"{path.name}: {words!r} says two numbers")
         written.setdefault(number, words)
@@ -74,12 +92,16 @@ def _numbers(path: Path, entries: list[Entry]) -> tuple[dict[str, Number], dict[
     return values, written
 
 
-def _multipliers(entries: list[Entry]) -> tuple[Multiplier, ...]:
+def _multipliers(path: Path, entries: list[Entry]) -> tuple[Multiplier, ...]:
     words: dict[int, set[str]] = {}
-    for _, value, word in entries:
-        words.setdefault(value, set()).add(normal(word))
-    alone = {value for kind, value, _ in entries if kind == "times-alone"}
-    found = [Multiplier(v, v in alone, frozenset(ws)) for v, ws in words.items()]
+    alone: dict[int, set[str]] = {}
+    for kind, value, word in entries:
+        said = normal(word)
+        if value < 2 or any(said in ws for v, ws in words.items() if v != value):
+            raise ValueError(f"{path.name}: {word!r} is no multiplier of one value")
+        words.setdefault(value, set()).add(said)
+        alone.setdefault(value, set()).update({said} if kind == "times-alone" else ())
+    found = [Multiplier(v, frozenset(ws), frozenset(alone[v])) for v, ws in words.items()]
     return tuple(sorted(found, key=lambda m: -m.value))
 
 
@@ -88,7 +110,7 @@ def load_table(path: Path) -> Table:
     read as one: a table half understood would convert wrongly in silence."""
     entries = list(_entries(path))
     values, written = _numbers(path, [e for e in entries if e[0] in KINDS])
-    multipliers = _multipliers([e for e in entries if e[0] in TIMES])
+    multipliers = _multipliers(path, [e for e in entries if e[0] in TIMES])
     fillers = frozenset(normal(words) for kind, _, words in entries if kind == "filler")
     single = [w for m in multipliers for w in m.words] + list(fillers)
     odd = [w for w in single if " " in w or w in values]
@@ -99,5 +121,8 @@ def load_table(path: Path) -> Table:
 
 @cache
 def table_for(language: str) -> Table:
-    """The table shipped for a language ("en", "fr")."""
+    """The table shipped for a language ("en", "fr"); ValueError for a
+    code that is none, so that no path is ever read from a language's name."""
+    if not re.fullmatch("[a-z]{2,3}", language):
+        raise ValueError(f"{language!r} is no language code")
     return load_table(TABLES / f"{language}.txt")
