@@ -1,16 +1,18 @@
-//! Serialises worlds, sources and questions as JSONL v5, one record per line:
+//! Serialises worlds, sources and questions as JSONL v6, one record per line:
 //! v1 plus the template that wrote each sentence and question (v2), plus the
 //! name a sentence may carry without a fact (v3, crate::mentions), plus the
 //! other fact a joined sentence states (v4, docs/design-joined-sentences.md),
-//! plus whether a fact is a negated one (v5, docs/design-negation.md).
+//! plus whether a fact is a negated one (v5, docs/design-negation.md), plus
+//! the facts an unanswerable question misses (v6, same note).
 //! Field order is fixed by the record structs, so output is byte-stable.
 
 use crate::corpus::{Corpus, Question, Source};
 use crate::model::{Entity, Fact, Obj};
 use crate::split::Split;
 use serde::Serialize;
+use std::collections::BTreeSet;
 
-pub const SCHEMA: &str = "v5";
+pub const SCHEMA: &str = "v6";
 
 #[derive(Serialize)]
 struct WorldRecord<'a> {
@@ -108,6 +110,10 @@ struct QuestionRecord<'a> {
     missing: Option<&'a str>,
     required_facts: &'a [String],
     required_sources: &'a [String],
+    /// The world facts an unanswerable question rests on and no source
+    /// states, one or two: ground truth, never exposed. Empty for any other
+    /// question.
+    absent_facts: Vec<&'a str>,
     trap: Option<&'static str>,
     expected_exit: Option<&'static str>,
 }
@@ -117,7 +123,14 @@ pub fn lines(corpus: &Corpus, split: Split) -> Vec<String> {
     let id = corpus.world.world_id.as_str();
     let mut out = vec![to_line(&world(corpus, split))];
     out.extend(corpus.sources.iter().map(|s| to_line(&source(id, s))));
-    out.extend(corpus.questions.iter().map(|q| to_line(&question(id, q))));
+    let stated: BTreeSet<&str> = corpus
+        .sources
+        .iter()
+        .flat_map(|s| &s.facts)
+        .map(|f| f.as_str())
+        .collect();
+    let asked = corpus.questions.iter();
+    out.extend(asked.map(|q| to_line(&question(id, q, &stated))));
     out
 }
 
@@ -201,7 +214,22 @@ fn source<'a>(world_id: &'a str, s: &'a Source) -> SourceRecord<'a> {
     }
 }
 
-fn question<'a>(world_id: &'a str, q: &'a Question) -> QuestionRecord<'a> {
+/// What `q` rests on that no source states, when it is unanswerable for
+/// that reason: the fact its generator named, and the other one a chain or
+/// a comparison may miss too.
+fn absent<'a>(q: &'a Question, stated: &BTreeSet<&str>) -> Vec<&'a str> {
+    let Some(named) = q.absent_fact.as_deref() else {
+        return Vec::new();
+    };
+    let rest = q.support.iter().map(String::as_str);
+    let mut found: Vec<&str> = rest.filter(|f| !stated.contains(f)).collect();
+    if !found.contains(&named) {
+        found.insert(0, named);
+    }
+    found
+}
+
+fn question<'a>(world_id: &'a str, q: &'a Question, stated: &BTreeSet<&str>) -> QuestionRecord<'a> {
     QuestionRecord {
         schema: SCHEMA,
         r#type: "question",
@@ -216,6 +244,7 @@ fn question<'a>(world_id: &'a str, q: &'a Question) -> QuestionRecord<'a> {
         missing: q.missing.as_deref(),
         required_facts: &q.required_facts,
         required_sources: &q.required_sources,
+        absent_facts: absent(q, stated),
         trap: q.trap.map(|t| t.as_str()),
         expected_exit: q.expected_exit,
     }

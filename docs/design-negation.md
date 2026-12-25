@@ -154,10 +154,9 @@ Known, and not fixed in this step:
   then turns the questions, and a subject with one denial stated and one
   kept out must be left: the share turned grows with the weight, faster
   than it. Calibration reads the share, not the weight.
-- **An unanswerable negated question is known in the file by its wording
-  only** (`template`, `missing`): the fact it misses is not written, as
-  for every unanswerable question. The Python readers decide how to read
-  the cases apart.
+- **An unanswerable question names the facts it misses** (`absent_facts`,
+  JSONL v6): with the world's `negated` flags and the sources' facts, a
+  reader tells the three cases apart without reading a wording.
 
 Of the three cases of the table, the third (a plain question, only the
 denial stated) is rare as a question, because a plain fact and its denial
@@ -211,13 +210,12 @@ Not to combine unseen: hiding words or sentences of a body
 (`--hide-words`, `--hide-sentences`, off by default) can hide "not", and a
 denial then reads as its plain fact while the target still tells them apart.
 
-Open: **the scores by case.** Two of the three cases are unanswerable
-questions, and the file does not say which fact an unanswerable question
-misses, so eval cannot tell "a plain question, only the denial stated"
-from any other unanswerable question. Telling it needs that fact in the
-file, a format change, not decided.
+The scores by case are not written yet. Two of the three cases are
+unanswerable questions; since JSONL v6 the file says which facts each one
+misses, which is what eval needs to tell "a plain question, only the denial
+stated" from any other unanswerable question.
 
-## Format: JSONL v5
+## Format: JSONL v5, then v6
 
 A fact of the `world` line gains `negated`, true or false. It is in one
 place only: a phrasing names its fact, and the fact says its polarity.
@@ -227,6 +225,19 @@ The `facts` table of the database does not hold the flag, and the loader
 does not load a negated fact into it: without a column it would read as
 true. Nothing reads a fact from the database, and a column there is a
 change to `db/`, left to the maintainer.
+
+v6 adds one field to a `question` line: `absent_facts`, the ids of the
+world facts an unanswerable question rests on and no source states. One for
+a one-hop question; one or two for a chain or a comparison, which may miss
+both the facts it needs (about one such question in eight). Empty for any
+other question: an answerable one, and a trap that requires nothing. A
+reader refuses a line where the list and the question disagree. The
+generator always knew these facts and tested its guarantee on them; they
+were not written. Ground truth like `required_facts`, never a model input. A pure
+format change again: the files are v5's plus the field (checked on
+`--seed 42 --worlds 400`, the four splits, with and without negated facts).
+The `questions` table of the database does not hold it, for the same reason
+as `negated`.
 
 ## Steps
 

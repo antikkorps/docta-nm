@@ -11,6 +11,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ## [Unreleased]
 
+- **JSONL v6**: an unanswerable question names the world facts it misses
+  (`absent_facts`: one, or two for a chain or a comparison that misses
+  both; empty for any other question). The generator always knew them; a reader can now tell the unanswerable cases apart without reading a
+  wording, a plain question whose denial alone is stated among them
+  (`docs/design-negation.md`). A pure format change: the files are v5's plus
+  the field, the digests move once, and data must be generated again
+  (`just gen && just load`); the reader accepts v6 only.
 - **A number-word tool** (orchestrator, `tools/number_words.py`): the words
   a text writes a number in to their value, and back. "six" is 6,
   "twenty-one" 21, "third" the rank 3, "two hundred and five" 205. The
