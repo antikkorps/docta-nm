@@ -1,8 +1,9 @@
 # Negated facts (next vocabulary step)
 
 Status: decided on 2026-12-25. Step 1 below (the format) is done, and of
-step 2 the world's negated facts (`--negation-weight`); their sentences,
-their questions and the training arm follow.
+step 2 the world's negated facts (`--negation-weight`) and the sentences
+that state them; their questions, the Python readers and the training arm
+follow.
 
 ## Why
 
@@ -71,18 +72,54 @@ Done with the world's negated facts:
   relation still finds the plain one.
 - The denied value is never the true one.
 
-To come with the sentences and the questions:
+Done with the sentences (`worldgen/src/negated_sentences.rs`, after
+everything else, on a stream of their own: no sentence and no question
+written before changes; a source may gain a sentence, and sources are
+renumbered around the new ones, as after the traps):
 
-- A negated sentence is written like any sentence (frames, common forms,
-  pronouns, openers), so that only the word of negation tells the polarity.
-- The denied value is never a value the same source gives as an answer to
-  something else: Read's target is every occurrence of the answer in a
-  required source.
-- One negated fact per entity is kept out of every source, like the plain
-  ones, so that being negated never singles out an answerable question.
-- A false claim has a negated sentence beside it as often as a true
-  sentence has.
-- `val` and `ood` get one form each, made of seen words only.
+- Each clause that denies stays close to a clause that states: one word
+  apart where English allows ("{s} is a member of {o}." / "{s} is not a
+  member of {o}."), the verb's form too elsewhere ("lives in" / "does not
+  live in"). So "does" and the bare verb stand in sources only where one
+  denies: "not" and "never" are not the only words that tell.
+- `val` and `ood` deny in a clause of their own each, made of seen words
+  only. `ood`'s is its own stating clause with "not"; `val`'s never is
+  `ood`'s, else `val` would read the pairing `ood` holds out.
+- Neither a place nor an id tells a denial: it opens or closes its source
+  at even odds (never in between, where it could part a pronoun from its
+  subject), and a source of its own goes to a random place.
+- The denied value stands nowhere else in its source, title included:
+  Read's target is every occurrence of the answer in a required source.
+  Where no source is free of it, or one time in four, the sentence gets a
+  source of its own.
+- An entity with two negated facts keeps one out of every source, like its
+  plain facts; an entity with one keeps it out at even odds. The plain rule
+  (exactly one per entity) cannot hold as it is: a guild has one link, and
+  its seat would then never be denied in a source.
+- A source stating a false claim hosts a negated sentence as often as any
+  other; a copy, which only repeats its origin, hosts none.
+- No source denies the value a false claim states for the same subject and
+  relation: it would decide a contradiction meant to stay open. Weighing a
+  denial against a claim is the next step's subject. The price: worlds
+  have two or three guilds and three to five cities, so the denied value is
+  often the claimed one, and a fact under a trap is denied in a source
+  about half as often as another (0.27 against 0.55 at weight 1, on 600
+  worlds). To count in the shares at calibration.
+- A name never spells "never": when a world denies, such a name is drawn
+  again, as for the other steps' words. A world it renames is then another
+  world than at weight 0; none of the worlds the tests read is.
+
+Left out of this part, and said here so that it is not taken for done: a
+negated sentence takes an opener at the odds of any sentence, but no frame,
+no common form, no pronoun, no mention and no joiner. The word of negation
+tells the polarity by itself, so their absence gives nothing away that the
+word does not; what it costs is that a core never reads "Records show that
+X is not a member of Y". To weigh at calibration.
+
+To come with the questions:
+
+- The three cases of the table above in fixed shares, unanswerable negated
+  questions included (they ask a negated fact kept out of every source).
 
 ## Format: JSONL v5
 

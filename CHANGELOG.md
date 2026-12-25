@@ -30,10 +30,14 @@ lines under a new version, and its GitHub Release carries the reference scores.
   for that share of its links (where a guild is based, where a person
   lives, which guild they belong to) the world also holds that the subject
   is *not* linked to another entity of the same kind, as a fact with
-  `negated: true`. Ground truth only for now: no source states it and no
-  question asks it; sentences and questions follow
+  `negated: true`, and sources state it ("Orlan Teste is not a member of
+  Drousnol."): at either end of a source that names the denied value
+  nowhere else, or in a source of its own, one negated fact per entity kept
+  out of every source. No question asks one yet; questions and the Python readers
+  follow, and until then a weight above 0 is for the generator's own tests
   (`docs/design-negation.md`). 0, the default, holds none and moves no byte;
-  above 0, no source, question or plain fact moves, and a negated fact
+  above 0, no plain fact and no sentence or question written before
+  changes (sources are renumbered around the new ones), and a negated fact
   keeps its id whatever the weight. The readers that look a link up among
   a world's facts never take a negated one for it (the human protocol's
   decoy, the bridge of an unanswerable chain), and the loader does not put

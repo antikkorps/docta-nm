@@ -110,7 +110,9 @@ struct Args {
     question_form_weight: f64,
     /// Share of the links of a world (where a guild is based, where a
     /// person lives, which guild they belong to) for which the world also
-    /// holds a negated fact: another entity the subject is *not* linked to
+    /// holds a negated fact: another entity the subject is *not* linked to,
+    /// which a source may state ("... is not a member of ..."). No question
+    /// asks one yet: above 0 is for the generator's own tests
     /// (docs/design-negation.md). 0, the default, holds none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     negation_weight: f64,

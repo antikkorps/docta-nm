@@ -144,7 +144,7 @@ fn mention_rate_zero_writes_the_same_worlds_without_mentions() {
 }
 
 #[test]
-fn negation_weight_adds_negated_facts_and_moves_no_other_line() {
+fn negation_weight_adds_negated_facts_and_their_sentences_and_moves_no_question() {
     let (plain, zero, half) = (
         temp_dir("neg-none"),
         temp_dir("neg-zero"),
@@ -161,14 +161,27 @@ fn negation_weight_adds_negated_facts_and_moves_no_other_line() {
         let (before, after) = (read(&plain, split), read(&half, split));
         assert!(!before.contains("\"negated\":true"));
         assert!(after.contains("\"negated\":true"), "{split} denies nothing");
-        let rest = |text: &str| -> Vec<String> {
-            let kept = text.lines().filter(|l| !l.contains("\"type\":\"world\""));
+        // The sources gain the sentences that deny
+        // (tests/negated_sentences.rs); no question moves.
+        let of = |text: &str, kind: &str| -> Vec<String> {
+            let tag = format!("\"type\":\"{kind}\"");
+            let kept = text.lines().filter(|l| l.contains(&tag));
             kept.map(String::from).collect()
         };
-        assert_eq!(
-            rest(&before),
-            rest(&after),
-            "{split}: a source or a question moved"
+        // But for the ids of its sources, renumbered around the new ones.
+        let asked = |text: &str| -> Vec<String> {
+            let cut = |l: &String| l.split("\"required_sources\"").next().map(String::from);
+            of(text, "question").iter().filter_map(cut).collect()
+        };
+        assert_eq!(asked(&before), asked(&after), "{split}: a question moved");
+        // More than before: a mention already writes "not to be confused".
+        let denying = |text: &str| -> usize {
+            let sources = of(text, "source");
+            sources.iter().filter(|l| l.contains(" not ")).count()
+        };
+        assert!(
+            denying(&after) > denying(&before),
+            "{split}: no source denies"
         );
     }
     assert!(!run(&temp_dir("neg-bad"), &["--negation-weight", "1.5"]));
