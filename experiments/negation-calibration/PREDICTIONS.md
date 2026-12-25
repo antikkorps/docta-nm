@@ -286,3 +286,30 @@ fact only). The guard holds again.
 Counts seen on the same 300 train worlds at 0.75 with that draw: 74 alone,
 144 beside plain, 125 plain beside, 61 plain only, 58 neither, 63 plain
 with its denial only. Predictions 18 to 20 stay as written.
+
+### Before the measure, a third time: two tells found by review (written 2026-12-25 19:04)
+
+An independent review of the generator (commit 80fddcd), on corpora of its
+own, found what the measure below would also have shown:
+
+- a plain question on a guild's link had an answer 58 % of the time against
+  70 % for a person's (a guild leaves one fact of three unstated, a person
+  one of four, so guilds filled the case "the link asked, only its denial
+  stated");
+- "not" still leaned to "no answer": 63.5 % answerable against 67.3 %, the
+  kinds a world can make having been settled once per world while the
+  questions with an answer, more numerous, ran out of cases first.
+
+The kind is now drawn among those the world can still make both ways at
+each question, and a guild's link is a kind apart from a person's (odds of
+3 for a denial, 3 for a person's link, 1 for a guild's). Code: 38c63f3.
+The 6000 worlds generated at 80fddcd are discarded and generated again.
+
+Counts seen on 300 train worlds at 0.75 with that draw: 65 alone, 152
+beside plain, 126 plain beside, 66 plain only, 56 neither, 61 plain with
+its denial only. Predictions 18 to 20 stay as written. One more tell is
+added to part A, with the same rule (within 10 points on train): the share
+of answerable questions among the plain one-hop link questions, a person's
+against a guild's.
+
+21. That tell holds at the retained weight. 75 %

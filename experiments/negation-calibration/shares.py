@@ -58,6 +58,22 @@ def beside_lies(records: list[dict], facts: dict) -> dict[str, float | None]:
             for name, under in (("under_a_lie", True), ("others", False))}  # fmt: skip
 
 
+def by_subject(records: list[dict], facts: dict, found: dict) -> dict[str, float | None]:
+    """Answerable share of the plain one-hop link questions out of a trap,
+    by the kind of their subject: whose link is asked must not say."""
+    kinds = {(r["world_id"], e["id"]): e["kind"] for r in records if r["type"] == "world"
+             for e in r["entities"]}  # fmt: skip
+    seen: Counter = Counter()
+    for q in (r for r in records if r["type"] == "question"):
+        ids = q["required_facts"] or q["absent_facts"]
+        name = level(q, found.get((q["world_id"], q["question_id"])))
+        if name in ("plain", "plain_beside_denial", "plain_asked_denial_only"):
+            fact = facts[q["world_id"], ids[0]]
+            if fact["pred"] in LINKS:
+                seen[kinds[q["world_id"], fact["subj"]], q["answerable"]] += 1
+    return {k: rate(seen[k, True], seen[k, True] + seen[k, False]) for k in ("person", "guild")}
+
+
 def read(path: Path) -> dict:
     records = [r for _, r in read_records(path)]
     facts = {(r["world_id"], f["id"]): f for r in records if r["type"] == "world"
@@ -89,6 +105,7 @@ def read(path: Path) -> dict:
                 seen, "plain_beside_denial", "plain_asked_denial_only"
             ),
         },  # fmt: skip
+        "answerable_link_by_subject": by_subject(records, facts, found),
         "trapped": traps(records, facts),
         "denial_stated": beside_lies(records, facts),
     }
