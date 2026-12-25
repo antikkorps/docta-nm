@@ -103,4 +103,71 @@ added here before it is run.
 
 ## Results
 
-(none yet)
+### Part A, read 2026-12-25 17:02
+
+Data: `--seed 42 --worlds 1000`, the recipe of `just gen`, at each weight;
+worldgen of `negation-scores` 83b4c8f; `shares.py` of this folder.
+
+**A fault of the measure, found on its first run and fixed before reading
+the tell it touched.** `shares.py` counted every `plain` question as
+answerable (it told answerable from the case's name, and `plain` holds both
+kinds): the plain rate read 1.0 at every weight. It now counts from the
+questions. Every other number of the first run is unchanged by the fix
+(checked value by value).
+
+Questions per case on train (6363 questions) and val (801):
+
+| weight | denial alone | denial beside plain | denial, plain only | denial, neither | plain beside denial | plain, denial only | plain | other |
+|---|---|---|---|---|---|---|---|---|
+| 0 train | 0 | 0 | 0 | 0 | 0 | 0 | 2328 | 4035 |
+| 0.1 train | 0 | 4 | 3 | 0 | 26 | 9 | 2286 | 4035 |
+| 0.25 train | 19 | 60 | 26 | 17 | 47 | 29 | 2130 | 4035 |
+| 0.5 train | 106 | 338 | 205 | 47 | 48 | 35 | 1549 | 4035 |
+| 1 train | 299 | 869 | 498 | 144 | 0 | 0 | 518 | 4035 |
+| 0.5 val | 11 | 42 | 18 | 7 | 4 | 2 | 215 | 502 |
+| 1 val | 40 | 109 | 66 | 18 | 0 | 0 | 66 | 502 |
+
+Sources stating a denial (train): 0, 4.5 %, 10.7 %, 20.5 %, 36.5 %.
+
+Tells on train:
+
+| weight | answerable: plain | answerable: denial asked | denial asked, plain stated / not | plain asked, denial stated | trapped: plain / denial | denial stated: under a lie / others |
+|---|---|---|---|---|---|---|
+| 0 | 50.2 % | | | | 22.7 % / | |
+| 0.1 | 49.8 % | 57.1 % | 57.1 % / none | 74.3 % | 22.8 % / 0 | 18.8 % / 52.0 % |
+| 0.25 | 49.0 % | 64.8 % | 69.8 % / 52.8 % | 61.8 % | 23.7 % / 0 | 19.4 % / 50.7 % |
+| 0.5 | 43.7 % | 63.8 % | 62.2 % / 69.3 % | 57.8 % | 32.4 % / 0 | 27.9 % / 50.4 % |
+| 1 | 0.2 % | 64.5 % | 63.6 % / 67.5 % | none | 100 % / 0 | 28.6 % / 50.1 % |
+
+Predictions:
+
+1. Holds: nothing denies at weight 0.
+2. Fails in part. The four cases asking a denial more than double from 0.5
+   to 1; the two plain cases fall to 0. That every denial of a weight is in
+   the next one was not measured here.
+3. **Fails** (given 75 %). A question asking a denial is answerable 64 % of
+   the time; a plain one-hop question 50 % at weight 0, 44 % at 0.5, 0 % at
+   1. The gap is 15 points at 0.25 and 20 at 0.5: the word "not" in a
+   question says "answerable". An answerable question is turned into one on
+   a denial more often than an unanswerable one (on train at 0.5: 444 of
+   1169 against 252 of 1159), and the plain questions left are the
+   unanswerable ones.
+4. Holds for the denial asked at 0.5 (62 against 69) and fails at 0.25 (70
+   against 53). For the plain fact asked with its denial stated: 58 %
+   against a plain level of 44 % at 0.5, 14 points, fails.
+5. Fails the rule as predicted: 32 % of the plain one-hop link questions
+   are trapped at 0.5 (23 % at 0), none of those asking a denial.
+6. Fails the rule as predicted: 28 % against 50 % at 0.5.
+7. Holds for val: no case reaches 100 at 0.5 (the largest holds 42), one
+   does at 1. Fails for train: three cases of six reach 100 at 0.5, not
+   four.
+
+**Reading by the rule: no weight is retained.** Tell 3 is new and is a
+fault of the generator, not a known limit of the step: it is treated first
+(which questions are turned), then part A is run again on the same recipe.
+Weight 1 is out whatever the fix: it leaves no plain one-hop question that
+can be answered and no plain question beside a denial. The counts say a
+split of 100 worlds cannot read the cases; that is decided once tell 3 is
+fixed, since the fix moves the counts.
+
+Part B waits for a retained weight.

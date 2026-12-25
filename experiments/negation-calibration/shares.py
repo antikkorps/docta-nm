@@ -17,17 +17,17 @@ SPLITS = ("train", "val", "test", "ood")
 LINKS = ("lives_in", "member_of", "based_in")
 ASKS_DENIAL = ("denial_stated_alone", "denial_beside_plain", "denial_asked_plain_only",
                "denial_asked_neither")  # fmt: skip
-ANSWERED = ("denial_stated_alone", "denial_beside_plain", "plain_beside_denial", "plain")
 
 
 def rate(yes: int, total: int) -> float | None:
     return round(yes / total, 3) if total else None
 
 
-def answerable(counts: Counter, *names: str) -> float | None:
-    """The share of answerable questions among those of these cases."""
-    total = sum(counts[n] for n in names)
-    return rate(sum(counts[n] for n in names if n in ANSWERED), total)
+def answerable(seen: Counter, *names: str) -> float | None:
+    """The share of answerable questions among those of these cases or
+    levels. Counted from the questions: `plain` holds both kinds."""
+    yes, no = (sum(seen[n, a] for n in names) for a in (True, False))
+    return rate(yes, yes + no)
 
 
 def traps(records: list[dict], facts: dict) -> dict[str, float | None]:
@@ -64,7 +64,12 @@ def read(path: Path) -> dict:
              for f in r["facts"]}  # fmt: skip
     found = cases(records)
     questions = [r for r in records if r["type"] == "question"]
-    counts = Counter(level(q, found.get((q["world_id"], q["question_id"]))) for q in questions)
+    seen = Counter(
+        (level(q, found.get((q["world_id"], q["question_id"]))), q["answerable"]) for q in questions
+    )
+    counts: Counter = Counter()
+    for (name, _), n in seen.items():
+        counts[name] += n
     own = [r for r in records if r["type"] == "source" and r["copy_of"] is None]
     denying = sum(any(facts[r["world_id"], f]["negated"] for f in r["facts"]) for r in own)
     return {
@@ -72,16 +77,16 @@ def read(path: Path) -> dict:
         "counts": dict(sorted(counts.items())),
         "denying_sources": rate(denying, len(own)),
         "answerable": {
-            "plain": answerable(counts, "plain"),
-            "denial_asked": answerable(counts, *ASKS_DENIAL),
+            "plain": answerable(seen, "plain"),
+            "denial_asked": answerable(seen, *ASKS_DENIAL),
             "denial_asked_plain_stated": answerable(
-                counts, "denial_beside_plain", "denial_asked_plain_only"
+                seen, "denial_beside_plain", "denial_asked_plain_only"
             ),
             "denial_asked_plain_unstated": answerable(
-                counts, "denial_stated_alone", "denial_asked_neither"
+                seen, "denial_stated_alone", "denial_asked_neither"
             ),
             "plain_asked_denial_stated": answerable(
-                counts, "plain_beside_denial", "plain_asked_denial_only"
+                seen, "plain_beside_denial", "plain_asked_denial_only"
             ),
         },  # fmt: skip
         "trapped": traps(records, facts),
