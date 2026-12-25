@@ -103,7 +103,7 @@ added here before it is run.
 
 ## Results
 
-### Part A, read 2026-12-25 17:03 (third run; the first reading, of 17:10, is in this file's history)
+### Part A, read 2026-12-25 17:03 (third run; the first reading, committed at 17:02 as ea4a87d, is in this file's history)
 
 Data: `--seed 42 --worlds 1000`, the recipe of `just gen`, at each weight;
 worldgen of `negation-scores` 83b4c8f; `shares.py` of this folder with
