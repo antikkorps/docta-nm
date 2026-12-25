@@ -637,3 +637,29 @@ elsewhere. 28.6 % of the sources state a denial.
 trained on**: the floor is written and reviewed, the tells and the counts
 hold with every wording option, and the arm's rule and predictions are in
 `experiments/negation-arm/PREDICTIONS.md`. The arm is launched.
+
+### Part C, read 2026-12-26 00:54
+
+`PolarityModel` at 6a52116 (`just test` on the Ryzen: exit 0), on the data
+and the database of part B. Accuracy where a case has an answer,
+abstention recall where it has none, in percent.
+
+| test | denial alone | denial beside plain | plain beside denial | denial, plain only | denial, neither | plain, denial only | plain | other |
+|---|---|---|---|---|---|---|---|---|
+| keyword | 64.6 | 54.7 | 28.6 | 0 | 0 | 0 | 66.1 / 11.1 | 30.1 / 13.3 |
+| challenge | 64.6 | 54.7 | 95.1 | 0 | 0 | 100 | 94.7 / 100 | 28.4 / 98.6 |
+| **polarity** | **95.7** | **94.9** | 95.1 | **100** | **100** | 100 | 94.7 / 100 | 28.4 / 98.6 |
+
+On ood the three models read 91.4, 85.0, 35.5, 0, 0, 0, then 62.6 / 7.3
+and 29.0 / 13.8: the same line for each.
+
+26. Holds: 95.7 and 94.9 where a denial is asked and stated.
+27. Holds: 100 and 100 where it is asked and not stated.
+28. Holds: `challenge` to the digit everywhere else.
+29. Holds: `challenge` to the digit on ood.
+
+**The floor.** On seen forms a hand-written rule that knows "not" is right
+on every case, 95 or 100. On held-out forms it knows nothing and does what
+the keyword model does, the three cases that abstain at 0. That is the
+line a trained core has to cross on val and on ood: abstain where only the
+other polarity is stated, in forms it never saw.
