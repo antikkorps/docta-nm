@@ -128,3 +128,44 @@ def test_rejects_a_polarity_that_is_not_true_or_false(tmp_path):
     path = write_lines(tmp_path / "a.jsonl", [{**WORLD, "facts": facts}])
     with pytest.raises(ValueError, match=r"a\.jsonl:1.*negated"):
         list(read_records(path))
+
+
+def test_rejects_a_v6_question_that_does_not_say_which_facts_it_misses(tmp_path):
+    # v6 is v5 plus the facts an unanswerable question misses: a v5 line
+    # relabelled v6 must not pass.
+    asked = {k: v for k, v in QUESTIONS[1].items() if k != "absent_facts"}
+    path = write_lines(tmp_path / "a.jsonl", [WORLD, asked])
+    with pytest.raises(ValueError, match=r"a\.jsonl:2.*absent_facts"):
+        list(read_records(path))
+
+
+@pytest.mark.parametrize("named", ["f3", None, [3], [""], [["f3"]], {"f3": 1}])
+def test_rejects_missed_facts_that_are_no_list_of_fact_ids(tmp_path, named):
+    path = write_lines(tmp_path / "a.jsonl", [WORLD, {**QUESTIONS[1], "absent_facts": named}])
+    with pytest.raises(ValueError, match=r"a\.jsonl:2.*absent_facts"):
+        list(read_records(path))
+
+
+def test_rejects_an_answerable_question_or_a_trap_that_misses_a_fact(tmp_path):
+    trap = {**QUESTIONS[1], "trap": "undecidable", "expected_exit": "unresolved_contradiction"}
+    for asked in (QUESTIONS[0], trap):
+        path = write_lines(tmp_path / "a.jsonl", [WORLD, {**asked, "absent_facts": ["f3"]}])
+        with pytest.raises(ValueError, match=r"a\.jsonl:2.*absent_facts"):
+            list(read_records(path))
+
+
+def test_rejects_an_unanswerable_question_that_misses_nothing(tmp_path):
+    # Unanswerable with no trap means a fact no source states: a line that
+    # names none could not be sorted into any case.
+    path = write_lines(tmp_path / "a.jsonl", [WORLD, {**QUESTIONS[1], "absent_facts": []}])
+    with pytest.raises(ValueError, match=r"a\.jsonl:2.*absent_facts"):
+        list(read_records(path))
+
+
+def test_reads_one_or_two_missed_facts_and_none_for_a_trap(tmp_path):
+    two = {**QUESTIONS[1], "absent_facts": ["f3", "f1"]}
+    trap = {**QUESTIONS[1], "trap": "undecidable", "absent_facts": [],
+            "expected_exit": "unresolved_contradiction"}  # fmt: skip
+    path = write_lines(tmp_path / "a.jsonl", [WORLD, *QUESTIONS, two, trap])
+    read = [r["absent_facts"] for _, r in read_records(path) if r["type"] == "question"]
+    assert read == [[], ["f3"], ["f3", "f1"], []]

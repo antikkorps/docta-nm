@@ -1,7 +1,7 @@
-"""A tiny v5 world, shaped like the brief's example, shared by the tests."""
+"""A tiny v6 world, shaped like the brief's example, shared by the tests."""
 
 WORLD = {
-    "schema": "v5",
+    "schema": "v6",
     "type": "world",
     "world_id": "w_test01",
     "seed": 123,
@@ -13,11 +13,12 @@ WORLD = {
     "facts": [
         {"id": "f1", "subj": "e1", "pred": "founded_in", "obj": 1432, "negated": False},
         {"id": "f2", "subj": "e2", "pred": "lives_in", "obj": "e1", "negated": False},
+        {"id": "f3", "subj": "e2", "pred": "born_in", "obj": 1398, "negated": False},
     ],
 }
 SOURCES = [
     {
-        "schema": "v5",
+        "schema": "v6",
         "type": "source",
         "world_id": "w_test01",
         "source_id": "s1",
@@ -32,7 +33,7 @@ SOURCES = [
         "copy_of": None,
     },
     {
-        "schema": "v5",
+        "schema": "v6",
         "type": "source",
         "world_id": "w_test01",
         "source_id": "s2",
@@ -49,7 +50,7 @@ SOURCES = [
 ]
 QUESTIONS = [
     {
-        "schema": "v5",
+        "schema": "v6",
         "type": "question",
         "world_id": "w_test01",
         "question_id": "q1",
@@ -61,11 +62,12 @@ QUESTIONS = [
         "answer": "1432",
         "required_facts": ["f2", "f1"],
         "required_sources": ["s2", "s1"],
+        "absent_facts": [],
         "trap": None,
         "expected_exit": None,
     },
     {
-        "schema": "v5",
+        "schema": "v6",
         "type": "question",
         "world_id": "w_test01",
         "question_id": "q2",
@@ -78,6 +80,7 @@ QUESTIONS = [
         "missing": "no source mentions the birth year of Orlan Teste",
         "required_facts": [],
         "required_sources": [],
+        "absent_facts": ["f3"],
         "trap": None,
         "expected_exit": None,
     },

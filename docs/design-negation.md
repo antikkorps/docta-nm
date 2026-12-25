@@ -154,10 +154,9 @@ Known, and not fixed in this step:
   then turns the questions, and a subject with one denial stated and one
   kept out must be left: the share turned grows with the weight, faster
   than it. Calibration reads the share, not the weight.
-- **An unanswerable negated question is known in the file by its wording
-  only** (`template`, `missing`): the fact it misses is not written, as
-  for every unanswerable question. The Python readers decide how to read
-  the cases apart.
+- **An unanswerable question names the facts it misses** (`absent_facts`,
+  JSONL v6): with the world's `negated` flags and the sources' facts, a
+  reader tells the three cases apart without reading a wording.
 
 Of the three cases of the table, the third (a plain question, only the
 denial stated) is rare as a question, because a plain fact and its denial
@@ -211,13 +210,34 @@ Not to combine unseen: hiding words or sentences of a body
 (`--hide-words`, `--hide-sentences`, off by default) can hide "not", and a
 denial then reads as its plain fact while the target still tells them apart.
 
-Open: **the scores by case.** Two of the three cases are unanswerable
-questions, and the file does not say which fact an unanswerable question
-misses, so eval cannot tell "a plain question, only the denial stated"
-from any other unanswerable question. Telling it needs that fact in the
-file, a format change, not decided.
+**The scores by case** (`docta_eval.polarity`, the `by_polarity` table of
+`python -m docta_eval`, shown only where a world denies). Each one-hop
+question a denial bears on has a case, told from ground truth alone: the
+fact it requires or misses, the `negated` flags, what the sources state.
 
-## Format: JSONL v5
+| case | asked | stated | expected | of 3600 |
+|---|---|---|---|---|
+| `denial_stated_alone` | the denial | the denial | the answer | 58 |
+| `denial_beside_plain` | the denial | both | the answer | 173 |
+| `denial_asked_plain_only` | the denial | only the plain fact | abstain | 104 |
+| `denial_asked_neither` | the denial | neither | abstain | 26 |
+| `plain_beside_denial` | the plain fact | both | the answer | 26 |
+| `plain_asked_denial_only` | the plain fact | only its denial | abstain | 17 |
+
+Beside the cases, two levels. `plain`: the one-hop questions on one fact no
+denial bears on, what the cases are read against (864). `other`: every
+other question, a chain, a comparison or a trap, which stand on two facts
+or are Confront's to score (2332). The counts are those of
+`--seed 42 --worlds 400 --negation-weight 0.5`. Three cases are few;
+calibration says how many worlds a split needs for them to be read.
+
+A source states its `facts`; what a liar claims states nothing. No cased
+question has its fact or the opposite one lied about today, by how the
+generator places denials and lies, not by a test of its own. One thing to
+keep for the false denial as a trap: a liar's false value is often the
+value the world denies without any source saying so.
+
+## Format: JSONL v5, then v6
 
 A fact of the `world` line gains `negated`, true or false. It is in one
 place only: a phrasing names its fact, and the fact says its polarity.
@@ -227,6 +247,19 @@ The `facts` table of the database does not hold the flag, and the loader
 does not load a negated fact into it: without a column it would read as
 true. Nothing reads a fact from the database, and a column there is a
 change to `db/`, left to the maintainer.
+
+v6 adds one field to a `question` line: `absent_facts`, the ids of the
+world facts an unanswerable question rests on and no source states. One for
+a one-hop question; one or two for a chain or a comparison, which may miss
+both the facts it needs (about one such question in eight). Empty for any
+other question: an answerable one, and a trap that requires nothing. A
+reader refuses a line where the list and the question disagree. The
+generator always knew these facts and tested its guarantee on them; they
+were not written. Ground truth like `required_facts`, never a model input. A pure
+format change again: the files are v5's plus the field (checked on
+`--seed 42 --worlds 400`, the four splits, with and without negated facts).
+The `questions` table of the database does not hold it, for the same reason
+as `negated`.
 
 ## Steps
 

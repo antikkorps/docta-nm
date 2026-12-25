@@ -5,7 +5,7 @@ use docta_worldgen::split::Ratios;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// Generates fictional worlds, their sources and questions as JSONL v5.
+/// Generates fictional worlds, their sources and questions as JSONL v6.
 #[derive(Parser)]
 #[command(version)]
 struct Args {
@@ -112,10 +112,9 @@ struct Args {
     /// person lives, which guild they belong to) for which the world also
     /// holds a negated fact: another entity the subject is *not* linked to,
     /// which a source may state ("... is not a member of ...") and a
-    /// question ask, in place of that share of the one-hop questions. The
-    /// Python readers do not know a negated fact yet: above 0 is for the
-    /// generator's own tests (docs/design-negation.md). 0, the default,
-    /// holds none.
+    /// question ask, in place of that share of the one-hop questions. No
+    /// core is trained on a negated fact yet: above 0 is for calibration
+    /// (docs/design-negation.md). 0, the default, holds none.
     #[arg(long, default_value_t = 0.0, value_parser = parse_ratio)]
     negation_weight: f64,
     /// Write the seen phrasings the orchestrator's rules read to this file,

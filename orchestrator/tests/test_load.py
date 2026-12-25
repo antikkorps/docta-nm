@@ -22,7 +22,7 @@ def test_loads_every_record_of_a_world(conn):
     assert counts(conn, "w_test01") == {
         "worlds": 1,
         "entities": 2,
-        "facts": 2,
+        "facts": 3,
         "sources": 2,
         "questions": 2,
     }
@@ -31,7 +31,7 @@ def test_loads_every_record_of_a_world(conn):
 def test_keeps_values_and_types(conn):
     load_world(conn, WorldBatch(WORLD, SOURCES, QUESTIONS))
     objs = conn.execute("SELECT obj FROM facts WHERE world_id = 'w_test01' ORDER BY fact_id")
-    assert [row[0] for row in objs] == [1432, "e1"]
+    assert [row[0] for row in objs] == [1432, "e1", 1398]
     q2 = conn.execute(
         "SELECT body, answerable, answer, missing, required_facts FROM questions"
         " WHERE world_id = 'w_test01' AND question_id = 'q2'"
