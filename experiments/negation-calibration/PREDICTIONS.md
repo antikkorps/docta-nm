@@ -238,3 +238,34 @@ first 1000), within a point.
     link questions left by chance rises. 60 %
 17. At weight 0 the files are byte-identical to today's (the digests do not
     move). 97 %
+
+### Before the measure: 6000 worlds, not 4000 (written 2026-12-25 17:27)
+
+While the odds of the cases were set, on 300 train worlds counted by the
+generator's own test, one number came out that the plan above had not
+counted: a world has 0.93 one-hop question without an answer and out of a
+trap, for three cases that abstain. At a weight of 0.75 the smallest case
+holds 55 questions in 300 worlds, so about 73 on a val of 400 worlds:
+prediction 13 was lost before its measure, by arithmetic.
+
+Decided with Franck the same day: the evaluation splits come from **6000**
+worlds (about 600 each for val, test and ood; about 110 for the smallest
+case). The rule is unchanged: 100 questions per case on val. Training keeps
+the train worlds of the first 1000.
+
+What the counts on those 300 train worlds were, at the odds retained
+(8, 3, 2 with an answer; 8, 2, 2 without), so that the measure below is not
+read as if nothing had been seen:
+
+| weight | alone | beside plain | plain beside | plain only | neither | plain, denial only |
+|---|---|---|---|---|---|---|
+| 0.5 | 34 | 56 | 131 | 35 | 24 | 54 |
+| 0.6 | 47 | 95 | 138 | 51 | 48 | 49 |
+| 0.75 | 88 | 132 | 135 | 62 | 72 | 55 |
+
+Predictions 12 to 14 were written for 4000 worlds and stay as written.
+Restated for val of the 6000 worlds, after those counts:
+
+18. At 0.75 every case holds at least 100 on val. 70 %
+19. At 0.5 at least one case holds under 60 on val. 80 %
+20. The weight retained is 0.75. 65 %
