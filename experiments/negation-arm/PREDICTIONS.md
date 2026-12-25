@@ -92,7 +92,17 @@ the step that removes it.
 
 ## Launch note
 
-(written at launch)
+Launched 2026-12-26 00:45 on the Mac, after the calibration's three steps
+passed on the recipe of record (its part A on 20 000 worlds, read at 00:08)
+and this file was pushed (6976044, `just test` on it: exit 0, 1453 passed).
+
+- Code: branch `arm-recipe`, commit f5cc95a (`just test`: exit 0, 1455
+  passed, 1 skipped). Recipe sha256 e59b8d37…f28c22.
+- Command: `python -m docta_train.pipeline experiments/negation-arm/recipe.toml
+  --root /Volumes/dd_mac/runs/negation-arm`; database `docta_retrain` on
+  the Mac. Rerun the same command to resume.
+- The worktree it runs from (`docta-nm-fixes`) is left untouched until it
+  ends: the pipeline refuses to go on under another commit.
 
 ## Floors on this val
 
