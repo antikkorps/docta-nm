@@ -12,3 +12,10 @@ def test_a_negated_fact_is_not_loaded_as_a_fact():
     assert [row[1] for row in rows] == ["f1", "f2"]
     assert rows[0][:4] == ("w_test01", "f1", "e1", "founded_in")
     assert rows[0][4].obj == 1432
+
+
+def test_a_fact_from_real_text_says_nothing_of_polarity_and_is_loaded():
+    # The real-text and delex loaders build their own worlds, which never
+    # went through the JSONL reader: their facts carry no `negated`.
+    bare = [{k: v for k, v in fact.items() if k != "negated"} for fact in WORLD["facts"]]
+    assert [row[1] for row in fact_rows({**WORLD, "facts": bare})] == ["f1", "f2"]

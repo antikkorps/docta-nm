@@ -22,7 +22,9 @@ def fact_rows(world: dict) -> list[tuple]:
     loaded as it is would read as true; nothing reads a fact from the
     database today, and JSONL stays the canonical record of both."""
     wid = world["world_id"]
-    plain = (f for f in world["facts"] if not f["negated"])
+    # Only a generated world can deny: one built from real or delexicalised
+    # text never went through the JSONL reader and says nothing of polarity.
+    plain = (f for f in world["facts"] if not f.get("negated", False))
     return [(wid, f["id"], f["subj"], f["pred"], Jsonb(f["obj"])) for f in plain]
 
 
