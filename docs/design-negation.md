@@ -225,9 +225,11 @@ fact it requires or misses, the `negated` flags, what the sources state.
 | `plain_asked_denial_only` | the plain fact | only its denial | abstain | 17 |
 
 Beside the cases, two levels. `plain`: the one-hop questions on one fact no
-denial bears on, what the cases are read against (864). `other`: every
+denial bears on, what the cases are read against (587). `other`: every
 other question, a chain, a comparison or a trap, which stand on two facts
-or are Confront's to score (2332). The counts are those of
+or are Confront's to score (2609). A comparison that misses one of its two
+facts names a single fact like a question on one; its template's second
+option tells it apart, and it is `other`. The counts are those of
 `--seed 42 --worlds 400 --negation-weight 0.5`. Three cases are few;
 calibration says how many worlds a split needs for them to be read.
 

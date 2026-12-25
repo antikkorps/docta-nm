@@ -35,9 +35,9 @@ def source(sid, facts, lies=()):
             "false_claims": claims, "copy_of": None}  # fmt: skip
 
 
-def asked(required=(), absent=(), hops=1, trap=None, qid="q1"):
+def asked(required=(), absent=(), hops=1, trap=None, qid="q1", template="Where is {s}?"):
     return {"schema": "v6", "type": "question", "world_id": "w1", "question_id": qid,
-            "text": "?", "template": "?", "hops": hops,
+            "text": "?", "template": template, "hops": hops,
             "primitive": "retrieve" if required else "spot_missing",
             "answerable": bool(required), "answer": "Brask" if required else None,
             "required_facts": list(required), "required_sources": ["s1"] if required else [],
@@ -95,7 +95,11 @@ def test_a_question_on_one_fact_that_no_denial_bears_on_is_the_plain_level():
              (["f3"], {"required": ["f3"]})]  # fmt: skip
     for stated, question in plain:
         assert levels(stated, **question) == "plain"
-    other = [(["f1", "f3"], {"required": ["f1", "f3"], "hops": 2}),
+    # A comparison that misses one of its two facts names one fact too: its
+    # second option is what tells it from a question on one fact.
+    versus = "Which is older, {s} or {o}?"
+    other = [(["f1"], {"absent": ["f3"], "template": versus}),
+             (["f1", "f3"], {"required": ["f1", "f3"], "hops": 2}),
              (["f1", "f3"], {"required": ["f1", "f3"]}),
              (["f1"], {"required": ["f1"], "trap": "contradiction"})]  # fmt: skip
     for stated, question in other:
