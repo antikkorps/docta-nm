@@ -21,6 +21,7 @@ SETS: tuple[tuple[str, str, Callable[[str], bool]], ...] = (
     ("DIGIT", "`str.isdigit`", str.isdigit),
     ("WORD", r"`\w`, for `\b`", lambda c: bool(WORD.fullmatch(c))),
     ("UPPER", "`str.isupper`", str.isupper),
+    ("ALPHA", "`str.isalpha`", str.isalpha),
 )
 
 

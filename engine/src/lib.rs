@@ -8,6 +8,7 @@ mod evaluate;
 mod layer;
 mod math;
 mod ranks;
+mod read;
 mod sentences;
 mod unicode;
 #[rustfmt::skip]
@@ -17,5 +18,6 @@ mod weights;
 mod words;
 
 pub use evaluate::Core;
+pub use read::{JUDGES, POINTS, Pointed};
 pub use vocab::{Excerpt, Vocab};
 pub use weights::{Config, Error, Marks};

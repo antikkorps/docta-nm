@@ -52,3 +52,18 @@ impl Config {
         Ok(())
     }
 }
+
+impl Marks {
+    /// Refused unless they are the ids every vocabulary gives its special
+    /// tokens (`words.py`, `SPECIAL`): the tokens are made with those, so a
+    /// file saying otherwise would mask and point by other ids than it reads.
+    pub fn check(&self) -> Result<(), Error> {
+        let own = (self.pad, self.src, self.body, self.stop, self.words_from) == (0, 5, 6, 7, 8);
+        match own {
+            true => Ok(()),
+            false => Err(Error::Format(
+                "its marks are not the vocabulary's own".into(),
+            )),
+        }
+    }
+}

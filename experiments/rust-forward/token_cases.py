@@ -45,6 +45,10 @@ CASES = (
     ("?", []),
     ("who is The Was of varnelle", [("the", "Was. The")]),
     ("Varnelle", [("Varnelle", "Varnelle")]),
+    # For Read: a first source with nothing to point at, so the answer cites
+    # the second; and numbers followed by capitalised words, copied alone.
+    ("Who founded Varnelle?", [("Empty", ""), ATLAS]),
+    ("Who is Kel?", [("Kel", "In 1432 Kel Dorn Varn was 12 Brask of 7 Teste.")]),
     # More than a small core reads whole: the last excerpts are left out.
     ("Who founded Varnelle?", [ATLAS, BRIDGES, DATES, ATLAS]),
     # Capitals a later Unicode gave to ɤ and ƛ: Python's tables do not know

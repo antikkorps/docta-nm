@@ -1,4 +1,4 @@
-"""A trained Evaluate core written for the Rust engine.
+"""A trained Evaluate or Read core written for the Rust engine.
 
 PyTorch saves a pickle, which only Python reads safely. The engine reads a
 format of ours instead: one line of JSON (the core's shape, its vocabulary,
@@ -20,6 +20,9 @@ from docta_train.model import Config
 from docta_train.words import BODY, PAD, SPECIAL, SRC, STOP
 
 FORMAT = "docta-core-v2"
+# Evaluate, and Read: the same encoder with one score per token and a
+# second pointer (`bridge`).
+KINDS = ("evaluate", "read")
 # The ids the engine's sentence mask and overlap flag are built on: written
 # with the weights so the engine never carries its own copy of them.
 MARKS = {"pad": PAD, "src": SRC, "body": BODY, "stop": STOP, "words_from": len(SPECIAL)}
@@ -28,8 +31,8 @@ MARKS = {"pad": PAD, "src": SRC, "body": BODY, "stop": STOP, "words_from": len(S
 def export(checkpoint: Path, out: Path) -> None:
     saved = torch.load(checkpoint, weights_only=True)
     kind = saved.get("kind", "evaluate")
-    if kind != "evaluate":
-        raise ValueError(f"{checkpoint} is not an Evaluate core but a {kind} one")
+    if kind not in KINDS:
+        raise ValueError(f"{checkpoint}: a {kind} core is not one the engine serves")
     state = {name: tensor.to(torch.float32).cpu() for name, tensor in saved["state"].items()}
     head = {
         "format": FORMAT,

@@ -18,6 +18,8 @@ const FIXED: [&str; 12] = [
 ];
 
 pub struct Excerpt<'a> {
+    /// The name the source is cited by.
+    pub id: &'a str,
     pub title: &'a str,
     pub body: &'a str,
 }

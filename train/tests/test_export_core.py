@@ -6,6 +6,7 @@ import struct
 import torch
 from docta_train.export_core import export, main
 from docta_train.model import Config, CoreEvaluate
+from docta_train.reader import CoreRead
 from docta_train.words import BODY, FIXED, PAD, SPECIAL, SRC, STOP
 
 WORDS = [*FIXED, *(f"w{k}" for k in range(20 - len(FIXED)))]
@@ -65,7 +66,19 @@ def test_a_file_that_is_no_core_is_an_error_in_one_line(tmp_path, capsys):
     assert main([str(tmp_path / "x.pt"), str(tmp_path / "out")]) == 1
     assert capsys.readouterr().err.startswith("error: ")
     assert main(["only-one"]) == 2
-    read_core = dict(torch.load(saved(tmp_path)[0], weights_only=True), kind="read")
-    torch.save(read_core, tmp_path / "read.pt")
-    assert main([str(tmp_path / "read.pt"), str(tmp_path / "out")]) == 1
-    assert "not an Evaluate core but a read one" in capsys.readouterr().err
+    other = dict(torch.load(saved(tmp_path)[0], weights_only=True), kind="confront")
+    torch.save(other, tmp_path / "other.pt")
+    assert main([str(tmp_path / "other.pt"), str(tmp_path / "out")]) == 1
+    assert "a confront core is not one the engine serves" in capsys.readouterr().err
+
+
+def test_a_read_core_is_exported_with_its_kind_and_its_second_pointer(tmp_path):
+    config = Config(d_model=8, layers=1, heads=2, ff=16, max_len=12, local_heads=1)
+    model = CoreRead(config, vocab_size=20)
+    state = {"kind": "read", "config": config.__dict__, "vocab": WORDS, "state": model.state_dict()}
+    torch.save(state, tmp_path / "read.pt")
+    export(tmp_path / "read.pt", tmp_path / "read.bin")
+    head, values = read(tmp_path / "read.bin")
+    assert head["kind"] == "read"
+    assert [t["shape"] for t in head["tensors"] if t["name"].startswith("bridge.")] == [[1, 8], [1]]
+    assert len(values) == 4 * sum(t.numel() for t in model.state_dict().values())
