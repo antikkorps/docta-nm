@@ -32,6 +32,7 @@ pub mod negations;
 pub mod noun_questions;
 pub mod openers;
 pub mod phrasings;
+mod polarity_cases;
 pub mod pool;
 pub mod pronouns;
 pub mod question_forms;

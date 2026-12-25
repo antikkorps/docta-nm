@@ -217,27 +217,77 @@ fact it requires or misses, the `negated` flags, what the sources state.
 
 | case | asked | stated | expected | of 3600 |
 |---|---|---|---|---|
-| `denial_stated_alone` | the denial | the denial | the answer | 58 |
-| `denial_beside_plain` | the denial | both | the answer | 173 |
-| `denial_asked_plain_only` | the denial | only the plain fact | abstain | 104 |
-| `denial_asked_neither` | the denial | neither | abstain | 26 |
-| `plain_beside_denial` | the plain fact | both | the answer | 26 |
-| `plain_asked_denial_only` | the plain fact | only its denial | abstain | 17 |
+| `denial_stated_alone` | the denial | the denial | the answer | 90 |
+| `denial_beside_plain` | the denial | both | the answer | 172 |
+| `denial_asked_plain_only` | the denial | only the plain fact | abstain | 101 |
+| `denial_asked_neither` | the denial | neither | abstain | 63 |
+| `plain_beside_denial` | the plain fact | both | the answer | 185 |
+| `plain_asked_denial_only` | the plain fact | only its denial | abstain | 74 |
 
 Beside the cases, two levels. `plain`: the one-hop questions on one fact no
-denial bears on, what the cases are read against (587). `other`: every
+denial bears on, what the cases are read against (306). `other`: every
 other question, a chain, a comparison or a trap, which stand on two facts
 or are Confront's to score (2609). A comparison that misses one of its two
 facts names a single fact like a question on one; its template's second
 option tells it apart, and it is `other`. The counts are those of
-`--seed 42 --worlds 400 --negation-weight 0.5`. Three cases are few;
-calibration says how many worlds a split needs for them to be read.
+`--seed 42 --worlds 400 --negation-weight 0.75`, the cases made on purpose
+(below); left to chance at 0.5 they were 58, 173, 104, 26, 26 and 17.
 
 A source states its `facts`; what a liar claims states nothing. No cased
 question has its fact or the opposite one lied about today, by how the
 generator places denials and lies, not by a test of its own. One thing to
 keep for the false denial as a trap: a liar's false value is often the
 value the world denies without any source saying so.
+
+**The cases are made on purpose.** Left to chance they come in the world's
+proportions: on 700 train worlds at a weight of 0.5, 338 questions asked a
+denial beside its plain fact and 35 a link whose denial alone is stated,
+and nothing made a plain question meet a denial. So a question that is turned draws
+what it asks in three steps:
+
+1. the kind: a denial, a person's link beside its denial, or a guild's, at
+   odds of 3, 3 and 1. Only a kind the world can still make both with and
+   without an answer is drawn. Without that, whatever is easier to make one
+   way is asked more often that way, and the question alone says something
+   of its answer. Two such tells were measured before the rule was whole:
+   "not" leaned to "no answer" (41 % against 35 %), and a guild's link was
+   asked without an answer far more often than a person's (42 % against
+   30 %), a guild leaving one fact of three unstated and a person one of
+   four.
+2. the case within the kind, at odds: 8 to 3 for the denial alone against
+   beside its plain fact, 8 to 2 for neither stated against the plain fact
+   only. The cases that need the link unstated are open in few worlds.
+3. the link that makes the case.
+
+No link is asked twice in a world, whatever its polarity, and no question
+is turned on the link it asked itself: a question without an answer often
+asks the one link its subject leaves unstated, and free to be turned on it,
+it found "neither stated" where a question with an answer found that link
+taken.
+
+Which of a subject's two denials is kept out of the sources follows the
+same care. When one of them denies a link no source states, it is kept out
+35 times in 100, the share of one-hop questions without an answer, not at
+even odds. A question without an answer asks the denial kept out, one with
+an answer the stated one, and the second are about twice the first: at
+even odds "the denial stated, its link not" and "neither stated" were open
+in as many worlds for twice the questions on one side, the scarce case ran
+out sooner there, and whether the plain fact is stated said something of
+the answer (72 % with an answer when it is, 57 % when it is not, on 4200
+train worlds).
+
+A plain question
+written this way takes its split's wording, not the added wordings of a
+recipe. The cases are sized for a weight of 0.75: four of them need a
+subject denied twice, rare below. On the val split of 6000 worlds at 0.75
+(617 worlds): 177, 262, 172, 58, 275 and 137, in the table's order.
+
+One number bounds them all: a world has 0.93 one-hop question without an
+answer and out of a trap, for three cases that abstain. Five cases reach
+100 questions on a split of about 600 worlds; "neither stated" holds 58
+there, the price of keeping the denial of an unstated link out as often as
+a question goes unanswered, and is read on those
+(`experiments/negation-calibration`).
 
 ## Format: JSONL v5, then v6
 
