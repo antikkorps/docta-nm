@@ -533,3 +533,31 @@ Predictions:
   scores 91 and 85 on a denial asked and stated: the denying sentence
   shares the question's "not". A core that scores high there has not shown
   it binds polarity; the cases that abstain show it (0 for every rule).
+
+## Part C: the floor that knows "not" (written 2026-12-25 23:29, before it is run on the data of part B)
+
+`PolarityModel` (branch `negation-floor`): the `challenge` rules, plus
+one. A seen question on a denial is answered by the first sentence read
+that denies that subject's link in a seen form, and is not found without
+one. It reads the seen denying forms only, which worldgen now exports
+beside the plain ones. Run on the data and the database of part B, test
+and ood, with the seven other models.
+
+**The measure moves**: its own tests read every seen denial of a generated
+corpus back to its fact and understand every seen question on a denial,
+none of val's or ood's; and part B shows the same columns at 0 and 100 for
+`always_abstain`.
+
+### Predictions
+
+26. Test, a denial asked and stated: at least 90 % right in both cases
+    (65 and 55 for every rule today). 70 %. What is lost is the search: a
+    question answered only when its denying sentence is among the five
+    excerpts read.
+27. Test, a denial asked and not stated: abstention recall at least 98 %
+    in both cases (0 today). 90 %
+28. Test, everything else is `challenge` to the digit: 95 beside a
+    denial, 100 where only the denial is stated, the `plain` and `other`
+    levels. 90 %
+29. Ood: `challenge` to the digit in every column (91, 85, 35, 0, 0, 0),
+    its forms being none the rule knows. 90 %
