@@ -413,3 +413,51 @@ are generated again.
     stated more often when its link is not: still within 10 points. 65 %
 25. Every case holds at least 100 on val at 0.75. 50 % ("neither" was 111
     and the change takes some: 49 in 300 worlds is 98 in 600)
+
+### Part A on 6000 worlds, second reading (2026-12-25 20:28)
+
+Data: same recipe, weights 0, 0.5 and 0.75; worldgen 1a496d7; protocol
+pushed at 20:25 before the run.
+
+| weight, split | alone | beside | plain only | neither | plain beside | denial only | plain | other |
+|---|---|---|---|---|---|---|---|---|
+| 0.5 train | 442 | 877 | 479 | 180 | 1109 | 612 | 7141 | 26951 |
+| 0.5 val | 58 | 167 | 74 | 28 | 175 | 94 | 1000 | 3957 |
+| 0.75 train | 1160 | 1844 | 1011 | 544 | 1786 | 925 | 3570 | 26951 |
+| 0.75 val | 177 | 262 | 172 | 58 | 275 | 137 | 515 | 3957 |
+| 0.75 test | 164 | 274 | 165 | 76 | 266 | 135 | 457 | 3818 |
+| 0.75 ood | 162 | 273 | 164 | 70 | 231 | 122 | 470 | 3809 |
+
+Tells on train:
+
+| weight | plain | denial asked | denial asked: plain stated / not | plain asked, denial stated | link: person / guild | trapped: plain / denial | denial stated: under a lie / others |
+|---|---|---|---|---|---|---|---|
+| 0 | 65.7 % | | | | 65.7 / 64.4 | 19.6 % / | |
+| 0.5 | 65.8 % | 66.7 % | 64.7 / 71.1 | 64.4 % | 65.4 / 64.7 | 18.4 % / 0 | 25.2 / 50.0 |
+| 0.75 | 65.4 % | 65.9 % | 64.6 / 68.1 | 65.9 % | 66.9 / 62.9 | 18.2 % / 0 | 23.7 / 50.0 |
+
+Predictions:
+
+22. Holds: 64.6 against 68.1 at 0.75, 3.5 points.
+23. Holds: asked polarity 65.4 against 65.9; person 66.9 against guild
+    62.9.
+24. Holds: 65.9 against 65.4.
+25. **Fails**: "neither stated" holds 58 questions on val (76 on test, 70
+    on ood). Keeping the denial of an unstated link out 35 times in 100
+    instead of 50 is what closed tell 4, and it halves that case. The five
+    others hold 137 to 275.
+
+**What was tried after this reading and not kept**, on 300 and 1500 train
+worlds: the same odds for both pairs of cases (8 to 3), and stronger odds
+for the scarce cases with more questions on a denial. Each raised
+"neither" by a few questions and reopened tell 3 or tell 4 beyond the
+guards (62 against 66 answerable). The cases and the tells pull on the same
+few subjects; the generator stays at 1a496d7.
+
+**Reading by the rule.** At 0.75 every tell that is not a known limit
+holds within 4 points. Five cases of six are readable on val. The sixth,
+a denial asked with neither it nor its plain fact stated, holds 58: by the
+rule as written the arm is not launched. About 10 500 worlds would give it
+its 100. This is put to Franck before anything else: more worlds, or that
+case read on 58 questions as a stated exception, written here before any
+model is run.
