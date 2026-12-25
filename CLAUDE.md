@@ -148,12 +148,12 @@ docs/                # brief and design notes
   anything about it (v3, docs/design-hard-cases.md), plus `joined`, the other
   fact a sentence states when it joins two (v4, docs/design-joined-sentences.md),
   plus `negated`, whether a fact of the world is a negated one (v5,
-  docs/design-negation.md), plus `absent_fact`, the fact an unanswerable
+  docs/design-negation.md), plus `absent_facts`, the facts an unanswerable
   question misses (v6, same note). Changing the format means a new schema version,
   not a silent edit; the reader accepts the current version only.
 - Trap and mention ground truth (`false_claims`, `copy_of`, `trap`,
   `expected_exit`, `mention`) is never a model input, like `facts`; nor is
-  `absent_fact`.
+  `absent_facts`.
 - Determinism: same seed + same options ⇒ byte-identical output. Per-world seeds
   derive from the global seed; use `ChaCha8Rng` (rand `chacha` feature; OS RNG features are off), never thread/OS RNG; iterate
   ordered collections (no `HashMap` iteration in output paths).
