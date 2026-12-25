@@ -12,7 +12,7 @@ use docta_worldgen::split::Split;
 use std::collections::BTreeSet;
 
 const ON: Options = Options {
-    negation_weight: 0.5,
+    negation_weight: 0.75,
     ..DEFAULT
 };
 

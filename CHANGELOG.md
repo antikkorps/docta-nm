@@ -11,6 +11,13 @@ lines under a new version, and its GitHub Release carries the reference scores.
 
 ## [Unreleased]
 
+- **The cases a negated fact makes are made on purpose**
+  (`docta-worldgen --negation-weight`): a question that is turned draws its
+  case first (a denial asked or a link beside its denial, then which of
+  the two is stated), the same way with and without an answer, then the
+  link that makes it. Left to chance, three of the six cases were almost
+  never met. At 0, the default, nothing moves; above 0 the questions
+  differ from those of the earlier commits (`docs/design-negation.md`).
 - **Scores by the case a negated fact makes** (`python -m docta_eval`,
   table `by_polarity`, only where a world denies): six cases, by what a
   one-hop question asks (the denial or the plain fact) and what the sources

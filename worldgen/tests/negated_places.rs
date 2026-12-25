@@ -43,14 +43,11 @@ fn what_was_written_before_stays_but_the_ids() {
             s.expect("a required source of the world").title.clone()
         };
         for (new, old) in with.questions.iter().zip(&without.questions) {
-            // One turned to ask a denial is in tests/negated_questions.rs.
-            let turned = |id: &String| with.world.fact(id).is_some_and(|f| f.negated);
-            if new
-                .required_facts
-                .iter()
-                .chain(&new.absent_fact)
-                .any(turned)
-            {
+            // One turned into a case of polarity (a denial asked, or a link
+            // beside its denial) is in tests/negated_questions.rs and
+            // tests/polarity_cases.rs; a plain question that met a denial by
+            // chance has a case too and is left out with them.
+            if common::denials::case(with, new).is_some() {
                 continue;
             }
             assert_eq!((&new.text, &new.answer), (&old.text, &old.answer));

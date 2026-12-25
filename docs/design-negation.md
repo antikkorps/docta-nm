@@ -239,6 +239,34 @@ generator places denials and lies, not by a test of its own. One thing to
 keep for the false denial as a trap: a liar's false value is often the
 value the world denies without any source saying so.
 
+**The cases are made on purpose.** Left to chance they come in the world's
+proportions: on 700 train worlds at a weight of 0.5, 338 questions ask a
+denial beside its plain fact and 35 ask a link whose denial alone is
+stated, and nothing makes a plain question meet a denial. So a question
+that is turned draws its case, in two steps that are the same with and
+without an answer:
+
+1. the kind: a denial asked, or a link beside its denial, a half each. A
+   kind is open only when the world can make it both ways. Without that, a
+   link beside its denial, easier to make with an answer (nothing has to be
+   left out), took more of the questions with an answer, and "not" in a
+   question said "no answer" a little: 41 % against 35 %.
+2. the case within the kind, at odds: 8 to 3 for the denial alone against
+   beside its plain fact, 8 to 2 for neither stated against the plain fact
+   only. The cases that need the link unstated are open in few worlds, an
+   entity leaving one fact out.
+
+Then the link that makes the case. No link is asked twice in a world,
+whatever its polarity. A plain question written this way takes its split's
+wording, not the added wordings of a recipe. The cases are sized for a
+weight of 0.75: four of them need a subject denied twice, rare below. On
+300 train worlds at 0.75: 74, 144, 61, 58, 125 and 63, in the table's
+order.
+
+One number bounds them all: a world has 0.93 one-hop question without an
+answer and out of a trap, for three cases that abstain. A split reads a
+case on 100 questions from about 600 worlds on.
+
 ## Format: JSONL v5, then v6
 
 A fact of the `world` line gains `negated`, true or false. It is in one
