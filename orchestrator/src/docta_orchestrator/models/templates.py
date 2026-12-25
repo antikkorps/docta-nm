@@ -35,6 +35,12 @@ COMPARED: dict[str, list[str]] = {
 # The first hop of a chain: only predicates whose object is an entity can lead
 # to a second fact ("the city where X lives" → that city's founding year).
 CHAIN_LINKS: dict[str, list[str]] = _SEEN["chain_links"]
+# The seen forms that deny a link ("{s} does not live in {o}.") and those
+# that ask what is denied, by relation. Apart from SENTENCES and QUESTIONS:
+# a rule that read a denial as a statement would take what is denied for
+# what is so. Only the rule that knows "not" reads these (models/polarity.py).
+NEGATED_SENTENCES: dict[str, list[str]] = _SEEN["negated_sentences"]
+NEGATED_QUESTIONS: dict[str, list[str]] = _SEEN["negated_questions"]
 # Seen wordings that name a second entity next to a sentence's subject or
 # bridge, stating nothing about it; `{m}` is that name.
 MENTIONS: dict[str, list[str]] = _SEEN["mentions"]

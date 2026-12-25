@@ -21,6 +21,7 @@ from docta_orchestrator.models import (
     DigModel,
     KeywordModel,
     MajorityModel,
+    PolarityModel,
     RandomModel,
     RuleEvaluateModel,
 )
@@ -84,8 +85,8 @@ def questions_of(split: Path) -> list[dict]:
 
 def baseline_models(seed: int) -> list[Model]:
     """The floors: three fake models, the hand-written Evaluate rule, the first
-    model that digs, and two hand-written Confronts (the naive vote, and the
-    one that counts copies once)."""
+    model that digs, two hand-written Confronts (the naive vote, and the
+    one that counts copies once), and the rule that knows "not"."""
     return [
         RandomModel(seed),
         AlwaysAbstainModel(),
@@ -94,6 +95,7 @@ def baseline_models(seed: int) -> list[Model]:
         DigModel(),
         MajorityModel(),
         ChallengeModel(),
+        PolarityModel(),
     ]
 
 
