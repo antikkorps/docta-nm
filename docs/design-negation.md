@@ -209,8 +209,7 @@ under keys of their own (`negated_sentences`, `negated_questions`): a rule
 that read a denial as a statement would take what is denied for what is so.
 On val and ood, whose forms are their own, the floor knows no denial and
 falls to the rules below it. It writes its predictions with the other
-baseline models; `just baseline` scores it once its file is added to that
-recipe, which is the maintainer's to change.
+baseline models and `just baseline` scores it beside them.
 
 Not to combine unseen: hiding words or sentences of a body
 (`--hide-words`, `--hide-sentences`, off by default) can hide "not", and a
