@@ -17,6 +17,7 @@ lines under a new version, and its GitHub Release carries the reference scores.
   nothing else. worldgen exports the seen denying forms it reads
   (`templates_seen.json`, keys `negated_sentences` and `negated_questions`).
   What a core that binds polarity has to beat (`docs/design-negation.md`).
+  `just baseline` scores it beside the others.
 - **The cases a negated fact makes are made on purpose**
   (`docta-worldgen --negation-weight`): a question that is turned draws its
   case first (a denial asked or a link beside its denial, then which of

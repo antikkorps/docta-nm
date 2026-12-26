@@ -45,10 +45,10 @@ test:
     uv run ty check orchestrator/src eval/src train/src
     uv run pytest -q
 
-# Run the baseline models (fake, Evaluate rule, dig, Confront rules) on a split (test, or ood for generalisation), then score them
+# Run the baseline models (fake, Evaluate rule, dig, Confront rules, polarity rule) on a split (test, or ood for generalisation), then score them
 baseline split="test":
     uv run python -m docta_orchestrator.baseline data/{{split}}.jsonl --out predictions/{{split}} --traces data/traces/{{split}}
-    uv run python -m docta_eval data/{{split}}.jsonl predictions/{{split}}/random.jsonl predictions/{{split}}/always_abstain.jsonl predictions/{{split}}/keyword.jsonl predictions/{{split}}/rule_evaluate.jsonl predictions/{{split}}/dig.jsonl predictions/{{split}}/majority.jsonl predictions/{{split}}/challenge.jsonl --traces data/traces/{{split}} --json predictions/{{split}}/scores.json
+    uv run python -m docta_eval data/{{split}}.jsonl predictions/{{split}}/random.jsonl predictions/{{split}}/always_abstain.jsonl predictions/{{split}}/keyword.jsonl predictions/{{split}}/rule_evaluate.jsonl predictions/{{split}}/dig.jsonl predictions/{{split}}/majority.jsonl predictions/{{split}}/challenge.jsonl predictions/{{split}}/polarity.jsonl --traces data/traces/{{split}} --json predictions/{{split}}/scores.json
 
 # Build the Evaluate dataset (question + excerpts → enough?) from the loaded worlds
 evaluate-data:
