@@ -235,6 +235,51 @@
       "Get me the population of {s}?"
     ]
   },
+  "negated_questions": {
+    "based_in": [
+      "In which city is {s} not based?",
+      "Which city does not hold the seat of {s}?",
+      "In which city does {s} not have its headquarters?",
+      "In which city does {s} not keep its seat?",
+      "In which city has {s} never had its seat?"
+    ],
+    "lives_in": [
+      "In which city does {s} not live?",
+      "Which city is not home to {s}?",
+      "In which city does {s} not dwell?",
+      "Which city is {s} not a resident of?",
+      "In which city has {s} never settled?"
+    ],
+    "member_of": [
+      "Which guild does {s} not belong to?",
+      "Which guild does not have {s} as a member?",
+      "Which guild has {s} never joined?",
+      "Which guild is {s} not enrolled in?",
+      "In which guild does {s} not hold a place?"
+    ]
+  },
+  "negated_sentences": {
+    "based_in": [
+      "{s} is not based in {o}.",
+      "{s} does not keep its seat in {o}.",
+      "{o} is not the seat of {s}.",
+      "{s} has never had its seat in {o}."
+    ],
+    "lives_in": [
+      "{s} does not live in {o}.",
+      "{s} does not dwell in {o}.",
+      "{o} is not home to {s}.",
+      "{s} has never settled in {o}.",
+      "{s} is not a resident of {o}."
+    ],
+    "member_of": [
+      "{s} is not a member of {o}.",
+      "{s} does not belong to {o}.",
+      "{o} does not have {s} as a member.",
+      "{s} has never joined {o}.",
+      "{s} is not enrolled in {o}."
+    ]
+  },
   "openers": [
     "Then as now, ",
     "Still, ",

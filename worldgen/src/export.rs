@@ -44,6 +44,7 @@ pub fn seen_templates_json() -> String {
             links.insert(key, json!(l.seen));
         }
     }
+    let (denying, denied) = negated();
     let all = json!({
         "sentences": Value::Object(sentences),
         "questions": Value::Object(questions),
@@ -56,6 +57,11 @@ pub fn seen_templates_json() -> String {
         // (crate::more_comparisons).
         "more_comparisons": Value::Object(more_comparisons),
         "chain_links": Value::Object(links),
+        // Apart from "sentences" and "questions": a rule that read a denial
+        // as a statement would take what is denied for what is so. Only the
+        // rule that knows "not" reads these (docs/design-negation.md).
+        "negated_sentences": Value::Object(denying),
+        "negated_questions": Value::Object(denied),
         // A rule reads a question past a seen lead and a seen close, never
         // past val's or ood's own (crate::question_forms).
         "question_leads": json!(crate::question_forms::LEADS),
@@ -83,6 +89,22 @@ pub fn seen_templates_json() -> String {
     serde_json::to_string_pretty(&all).expect("plain strings serialise") + "\n"
 }
 
+/// The seen forms that deny a link and those that ask what is denied, by
+/// relation: only a link has them (crate::negated_clauses).
+fn negated() -> (Map<String, Value>, Map<String, Value>) {
+    let (mut sentences, mut questions) = (Map::new(), Map::new());
+    for pred in Pred::ALL {
+        let key = pred.as_str().to_string();
+        if let Some(clauses) = crate::negated_clauses::clauses(pred) {
+            sentences.insert(key.clone(), json!(clauses.seen));
+        }
+        if let Some(asked) = crate::negated_clauses::questions(pred) {
+            questions.insert(key, json!(asked.seen));
+        }
+    }
+    (sentences, questions)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -98,6 +120,44 @@ mod tests {
             committed == seen_templates_json(),
             "run `just templates` to refresh {COMMITTED}"
         );
+    }
+
+    #[test]
+    fn the_seen_denying_forms_are_exported() {
+        // The rule that knows "not" reads what a core trained on train sees,
+        // like every other rule (docs/design-negation.md).
+        let all: serde_json::Value = serde_json::from_str(&seen_templates_json()).unwrap();
+        let (mut sentences, mut questions) = (0, 0);
+        for pred in crate::model::Pred::ALL {
+            let key = pred.as_str();
+            let Some(clauses) = crate::negated_clauses::clauses(pred) else {
+                assert!(all["negated_sentences"].get(key).is_none(), "{key}");
+                continue;
+            };
+            let asked = crate::negated_clauses::questions(pred).expect("a link is asked");
+            assert_eq!(all["negated_sentences"][key], json!(clauses.seen));
+            assert_eq!(all["negated_questions"][key], json!(asked.seen));
+            sentences += clauses.seen.len();
+            questions += asked.seen.len();
+        }
+        assert!(
+            sentences >= 12 && questions >= 12,
+            "{sentences} {questions}"
+        );
+    }
+
+    #[test]
+    fn no_held_out_denying_form_is_exported() {
+        let json = seen_templates_json();
+        for pred in crate::model::Pred::ALL {
+            let clauses = crate::negated_clauses::clauses(pred);
+            let asked = crate::negated_clauses::questions(pred);
+            for forms in [clauses, asked].into_iter().flatten() {
+                for held in [forms.held_out, forms.val_held] {
+                    assert!(!json.contains(&format!("\"{held}\"")), "{held}");
+                }
+            }
+        }
     }
 
     #[test]
